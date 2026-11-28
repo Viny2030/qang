@@ -24,6 +24,22 @@ def verify_registration(prediction: Dict, digest: str) -> bool:
     return register(prediction) == digest
 
 
+def file_sha256(path: str) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for block in iter(lambda: handle.read(65536), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def register_with_code(prediction: Dict, code_path: str) -> Tuple[str, str]:
+    return register(prediction), file_sha256(code_path)
+
+
+def verify_registration_with_code(prediction: Dict, code_path: str, digest: str, code_digest: str) -> bool:
+    return verify_registration(prediction, digest) and file_sha256(code_path) == code_digest
+
+
 # ------------------------------------------------------------------ pruebas exactas
 def _logpmf(k: int, n: int, p: float) -> float:
     if p <= 0.0:

@@ -1,6 +1,7 @@
-"""qang.qledger — Cap. 32: libro de cuentas de las submedidas de los capítulos qang-JAX. Lee las tablas «Apéndice H» de
-book/capNN_*.md, cuenta los estatus y comprueba que cada función citada existe en `qang/` y que cada capítulo tiene su
-verificador. Sólo biblioteca estándar. Estatus válidos: los de THEORY_CORE.md / qang.measures.
+"""qang.qledger — Cap. 32 y 56: libro de cuentas de las submedidas de los capítulos qang-JAX. Lee las tablas
+«Apéndice H» / «Appendix H» de book/capNN_*.md y book/{en,es}/qjaxNN.qmd, cuenta los estatus y comprueba que cada
+función citada existe en `qang/` y que cada capítulo tiene su verificador. Prefiere el archivo legado cuando ambos
+existen para el mismo capítulo. Sólo biblioteca estándar. Estatus válidos: THEORY_CORE.md / qang.measures.
 """
 from __future__ import annotations
 
@@ -17,7 +18,7 @@ def parse_appendix_h(text: str, cap: int) -> List[Dict]:
     """Filas de la tabla que sigue al encabezado «Apéndice H» (id, familia, fórmula, función, estatus)."""
     rows, inside = [], False
     for line in text.split("\n"):
-        if re.match(r"^#{2,3} .*Apéndice H", line):
+        if re.match(r"^#{2,3} .*(?:Apéndice H|Appendix H)", line):
             inside = True
             continue
         if inside and line.startswith("#"):
@@ -55,11 +56,21 @@ def defined_names(qang_dir: str) -> set:
 
 
 def load_ledger(book_dir: str, first: int = 7, last: int = 31) -> List[Dict]:
-    rows: List[Dict] = []
+    files: Dict[int, str] = {}
+    for lang in ("en", "es"):
+        pattern = os.path.join(book_dir, lang, "qjax[0-9][0-9].qmd")
+        for f in sorted(glob.glob(pattern)):
+            match = re.search(r"qjax(\d{2})\.qmd$", os.path.basename(f))
+            if match:
+                files.setdefault(int(match.group(1)), f)
     for f in sorted(glob.glob(os.path.join(book_dir, "cap[0-9][0-9]_*.md"))):
-        n = int(os.path.basename(f)[3:5])
+        match = re.match(r"cap(\d{2})_", os.path.basename(f))
+        if match:
+            files[int(match.group(1))] = f
+    rows: List[Dict] = []
+    for n in sorted(files):
         if first <= n <= last:
-            rows += parse_appendix_h(open(f, encoding="utf-8").read(), n)
+            rows += parse_appendix_h(open(files[n], encoding="utf-8").read(), n)
     return rows
 
 

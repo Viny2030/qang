@@ -1,0 +1,84 @@
+# Chapter 52 — Mitigation allocation, curvature pairing, heterogeneous leakage and metrological audit {#sec-qjax52-en .unnumbered}
+
+> **Analysis and update date:** November 28, 2026
+
+> **Abstract.** Four P0 fronts are made executable at measurement level. **`exact`**: Richardson weights for noise orders `(1,2,3)` are `(3,-3,1)`, so a base variance of `1` with `gamma=0.01` extrapolates to `19.3`; a linear curvature from `(0,1,4)` is `2`; a uniform shot allocation of 10 into 3 groups is `(4,3,3)`; a residual sector-readout bias is bounded by `e01*e10`. **`simulated`**: the +50 qga control is registered but not executed. No hardware run and no `measured gain`. Verification: `tools/verify_cap52.py`, tests in `tests/test_qresearch_v018_ch52.py`.
+
+---
+
+## 52.1 Zero-noise allocation (T05, `exact`)
+
+Richardson extrapolation to zero noise chooses weights `w` satisfying `A^T w = e_0`, where `A_{ij}=lambda_i^j` and `lambda_i=1+gamma*order_i`. For orders `(1,2,3)` the unregularized weights are `(3,-3,1)`, so the extrapolated variance is `sigma^2 sum_i w_i^2 (1+gamma*lambda_i)`. The allocation of a finite shot budget uses Neyman weights `sqrt(v_i/c_i)` with largest-remainder rounding; uniform allocation is retained as the baseline.
+
+```python
+from qang.qmitigation_alloc import mse_mqg, optimal_allocation, uniform_allocation, zne_variance, zne_weights
+
+zne_weights([1, 2, 3])
+zne_variance(1.0, 0.01, [1, 2, 3])
+uniform_allocation(10, 3)
+optimal_allocation(100, [1, 4, 9], [1, 1, 1])
+mse_mqg(2.0, 3.0)
+```
+
+## 52.2 Curvature-aware pairing (T06, `exact`)
+
+A three-pulse measurement at angles `theta_1<theta_2<theta_3` gives the second divided difference `2[(m_3-m_2)/(theta_3-theta_2) - (m_2-m_1)/(theta_2-theta_1)]/(theta_3-theta_1)`. `select_pair_min_curvature` chooses the flattest consecutive triplet, which is the safest pair for a curvature-sensitive comparison. When a step crosses `qg_Z=1` or `-1`, `branch_sign_step` reflects the value and flips the branch sign instead of restarting the optimizer.
+
+```python
+from qang.qcurvature import branch_sign_step, condition_number, pulse_curvature_mqg, select_pair_min_curvature
+
+pulse_curvature_mqg(0.0, 1.0, 2.0, 0.0, 1.0, 4.0)
+branch_sign_step(0.9, 1, 0.2)
+condition_number([[2.0, 0.0], [0.0, 1.0]])
+select_pair_min_curvature([0, 1, 2, 3], [0, 1, 4, 9])
+```
+
+## 52.3 Heterogeneous leakage (T07, `exact`)
+
+For `n` weight-one strings with error rates `e01` and `e10`, a single flip leaves the sector and a hop to another weight-one string needs two flips, with probability `e01*e10`. `hetero_filter_bias` propagates a non-uniform sector distribution and returns the normalized filtered distribution, the maximum bias and the bound. `zz_coherence_factor` is the purity of that distribution; `t1_ratio_bias` compares heterogeneous `T1` decay with a common-mean approximation.
+
+```python
+from qang.qleakage_hetero import acceptance_fraction, hetero_filter_bias, t1_ratio_bias, zz_coherence_factor
+
+hetero_filter_bias([0.7, 0.3], 0.02, 0.06)
+acceptance_fraction([0.25, 0.5, 0.25], [True, False, True])
+zz_coherence_factor([0.5, 0.5])
+t1_ratio_bias([1.0, 2.0, 3.0], 0.5)
+```
+
+## 52.4 Metrological audit (T08, `exact`)
+
+`batch_z` standardizes each binomial batch against a declared `p0`. `q_statistic` sums squared standardized residuals and `lag1_autocorr` detects correlated batches that would make an IID confidence interval too narrow. `holm_mask` applies family-wise correction; `prereg_with_code` binds the payload digest to the SHA-256 of the code that produced it.
+
+```python
+from qang.qaudit import batch_z, holm_mask, lag1_autocorr, prereg_with_code, q_statistic
+
+batch_z([6, 8], [10, 10], p0=0.5)
+q_statistic([1.0, 2.0], [1.0, 1.0], [1.0, 1.0])
+lag1_autocorr([1.0, 2.0, 3.0, 2.0, 1.0])
+holm_mask([0.01, 0.04, 0.6], 0.05)
+prereg_with_code({"topic": "T08"}, "qang/qaudit.py")
+```
+
+## 52.5 Without `qang` and with `qang`
+
+| Front | Without `qang` | With `qang` | Difference | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| T05 | uniform shots, informal ZNE | `zne_weights`, `optimal_allocation`, `mse_mqg` | variance and bias priced separately | `exact` |
+| T06 | flat pair chosen by eye | `pulse_curvature_mqg`, `branch_sign_step` | curvature and branch tracked | `exact` |
+| T07 | uniform sector assumed | `hetero_filter_bias`, `zz_coherence_factor` | `e01*e10` bound made explicit | `exact` |
+| T08 | per-batch z without correction | `batch_z`, `holm_mask`, `lag1_autocorr` | multiplicity and autocorrelation visible | `exact` |
+| Control | implicit baseline | +50 qga in every preregistration | same trajectory, shifted phase | `unverified` on hardware |
+
+## 52.6 Preregistration and Appendix H
+
+The four payload digests are `46541b73…` (T05), `2fc979ac…` (T06), `bfec264f…` (T07) and `f9430233…` (T08). The common payload hash of `qang/qprereg_v018.py` is `599700e9…`; both hashes are recorded before results in `examples/data/v018.prereg`.
+
+| ID | Measure | Formula | Function | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `H52.1` | T05 extrapolation variance | `sigma^2 sum w_i^2 (1+gamma lambda_i)` | `zne_weights`, `zne_variance`, `verify_cap52.py` | `exact` |
+| `H52.2` | T06 curvature | `2[(m3-m2)/d2 - (m2-m1)/d1]/(theta3-theta1)` | `pulse_curvature_mqg`, `branch_sign_step`, `verify_cap52.py` | `exact` |
+| `H52.3` | T07 residual sector bias | `max abs(p_f-p) <= e01 e10` | `hetero_filter_bias`, `zz_coherence_factor`, `verify_cap52.py` | `exact` |
+| `H52.4` | T08 audit | `z=(k/n-p0)/sqrt(p0(1-p0)/n)` | `batch_z`, `holm_mask`, `verify_cap52.py` | `exact` |
+
+Run `python tools/verify_cap52.py` and `python -m pytest tests/test_qresearch_v018_ch52.py`. The registered +50 qga control remains `unverified` on hardware.

@@ -1,0 +1,90 @@
+# Capítulo 51 — Bayes no IID, estimadores no lineales, geometría de sector y concentración {#sec-qjax51 .unnumbered}
+
+*Chapter 51 — Non-IID Bayes, nonlinear estimators, sector geometry and concentration*
+
+> **Día de análisis y actualización:** 28 de noviembre de 2026
+
+> **Resumen.** Cuatro frentes de bajo riesgo se convierten en objetos de nivel de medición: el tamaño efectivo de muestra de un flujo AR(1) en qang, el sesgo de segundo orden del método delta para una función no lineal de qg, la métrica inducida por un sector de peso fijo y el exponente de cola de una muestra de Haar. **`exact`**: con `rho=0.5` y `n=1000`, `n_eff=333.778371`; una deriva de `2 m-qg` por lote durante cinco lotes añade `4 m-qg` de sesgo; una escala de Lévy 1 da `P(X>1)=erf(1/sqrt(2))=0.682689`; `Z` solo aporta información de Fisher azimutal nula. **`simulado`**: el control de v0.18 es siempre la misma trayectoria desplazada **+50 qga**; sin corrida en hardware y sin `measured gain`. Verificación: `tools/verify_cap51.py`, pruebas en `tests/test_qresearch_v018_ch51.py`.
+
+---
+
+## 51.1 Cuantización bayesiana no IID (T01, `exact`)
+
+Una secuencia AR(1) con correlación `rho` no aporta `n` disparos independientes. El factor de varianza finito es
+
+$$
+V(\bar m)=V_1\frac{1}{n}\left[1+2\sum_{k=1}^{n-1}\left(1-\frac{k}{n}\right)\rho^k\right],
+\qquad
+n_{\mathrm{eff}}=\frac{n}{1+2\sum_{k=1}^{n-1}(1-k/n)\rho^k}.
+$$
+
+`qang.qbayes_noniid.ar1_effective_n` evalúa esa suma sin aproximación. Una deriva `d` por lote aporta `d(b-1)/2` a la media de `b` lotes; `drift_interval_mqg` suma ese sesgo a la semi-amplitud gaussiana calculada con `n_eff`.
+
+```python
+from qang.qbayes_noniid import ar1_effective_n, drift_bias_mqg, drift_interval_mqg
+
+ar1_effective_n(0.5, 1000)
+drift_bias_mqg(2.0, 5)
+drift_interval_mqg(1.0, 0.5, 65536, 2.0, 5)
+```
+
+## 51.2 Estimación no lineal (T02, `exact`)
+
+Para `f(qg)`, el método delta da `Var(f)=g^T C g` y el sesgo de segundo orden `b_f=tr(H C)/2`, con `g=grad f` y `H` la hessiana. `fisher_efficiency` devuelve `tr(F C)/d`, igual a uno cuando `C=F^{-1}`. El canal de aceptación Bernoulli aporta `I_phi=(dp/dphi)^2/[p(1-p)]`; diverge en `p=0,1`, por lo que el estimador debe permanecer en el intervalo abierto.
+
+```python
+from qang.qestim_nonlinear import acceptance_fisher, delta_bias, delta_method_var, fisher_efficiency
+
+delta_method_var([2.0], [[0.25]])
+delta_bias([[2.0]], [[0.25]])
+fisher_efficiency([[4.0]], [[0.25]])
+acceptance_fisher(0.25, 0.5)
+```
+
+## 51.3 Geometría de un sector de peso fijo (T03, `exact`)
+
+Para un sector de `n` qubits con peso `w`, `dim=C(n,w)`. La métrica de Fubini–Study inducida es la métrica de un qubit multiplicada por esa dimensión; a 250 qga las entradas polar y azimutal coinciden. La información de Fisher polar desde `Z` es `N/(1-qg_Z^2)` y diverge en los polos, mientras que la información azimutal desde `Z` es identicamente cero. Las lecturas transversales aportan `N F_qga sin^2(theta)`.
+
+```python
+from qang.qgeom_sector import azimuth_fisher_z, induced_metric_rbs, transverse_fisher_qga, z_fisher_polar
+
+induced_metric_rbs(250.0, 4, 2)
+z_fisher_polar(0.5, 100)
+azimuth_fisher_z(250.0, 1000)
+transverse_fisher_qga(250.0, 1000)
+```
+
+## 51.4 Concentración de medida (T04, `exact` a nivel de fórmula)
+
+Para una variable de Lévy con escala `sigma` y localización `mu`, `P(X>x)=erf(sqrt(sigma/(2(x-mu))))`; la cola `x^{-3/2}` se recupera asintóticamente. Para una muestra de Haar, `haar_exceedance` es la fracción empírica por encima de un umbral y `tail_exponent` ajusta `P(X>x) ~ x^{-alpha}` en el decil más alto. Estos son diagnósticos de concentración, no evidencia de ventaja cuántica.
+
+```python
+from qang.qconcentration import haar_exceedance, levy_tail, tail_exponent
+
+levy_tail(1.0, 1.0)
+haar_exceedance([0.1, 0.5, 0.9], 0.5)
+tail_exponent([1.0, 2.0, 4.0, 8.0], 0.5)
+```
+
+## 51.5 Sin `qang` y con `qang`
+
+| Frente | Sin `qang` | Con `qang` | Diferencia | Estado |
+| :--- | :--- | :--- | :--- | :--- |
+| T01 | fórmula IID aplicada a disparos correlacionados | `ar1_effective_n` e intervalo con deriva | intervalo más ancho y honesto | `exact` |
+| T02 | solo propagación de primer orden | `delta_bias` y `fisher_efficiency` | término de segundo orden explícito | `exact` |
+| T03 | métrica de un qubit reutilizada en un sector | `induced_metric_rbs` y `z_fisher_polar` | dimensión del sector y divergencia polar | `exact` |
+| T04 | cola asumida gaussiana | `levy_tail`, `tail_exponent` | cola pesada medida, no asumida | `exact` |
+| Control | línea base implícita | +50 qga en cada prerregistro | misma trayectoria, fase desplazada | `sin_verificar` en hardware |
+
+## 51.6 Prerregistro y Apéndice H
+
+Los cuatro digests son `448c6e7d…` (T01), `21baf35d…` (T02), `28eae8c6…` (T03) y `6d1911f5…` (T04), guardados en `examples/data/v018.prereg` antes de cualquier fila de resultados. El desplazamiento de control es +50 qga y `alpha=0.05` para los cuatro.
+
+| ID | Medida | Fórmula | Función | Estado |
+| :--- | :--- | :--- | :--- | :--- |
+| `H51.1` | T01 intervalo no IID | `n_eff=n/[1+2 sum(1-k/n) rho^k]` | `ar1_effective_n`, `drift_interval_mqg`, `verify_cap51.py` | `exact` |
+| `H51.2` | T02 sesgo delta | `b=tr(H C)/2` | `delta_bias`, `fisher_efficiency`, `verify_cap51.py` | `exact` |
+| `H51.3` | T03 métrica de sector | `g_sector = dim(n,w) g_BFS` | `induced_metric_rbs`, `z_fisher_polar`, `verify_cap51.py` | `exact` |
+| `H51.4` | T04 exponente de cola | `P(X>x) ~ x^{-alpha}` | `levy_tail`, `tail_exponent`, `verify_cap51.py` | `exact` |
+
+Ejecutar `python tools/verify_cap51.py` y `python -m pytest tests/test_qresearch_v018_ch51.py`. Ningún estado es `measured gain`: el control +50 qga registrado no se ha ejecutado en un dispositivo.

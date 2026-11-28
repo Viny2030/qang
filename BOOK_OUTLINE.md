@@ -1,4 +1,4 @@
-# BOOK_OUTLINE.md — Mapa Maestro del Tratado Bilingüe (44 Capítulos + Apéndices A–H)
+# BOOK_OUTLINE.md — Mapa Maestro del Tratado Bilingüe (56 Capítulos + Apéndices A–I)
 
 **Título ES**: *Computación, información y física cuántica en el espacio qang* (`qang-libro-es.pdf` / `book/es/`)
 **Título EN**: *Quantum Computing, Information and Physics in qang Space* (`qang-book-en.pdf` / `book/en/`)
@@ -111,6 +111,24 @@
 - **Cap. 44**: IA agéntica cuántica leída con qang (`qang.qagent`)
   - *Scripts*: `tools/verify_cap44.py`, `tests/test_qagent.py`, `book/cap44_ia_agentica_cuantica.md` (exact; orquestación por LLM y políticas multiqubit `unverified`; ventaja de aprendizaje `not adopted`).
 
+### Parte XV. Medición, ruido y protocolos de entrenamiento en qga
+- **Cap. 45**: Benchmark de ruido entre cinco stacks (`tools/verify_cap45.py`; fase qga estable tras `qecho` y filtro de sector; `exact` / `sin_verificar` según la comparación).
+- **Cap. 46**: Auditoría metrológica de compatibilidad y anatomía de las métricas (`tools/verify_cap46.py`; covarianza y límites de estimación).
+- **Cap. 47**: Lecturas auditables: conteos, estimadores y covarianzas (`tools/verify_cap47.py`).
+- **Cap. 48**: Amplitudes y fase azimutal: lo que una lectura $Z$ no puede estimar (`tools/verify_cap48.py`; resultado `against`).
+- **Cap. 49**: Filtro de simetría y presupuesto de disparos: exposición, eco y desmezcla (`tools/verify_cap49.py`).
+- **Cap. 50**: Métodos de calibración y mitigación (`tools/verify_cap50.py`).
+
+### Parte XVI. Frentes de investigación prerregistrados (v0.18)
+- **Cap. 51**: Inferencia no i.i.d., estimación no lineal, geometría de sectores y concentración (`qang.qbayes_noniid`, `qang.qestim_nonlinear`, `qang.qgeom_sector`, `qang.qconcentration`; T01–T04; 4 filas `exact`).
+  - *Scripts*: `tools/verify_cap51.py`, `tests/test_qresearch_v018_ch51.py`, `book/{en,es}/qjax51.qmd`.
+- **Cap. 52**: Mitigación con asignación óptima, curvatura de pulsos, fuga heterogénea y auditoría por lotes (`qang.qmitigation_alloc`, `qang.qcurvature`, `qang.qleakage_hetero`, `qang.qaudit`; T05–T08; 4 filas `exact`).
+  - *Scripts*: `tools/verify_cap52.py`, `tests/test_qresearch_v018_ch52.py`, `book/{en,es}/qjax52.qmd`.
+- **Cap. 53**: Neutrinos colectivos, química más allá de PySCF, metrología no markoviana y demarcación relativista (T09–T12; esquema sin filas en el libro de v0.18).
+- **Cap. 54**: Retroalimentación robótica, bandidos cuánticos, mezcladores de sector y detección de cambios (T13–T16; esquema sin filas en el libro de v0.18).
+- **Cap. 55**: Bioexcitones, radicales, atmósfera, dos corrientes, geofísica, gravitación, polarimetría, enlaces espaciales, scrambling y neutrinos de ultraalta energía (T17–T26; esquema sin filas en el libro de v0.18).
+- **Cap. 56**: Auditoría del libro v0.18 sobre capítulos 7–52 (`tools/verify_cap56.py`; 221 filas, referencia heredada `H39` sin resolver y matiz `simulado` en `H45` documentados; sin `measured gain`).
+
 ### Apéndices (Generados por `tools/make_appendices.py` y `tools/make_apendice_h.py`)
 - **Apéndice A**: Catálogo de las 15 compuertas fundamentales en representación qg.
 - **Apéndice B**: Fórmulas de transición, matrices de Gell-Mann y polinomios de Chebyshev.
@@ -120,3 +138,4 @@
 - **Apéndice F**: Fundamento de análisis funcional: teorema de representación de Riesz-Fréchet.
 - **Apéndice G**: Energía relativista y antimateria como lecturas qg (propuesta sin verificar + test §170).
 - **Apéndice H**: Catálogo de submedidas qang (52 entradas en 7 familias desde `qang.measures`, generado por `tools/make_apendice_h.py`).
+- **Apéndice I**: Registro de prerregistro v0.18 (`book/en/appendix_i.qmd`, `book/es/apendice_i.qmd`): 26 cargas T01–T26 con SHA-256, hash de código y control +50 qga (`tools/verify_prereg_v018.py`).

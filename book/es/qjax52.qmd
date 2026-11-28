@@ -1,0 +1,86 @@
+# Capítulo 52 — Asignación de mitigación, apareamiento por curvatura, fuga heterogénea y auditoría metrológica {#sec-qjax52 .unnumbered}
+
+*Chapter 52 — Mitigation allocation, curvature pairing, heterogeneous leakage and metrological audit*
+
+> **Día de análisis y actualización:** 28 de noviembre de 2026
+
+> **Resumen.** Cuatro frentes P0 se vuelven ejecutables a nivel de medición. **`exact`**: los pesos de Richardson para órdenes de ruido `(1,2,3)` son `(3,-3,1)`, por lo que una varianza base `1` con `gamma=0.01` extrapola a `19.3`; una curvatura lineal a partir de `(0,1,4)` vale `2`; una asignación uniforme de 10 disparos en 3 grupos es `(4,3,3)`; el sesgo residual de lectura de sector está acotado por `e01*e10`. **`simulado`**: el control +50 qga está registrado pero no ejecutado. Sin corrida en hardware y sin `measured gain`. Verificación: `tools/verify_cap52.py`, pruebas en `tests/test_qresearch_v018_ch52.py`.
+
+---
+
+## 52.1 Asignación cero ruido (T05, `exact`)
+
+La extrapolación de Richardson a ruido cero elige pesos `w` tales que `A^T w = e_0`, con `A_{ij}=lambda_i^j` y `lambda_i=1+gamma*order_i`. Para órdenes `(1,2,3)` los pesos son `(3,-3,1)`, de modo que la varianza extrapolada es `sigma^2 sum_i w_i^2 (1+gamma*lambda_i)`. La asignación de un presupuesto finito usa pesos de Neyman `sqrt(v_i/c_i)` con redondeo de mayor resto; la asignación uniforme se mantiene como línea base.
+
+```python
+from qang.qmitigation_alloc import mse_mqg, optimal_allocation, uniform_allocation, zne_variance, zne_weights
+
+zne_weights([1, 2, 3])
+zne_variance(1.0, 0.01, [1, 2, 3])
+uniform_allocation(10, 3)
+optimal_allocation(100, [1, 4, 9], [1, 1, 1])
+mse_mqg(2.0, 3.0)
+```
+
+## 52.2 Apareamiento por curvatura (T06, `exact`)
+
+Tres pulsos en ángulos `theta_1<theta_2<theta_3` dan la segunda diferencia dividida `2[(m_3-m_2)/(theta_3-theta_2) - (m_2-m_1)/(theta_2-theta_1)]/(theta_3-theta_1)`. `select_pair_min_curvature` elige el triplete consecutivo más plano, que es la comparación más segura frente a la curvatura. Cuando un paso cruza `qg_Z=1` o `-1`, `branch_sign_step` refleja el valor e invierte el signo de rama en lugar de reiniciar el optimizador.
+
+```python
+from qang.qcurvature import branch_sign_step, condition_number, pulse_curvature_mqg, select_pair_min_curvature
+
+pulse_curvature_mqg(0.0, 1.0, 2.0, 0.0, 1.0, 4.0)
+branch_sign_step(0.9, 1, 0.2)
+condition_number([[2.0, 0.0], [0.0, 1.0]])
+select_pair_min_curvature([0, 1, 2, 3], [0, 1, 4, 9])
+```
+
+## 52.3 Fuga heterogénea (T07, `exact`)
+
+Para `n` cadenas de peso uno con tasas de error `e01` y `e10`, un solo flip sale del sector y un salto a otra cadena de peso uno requiere dos flips, con probabilidad `e01*e10`. `hetero_filter_bias` propaga una distribución no uniforme del sector y devuelve la distribución filtrada normalizada, el sesgo máximo y la cota. `zz_coherence_factor` es la pureza de esa distribución; `t1_ratio_bias` compara la decadencia heterogénea de `T1` con una aproximación de media común.
+
+```python
+from qang.qleakage_hetero import acceptance_fraction, hetero_filter_bias, t1_ratio_bias, zz_coherence_factor
+
+hetero_filter_bias([0.7, 0.3], 0.02, 0.06)
+acceptance_fraction([0.25, 0.5, 0.25], [True, False, True])
+zz_coherence_factor([0.5, 0.5])
+t1_ratio_bias([1.0, 2.0, 3.0], 0.5)
+```
+
+## 52.4 Auditoría metrológica (T08, `exact`)
+
+`batch_z` estandariza cada lote binomial frente a un `p0` declarado. `q_statistic` suma residuos estandarizados al cuadrado y `lag1_autocorr` detecta lotes correlacionados que harían demasiado estrecho un intervalo IID. `holm_mask` aplica corrección de familia; `prereg_with_code` liga el digest de la carga al SHA-256 del código que la produjo.
+
+```python
+from qang.qaudit import batch_z, holm_mask, lag1_autocorr, prereg_with_code, q_statistic
+
+batch_z([6, 8], [10, 10], p0=0.5)
+q_statistic([1.0, 2.0], [1.0, 1.0], [1.0, 1.0])
+lag1_autocorr([1.0, 2.0, 3.0, 2.0, 1.0])
+holm_mask([0.01, 0.04, 0.6], 0.05)
+prereg_with_code({"topic": "T08"}, "qang/qaudit.py")
+```
+
+## 52.5 Sin `qang` y con `qang`
+
+| Frente | Sin `qang` | Con `qang` | Diferencia | Estado |
+| :--- | :--- | :--- | :--- | :--- |
+| T05 | disparos uniformes y ZNE informal | `zne_weights`, `optimal_allocation`, `mse_mqg` | varianza y sesgo tarifados por separado | `exact` |
+| T06 | par plano elegido a ojo | `pulse_curvature_mqg`, `branch_sign_step` | curvatura y rama tracking | `exact` |
+| T07 | sector uniforme asumido | `hetero_filter_bias`, `zz_coherence_factor` | cota `e01*e10` explícita | `exact` |
+| T08 | z por lote sin corrección | `batch_z`, `holm_mask`, `lag1_autocorr` | multiplicidad y autocorrelación visibles | `exact` |
+| Control | línea base implícita | +50 qga en cada prerregistro | misma trayectoria, fase desplazada | `sin_verificar` en hardware |
+
+## 52.6 Prerregistro y Apéndice H
+
+Los cuatro digests son `46541b73…` (T05), `2fc979ac…` (T06), `bfec264f…` (T07) y `f9430233…` (T08). El hash común de `qang/qprereg_v018.py` es `599700e9…`; ambos hashes se registraron antes de los resultados en `examples/data/v018.prereg`.
+
+| ID | Medida | Fórmula | Función | Estado |
+| :--- | :--- | :--- | :--- | :--- |
+| `H52.1` | T05 varianza extrapolada | `sigma^2 sum w_i^2 (1+gamma lambda_i)` | `zne_weights`, `zne_variance`, `verify_cap52.py` | `exact` |
+| `H52.2` | T06 curvatura | `2[(m3-m2)/d2 - (m2-m1)/d1]/(theta3-theta1)` | `pulse_curvature_mqg`, `branch_sign_step`, `verify_cap52.py` | `exact` |
+| `H52.3` | T07 sesgo residual de sector | `max abs(p_f-p) <= e01 e10` | `hetero_filter_bias`, `zz_coherence_factor`, `verify_cap52.py` | `exact` |
+| `H52.4` | T08 auditoría | `z=(k/n-p0)/sqrt(p0(1-p0)/n)` | `batch_z`, `holm_mask`, `verify_cap52.py` | `exact` |
+
+Ejecutar `python tools/verify_cap52.py` y `python -m pytest tests/test_qresearch_v018_ch52.py`. El control +50 qga registrado permanece `sin_verificar` en hardware.

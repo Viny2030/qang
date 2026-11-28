@@ -1,0 +1,54 @@
+# Capítulo 56 — Libro de v0.18: 26 frentes prerregistrados, ocho submedidas implementadas {#sec-qjax56 .unnumbered}
+
+*Chapter 56 — v0.18 ledger: 26 preregistered fronts, eight implemented submeasures*
+
+> **Día de análisis y actualización:** 28 de noviembre de 2026
+
+> **Resumen.** El Capítulo 32 queda congelado como retrato 0.17.0. Este capítulo lee el libro v0.18 con `load_ledger(book, 7, 52)`, mantiene explícitas la referencia heredada opcional a Mitiq del capítulo 39 y el matiz `simulado` del capítulo 45, e informa de las ocho filas nuevas de los Capítulos 51 y 52. **`exact`**: 26 hashes de carga y un hash de código se verifican contra `examples/data/v018.prereg`; las ocho filas nuevas resuelven a funciones y verificadores existentes. **`sin_verificar`**: el control +50 qga no se ha ejecutado en hardware; no se afirma `measured gain`. Verificación: `tools/verify_cap56.py`.
+
+---
+
+## 56.1 Línea base congelada y nuevo recuento
+
+`verify_cap32.py` sigue afirmando los históricos `len(CV)=19`, `len(CE)=64` y 90 submedidas para los capítulos 7–31. No se edita. El nuevo recuento se obtiene con `load_ledger(book, 7, 52)`, que prefiere `book/capNN_*.md` cuando existe el archivo legado y en su caso lee `book/en/qjaxNN.qmd`.
+
+```python
+from qang.qledger import load_ledger, primary_status, summarize, unresolved
+from qang.qprereg_v018 import prediction
+
+rows = load_ledger("book", 7, 52)
+summary = summarize(rows)
+pending = unresolved(rows, "qang", "tools")
+cap39 = [row for row in rows if row["cap"] == 39 and row["id"] == "mitiq_filter_zne"]
+simulado = [row for row in rows if primary_status(row["status"]) == "?"]
+prediction("T01")["control_offset_qga"]
+```
+
+## 56.2 Excepciones heredadas
+
+Dos filas heredadas se informan sin ocultarlas: `H39 mitiq_filter_zne` cita una función opcional de Mitiq que no está instalada en el entorno de verificación y permanece `sin_verificar`; `H45 T13_mse_gain` lleva el matiz español `simulado`, fuera del vocabulario canónico de estatus pero sin ser un resultado nuevo. Ninguna se promueve.
+
+## 56.3 Ocho submedidas implementadas
+
+Los Capítulos 51 y 52 aportan cuatro filas cada uno. Las ocho son `exact` a nivel de fórmula y las ocho están ligadas a cargas prerregistradas con el mismo control +50 qga. Los temas restantes T09–T26 son esquemas en los Capítulos 53–55 y aportan cero filas.
+
+## 56.4 Sin `qang` y con `qang`
+
+| Aspecto | Sin `qang` | Con `qang` | Diferencia | Estado |
+| :--- | :--- | :--- | :--- | :--- |
+| Libro | lista manual de capítulos | `load_ledger` entre archivos legados y qjax | un recuento reproducible | `exact` |
+| Referencias | nombres rotos descubiertos tarde | `unresolved` informa `H39` explícitamente | brecha heredada visible | `sin_verificar` |
+| Vocabulario | etiquetas mezcladas | `primary_status` expone `simulado` | matiz separado del estatus | `exact` |
+| Prerregistro | hashes por script | 26 cargas y un hash de código | registro único verificado | `exact` |
+| Hardware | afirmación implícita | control +50 qga declarado, no ejecutado | sin `measured gain` | `sin_verificar` |
+
+## 56.5 Apéndice H
+
+| ID | Medida | Fórmula | Función | Estado |
+| :--- | :--- | :--- | :--- | :--- |
+| `H56.1` | libro v0.18 | `load_ledger(book,7,52)` | `load_ledger`, `verify_cap56.py` | `exact` |
+| `H56.2` | referencias sin resolver | `H39` opcional de Mitiq heredada | `unresolved`, `verify_cap56.py` | `sin_verificar` |
+| `H56.3` | vocabulario de estatus | `primary_status` expone `simulado` | `primary_status`, `verify_cap56.py` | `exact` |
+| `H56.4` | prerregistro | 26 hashes de carga y un hash de código | `prediction`, `verify_prereg_v018.py` | `exact` |
+
+Ejecutar `python tools/verify_cap56.py` y `python -m pytest tests/test_qresearch_v018_ch51.py tests/test_qresearch_v018_ch52.py tests/test_qprereg_v018.py`. El verificador es `tools/verify_cap56.py`; no se adjunta evidencia de hardware.

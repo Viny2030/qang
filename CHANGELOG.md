@@ -5,6 +5,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-11-28
+
+### Added (package/API)
+- `qang.qprereg_v018` and `examples/data/v018.prereg`: 26 preregistered payloads T01-T26 with `alpha=0.05`, +50 qga control, payload SHA-256 digests and the fixed code digest `599700e9abc781a6dfbe6c534b550e0aa55c92331e38d679e67867ab49b7cee7`. Verifier: `tools/verify_prereg_v018.py`; tests: `tests/test_qprereg_v018.py`.
+- `qang.qfalsify.register_with_code` / `verify_registration_with_code` and `qang.qledger` support for bilingual `qjaxNN.qmd` chapters; the 0.17 snapshot `verify_cap32.py` remains frozen.
+- Eight NumPy-only research modules for chapters 51-52: `qang.qbayes_noniid`, `qang.qestim_nonlinear`, `qang.qgeom_sector`, `qang.qconcentration`, `qang.qmitigation_alloc`, `qang.qcurvature`, `qang.qleakage_hetero`, `qang.qaudit`. Tests: `tests/test_qresearch_v018_ch51.py`, `tests/test_qresearch_v018_ch52.py`.
+- Missing 0.17 verifiers `tools/verify_cap45.py`, `verify_cap46.py`, `verify_cap48.py`, `verify_cap50.py`; new verifiers `tools/verify_cap51.py`, `verify_cap52.py`, `verify_cap56.py`.
+
+### Changed (package/API)
+- `qang` exports the preregistration, ledger and research modules; `qang.__version__`, `pyproject.toml`, `.zenodo.json` and `CITATION.cff` move to 0.18.0.
+
+### Book/docs summary
+- Chapters 51-56 and Appendix I added in English and Spanish. Chapters 51-52 register eight exact submeasures; chapters 53-55 are outlines without ledger rows; chapter 56 audits the v0.18 ledger, the inherited cap-39 unresolved reference and the cap-45 `simulado` nuance.
+- Both `_quarto.yml` files include chapters 51-56 and Appendix I; Appendix I lists all 26 preregistration digests.
+- Structural check: `tools/check_book_api.py` reports 253 Python blocks, 1860 reviewed calls and 0 mismatches. Focused tests for chapters 51-52 and preregistration pass (15 tests).
+
 ## [0.17.0] - 2026-11-23
 
 ### Added (package/API)

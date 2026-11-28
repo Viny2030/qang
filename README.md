@@ -17,11 +17,18 @@ Reference implementation and computational toolkit for:
 - **Polar Bias Qang (qg_Z):** qg_Z(θ) = cos θ = ⟨σ_z⟩ ∈ [−1, 1].
 - **Measurement-Outcome Entropy Qang (qg_S):** qg_S(θ) = H(cos²(θ/2)) ∈ [0, 1] (Shannon entropy of computational-basis outcomes).
 - Native SDK gate classes for **Qiskit**, **Cirq** and **PennyLane** (differentiable in qg_Z), regularized gradient optimizers, shot-noise error propagation, and density matrix/POVM metrics.
-- **Verified chapters, not claims:** the book's chapters 7–44 each come with a module in `qang/`, a verifier in `tools/` and a pytest block, and every sub-measure carries a status (`exact`, `measured gain`, `tested on hardware`, `mixed`, `no gain`, `against`, `unverified`, `not adopted`). The ledger records **no `measured gain`** so far; the only real-device results are the stored IQM Garnet runs.
+- **Verified chapters, not claims:** the book's chapters 7–52 carry the ledger; each implemented chapter comes with a module in `qang/`, a verifier in `tools/` and a pytest block, and every sub-measure carries a status (`exact`, `measured gain`, `tested on hardware`, `mixed`, `no gain`, `against`, `unverified`, `not adopted`). The ledger records **no `measured gain`** so far; the only real-device results are the stored IQM Garnet runs.
 - qg read-outs from **Qiskit, Cirq, PennyLane, Braket and pytket** results with one qubit order, including the Qiskit V2 primitives.
 - **IBM Quantum** through IBM Runtime (transpiler pass, calibrated readout correction, qubit selection) and **qiskit-machine-learning** integration.
 - **IQM** devices (`qang.iqm`): readout correction from the two poles or the error profile, qg read-outs of `IQMBackend` counts, chain choice; the project's first real-hardware runs were on IQM Garnet.
 - A bilingual **book**, *Quantum Computing, Information and Physics in qang Space*: [English](https://viny2030.github.io/qang/en/) · [Español](https://viny2030.github.io/qang/es/).
+
+### What's new in 0.18.0 — preregistered research fronts and ledger audit
+
+- **26 preregistered fronts (T01–T26):** `qang.qprereg_v018`, `examples/data/v018.prereg` and Appendix I fix payload SHA-256 digests, one code digest and the +50 qga control before result rows. `tools/verify_prereg_v018.py` verifies all 26.
+- **Eight implemented submeasures (Caps. 51–52):** `qang.qbayes_noniid`, `qang.qestim_nonlinear`, `qang.qgeom_sector`, `qang.qconcentration`, `qang.qmitigation_alloc`, `qang.qcurvature`, `qang.qleakage_hetero` and `qang.qaudit`, with exact verifiers and focused tests. Chapters 53–55 are outlines; no hardware gain is claimed.
+- **Ledger v0.18:** `qang.qledger` reads bilingual `qjaxNN.qmd` chapters; `tools/verify_cap56.py` audits 221 rows over chapters 7–52, documents the inherited cap-39 unresolved Mitiq reference and the cap-45 `simulado` nuance, and keeps cap-32 frozen.
+- **Book/docs:** chapters 51–56 and Appendix I are now included in both `_quarto.yml` files. `tools/check_book_api.py` reports 253 Python blocks, 1860 reviewed calls and 0 mismatches.
 
 ### What's new in 0.17.0 — agents, robotics, adapters, and stabilizer budgeting
 

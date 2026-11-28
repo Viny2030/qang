@@ -64,6 +64,14 @@ This package covers, in order:
                        Qiskit circuit builders, variational ansatze, the
                        3-qubit bit-flip code, and textbook algorithms
                        (optional: need qiskit).
+  - qang.qfalsify, qang.qledger, qang.qprereg_v018
+                       SHA-256 preregistration, ledger parsing and the 26
+                       preregistered v0.18 payloads (T01-T26).
+  - qang.qbayes_noniid, qang.qestim_nonlinear, qang.qgeom_sector,
+    qang.qconcentration, qang.qmitigation_alloc, qang.qcurvature,
+    qang.qleakage_hetero, qang.qaudit
+                       measurement-level research modules for the eight
+                       implemented submeasures of Chapters 51-52 (v0.18).
 
 See RESEARCH_NOTES.md for the derivations and results behind each module.
 """
@@ -121,6 +129,17 @@ from .sectors import (
     stabilizer_shot_budget,
     unmix_sector,
 )
+from . import qfalsify, qledger, qprereg_v018
+from . import (
+    qaudit,
+    qbayes_noniid,
+    qconcentration,
+    qcurvature,
+    qestim_nonlinear,
+    qgeom_sector,
+    qleakage_hetero,
+    qmitigation_alloc,
+)
 
 __all__ = [
     "Qang",
@@ -175,5 +194,16 @@ __all__ = [
     "sector_states",
     "stabilizer_shot_budget",
     "unmix_sector",
+    "qfalsify",
+    "qledger",
+    "qprereg_v018",
+    "qaudit",
+    "qbayes_noniid",
+    "qconcentration",
+    "qcurvature",
+    "qestim_nonlinear",
+    "qgeom_sector",
+    "qleakage_hetero",
+    "qmitigation_alloc",
 ]
-__version__ = "0.17.0"
+__version__ = "0.18.0"

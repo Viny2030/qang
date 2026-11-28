@@ -1,0 +1,52 @@
+# Chapter 56 — v0.18 ledger: 26 preregistered fronts, eight implemented submeasures {#sec-qjax56-en .unnumbered}
+
+> **Analysis and update date:** November 28, 2026
+
+> **Abstract.** Chapter 32 stays frozen as the 0.17.0 snapshot. This chapter reads the v0.18 ledger with `load_ledger(book, 7, 52)`, keeps the inherited cap-39 optional Mitiq reference and the cap-45 `simulado` nuance explicit, and reports the eight new rows from Chapters 51 and 52. **`exact`**: 26 payload hashes and one code hash are verified against `examples/data/v018.prereg`; all eight new rows resolve to functions and verifiers that exist. **`unverified`**: the +50 qga control has not been executed on hardware; no `measured gain` is claimed. Verification: `tools/verify_cap56.py`.
+
+---
+
+## 56.1 Frozen baseline and new count
+
+`verify_cap32.py` continues to assert the historical `len(CV)=19`, `len(CE)=64` and 90 submeasures for chapters 7–31. It is not edited. The new count is obtained with `load_ledger(book, 7, 52)`, which prefers `book/capNN_*.md` when a legacy file exists and otherwise reads `book/en/qjaxNN.qmd`.
+
+```python
+from qang.qledger import load_ledger, primary_status, summarize, unresolved
+from qang.qprereg_v018 import prediction
+
+rows = load_ledger("book", 7, 52)
+summary = summarize(rows)
+pending = unresolved(rows, "qang", "tools")
+cap39 = [row for row in rows if row["cap"] == 39 and row["id"] == "mitiq_filter_zne"]
+simulado = [row for row in rows if primary_status(row["status"]) == "?"]
+prediction("T01")["control_offset_qga"]
+```
+
+## 56.2 Inherited exceptions
+
+Two inherited rows are reported rather than hidden: `H39 mitiq_filter_zne` cites an optional Mitiq function that is not installed in the verification environment and stays `unverified`; `H45 T13_mse_gain` carries the Spanish nuance `simulado`, which is outside the canonical status vocabulary but is not a new result. Neither is promoted.
+
+## 56.3 Eight implemented submeasures
+
+Chapters 51 and 52 contribute four rows each. All eight are `exact` at formula level and all eight are bound to preregistered payloads with the same +50 qga control. The remaining topics T09–T26 are outlines in Chapters 53–55 and contribute zero rows.
+
+## 56.4 Without `qang` and with `qang`
+
+| Aspect | Without `qang` | With `qang` | Difference | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| Ledger | manual chapter list | `load_ledger` across legacy and qjax files | one reproducible count | `exact` |
+| References | broken names discovered late | `unresolved` reports `H39` explicitly | inherited gap visible | `unverified` |
+| Vocabulary | mixed labels | `primary_status` exposes `simulado` | nuance separated from status | `exact` |
+| Preregistration | per-script hashes | 26 payloads plus one code hash | single verified register | `exact` |
+| Hardware | implicit claim | +50 qga control declared, not run | no `measured gain` | `unverified` |
+
+## 56.5 Appendix H
+
+| ID | Measure | Formula | Function | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `H56.1` | v0.18 ledger | `load_ledger(book,7,52)` | `load_ledger`, `verify_cap56.py` | `exact` |
+| `H56.2` | unresolved references | inherited `H39` optional Mitiq | `unresolved`, `verify_cap56.py` | `unverified` |
+| `H56.3` | status vocabulary | `primary_status` exposes `simulado` | `primary_status`, `verify_cap56.py` | `exact` |
+| `H56.4` | preregister | 26 payload hashes and one code hash | `prediction`, `verify_prereg_v018.py` | `exact` |
+
+Run `python tools/verify_cap56.py` and `python -m pytest tests/test_qresearch_v018_ch51.py tests/test_qresearch_v018_ch52.py tests/test_qprereg_v018.py`. The verifier is `tools/verify_cap56.py`; no hardware evidence is attached.
