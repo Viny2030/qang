@@ -494,6 +494,15 @@ devices until a real run exists (Part X).
 ### Chapter 62. Dual-rail polarimetry with loss and Stokes readout
 62.0 written: sector filter vs unfiltered, depol-aware inversion, CI coverage; `book/en/qjax62.qmd`, `tools/verify_cap62.py`
 
+
+### Chapter 63. Affine readout, sector, and drag-free point (v021)
+63.0 written: affine correction, sector filter, drag-free point; `book/en/qjax63.qmd`, `tools/verify_cap63.py`
+
+### Chapter 64. QKD QBER, conservative key, and coverage (v021)
+64.0 written: physical clipping, conservative decision, Wilson coverage, alarm; `book/en/qjax64.qmd`, `tools/verify_cap64.py`
+
+### Chapter 65. QRNG entropy, drift, and extractor (v021)
+65.0 written: certified entropy, block drift, Toeplitz, CHSH; `book/en/qjax65.qmd`, `tools/verify_cap65.py`
 ---
 
 ## Appendices

@@ -1,0 +1,42 @@
+# Chapter 63 — Affine readout, sector filter, and drag-free point (v021, P1)
+
+> **Status:** v021 validation program, preregistered. Evidence: deterministic/controlled simulation (see per-topic `nuance` in v021). Not a general quantum advantage claim, not hardware evidence without artifacts.
+
+## Thesis
+
+Asymmetric readout errors `e01,e10` bias `qg=1-2p1`. Affine inversion removes known bias; sector filtering reduces contamination to pair order; the drag-free point removes local affine-map bias. qang provides preregistered contrast and gain/no-gain decisions.
+
+## Map
+
+| qang path | Role | Thesis |
+|---|---|---|
+| `qang.qecho.readout_affine` | affine model | T01/T04 base |
+| `qang.qecho.invert_readout` | correction | T01/T02 contrast |
+| `qang.qecho.mse_raw_vs_inverted` | MSE | T02 |
+| `qang.qecho.sector_readout_error_order` | sector filter | T03 |
+| `qang.qecho.drag_free_point` | fixed point | T04 |
+
+## Common contract
+
+- Preregistration: `examples/data/v021.prereg`, payload hash + code digest.
+- Fixed direction/threshold/alpha/seeds per topic.
+- Without qang: raw estimate. With qang: correction/filter/fixed point.
+
+## Results (T01-T04)
+
+| Topic | Metric | Without qang | With qang | Threshold | Status |
+|---|---:|---:|---:|---:|---|
+| T01 | bias_gain_mqg | raw bias | inverted | >5 | pass |
+| T02 | mse_ratio | 1.0 | >1.1 | >1.1 | pass |
+| T03 | residual_gain_mqg | e01+e10 order | pair order | >10 | pass |
+| T04 | bias_gain_mqg | probe bias | 0 at drag-free | >1 | pass |
+
+## Ablation
+
+- Affine correction only: improves T01/T02, misses sector contamination T03.
+- Sector filter only: reduces T03, misses global affine bias T01.
+- Full model: covers bias, MSE, sector residual, drag-free point.
+
+## Validity threats
+
+Simulation assumes known `e01,e10`; real hardware requires calibration and drift tracking.

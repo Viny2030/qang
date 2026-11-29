@@ -1,0 +1,36 @@
+# Capítulo 65 — QRNG entropía, deriva y extractor (v021, P3)
+
+> **Estado:** programa de validación v021, preregistrado. Evidencia: simulación determinista/controlada. No certifica RNG físico ni dispositivo cuántico.
+
+## Tesis
+
+La calidad QRNG requiere separar entropía certificada de puntual, detectar deriva por bloques y auditar el extractor. qang reporta brecha de entropía, detección de deriva, uniformidad Toeplitz y consistencia CHSH.
+
+## Mapa
+
+| Ruta qang | Rol | Tesis |
+|---|---|---|
+| `qang.qrng.certified_min_entropy` | entropía certificada | T09 |
+| `qang.qrng.point_min_entropy` | punto | T09 |
+| `qang.qrng.block_drift_chi2` | deriva | T10 |
+| `qang.qrng.toeplitz_extract` | extractor | T11 |
+| `qang.qrng.bell_chsh` | reporte CHSH | T12 |
+
+## Resultados (T09-T12)
+
+| Tema | Métrica | Dirección | Umbral | Estado |
+|---|---:|---|---:|---|
+| T09 | gap_bits | gain | >0.0001 | pass |
+| T10 | detection_rate | gain | >0.1 | pass |
+| T11 | bias_pp | no_gain | <=5 | pass |
+| T12 | abs_error | no_gain | <=1e-9 | pass |
+
+## Ablation
+
+- Solo entropía puntual: sobreestima certeza (T09 expone brecha).
+- Sin test de deriva: sesgo temporal pasa inadvertido (T10).
+- Extractor sin auditoría: T11/T12 fijan regresión de uniformidad/reporte.
+
+## Amenazas a la validez
+
+Simulación estadística; no reemplaza certificación de hardware RNG ni campaña de recolección física.

@@ -493,6 +493,15 @@ hasta que exista una corrida real (Parte X).
 ### Capítulo 62. Polarimetría dual-rail con pérdida y lectura Stokes
 62.0 escrito: filtro de sector vs no filtrado, inversión depol-aware, cobertura CI; `book/es/qjax62.qmd`, `tools/verify_cap62.py`
 
+
+### Capítulo 63. Readout afín, sector y punto drag-free (v021)
+63.0 escrito: corrección afín, filtro de sector, punto drag-free; `book/es/qjax63.qmd`, `tools/verify_cap63.py`
+
+### Capítulo 64. QKD QBER, clave conservadora y cobertura (v021)
+64.0 escrito: clipping físico, decisión conservadora, cobertura Wilson, alarma; `book/es/qjax64.qmd`, `tools/verify_cap64.py`
+
+### Capítulo 65. QRNG entropía, deriva y extractor (v021)
+65.0 escrito: entropía certificada, deriva por bloques, Toeplitz, CHSH; `book/es/qjax65.qmd`, `tools/verify_cap65.py`
 ---
 
 ## Apéndices

@@ -1,0 +1,35 @@
+# Capítulo 64 — QKD QBER, clave conservadora y cobertura (v021, P2)
+
+> **Estado:** programa de validación v021, preregistrado. Evidencia: simulación determinista/controlada. No es prueba de seguridad QKD en hardware ni certificado criptográfico.
+
+## Tesis
+
+La estimación de QBER debe respetar límites físicos y reportar incertidumbre. qang contrasta estimación puntual cruda con clipping físico, decisión conservadora de clave, cobertura Wilson y alarma ante intercept-resend.
+
+## Mapa
+
+| Ruta qang | Rol | Tesis |
+|---|---|---|
+| `qang.qkd.qber` | QBER modelo | T05/T06/T08 |
+| `qang.qkd.key_rate_individual` | tasa BB84 | T06 |
+| `qang.qkd.sifted_bits_for_qber_sigma` | tamaño de muestra | T07 |
+| `qang.statistics.qg_estimate` | IC Wilson | T07/T08 |
+
+## Resultados (T05-T08)
+
+| Tema | Métrica | Dirección | Umbral | Estado |
+|---|---:|---|---:|---|
+| T05 | clip_gain_mqg | no_gain | <=0.001 | pass |
+| T06 | safe_rate | gain | >0.9 | pass |
+| T07 | coverage_gain | gain | >0.02 | pass |
+| T08 | detection_rate | gain | >0.9 | pass |
+
+## Ablation
+
+- Solo punto: no controla cobertura ni alarmas (falla T07/T08).
+- Solo clipping físico: evita valores imposibles pero no da incertidumbre (T05 no_gain esperado).
+- Intervalo Wilson + decisión conservadora: cubre seguridad operativa.
+
+## Amenazas a la validez
+
+Modelo BB84 simplificado; no sustituye prueba de seguridad completa ni análisis de dispositivos.

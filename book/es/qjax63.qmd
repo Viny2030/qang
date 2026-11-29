@@ -1,0 +1,42 @@
+# Capítulo 63 — Readout afín, sector y punto drag-free (v021, P1)
+
+> **Estado:** programa de validación v021, preregistrado. Evidencia: simulación determinista/controlada (ver `nuance` por tema en v021). No es afirmación de ventaja cuántica general ni de hardware sin artefactos.
+
+## Tesis
+
+Los errores de readout no simétricos `e01,e10` sesgan `qg=1-2p1`. La corrección afín invierte el sesgo conocido; el filtrado por sector reduce contaminación a orden de par; el punto drag-free elimina el sesgo local del mapa afín. qang aporta contraste preregistrado y decisión de ganancia/no-ganancia.
+
+## Mapa
+
+| Ruta qang | Rol | Tesis |
+|---|---|---|
+| `qang.qecho.readout_affine` | modelo afín | base T01/T04 |
+| `qang.qecho.invert_readout` | corrección | contraste T01/T02 |
+| `qang.qecho.mse_raw_vs_inverted` | MSE | T02 |
+| `qang.qecho.sector_readout_error_order` | filtro sector | T03 |
+| `qang.qecho.drag_free_point` | punto fijo | T04 |
+
+## Contrato común
+
+- Prerregistro: `examples/data/v021.prereg`, hash por payload + code digest.
+- Dirección/umbral/alpha/semillas fijas por tema.
+- Sin qang: estimación cruda. Con qang: corrección/filtro/punto fijo.
+
+## Resultados (T01-T04)
+
+| Tema | Métrica | Sin qang | Con qang | Umbral | Estado |
+|---|---:|---:|---:|---:|---|
+| T01 | bias_gain_mqg | sesgo crudo | invertido | >5 | pass |
+| T02 | mse_ratio | 1.0 | >1.1 | >1.1 | pass |
+| T03 | residual_gain_mqg | orden e01+e10 | orden par | >10 | pass |
+| T04 | bias_gain_mqg | bias en probe | 0 en drag-free | >1 | pass |
+
+## Ablation
+
+- Solo corrección afín: mejora T01/T02, no cubre contaminación de sector T03.
+- Solo filtro de sector: reduce T03, no corrige sesgo afín global T01.
+- Modelo completo: cubre sesgo, MSE, residuo de sector y punto drag-free.
+
+## Amenazas a la validez
+
+Simulación con `e01,e10` conocidos; hardware real requiere calibración y deriva temporal.
