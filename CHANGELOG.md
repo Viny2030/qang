@@ -5,6 +5,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-11-29
+
+### Added (package/API)
+- `qang.qprereg_v020` and `examples/data/v020.prereg`: 12 preregistered v020 payloads T01-T12 with `direction`, `alpha=0.05`, +50 qga control, seeds and SHA-256 digests. Manifest: `examples/data/v020.manifest`; verifier: `tools/verify_v020.py`.
+- `qang.qv020_fronts`: simulation fronts for Ramsey/NISQ polar metrology (T01-T04), preregistered binary audit/counts (T05-T08), and dual-rail loss/Stokes polarimetry (T09-T12). Tests: `tests/test_qprereg_v020.py`, `tests/test_qv020_fronts.py`.
+- Book chapters 60-62 and Appendix K in English and Spanish, with H60.1-H62.4 ledger rows; verifiers: `tools/verify_cap60.py`, `tools/verify_cap61.py`, `tools/verify_cap62.py`.
+
+### Changed (package/API)
+- `qang.__version__`, `pyproject.toml`, `.zenodo.json` and `CITATION.cff` move to 0.20.0.
+
+### Book/docs summary
+- Expanded v019 chapters 57-59 (ES/EN) with contract maps, contrast/ablation and negative-front reading while keeping v019 preregistration artifacts frozen.
+- v0.19.1 tag/release points to pure v019 commit `d907536`; v0.19.0 release remains on its existing target.
+
 ## [0.19.0] - 2026-11-29
 
 ### Added (package/API)
