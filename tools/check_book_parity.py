@@ -93,11 +93,17 @@ def module_exists(dotted: str) -> bool:
             attrs = parts[k:]
             if not attrs:
                 return True
-            # en un paquete, el atributo puede estar en un submódulo
+            # en un paquete, el atributo puede estar en un subm�dulo o definido en __init__.py
             return all(
-                (base / f"{a}.py").exists() or (base / a / "__init__.py").exists()
+                (base / f"{a}.py").exists()
+                or (base / a / "__init__.py").exists()
+                or a in _module_names(base / "__init__.py")
                 for a in attrs
             )
+    # atributos del paquete ra�z qang/__init__.py (p.ej. qang.__version__)
+    root_init = ROOT / "qang" / "__init__.py"
+    if root_init.exists() and all(a in _module_names(root_init) for a in parts):
+        return True
     return False
 
 
