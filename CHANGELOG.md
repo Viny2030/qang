@@ -5,6 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-11-29
+
+### Added
+- v021 preregistered validation program (chapters 63-65, T01-T12): readout affine/sector/drag-free (qecho), QKD QBER/conservative key/Wilson coverage/intercept-resend alarm (qkd, statistics), QRNG certified entropy/block drift/Toeplitz/CHSH reporting (qrng).
+- Artifacts: `qang/qprereg_v021.py`, `qang/qv021_fronts.py`, `examples/data/v021.prereg`, `examples/data/v021.manifest`, `tools/verify_v021.py`, `tools/verify_cap63-65.py`, tests, ES/EN chapters and Appendix L.
+- Appendix H updated with v021 row; indices/quarto cover 65/65.
+
 ## [0.20.0] - 2026-11-29
 
 ### Added (package/API)

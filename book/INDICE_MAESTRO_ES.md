@@ -539,3 +539,5 @@ D-CTC (14.7) y costo de la posselección (14.8); agujeros negros más grandes, c
 atravesables (15.6–15.8); baterías (Cap. 19).
 
 **Libro en inglés:** `book/INDICE_MAESTRO_EN.md`, con la misma numeración punto por punto.
+
+| L | apendice_l.qmd | Prerregistro v021 (capítulos 63-65) |

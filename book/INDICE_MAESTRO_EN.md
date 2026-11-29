@@ -538,3 +538,5 @@ Inspire (28.4, outside the repository); Var_θ(F_echo) (28.5, undefined); the fu
 **New proposals (🆕):** clocks and metrology (Ch. 8); repeaters and gate teleportation (13.6–13.7);
 D-CTC (14.7) and the cost of postselection (14.8); larger black holes, the Page curve and traversable wormholes
 (15.6–15.8); batteries (Ch. 19).
+
+| L | appendix_l.qmd | v021 preregistration (chapters 63-65) |
