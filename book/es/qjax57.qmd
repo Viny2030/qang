@@ -10,7 +10,7 @@
 
 ## 57.1 Registro de 26 cargas dirigidas
 
-`qang/qprereg_v019.py` conserva la numeración T01–T26 de v018 y añade `direction` con valores `gain`, `no_gain` y `against`. El campo no sustituye al resultado: declara la dirección esperada antes de cualquier medición.
+`qang/qprereg_v019.py` conserva la numeración T01-T26 de v018 y añade `direction` con valores `gain`, `no_gain` y `against`. El campo no sustituye al resultado: declara la dirección esperada antes de cualquier medición y fija el contrato de falsación: umbral, `alpha`, tamaño de muestra, control `+50 qga` y semilla.
 
 ```python
 from qang import qprereg_v019 as p
@@ -24,9 +24,19 @@ verify_registration_with_code(payload, code, digest, code_digest)
 p.topics()
 ```
 
-El hash de código compartido es `d4965293eda116e572fe6d21f90ea6766dc03b8d733c9c40c583d86b7646ce2d`. T24 usa `n_total=10000000`; los demás usan `n_total=65536`. La semilla es `172000 + T` y `alpha=0.05`.
+El hash de código compartido es `d4965293eda116e572fe6d21f90ea6766dc03b8d733c9c40c583d86b7646ce2d`. T24 usa `n_total=10000000`; los demás usan `n_total=65536`. La semilla es `172000 + T` y `alpha=0.05`. El control `+50 qga` queda declarado en cada carga como desviación de artefacto; su ejecución en hardware sigue `sin_verificar`.
 
-## 57.2 Recuento auditable
+## 57.2 Mapa de cargas
+
+| Bloque | Temas | Dirección dominante | Lectura |
+| :--- | :--- | :--- | :--- |
+| Núcleo estadístico | T01-T08 | `gain`, salvo T08 `no_gain` | cobertura, sesgo, métrica, concentración, mitigación, curvatura, fuga, auditoría |
+| Frentes analíticos | T09-T11, T13-T19, T21-T25 | `gain`, salvo T22/T24 `no_gain` y T10 `unverified` | helpers cerrados sobre módulos ya auditados |
+| Frentes negativos | T12, T20, T24, T26 | `against` o `no_gain` | límites físicos/estadísticos, no ventaja qg |
+
+La tabla no es un ranking de impacto: es un mapa de contrato. Un `gain` preregistrado sólo puede pasar a evidencia si la ejecución respeta el payload, el control y el verificador; un `against`/`no_gain` es un resultado válido cuando el límite queda demostrado.
+
+## 57.3 Contraste y ablation
 
 | Aspecto | Sin `qang` | Con `qang` | Diferencia | Estado |
 | :--- | :--- | :--- | :--- | :--- |
@@ -35,7 +45,9 @@ El hash de código compartido es `d4965293eda116e572fe6d21f90ea6766dc03b8d733c9c
 | Manifiesto | doce archivos sin consolidar | doce hashes verificados | alcance explícito | `exact` |
 | Control | afirmación implícita | +50 qga declarado, no ejecutado | sin `measured gain` | `sin_verificar` |
 
-## 57.3 Apéndice H
+**Ablation de lectura.** Quitar `direction` deja los hashes intactos pero borra la semántica de falsación; quitar el hash de código deja la intención pero no la integridad; quitar el control `+50 qga` deja un resultado difícil de distinguir de artefacto. Por eso v019 trata estos campos como contrato mínimo, no como metadatos decorativos.
+
+## 57.4 Apéndice H
 
 | ID | Medida | Fórmula | Función | Estado |
 | :--- | :--- | :--- | :--- | :--- |
