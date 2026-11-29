@@ -1,0 +1,47 @@
+# Chapter 57 — v0.19 ledger: 26 directed payloads and reproducible verification {#sec-qjax57-en .unnumbered}
+
+*Capítulo 57 — Libro de v0.19: 26 payloads con dirección y verificación reproducible*
+
+> **Analysis and update date:** 29 November 2026
+
+> **Summary.** Chapter 32 remains frozen as the 0.17.0 portrait and Chapter 56 as the 0.18 portrait. This chapter records version 0.19.0: 26 payloads with a `direction` field, 12 hashed artifacts and the +50 qga control. **`exact`**: all 26 payload digests and the code digest verify against `examples/data/v019.prereg`. **`unverified`**: the control has not run on hardware; no `measured gain` is claimed. Verification: `tools/verify_cap57.py`.
+
+---
+
+## 57.1 Register of 26 directed payloads
+
+`qang/qprereg_v019.py` keeps the v018 numbering T01–T26 and adds `direction` with values `gain`, `no_gain` and `against`. The field does not replace a result: it declares the expected direction before any measurement.
+
+```python
+from qang import qprereg_v019 as p
+from qang.qfalsify import file_sha256, register, verify_registration_with_code
+
+code = "qang/qprereg_v019.py"
+payload = p.prediction("T01")
+digest = register(payload)
+code_digest = file_sha256(code)
+verify_registration_with_code(payload, code, digest, code_digest)
+p.topics()
+```
+
+The shared code digest is `d4965293eda116e572fe6d21f90ea6766dc03b8d733c9c40c583d86b7646ce2d`. T24 uses `n_total=10000000`; the other topics use `n_total=65536`. The seed is `172000 + T` and `alpha=0.05`.
+
+## 57.2 Auditable count
+
+| Aspect | Without `qang` | With `qang` | Difference | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| Payloads | manual list of hypotheses | 26 payloads with `direction` | direction declared before the result | `exact` |
+| Digest | ad hoc register | payload and code verified | reproducible integrity | `exact` |
+| Manifest | twelve unconsolidated files | twelve verified hashes | explicit scope | `exact` |
+| Control | implicit claim | +50 qga declared, not run | no `measured gain` | `unverified` |
+
+## 57.3 Appendix H
+
+| ID | Measure | Formula | Function | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `H57.1` | v019 register | 26 payloads with `direction` | `qprereg_v019`, `verify_cap57.py` | `exact` |
+| `H57.2` | integrity | payload and code digests | `register`, `file_sha256`, `verify_cap57.py` | `exact` |
+| `H57.3` | manifest | 12 artifacts | `verify_v019.py` | `exact` |
+| `H57.4` | hardware control | +50 qga not run | `verify_cap57.py` | `unverified` |
+
+Run `python tools/verify_cap57.py` and `python -m pytest tests/test_qresearch_v019_ch57.py`. No hardware evidence is attached.

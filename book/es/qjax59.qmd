@@ -1,0 +1,47 @@
+# Capítulo 59 — Frentes negativos, versión 0.19.0 y cierre de gates {#sec-qjax59 .unnumbered}
+
+*Chapter 59 — Negative fronts, version 0.19.0 and gate closure*
+
+> **Día de análisis y actualización:** 29 de noviembre de 2026
+
+> **Resumen.** T12, T20, T24 y T26 se registran con dirección adversa o nula: no se busca una mejora del esquema qg. Este capítulo cierra el bump a 0.19.0 y documenta los gates que deben pasar antes de publicar.
+
+---
+
+## 59.1 Frentes negativos
+
+T12 usa la cota `eta_upper=ln 2 > 0.5` para marcar `against`. T20 usa una brecha afín nula para marcar `no gain`. T24 queda limitado por pérdida y T26 por separación de masa. Ninguno se promueve a `measured gain`.
+
+```python
+from qang.qdemarc_rel import eta_upper, parameter_deficit
+from qang.qneutrino_uhe import resolution_report
+from qang.qtwostream import affine_gap, entropy_reduction
+
+eta_upper()
+parameter_deficit()
+affine_gap(1.0, 0.5, 0.3, 0.8)
+entropy_reduction(1.0, 0.5, 0.3, 0.8)
+resolution_report(3.085677581491367e25, 1.0e18, 7.5e-5, 1.0e-9)
+```
+
+## 59.2 Versión y gates
+
+| Gate | Resultado | Estado |
+| :--- | :--- | :--- |
+| `python tools/verify_v019.py` | 26 payloads, 12 archivos, v018 congelado | `exact` |
+| `python tools/check_indices.py` | 51–59 por edición, partes XIV y XV | `exact` |
+| `python tools/check_arch.py` | imports permitidos | `exact` |
+| `python tools/check_book_api.py` | bloques Python sincronizados | `exact` |
+
+`pyproject.toml`, `qang.__version__`, `.zenodo.json` y `CITATION.cff` declaran 0.19.0. El hash de `qang/qprereg_v018.py` sigue siendo `599700e9abc781a6dfbe6c534b550e0aa55c92331e38d679e67867ab49b7cee7`.
+
+## 59.3 Apéndice H
+
+| ID | Medida | Fórmula | Función | Estado |
+| :--- | :--- | :--- | :--- | :--- |
+| `H59.1` | demarcación relativista | `eta_upper=ln 2` | `eta_upper`, `verify_cap57.py` | `against` |
+| `H59.2` | dos corrientes | brecha afín cero | `affine_gap`, `verify_cap57.py` | `no gain` |
+| `H59.3` | neutrinos UHE | separación/resolución | `resolution_report`, `verify_cap57.py` | `no gain` |
+| `H59.4` | gates de publicación | índices, arquitectura, API | `check_indices.py`, `check_book_api.py` | `exact` |
+
+Ejecutar `python tools/verify_cap57.py` y `python -m pytest tests/test_qresearch_v019_ch57.py`.

@@ -11,8 +11,8 @@ from qang.qfalsify import canonical, file_sha256, register, verify_registration_
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_v019_covers_the_six_prioritized_fronts():
-    assert qprereg_v019.topics() == ("T01", "T02", "T08", "T12", "T20", "T26")
+def test_v019_covers_all_twenty_six_fronts():
+    assert qprereg_v019.topics() == tuple(f"T{index:02d}" for index in range(1, 27))
     for topic, payload in qprereg_v019.all_predictions().items():
         assert payload["program"] == "qang-v019"
         assert payload["topic"] == topic

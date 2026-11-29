@@ -1,0 +1,44 @@
+# Capítulo 58 — Veinte frentes analíticos con helpers auditables {#sec-qjax58 .unnumbered}
+
+*Chapter 58 — Twenty analytic fronts with auditable helpers*
+
+> **Día de análisis y actualización:** 29 de noviembre de 2026
+
+> **Resumen.** Los frentes T03–T07, T09–T11, T13–T19 y T21–T25 tenían esquema en v018 y pasan a funciones cerradas en `qang/qv019_fronts.py`. Las funciones devuelven cantidades comprobables en el registro v019; ninguna afirma una ventaja medida en hardware.
+
+---
+
+## 58.1 Superficie pública
+
+`FRONT_FUNCS` contiene veinte entradas. Las funciones toman parámetros explícitos y se apoyan en módulos ya auditados de v018: geometría de sector, concentración, asignación de mitigación y fuga heterogénea.
+
+```python
+from qang import qv019_fronts as f
+
+f.t03_curvature_ratio(500.0, 8, 4)
+f.t04_tail_exponent([0.1, 0.2, 0.4, 0.8, 1.6])
+f.t09_phase_drift_qga()
+f.t24_secure_key_ratio()
+len(f.FRONT_FUNCS)
+```
+
+## 58.2 Grupos
+
+| Grupo | Temas | Helpers | Estado |
+| :--- | :--- | :--- | :--- |
+| Geometría y concentración | T03, T04 | `t03_curvature_ratio`, `t04_tail_exponent` | `exact` |
+| Mitigación y fuga | T05, T06, T07 | `t05_mse_ratio`, `t06_curvature_gap_rad`, `t07_bias_mqg` | `exact` |
+| Metrología y química | T09, T10, T11 | `t09_phase_drift_qga`, `t10_energy_error_mha`, `t11_coherence_deviation_pct` | `exact`, T10 `unverified` |
+| Robótica y detección | T13–T16 | `t13_success_fidelity`, `t14_regret_ratio`, `t15_mixing_gain`, `t16_detection_delay` | `exact` |
+| Nature y atmósfera | T17–T19 | `t17_transfer_efficiency`, `t18_t2_ratio`, `t19_contrast_gain` | `exact` |
+| Geofísica y enlaces | T21–T25 | `t21_rmse_ms`, `t22_fusion_gain`, `t23_polarization_bias`, `t24_secure_key_ratio`, `t25_recoverable_fraction` | `exact`, T22/T24 `no gain` |
+
+## 58.3 Apéndice H
+
+| ID | Medida | Fórmula | Función | Estado |
+| :--- | :--- | :--- | :--- | :--- |
+| `H58.1` | veinte helpers | una función por frente | `qv019_fronts.FRONT_FUNCS` | `exact` |
+| `H58.2` | reutilización v018 | métricas ya auditadas | `qgeom_sector`, `qconcentration`, `qmitigation_alloc` | `exact` |
+| `H58.3` | enlace espacial | cota de pérdida, no ventaja | `t24_secure_key_ratio` | `no gain` |
+
+Ejecutar `python -m pytest tests/test_qv019_fronts.py` y `python tools/check_arch.py`.

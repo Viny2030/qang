@@ -1,0 +1,47 @@
+# Capítulo 57 — Libro de v0.19: 26 payloads con dirección y verificación reproducible {#sec-qjax57 .unnumbered}
+
+*Chapter 57 — v0.19 ledger: 26 directed payloads and reproducible verification*
+
+> **Día de análisis y actualización:** 29 de noviembre de 2026
+
+> **Resumen.** El Capítulo 32 queda congelado como retrato 0.17.0 y el Capítulo 56 como retrato 0.18. Este capítulo registra la versión 0.19.0: 26 payloads con campo `direction`, 12 artefactos con hash y control +50 qga. **`exact`**: los 26 hashes de carga y el hash de código se verifican contra `examples/data/v019.prereg`. **`sin_verificar`**: el control no se ha ejecutado en hardware; no se afirma `measured gain`. Verificación: `tools/verify_cap57.py`.
+
+---
+
+## 57.1 Registro de 26 cargas dirigidas
+
+`qang/qprereg_v019.py` conserva la numeración T01–T26 de v018 y añade `direction` con valores `gain`, `no_gain` y `against`. El campo no sustituye al resultado: declara la dirección esperada antes de cualquier medición.
+
+```python
+from qang import qprereg_v019 as p
+from qang.qfalsify import file_sha256, register, verify_registration_with_code
+
+code = "qang/qprereg_v019.py"
+payload = p.prediction("T01")
+digest = register(payload)
+code_digest = file_sha256(code)
+verify_registration_with_code(payload, code, digest, code_digest)
+p.topics()
+```
+
+El hash de código compartido es `d4965293eda116e572fe6d21f90ea6766dc03b8d733c9c40c583d86b7646ce2d`. T24 usa `n_total=10000000`; los demás usan `n_total=65536`. La semilla es `172000 + T` y `alpha=0.05`.
+
+## 57.2 Recuento auditable
+
+| Aspecto | Sin `qang` | Con `qang` | Diferencia | Estado |
+| :--- | :--- | :--- | :--- | :--- |
+| Payloads | lista manual de hipótesis | 26 cargas con `direction` | dirección declarada antes del resultado | `exact` |
+| Hash | registro ad hoc | carga y código verificados | integridad reproducible | `exact` |
+| Manifiesto | doce archivos sin consolidar | doce hashes verificados | alcance explícito | `exact` |
+| Control | afirmación implícita | +50 qga declarado, no ejecutado | sin `measured gain` | `sin_verificar` |
+
+## 57.3 Apéndice H
+
+| ID | Medida | Fórmula | Función | Estado |
+| :--- | :--- | :--- | :--- | :--- |
+| `H57.1` | registro v019 | 26 cargas con `direction` | `qprereg_v019`, `verify_cap57.py` | `exact` |
+| `H57.2` | integridad | hash de carga y de código | `register`, `file_sha256`, `verify_cap57.py` | `exact` |
+| `H57.3` | manifiesto | 12 artefactos | `verify_v019.py` | `exact` |
+| `H57.4` | control en hardware | +50 qga no ejecutado | `verify_cap57.py` | `sin_verificar` |
+
+Ejecutar `python tools/verify_cap57.py` y `python -m pytest tests/test_qresearch_v019_ch57.py`. No se adjunta evidencia de hardware.

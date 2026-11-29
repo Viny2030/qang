@@ -452,7 +452,34 @@ hasta que exista una corrida real (Parte X).
 49.0 ✅ escrito: filtro, reweight, exposición por sector, matriz de eco y mochila de estabilizadores cotejada con fuerza bruta; `tools/verify_cap49.py`; sin prerregistro ni hardware
 
 ### Capítulo 50. Mesetas planas y límites de entrenamiento: jacobiano, Fisher y cotas de disparos
-50.0 ✅ escrito: diagnóstico de meseta y cotas de disparos `exact`; extrapolación a hardware `sin_verificar`
+50.0 escrito: diagnóstico de meseta y cotas de disparos `exact`; extrapolación a hardware `sin_verificar`
+
+### Capítulo 51. Bayes no IID, estimadores no lineales, geometría de sector y concentración
+51.0 escrito: ocho submedidas implementadas; `book/es/qjax51.qmd`, `tools/verify_cap51.py`
+
+### Capítulo 52. Asignación de mitigación, apareamiento por curvatura, fuga heterogénea y auditoría metrológica
+52.0 escrito: ocho submedidas implementadas; `book/es/qjax52.qmd`, `tools/verify_cap52.py`
+
+### Capítulo 53. Neutrinos colectivos, química más allá de PySCF, metrología no markoviana y demarcación relativista
+53.0 escrito: esquemas de frentes y tres módulos negativos; `book/es/qjax53.qmd`
+
+### Capítulo 54. Retroalimentación robótica, bandidos cuánticos, mezcladores de sector y detección de cambios
+54.0 escrito: esquemas de frentes sin resultados medidos; `book/es/qjax54.qmd`
+
+### Capítulo 55. Bioexcitones, radicales, atmósfera, dos corrientes, geofísica, gravitación, polarimetría, enlaces espaciales, scrambling y neutrinos de ultraalta energía
+55.0 escrito: esquemas de frentes sin resultados medidos; `book/es/qjax55.qmd`
+
+### Capítulo 56. Libro de v0.18: 26 frentes prerregistrados, ocho submedidas implementadas
+56.0 escrito: `load_ledger(book,7,52)`, 26 cargas y hash congelado; `book/es/qjax56.qmd`, `tools/verify_cap56.py`
+
+### Capítulo 57. Libro de v0.19: 26 payloads con dirección y verificación reproducible
+57.0 escrito: 26 cargas con `direction`, 12 artefactos y v018 congelado; `book/es/qjax57.qmd`, `tools/verify_cap57.py`
+
+### Capítulo 58. Veinte frentes analíticos con helpers auditables
+58.0 escrito: `qv019_fronts.FRONT_FUNCS` y reutilización de módulos v018; `book/es/qjax58.qmd`
+
+### Capítulo 59. Frentes negativos, versión 0.19.0 y cierre de gates
+59.0 escrito: T12, T20, T24 y T26 sin ventaja; `book/es/qjax59.qmd`, `tools/verify_cap57.py`
 
 ---
 
@@ -463,7 +490,10 @@ C. Protocolo de calibración por eco e inversión matricial en sectores de Hammi
 D. Referencia rápida de la API de qang 0.13.0 ✅ (generada por tools/make_appendices.py)
 E. Declaración de falsación y registro pre-registrado de predicciones (recuento completo §1–§164)
 F. Fundamento de análisis funcional: Riesz–Fréchet — Apéndice A de las notas
-G. 🆕 La energía relativista y la antimateria como lecturas qang: el ángulo relativista (cos θ_r = 1/γ) en qga; ⟨β⟩ = mc²/E como qg_Z (p₁ = T/2E, m = 1000/γ m-qg); la rama negativa y la conjugación de carga, que invierte la lectura; el qubit de Pitágoras (p₀ = 1/γ², doble ángulo); el ruido de disparo del ángulo — `tools/verify_apendice_g.py`
+G. La energía relativista y la antimateria como lecturas qang: el ángulo relativista (cos θ_r = 1/γ) en qga; ⟨β⟩ = mc²/E como qg_Z (p₁ = T/2E, m = 1000/γ m-qg); la rama negativa y la conjugación de carga, que invierte la lectura; el qubit de Pitágoras (p₀ = 1/γ², doble ángulo); el ruido de disparo del ángulo — `tools/verify_apendice_g.py`
+H. Catálogo de submedidas qang — `book/es/apendice_h.qmd`
+I. Registro de prerregistro de v0.18 — `book/es/apendice_i.qmd`
+J. Registro de prerregistro de v0.19 — `book/es/apendice_j.qmd`
 
 Bibliografía general y registro DOI de Zenodo (10.5281/zenodo.22832150 y preprints asociados).
 

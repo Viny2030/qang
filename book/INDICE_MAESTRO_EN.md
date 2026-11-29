@@ -455,6 +455,33 @@ devices until a real run exists (Part X).
 ### Chapter 50. Barren plateaus and training limits: Jacobian, Fisher and shot bounds
 50.0 ✅ written: plateau diagnosis and shot bounds `exact`; hardware extrapolation `unverified`
 
+### Chapter 51. Non-IID Bayes, nonlinear estimators, sector geometry and concentration
+51.0 written: eight implemented submeasures; `book/en/qjax51.qmd`, `tools/verify_cap51.py`
+
+### Chapter 52. Mitigation allocation, curvature pairing, heterogeneous leakage and metrological audit
+52.0 written: eight implemented submeasures; `book/en/qjax52.qmd`, `tools/verify_cap52.py`
+
+### Chapter 53. Collective neutrinos, beyond-PySCF chemistry, non-Markov metrology and relativistic demarcation
+53.0 written: front outlines and three negative-front modules; `book/en/qjax53.qmd`
+
+### Chapter 54. Robotic feedback, quantum bandits, sector mixers and changepoint detection
+54.0 written: front outlines with no measured results; `book/en/qjax54.qmd`
+
+### Chapter 55. Bioexcitons, radicals, atmosphere, two-stream, geophysics, gravitation, polarimetry, space links, scrambling and UHE neutrinos
+55.0 written: front outlines with no measured results; `book/en/qjax55.qmd`
+
+### Chapter 56. v0.18 ledger: 26 preregistered fronts, eight implemented submeasures
+56.0 written: `load_ledger(book,7,52)`, 26 payloads and frozen digest; `book/en/qjax56.qmd`, `tools/verify_cap56.py`
+
+### Chapter 57. v0.19 ledger: 26 directed payloads and reproducible verification
+57.0 written: 26 payloads with `direction`, 12 artifacts and v018 frozen; `book/en/qjax57.qmd`, `tools/verify_cap57.py`
+
+### Chapter 58. Twenty analytic fronts with auditable helpers
+58.0 written: `qv019_fronts.FRONT_FUNCS` and reuse of v018 modules; `book/en/qjax58.qmd`
+
+### Chapter 59. Negative fronts, version 0.19.0 and gate closure
+59.0 written: T12, T20, T24 and T26 without gain; `book/en/qjax59.qmd`, `tools/verify_cap57.py`
+
 ---
 
 ## Appendices
@@ -464,7 +491,10 @@ C. The echo-calibration protocol and matrix inversion in Hamming sectors — §1
 D. Quick reference to the qang 0.12.0 API: core, formulation, sectors, qml, ibm, interop, pulse_area, neutrino, postselection, qpon, fisher, kernels, varqte, channels, angular, qsp, knitting, qec, statistics, polarization, geometric, clock_comparison, complementarity, proportions (⚠️ no `crypto`; ⚠️ `iqm` not written yet, see 31.2)
 E. Falsification statement and the register of pre-registered predictions (full count §1–§164)
 F. Functional-analysis foundation: Riesz–Fréchet — Appendix A of the notes
-G. 🆕 Relativistic energy and antimatter as qang readings: the relativistic angle (cos θ_r = 1/γ) in qga; ⟨β⟩ = mc²/E as a qg_Z (p₁ = T/2E, m = 1000/γ m-qg); the negative branch and charge conjugation, which inverts the reading; the Pythagoras qubit (p₀ = 1/γ², double angle); the shot noise of the angle — `tools/verify_apendice_g.py`
+G. Relativistic energy and antimatter as qang readings: the relativistic angle (cos θ_r = 1/γ) in qga; ⟨β⟩ = mc²/E as a qg_Z (p₁ = T/2E, m = 1000/γ m-qg); the negative branch and charge conjugation, which inverts the reading; the Pythagoras qubit (p₀ = 1/γ², double angle); the shot noise of the angle — `tools/verify_apendice_g.py`
+H. Catalogue of qang sub-measures — `book/en/appendix_h.qmd`
+I. v0.18 preregistration register — `book/en/appendix_i.qmd`
+J. v0.19 preregistration register — `book/en/appendix_j.qmd`
 
 General bibliography and Zenodo DOI record (10.5281/zenodo.22832150 and associated preprints).
 

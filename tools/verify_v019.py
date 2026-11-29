@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from qang import qdemarc_rel, qestim_nonlinear, qneutrino_uhe, qprereg_v018, qprereg_v019, qtwostream
+from qang import qdemarc_rel, qestim_nonlinear, qneutrino_uhe, qprereg_v018, qprereg_v019, qtwostream, qv019_fronts
 from qang.qaudit import effect_decision
 from qang.qfalsify import file_sha256, verify_registration_with_code
 
@@ -59,8 +59,10 @@ def verify_manifest() -> list:
         "qang/qneutrino_uhe.py",
         "qang/qprereg_v019.py",
         "qang/qtwostream.py",
+        "qang/qv019_fronts.py",
         "tests/test_qprereg_v019.py",
         "tests/test_qresearch_v019.py",
+        "tests/test_qv019_fronts.py",
         "tools/verify_v019.py",
     }
     reported = {path for path, _ in rows}
@@ -94,6 +96,9 @@ def verify_fronts() -> dict:
     assert qtwostream.entropy_reduction(1.0, 0.0, 0.5, 0.8) < 0.0
     separation = qneutrino_uhe.separation_m(qneutrino_uhe.GPC_METERS, 1.0e18, 7.5e-5)
     assert separation < 4.0e-8
+    pending = set(qprereg_v019.topics()) - {"T01", "T02", "T08", "T12", "T20", "T26"}
+    assert set(qv019_fronts.FRONT_FUNCS) == pending
+    assert qprereg_v019.prediction("T24")["n_total"] == 10000000
     return {
         "T01": "hierarchical harness available",
         "T02": "entropy bias corrected",

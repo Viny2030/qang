@@ -73,8 +73,9 @@ This package covers, in order:
                         measurement-level research modules for the eight
                         implemented submeasures of Chapters 51-52 (v0.18).
   - qang.qprereg_v019, qang.qdemarc_rel, qang.qtwostream,
-    qang.qneutrino_uhe v019 preregistration and three negative-front
-    modules; the T08 audit harness lives in qang.qaudit.
+    qang.qneutrino_uhe, qang.qv019_fronts v019 preregistration for all
+    26 fronts, three negative-front modules and analytic helpers for
+    T03-T07 and T09-T25; the T08 audit harness lives in qang.qaudit.
 
 
 See RESEARCH_NOTES.md for the derivations and results behind each module.
@@ -146,6 +147,7 @@ from . import (
     qmitigation_alloc,
     qneutrino_uhe,
     qtwostream,
+    qv019_fronts,
 )
 
 __all__ = [
@@ -216,5 +218,6 @@ __all__ = [
     "qmitigation_alloc",
     "qneutrino_uhe",
     "qtwostream",
+    "qv019_fronts",
 ]
-__version__ = "0.18.0"
+__version__ = "0.19.0"

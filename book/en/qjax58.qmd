@@ -1,0 +1,44 @@
+# Chapter 58 — Twenty analytic fronts with auditable helpers {#sec-qjax58-en .unnumbered}
+
+*Capítulo 58 — Veinte frentes analíticos con helpers auditables*
+
+> **Analysis and update date:** 29 November 2026
+
+> **Summary.** The fronts T03–T07, T09–T11, T13–T19 and T21–T25 were outlined in v018 and now have closed functions in `qang/qv019_fronts.py`. The functions return quantities checkable in the v019 register; none claims a measured hardware advantage.
+
+---
+
+## 58.1 Public surface
+
+`FRONT_FUNCS` contains twenty entries. The functions take explicit parameters and rely on already audited v018 modules: sector geometry, concentration, mitigation allocation and heterogeneous leakage.
+
+```python
+from qang import qv019_fronts as f
+
+f.t03_curvature_ratio(500.0, 8, 4)
+f.t04_tail_exponent([0.1, 0.2, 0.4, 0.8, 1.6])
+f.t09_phase_drift_qga()
+f.t24_secure_key_ratio()
+len(f.FRONT_FUNCS)
+```
+
+## 58.2 Groups
+
+| Group | Topics | Helpers | Status |
+| :--- | :--- | :--- | :--- |
+| Geometry and concentration | T03, T04 | `t03_curvature_ratio`, `t04_tail_exponent` | `exact` |
+| Mitigation and leakage | T05, T06, T07 | `t05_mse_ratio`, `t06_curvature_gap_rad`, `t07_bias_mqg` | `exact` |
+| Metrology and chemistry | T09, T10, T11 | `t09_phase_drift_qga`, `t10_energy_error_mha`, `t11_coherence_deviation_pct` | `exact`, T10 `unverified` |
+| Robotics and detection | T13–T16 | `t13_success_fidelity`, `t14_regret_ratio`, `t15_mixing_gain`, `t16_detection_delay` | `exact` |
+| Nature and atmosphere | T17–T19 | `t17_transfer_efficiency`, `t18_t2_ratio`, `t19_contrast_gain` | `exact` |
+| Geophysics and links | T21–T25 | `t21_rmse_ms`, `t22_fusion_gain`, `t23_polarization_bias`, `t24_secure_key_ratio`, `t25_recoverable_fraction` | `exact`, T22/T24 `no gain` |
+
+## 58.3 Appendix H
+
+| ID | Measure | Formula | Function | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `H58.1` | twenty helpers | one function per front | `qv019_fronts.FRONT_FUNCS` | `exact` |
+| `H58.2` | v018 reuse | already audited metrics | `qgeom_sector`, `qconcentration`, `qmitigation_alloc` | `exact` |
+| `H58.3` | space link | loss bound, not a gain | `t24_secure_key_ratio` | `no gain` |
+
+Run `python -m pytest tests/test_qv019_fronts.py` and `python tools/check_arch.py`.

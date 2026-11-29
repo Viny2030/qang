@@ -5,17 +5,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-11-29
+
 ### Added (package/API)
-- `qang.qprereg_v019` and `examples/data/v019.prereg`: six preregistered payloads T01, T02, T08, T12, T20 and T26 with an explicit `direction`, `alpha=0.05`, the +50 qga control and payload/code SHA-256 digests. Manifest: `examples/data/v019.manifest`; verifier: `tools/verify_v019.py`.
+- `qang.qprereg_v019` and `examples/data/v019.prereg`: 26 preregistered payloads T01-T26 with an explicit `direction`, `alpha=0.05`, the +50 qga control and payload/code SHA-256 digests. Manifest: `examples/data/v019.manifest`; verifier: `tools/verify_v019.py`.
 - T08 audit harness in `qang.qaudit`: `control_shift_qga`, `audit_chain`, `subbinomial_flag`, `effect_decision` and `manifest_sha256`; tests: `tests/test_qprereg_v019.py`.
 - T01 hierarchical two-drift filter and interval/coverage helpers in `qang.qbayes_noniid`; T02 analytic entropy bias correction with random kept-shot counts in `qang.qestim_nonlinear`.
-- Negative-front modules `qang.qdemarc_rel`, `qang.qtwostream` and `qang.qneutrino_uhe`; tests: `tests/test_qresearch_v019.py`.
+- Negative-front modules `qang.qdemarc_rel`, `qang.qtwostream` and `qang.qneutrino_uhe`; analytic helpers for the 20 remaining fronts in `qang.qv019_fronts`; tests: `tests/test_qresearch_v019.py` and `tests/test_qv019_fronts.py`.
+- Book chapters 57-59 and Appendix J in English and Spanish, with ledger rows `H57.1`-`H59.4`; verifier: `tools/verify_cap57.py`; tests: `tests/test_qresearch_v019_ch57.py`.
 
 ### Changed (package/API)
-- `qang` exports the v019 preregistration and the three new negative-front modules. The frozen v018 code digest is unchanged.
+- `qang` exports the v019 preregistration, the negative-front modules and `qv019_fronts`; the frozen v018 code digest is unchanged.
+- `qang.__version__`, `pyproject.toml`, `.zenodo.json` and `CITATION.cff` move to 0.19.0.
 
 ### Book/docs summary
-- No new ledger rows or book chapters: v019 remains a library-level preregistration and verifier layer; all reported figures are analytic or simulation-level, with no hardware claim.
+- Chapters 57-59 and Appendix J added in English and Spanish. They register 26 directed payloads, 20 analytic helpers and the negative fronts without any hardware claim.
+- Both master indexes now cover chapters 51-59; both `_quarto.yml` files publish chapters 57-59 and Appendix J. `tools/check_indices.py` passes with 59/59 chapters per edition.
+- `tools/verify_cap57.py` checks the 26 payload digests, the 12-artifact manifest, the v018 frozen digest, book anchors and the master indexes.
 
 ## [0.18.0] - 2026-11-28
 
