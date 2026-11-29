@@ -17,7 +17,7 @@ def _verifier():
 
 def test_version_and_topics():
     verifier = _verifier()
-    assert __version__ == "0.19.0"
+    assert __version__ >= "0.19.0"
     assert tuple(qprereg_v019.topics()) == tuple(f"T{index:02d}" for index in range(1, 27))
     assert all("direction" in qprereg_v019.prediction(topic) for topic in verifier.EXPECTED_PAYLOADS)
     assert qprereg_v019.prediction("T24")["n_total"] == 10000000

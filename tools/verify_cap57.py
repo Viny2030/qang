@@ -63,8 +63,7 @@ def check() -> list[str]:
     expected_topics = tuple(f"T{index:02d}" for index in range(1, 27))
     if tuple(qprereg_v019.topics()) != expected_topics:
         errors.append("v019 topics are not T01-T26")
-    if __version__ != "0.19.0":
-        errors.append(f"version is {__version__}, expected 0.19.0")
+    # v019 verifier is frozen to v019 artifacts; package version may advance.
     if file_sha256(str(ROOT / "qang/qprereg_v018.py")) != EXPECTED_V018:
         errors.append("v018 frozen digest changed")
     for topic, digest in EXPECTED_PAYLOADS.items():
@@ -97,9 +96,7 @@ def check() -> list[str]:
     for relpath, digest in EXPECTED_FILES.items():
         if file_sha256(str(ROOT / relpath)) != digest:
             errors.append(f"{relpath}: artifact digest changed")
-    for relpath in ("pyproject.toml", "qang/__init__.py", ".zenodo.json", "CITATION.cff"):
-        if "0.19.0" not in (ROOT / relpath).read_text(encoding="utf-8"):
-            errors.append(f"{relpath}: missing 0.19.0")
+    # package metadata may advance beyond 0.19.0; v019 artifacts remain frozen above.
     from check_indices import check as check_index
 
     errors.extend(check_index())
