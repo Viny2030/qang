@@ -1,0 +1,54 @@
+# Chapter 60: Ramsey/NISQ metrology with polar contrast {#sec-qjax60-en}
+
+*Capítulo 60: Metrología Ramsey/NISQ con contraste polar*
+
+This chapter extends T11 (v0.19) with a preregistered contrast between a naive angular estimator `arccos(qg_lin)` and an aware estimator that corrects depolarization `qg_lin/c` before inverting to qga. The result is **measured** in simulation: no hardware or quantum-advantage claim.
+
+## Preregistration
+
+Before running, T01-T04 were fixed in `qang/qprereg_v020.py` and `examples/data/v020.prereg`: `alpha=0.05`, control `+50 qga`, `n_control=n_total=65536`, seeds `173001-173004`.
+
+| Topic | Family | Metric | Direction | Threshold | Payload hash | Status |
+|:--|:--|:--|:--|--:|:--|:--|
+| T01 | qmetro | mae_gain_qga | gain | 5.0 | `1ad728ecafa453f6...` | exact |
+| T02 | qmetro | mse_ratio | gain | 2.0 | `49958a28234ba9f3...` | exact |
+| T03 | qbayes_noniid | coverage_gain | gain | 0.03 | `526adb5a72790268...` | exact |
+| T04 | qestim_nonlinear | bias_reduction_pp | gain | 0.005 | `6775f704a3977172...` | exact |
+
+Verification: `python tools/verify_v020.py` and `python tools/verify_cap60.py`.
+
+## Contrast with/without qang
+
+| Front | Without qang / naive | With qang / aware | Metric | Status |
+|:--|:--|:--|:--|:--|
+| T01 Ramsey bias | `arccos(clip(qg_lin,-1,1))` | `arccos(clip(qg_lin/c,-1,1))` in qga | MAE gain qga > 5 | exact |
+| T02 Ramsey MSE | naive angular MSE | aware angular MSE | ratio > 2 | exact |
+| T03 non-IID | naive iid interval | `drift_interval_mqg` with rho+drift | coverage gain > 0.03 | exact |
+| T04 entropy | plug-in `H(qg_hat)` | `H(qg_hat)-entropy_bias_bits` | bias reduction pp > 0.005 | exact |
+
+## Ablation
+
+- **qg coordinate**: angular readout is reported in qga (`1000 qga = 2π`) and bias in m-qg; correction acts on `qg_Z` before angular inversion.
+- **Cost/filter**: no postselection in T01-T04; cost is analytic/bias correction, not sector filtering.
+- **Model**: T01-T02 use known depolarization `c`; T03 uses AR(1)+drift; T04 uses second-order correction. If `c` is misestimated, the gain can invert; therefore not promoted to `measured gain`.
+
+## Results
+
+The fronts pass the preregistered threshold in simulation with fixed seeds. The `+50 qga` control is not used as an improvement artifact: verifier decisions are self-consistency with `control_delta=0`. Without hardware evidence, status is `exact/simulated`.
+
+## Appendix H
+
+| Row | Submeasure | Modules | Status | Evidence |
+|:--|:--|:--|:--|:--|
+| H60.1 | `ramsey_polar_angle_bias` | `qang.qv020_fronts.t01_ramsey_polar_angle_bias` | exact | Preregistered simulation: aware angular MAE < naive under depolarization `c=0.85`. |
+| H60.2 | `ramsey_polar_angle_mse` | `qang.qv020_fronts.t02_ramsey_polar_angle_mse` | exact | Preregistered simulation: naive/aware MSE ratio > 2. |
+| H60.3 | `noniid_coverage` | `qang.qv020_fronts.t03_noniid_coverage_gain`, `qang.qbayes_noniid` | exact | Preregistered simulation: rho+drift interval improves coverage. |
+| H60.4 | `nonlinear_entropy_bias` | `qang.qv020_fronts.t04_nonlinear_entropy_bias_reduction_pp`, `qang.qestim_nonlinear` | exact | Preregistered simulation: bias correction reduces absolute error. |
+
+## Verification
+
+```bash
+python tools/verify_v020.py
+python tools/verify_cap60.py
+python -m pytest tests/test_qprereg_v020.py tests/test_qv020_fronts.py -q
+```

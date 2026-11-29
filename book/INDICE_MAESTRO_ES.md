@@ -483,6 +483,18 @@ hasta que exista una corrida real (Parte X).
 
 ---
 
+
+### Capítulo 60. Metrología Ramsey/NISQ con contraste polar
+60.0 escrito: estimador polar aware vs naive en qga, MSE/bias bajo despolarización; `book/es/qjax60.qmd`, `tools/verify_cap60.py`
+
+### Capítulo 61. Auditoría binaria preregistrada y conteos en mqg
+61.0 escrito: FPR exacta, detección de drift, cobertura Wilson vs normal; `book/es/qjax61.qmd`, `tools/verify_cap61.py`
+
+### Capítulo 62. Polarimetría dual-rail con pérdida y lectura Stokes
+62.0 escrito: filtro de sector vs no filtrado, inversión depol-aware, cobertura CI; `book/es/qjax62.qmd`, `tools/verify_cap62.py`
+
+---
+
 ## Apéndices
 A. Catálogo de las 15 compuertas fundamentales en representación qg ✅ (generado por tools/make_appendices.py); ángulos de compuerta en qga (R_X(500 qga) = X salvo fase)
 B. Fórmulas de transición, matrices de Gell-Mann 🔬 y polinomios de Chebyshev en circuitos paramétricos — §37; estado y sesgo con el ángulo en qga

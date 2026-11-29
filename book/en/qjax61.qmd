@@ -1,0 +1,49 @@
+# Chapter 61: Preregistered binary audit and mqg counts {#sec-qjax61-en}
+
+*Capítulo 61: Auditoría binaria preregistrada y conteos en mqg*
+
+This chapter covers P2: preregistered binary audit with batch control, exact FPR, drift sensitivity, and count-interval coverage. No quantum-advantage claim; the contrast is statistical/operational.
+
+## Preregistration
+
+T05-T08 fixed in `qang/qprereg_v020.py` and `examples/data/v020.prereg` before running: `alpha=0.05`, control `+50 qga`, `n_control=n_total=65536`, seeds `173005-173008`.
+
+| Topic | Family | Metric | Direction | Threshold | Payload hash | Status |
+|:--|:--|:--|:--|--:|:--|:--|
+| T05 | qaudit | false_positive_rate | no_gain | 0.06 | `0e98976afd157590...` | exact |
+| T06 | qaudit | speed_gain_batches | gain | 30.0 | `b3fb82a19147061a...` | exact |
+| T07 | statistics | coverage_gain | gain | 0.02 | `63305011f3b3b875...` | exact |
+| T08 | statistics | mae_qg | no_gain | 0.02 | `ee1acd1fde07eb54...` | exact |
+
+Verification: `python tools/verify_v020.py` and `python tools/verify_cap61.py`.
+
+## Contrast with/without qang
+
+| Front | Without qang / baseline | With qang / audited | Metric | Status |
+|:--|:--|:--|:--|:--|
+| T05 FPR | ad-hoc threshold | exact two-sided `binom_lower/upper` | FPR <= 0.06 | exact |
+| T06 drift | no batch alarm | 3-sigma batch alarm in mqg | speed gain > 30 | exact |
+| T07 coverage | Wald normal | Wilson via `qg_estimate` | coverage gain > 0.02 | exact |
+| T08 effect | unbounded error | Wilson qg effect estimator | MAE <= 0.02 | exact |
+
+## Ablation
+
+- **qg coordinate**: counts map to `qg_Z` and errors to mqg/qg; drift alarm uses mqg scale.
+- **Cost/filter**: T05-T08 use no physical postselection; cost is statistical computation.
+- **Model**: T05 assumes null Bernoulli; T06 assumes Gaussian batch noise; T07/T08 compare Wald vs Wilson. IID violations change coverage.
+
+## Appendix H
+
+| Row | Submeasure | Modules | Status | Evidence |
+|:--|:--|:--|:--|:--|
+| H61.1 | `audit_fpr_calibration` | `qang.qv020_fronts.t05_audit_fpr_calibration`, `qang.qfalsify` | exact | Preregistered simulation: exact binomial FPR under alpha. |
+| H61.2 | `audit_drift_detection_speed` | `qang.qv020_fronts.t06_audit_drift_detection_speed` | exact | Preregistered simulation: batch alarm detects drift quickly. |
+| H61.3 | `count_interval_coverage` | `qang.qv020_fronts.t07_count_interval_coverage_gain`, `qang.statistics` | exact | Preregistered simulation: Wilson beats Wald near boundary. |
+| H61.4 | `qgl_effect_estimation_error` | `qang.qv020_fronts.t08_qgl_effect_estimation_error`, `qang.statistics` | exact | Preregistered simulation: qg effect MAE bounded. |
+
+## Verification
+
+```bash
+python tools/verify_v020.py
+python tools/verify_cap61.py
+```

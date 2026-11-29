@@ -1,0 +1,49 @@
+# Capítulo 62: Polarimetría dual-rail con pérdida y lectura Stokes {#sec-qjax62}
+
+*Chapter 62: Dual-rail polarimetry with loss and Stokes readout*
+
+Este capítulo cubre P3: pérdida en codificación dual-rail y lectura Stokes con despolarización. El contraste mide sesgo en mqg y cobertura de CI, con y sin filtro de sector / corrección aware.
+
+## Prerregistro
+
+T09-T12 fijados en `qang/qprereg_v020.py` y `examples/data/v020.prereg` antes de correr: `alpha=0.05`, control `+50 qga`, `n_control=n_total=65536`, semillas `173009-173012`.
+
+| Tema | Familia | Métrica | Dirección | Umbral | Hash payload | Estatus |
+|:--|:--|:--|:--|--:|:--|:--|
+| T09 | qdualrail | bias_gain_mqg | gain | 50.0 | `81e51a572c4cb255...` | exact |
+| T10 | qdualrail | acceptance_rate | gain | 0.6 | `0ccbff9e2fc58350...` | exact |
+| T11 | polarization | bias_gain_mqg | gain | 5.0 | `ec5601437e0f7267...` | exact |
+| T12 | statistics | coverage_gain | gain | 0.02 | `fc0c8f376aed0035...` | exact |
+
+Verificación: `python tools/verify_v020.py` y `python tools/verify_cap62.py`.
+
+## Contraste con/sin qang
+
+| Frente | Sin qang / naive | Con qang / aware | Métrica | Estado |
+|:--|:--|:--|:--|:--|
+| T09 dual-rail | `readout_unfiltered` | `readout_sector_filtered` | bias gain mqg > 50 | exact |
+| T10 aceptación | sin reportar tasa | tasa de aceptación del filtro | acceptance > 0.6 | exact |
+| T11 Stokes | qg_Z crudo | qg_Z/depol acotado | bias gain mqg > 5 | exact |
+| T12 CI | Wald normal | Wilson en borde | coverage gain > 0.02 | exact |
+
+## Ablación
+
+- **Coordenada qg**: sesgos reportados en mqg; aceptancia como escalar físico.
+- **Coste/filtro**: T09-T10 usan filtro de sector (postselección) con coste de aceptación; T11-T12 son corrección/intervalo estadístico.
+- **Modelo**: T09-T10 dependen del modelo de pérdida dual-rail; T11 depende de conocer `depol`. Sin calibración, no promover a `measured gain`.
+
+## Apéndice H
+
+| Fila | Submedida | Módulos | Estado | Evidencia |
+|:--|:--|:--|:--|:--|
+| H62.1 | `dualrail_loss_bias` | `qang.qv020_fronts.t09_dualrail_loss_bias_mqg`, `qang.qdualrail` | exact | Simulación preregistrada: filtro de sector reduce sesgo bajo pérdida. |
+| H62.2 | `dualrail_acceptance` | `qang.qv020_fronts.t10_dualrail_acceptance`, `qang.qdualrail` | exact | Simulación preregistrada: aceptación reportada para el mismo filtro. |
+| H62.3 | `polarization_stokes_bias` | `qang.qv020_fronts.t11_polarization_stokes_bias_mqg`, `qang.polarization` | exact | Simulación preregistrada: inversión depol-aware reduce sesgo Stokes. |
+| H62.4 | `polarization_ci_coverage` | `qang.qv020_fronts.t12_polarization_ci_coverage_gain`, `qang.statistics` | exact | Simulación preregistrada: Wilson mejora cobertura en borde. |
+
+## Verificación
+
+```bash
+python tools/verify_v020.py
+python tools/verify_cap62.py
+```

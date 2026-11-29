@@ -484,6 +484,18 @@ devices until a real run exists (Part X).
 
 ---
 
+
+### Chapter 60. Ramsey/NISQ metrology with polar contrast
+60.0 written: aware vs naive polar estimator in qga, MSE/bias under depolarization; `book/en/qjax60.qmd`, `tools/verify_cap60.py`
+
+### Chapter 61. Preregistered binary audit and mqg counts
+61.0 written: exact FPR, drift detection, Wilson vs normal coverage; `book/en/qjax61.qmd`, `tools/verify_cap61.py`
+
+### Chapter 62. Dual-rail polarimetry with loss and Stokes readout
+62.0 written: sector filter vs unfiltered, depol-aware inversion, CI coverage; `book/en/qjax62.qmd`, `tools/verify_cap62.py`
+
+---
+
 ## Appendices
 A. Catalogue of the 15 fundamental gates in qg representation; gate angles in qga (R_X(500 qga) = X up to a phase)
 B. Transition formulas, Gell-Mann matrices 🔬 and Chebyshev polynomials in parametric circuits — §37; state and bias with the angle in qga
