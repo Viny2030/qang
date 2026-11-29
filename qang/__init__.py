@@ -70,8 +70,12 @@ This package covers, in order:
   - qang.qbayes_noniid, qang.qestim_nonlinear, qang.qgeom_sector,
     qang.qconcentration, qang.qmitigation_alloc, qang.qcurvature,
     qang.qleakage_hetero, qang.qaudit
-                       measurement-level research modules for the eight
-                       implemented submeasures of Chapters 51-52 (v0.18).
+                        measurement-level research modules for the eight
+                        implemented submeasures of Chapters 51-52 (v0.18).
+  - qang.qprereg_v019, qang.qdemarc_rel, qang.qtwostream,
+    qang.qneutrino_uhe v019 preregistration and three negative-front
+    modules; the T08 audit harness lives in qang.qaudit.
+
 
 See RESEARCH_NOTES.md for the derivations and results behind each module.
 """
@@ -129,16 +133,19 @@ from .sectors import (
     stabilizer_shot_budget,
     unmix_sector,
 )
-from . import qfalsify, qledger, qprereg_v018
+from . import qfalsify, qledger, qprereg_v018, qprereg_v019
 from . import (
     qaudit,
     qbayes_noniid,
     qconcentration,
     qcurvature,
+    qdemarc_rel,
     qestim_nonlinear,
     qgeom_sector,
     qleakage_hetero,
     qmitigation_alloc,
+    qneutrino_uhe,
+    qtwostream,
 )
 
 __all__ = [
@@ -197,13 +204,17 @@ __all__ = [
     "qfalsify",
     "qledger",
     "qprereg_v018",
+    "qprereg_v019",
     "qaudit",
     "qbayes_noniid",
     "qconcentration",
     "qcurvature",
+    "qdemarc_rel",
     "qestim_nonlinear",
     "qgeom_sector",
     "qleakage_hetero",
     "qmitigation_alloc",
+    "qneutrino_uhe",
+    "qtwostream",
 ]
 __version__ = "0.18.0"

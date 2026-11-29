@@ -5,6 +5,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added (package/API)
+- `qang.qprereg_v019` and `examples/data/v019.prereg`: six preregistered payloads T01, T02, T08, T12, T20 and T26 with an explicit `direction`, `alpha=0.05`, the +50 qga control and payload/code SHA-256 digests. Manifest: `examples/data/v019.manifest`; verifier: `tools/verify_v019.py`.
+- T08 audit harness in `qang.qaudit`: `control_shift_qga`, `audit_chain`, `subbinomial_flag`, `effect_decision` and `manifest_sha256`; tests: `tests/test_qprereg_v019.py`.
+- T01 hierarchical two-drift filter and interval/coverage helpers in `qang.qbayes_noniid`; T02 analytic entropy bias correction with random kept-shot counts in `qang.qestim_nonlinear`.
+- Negative-front modules `qang.qdemarc_rel`, `qang.qtwostream` and `qang.qneutrino_uhe`; tests: `tests/test_qresearch_v019.py`.
+
+### Changed (package/API)
+- `qang` exports the v019 preregistration and the three new negative-front modules. The frozen v018 code digest is unchanged.
+
+### Book/docs summary
+- No new ledger rows or book chapters: v019 remains a library-level preregistration and verifier layer; all reported figures are analytic or simulation-level, with no hardware claim.
+
 ## [0.18.0] - 2026-11-28
 
 ### Added (package/API)
