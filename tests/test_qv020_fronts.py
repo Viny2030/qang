@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import pytest
+pytest.importorskip("jax")
+
 from qang import qv020_fronts
 from qang.qprereg_v020 import prediction, topics
 
