@@ -529,6 +529,9 @@ G. Relativistic energy and antimatter as qang readings: the relativistic angle (
 H. Catalogue of qang sub-measures — `book/en/appendix_h.qmd`
 I. v0.18 preregistration register — `book/en/appendix_i.qmd`
 J. v0.19 preregistration register — `book/en/appendix_j.qmd`
+K. v0.20 preregistration register — `book/en/appendix_k.qmd`
+L. v021 preregistration (chapters 63-65) — `book/en/appendix_l.qmd`
+M. v022 preregistration (chapters 66-69) — `book/en/appendix_m.qmd`
 
 General bibliography and Zenodo DOI record (10.5281/zenodo.22832150 and associated preprints).
 
@@ -551,6 +554,3 @@ Inspire (28.4, outside the repository); Var_θ(F_echo) (28.5, undefined); the fu
 **New proposals (🆕):** clocks and metrology (Ch. 8); repeaters and gate teleportation (13.6–13.7);
 D-CTC (14.7) and the cost of postselection (14.8); larger black holes, the Page curve and traversable wormholes
 (15.6–15.8); batteries (Ch. 19).
-
-| L | appendix_l.qmd | v021 preregistration (chapters 63-65) |
-| M | appendix_m.qmd | v022 preregistration (chapters 66-69) |

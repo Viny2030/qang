@@ -72,7 +72,7 @@ LANGS = {
         "read_label": "Read online",
     },
     "fr": {
-        "enabled": False,
+        "enabled": True,
         "index": "INDICE_MAESTRO_FR.md",
         "chapter_word": "Chapitre",
         "part_xiv": "PARTIE XIV",
