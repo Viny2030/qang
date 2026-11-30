@@ -1,12 +1,12 @@
-"""tools/check_book_parity.py — comprueba que las dos ediciones del libro van juntas.
+"""tools/check_book_parity.py — comprueba que las ediciones activas van juntas.
 
-Dos comprobaciones sobre los 38 capítulos (book/es/qjaxNN.qmd y su gemelo
-book/en/qjaxNN.qmd):
+Dos comprobaciones sobre los capítulos `qjaxNN.qmd` de las ediciones activas
+(registro en `tools/langs.py`):
 
-  1. **Paridad de secciones**: el capítulo español y el inglés tienen las mismas
-     secciones (los mismos números §N.M). Sin esto, la edición inglesa se queda
-     atrás en silencio: los caps. 43 y 44 llegaron a tener §43.10/§44.10 sólo
-     en español.
+  1. **Paridad de secciones**: cada capítulo tiene las mismas secciones (los
+     mismos números §N.M) en todas las ediciones. Sin esto, una edición se
+     queda atrás en silencio: los caps. 43 y 44 llegaron a tener §43.10/§44.10
+     sólo en español.
 
   2. **Referencias vivas**: cada ruta que el capítulo cita entre acentos graves
      existe de verdad en el repositorio — módulos `qang.x`, `tools/...`,
@@ -26,7 +26,11 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path.insert(0, str(HERE))
+from langs import CANONICAL, ENABLED
+
 BOOK = ROOT / "book"
 
 # `qang.x`, `qang.y`... son marcadores de posición en prosa ("los qang.x que
@@ -125,57 +129,68 @@ def references(path: Path) -> list[str]:
 
 
 def main() -> int:
-    chapters = sorted(BOOK.glob("es/qjax*.qmd"))
+    chapters = sorted(BOOK.glob(f"{CANONICAL}/qjax*.qmd"))
     if not chapters:
-        print("FAIL: no hay capítulos en book/es/")
+        print(f"FAIL: no hay capítulos en book/{CANONICAL}/")
         return 1
 
+    others = tuple(lang for lang in ENABLED if lang != CANONICAL)
     parity: list[str] = []
     broken: dict[str, set[str]] = {}
-    missing_en: list[str] = []
+    missing: dict[str, list[str]] = {lang: [] for lang in others}
     total_refs = 0
 
-    for es_path in chapters:
-        number = re.search(r"(\d+)", es_path.name).group(1)
-        en_path = BOOK / "en" / es_path.name
-        if not en_path.exists():
-            missing_en.append(en_path.name)
-            continue
+    for canonical_path in chapters:
+        paths = {CANONICAL: canonical_path}
+        for lang in others:
+            twin = BOOK / lang / canonical_path.name
+            if twin.exists():
+                paths[lang] = twin
+            else:
+                missing[lang].append(twin.name)
 
-        es_sections = sections(es_path)
-        en_sections = sections(en_path)
-        if es_sections != en_sections:
-            only_es = [s for s in es_sections if s not in en_sections]
-            only_en = [s for s in en_sections if s not in es_sections]
-            parity.append(
-                f"{es_path.name}: solo ES {only_es or '-'} | solo EN {only_en or '-'}"
-            )
+        base_sections = sections(canonical_path)
+        for lang, path in paths.items():
+            if lang == CANONICAL:
+                continue
+            twin_sections = sections(path)
+            if base_sections != twin_sections:
+                only_base = [s for s in base_sections if s not in twin_sections]
+                only_twin = [s for s in twin_sections if s not in base_sections]
+                parity.append(
+                    f"{path.name} ({lang}): solo {CANONICAL} {only_base or '-'} | "
+                    f"solo {lang} {only_twin or '-'}"
+                )
 
-        for ref in references(es_path) + references(en_path):
-            total_refs += 1
-            if _MODULE.match(ref):
-                if not module_exists(ref):
-                    broken.setdefault(es_path.name, set()).add(ref)
-            elif not (ROOT / ref).exists():
-                broken.setdefault(es_path.name, set()).add(ref)
+        for lang, path in paths.items():
+            for ref in references(path):
+                total_refs += 1
+                label = f"{lang}/{path.name}"
+                if _MODULE.match(ref):
+                    if not module_exists(ref):
+                        broken.setdefault(label, set()).add(ref)
+                elif not (ROOT / ref).exists():
+                    broken.setdefault(label, set()).add(ref)
 
     print(f"capítulos comprobados: {len(chapters)}")
     print(f"referencias comprobadas: {total_refs}")
 
     print()
-    if missing_en:
-        print(f"FAIL ({len(missing_en)}): capítulos sin traducción")
-        for name in missing_en:
-            print(f"        {name}")
+    missing_count = sum(len(names) for names in missing.values())
+    if missing_count:
+        print(f"FAIL ({missing_count}): capítulos sin traducción")
+        for lang, names in missing.items():
+            for name in names:
+                print(f"        {lang}/{name}")
     else:
-        print("OK   paridad de secciones ES/EN")
+        print(f"OK   paridad de secciones entre {', '.join(ENABLED)}")
 
     if parity:
-        print(f"FAIL ({len(parity)}): secciones desalineadas entre ES y EN")
+        print(f"FAIL ({len(parity)}): secciones desalineadas entre ediciones")
         for line in parity:
             print(f"        {line}")
-    elif not missing_en:
-        print("OK   todas las secciones existen en las dos ediciones")
+    elif not missing_count:
+        print("OK   todas las secciones existen en todas las ediciones")
 
     if broken:
         total = sum(len(v) for v in broken.values())
@@ -187,7 +202,7 @@ def main() -> int:
     else:
         print("OK   todas las rutas citadas existen")
 
-    failed = bool(missing_en or parity or broken)
+    failed = bool(missing_count or parity or broken)
     print()
     print("FAIL" if failed else "OK: el libro está sincronizado")
     return 1 if failed else 0

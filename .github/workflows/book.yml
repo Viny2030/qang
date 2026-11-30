@@ -1,6 +1,6 @@
 name: Book
 
-# Renders the Spanish and English books (HTML, PDF and Word) and publishes ONLY the rendered site to gh-pages.
+# Renders every enabled book (HTML, PDF and Word) and publishes ONLY the rendered site to gh-pages.
 # The branch is replaced on every run (force_orphan), so nothing from the working tree ever reaches it.
 
 on:
@@ -32,18 +32,19 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # evita 403 (rate limit) al resolver rstudio/tinytex-releases
 
-      - name: Render the Spanish book
-        run: quarto render book/es
-
-      - name: Render the English book
-        run: quarto render book/en
+      - name: Render enabled books
+        run: |
+          for lang in $(python -c "import sys; sys.path.insert(0, 'tools'); import langs; print(' '.join(langs.ENABLED))"); do
+            quarto render "book/$lang"
+          done
 
       - name: Assemble the site
         run: |
           mkdir -p _site
           cp book/index.html _site/index.html
-          cp -r book/es/_book _site/es
-          cp -r book/en/_book _site/en
+          for lang in $(python -c "import sys; sys.path.insert(0, 'tools'); import langs; print(' '.join(langs.ENABLED))"); do
+            cp -r "book/$lang/_book" "_site/$lang"
+          done
           touch _site/.nojekyll
           ls -R _site | head -50
 

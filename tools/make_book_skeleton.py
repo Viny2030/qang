@@ -1,31 +1,21 @@
 """
-Builds the Quarto book skeleton from book/INDICE_MAESTRO_ES.md and book/INDICE_MAESTRO_EN.md:
-book/es/_quarto.yml, book/en/_quarto.yml and one .qmd per chapter and appendix. A chapter file that already
-exists is never overwritten, so written chapters are safe; only _quarto.yml is regenerated.
+Builds the Quarto book skeleton from the master indices declared in `tools/langs.py`:
+one `_quarto.yml` and one `.qmd` per chapter and appendix per active edition. A chapter file that already
+exists is never overwritten, so written chapters are safe; only `_quarto.yml` is regenerated.
 
 python tools/make_book_skeleton.py
 """
+from __future__ import annotations
 
 import os
 import re
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BOOK = os.path.join(HERE, "..", "book")
+sys.path.insert(0, HERE)
+from langs import ENABLED, SKELETON, config
 
-LANG = {
-    "es": {"index": "INDICE_MAESTRO_ES.md", "title": "Computación, información y física cuántica en el espacio qang",
-           "subtitle": "Un tratado sobre la unidad qg, el filtro de simetría y sus aplicaciones",
-           "part_re": r"^## PARTE ([IVX]+)\. (.+)$", "chap_re": r"^### Capítulo (\d+)\. (.+)$",
-           "app_head": "## Apéndices", "draft": "Capítulo en preparación. Contenido previsto:",
-           "app_draft": "Apéndice en preparación.", "preface": "Prefacio", "lang": "es",
-           "other": "English edition", "other_url": "../en/"},
-    "en": {"index": "INDICE_MAESTRO_EN.md", "title": "Quantum Computing, Information and Physics in qang Space",
-           "subtitle": "A treatise on the qg unit, the symmetry filter and their applications",
-           "part_re": r"^## PART ([IVX]+)\. (.+)$", "chap_re": r"^### Chapter (\d+)\. (.+)$",
-           "app_head": "## Appendices", "draft": "Chapter in preparation. Planned contents:",
-           "app_draft": "Appendix in preparation.", "preface": "Preface", "lang": "en",
-           "other": "Edición en español", "other_url": "../es/"},
-}
+BOOK = os.path.join(HERE, "..", "book")
 
 MARKS = ("🔬", "🆕", "🧪", "⚠️")
 
@@ -37,7 +27,6 @@ EDITORIAL = (r"\s*\((?:el índice original[^)]*|the original index[^)]*)\)",
 
 
 def clean(text):
-    # an editorial note (a figure to verify, an aside about the source index) is cut at its marker
     if "🔬" in text and not text.lstrip().startswith("🔬"):
         text = text[:text.index("🔬")].rstrip(" .;")
     for pat in EDITORIAL:
@@ -56,7 +45,7 @@ def parse(path, cfg):
             in_app = True
             continue
         if in_app:
-            m = re.match(r"^([A-F])\. (.+)$", line)
+            m = re.match(r"^([A-Z])\. (.+)$", line)
             if m:
                 apps.append((m.group(1), clean(m.group(2))))
             continue
@@ -77,8 +66,11 @@ def parse(path, cfg):
 
 
 def chapter_title(title):
-    # drop "(not in either index)" style remarks from the heading
     return re.sub(r"\s*\((?:no figuraba en los índices|not in either index)\)", "", title)
+
+
+def chapter_filename(num):
+    return f"{'cap' if num < 7 else 'qjax'}{num:02d}.qmd"
 
 
 def write_if_missing(path, text):
@@ -90,8 +82,8 @@ def write_if_missing(path, text):
 
 
 def build(lang):
-    cfg = LANG[lang]
-    parts, apps = parse(os.path.join(BOOK, cfg["index"]), cfg)
+    cfg = SKELETON[lang]
+    parts, apps = parse(os.path.join(BOOK, config(lang)["index"]), cfg)
     root = os.path.join(BOOK, lang)
     os.makedirs(root, exist_ok=True)
     created = 0
@@ -99,7 +91,7 @@ def build(lang):
     for p in parts:
         files = []
         for c in p["chapters"]:
-            fn = f"cap{c['num']:02d}.qmd"
+            fn = chapter_filename(c["num"])
             files.append(fn)
             body = "\n".join(f"- **{n}** {t}" for n, t in c["items"])
             text = (f"# {chapter_title(c['title'])}\n\n::: {{.callout-note}}\n{cfg['draft']}\n:::\n\n{body}\n")
@@ -107,18 +99,20 @@ def build(lang):
         yml_parts.append((p, files))
     app_files = []
     for letter, title in apps:
-        fn = f"apendice_{letter.lower()}.qmd" if lang == "es" else f"appendix_{letter.lower()}.qmd"
+        fn = f"{cfg['appendix_prefix']}{letter.lower()}.qmd"
         app_files.append(fn)
         created += write_if_missing(os.path.join(root, fn),
                                     f"# {title}\n\n::: {{.callout-note}}\n{cfg['app_draft']}\n:::\n")
     created += write_if_missing(os.path.join(root, "index.qmd"), f"# {cfg['preface']} {{.unnumbered}}\n")
     created += write_if_missing(os.path.join(root, "references.bib"), "")
-    lines = ["project:", "  type: book", "  output-dir: _book", "", "lang: " + cfg["lang"], "",
+    lines = ["project:", "  type: book", "  output-dir: _book", "", "lang: " + cfg["quarto_lang"], "",
              "book:", f'  title: "{cfg["title"]}"', f'  subtitle: "{cfg["subtitle"]}"',
              '  author: "Vicente Humberto Monteverde"', '  date: "2026"',
              "  repo-url: https://github.com/Viny2030/qang", "  repo-subdir: book/" + lang,
-             "  repo-actions: [issue]", "  search: true", "  downloads: [pdf, docx]", "  output-file: " + ("qang-libro-es" if lang == "es" else "qang-book-en"),
-             "  sidebar:", "    tools:", f'      - text: "{cfg["other"]}"', f"        href: {cfg['other_url']}",
+             "  repo-actions: [issue]", "  search: true", "  downloads: [pdf, docx]",
+             "  output-file: " + config(lang)["output_file"],
+             "  sidebar:", "    tools:", f'      - text: "{cfg["other"]}"',
+             f"        href: {cfg['other_url']}",
              "  chapters:", "    - index.qmd"]
     for p, files in yml_parts:
         lines.append(f'    - part: "{p["num"]}. {p["title"]}"')
@@ -138,5 +132,5 @@ def build(lang):
 
 
 if __name__ == "__main__":
-    for lang in ("es", "en"):
+    for lang in ENABLED:
         build(lang)

@@ -16,8 +16,9 @@ these statuses:
     sin_verificar  proposed, not tested yet: a candidate for a pre-registered test
     no_adoptada    proposed and rejected, because it is wrong or has no support
 
-``CATALOG`` is the single source of the tables of appendix H in both languages (``tools/make_apendice_h.py``).
-``code`` is a dotted path inside qang, resolved by ``resolve``; it may be empty.
+``CATALOG`` is the single source of the tables of appendix H in all editions (``tools/make_apendice_h.py``).
+``code`` is a dotted path inside qang, resolved by ``resolve``; it may be empty. Text fields are currently (Spanish,
+English) pairs; ``LANG_INDEX`` reserves fr/it/pt positions and falls back to English until those translations land.
 """
 
 from __future__ import annotations
@@ -26,7 +27,9 @@ import importlib
 from dataclasses import dataclass
 from typing import Dict, List, Tuple
 
-__all__ = ["STATUSES", "FAMILIES", "Measure", "CATALOG", "by_status", "by_family", "find", "resolve", "summary"]
+__all__ = ["STATUSES", "FAMILIES", "LANG_INDEX", "Measure", "CATALOG", "by_status", "by_family", "find", "resolve", "summary"]
+
+LANG_INDEX: Dict[str, int] = {"es": 0, "en": 1, "fr": 2, "it": 3, "pt": 4}
 
 STATUSES: Dict[str, Tuple[str, str]] = {
     "exacta": ("exacta", "exact"),
@@ -67,10 +70,14 @@ class Measure:
     code: str = ""
 
     def text(self, field: str, lang: str = "es") -> str:
-        """The value of a text field in "es" or "en"."""
+        """The value of a text field in a registered language."""
+        try:
+            index = LANG_INDEX[lang]
+        except KeyError:
+            raise ValueError(f"unknown language {lang!r}; expected one of {tuple(LANG_INDEX)}") from None
         v = getattr(self, field)
         if isinstance(v, tuple):
-            return v[0 if lang == "es" else 1]
+            return v[index] if index < len(v) else v[1]
         return v
 
 

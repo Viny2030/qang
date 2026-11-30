@@ -2,9 +2,9 @@
 
 Comprueba que los dominios del cuadro de investigación (razones, finanzas,
 cognición, navegación, espacio, biofinanzas) estén declarados con dataset,
-baseline sin qang, estatus y evidencia, y que las ediciones ES/EN concuerden.
-Ninguna fila puede afirmar una ganancia medida sin dataset, baseline y
-prerregistro citado. Sólo biblioteca estándar.
+baseline sin qang, estatus y evidencia, y que las ediciones activas concuerden
+(registro en `tools/langs.py`). Ninguna fila puede afirmar una ganancia medida
+sin dataset, baseline y prerregistro citado. Sólo biblioteca estándar.
 
     python tools/check_baselines.py
 """
@@ -14,41 +14,19 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path.insert(0, str(HERE))
+from langs import BASELINE_KEYS, CANONICAL, ENABLED, config
 
 SOURCES = {
-    "es": ROOT / "book" / "es" / "apendice_h.qmd",
-    "en": ROOT / "book" / "en" / "appendix_h.qmd",
+    lang: ROOT / "book" / lang / config(lang)["appendix_h"] for lang in ENABLED
 }
-HEADERS = {
-    "es": "| dominio | dataset | baseline sin qang | estatus | evidencia |",
-    "en": "| domain | dataset | without-qang baseline | status | evidence |",
-}
-STATUS = {
-    "es": {
-        "no ganancia": "no gain",
-        "no adoptada": "not adopted",
-        "sin verificar": "unverified",
-        "medida": "measured gain",
-    },
-    "en": {
-        "no gain": "no gain",
-        "not adopted": "not adopted",
-        "unverified": "unverified",
-        "measured gain": "measured gain",
-    },
-}
+HEADERS = {lang: config(lang)["baseline_header"] for lang in ENABLED}
+STATUS = {lang: config(lang)["baseline_status"] for lang in ENABLED}
 EXPECTED = [
-    ("razones / proporciones", "proportions", "no gain"),
-    ("finanzas", "finance", "not adopted"),
-    ("cognición / qagent", "cognition / qagent", "not adopted"),
-    ("navegación / SLAM", "navigation / SLAM", "unverified"),
-    ("espacio", "space", "not adopted"),
-    ("biofinanzas", "biofinance", "not adopted"),
-    ("fluidos (F1-F4)", "fluids (F1-F4)", "unverified"),
-    ("ciencias de la Tierra (E1-E3)", "earth sciences (E1-E3)", "unverified"),
-    ("naturaleza (N1-N4)", "nature / biology-ecology (N1-N4)", "unverified"),
-    ("PQC puente QRNG→PQC (P1)", "PQC QRNG→PQC bridge (P1)", "not adopted"),
+    tuple(config(lang)["domains"][i] for lang in ENABLED) + (key,)
+    for i, key in enumerate(BASELINE_KEYS)
 ]
 _PATH = re.compile(r"`((?:tools|tests|examples|book)/[^`]+)`")
 
@@ -66,10 +44,11 @@ def table(lang: str) -> list[list[str]]:
 
 
 def check() -> list[str]:
-    """Devuelve los problemas encontrados en las dos ediciones."""
+    """Devuelve los problemas encontrados en las ediciones activas."""
     errors = []
     parsed = {}
-    for lang in ("es", "en"):
+    for lang in ENABLED:
+        cfg = config(lang)
         rows = table(lang)
         parsed[lang] = rows
         if len(rows) != len(EXPECTED):
@@ -84,8 +63,7 @@ def check() -> list[str]:
                 continue
             if not evidence:
                 errors.append(f"{lang}/{domain}: sin evidencia")
-            measured = STATUS[lang]["medida" if lang == "es" else "measured gain"]
-            if status == measured:
+            if status == cfg["measured"]:
                 for name, value in (("dataset", dataset), ("baseline", baseline)):
                     if value == "—":
                         errors.append(f"{lang}/{domain}: ganancia medida sin {name}")
@@ -98,22 +76,25 @@ def check() -> list[str]:
                     if not (ROOT / path).exists():
                         errors.append(f"{lang}/{domain}: ruta inexistente {path}")
 
-    if len(parsed["es"]) == len(parsed["en"]):
-        for i, (row_es, row_en) in enumerate(zip(parsed["es"], parsed["en"])):
-            if STATUS["es"].get(row_es[3]) != STATUS["en"].get(row_en[3]):
-                errors.append(f"fila {i + 1}: estatus ES/EN distinto")
-            if len(row_es) == 5 and len(row_en) == 5:
-                if (row_es[1] == "—") != (row_en[1] == "—"):
-                    errors.append(f"fila {i + 1}: dataset ES/EN distinto")
-                if (row_es[2] == "—") != (row_en[2] == "—"):
-                    errors.append(f"fila {i + 1}: baseline ES/EN distinto")
+    if len({len(rows) for rows in parsed.values()}) == 1:
+        for i in range(len(EXPECTED)):
+            rows = [parsed[lang][i] for lang in ENABLED]
+            reference = rows[0]
+            for lang, row in zip(ENABLED, rows):
+                if STATUS[lang].get(row[3]) != STATUS[CANONICAL].get(reference[3]):
+                    errors.append(f"fila {i + 1}: estatus {lang} distinto de {CANONICAL}")
+                if len(row) == 5 and len(reference) == 5:
+                    if (row[1] == "—") != (reference[1] == "—"):
+                        errors.append(f"fila {i + 1}: dataset {lang} distinto de {CANONICAL}")
+                    if (row[2] == "—") != (reference[2] == "—"):
+                        errors.append(f"fila {i + 1}: baseline {lang} distinto de {CANONICAL}")
 
     domains = {
         lang: [row[0] for row in rows if len(row) == 5]
         for lang, rows in parsed.items()
     }
-    for i, (name_es, name_en, _) in enumerate(EXPECTED):
-        for lang, name in (("es", name_es), ("en", name_en)):
+    for i, expected in enumerate(EXPECTED):
+        for lang, name in zip(ENABLED, expected[:-1]):
             if i >= len(domains[lang]):
                 continue
             if domains[lang][i] != name:
@@ -128,7 +109,7 @@ def main() -> int:
         for error in errors:
             print(f"ERROR: {error}")
         return 1
-    print("check_baselines: OK (10 dominios, 0 ganancias medidas, ES/EN de acuerdo)")
+    print(f"check_baselines: OK (10 dominios, 0 ganancias medidas, {'/'.join(ENABLED)} de acuerdo)")
     return 0
 
 

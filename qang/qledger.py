@@ -57,7 +57,7 @@ def defined_names(qang_dir: str) -> set:
 
 def load_ledger(book_dir: str, first: int = 7, last: int = 31) -> List[Dict]:
     files: Dict[int, str] = {}
-    for lang in ("en", "es"):
+    for lang in ("en", "es", "fr", "it", "pt"):
         pattern = os.path.join(book_dir, lang, "qjax[0-9][0-9].qmd")
         for f in sorted(glob.glob(pattern)):
             match = re.search(r"qjax(\d{2})\.qmd$", os.path.basename(f))

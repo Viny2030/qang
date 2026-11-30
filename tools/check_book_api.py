@@ -126,7 +126,7 @@ def check_call(node: ast.Call, al, unimportable: set) -> Optional[str]:
 def scan(root: str) -> Tuple[List[str], List[str], int, int]:
     sys.path.insert(0, root)
     try:
-        files = sorted(glob.glob(os.path.join(root, "book", "es", "*.qmd")) + glob.glob(os.path.join(root, "book", "en", "*.qmd"))
+        files = sorted(glob.glob(os.path.join(root, "book", "*", "*.qmd"))
                        + glob.glob(os.path.join(root, "book", "*.md")))
         problems: List[str] = []
         unimportable: set = set()

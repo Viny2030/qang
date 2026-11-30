@@ -1,17 +1,19 @@
 # The qang book (Quarto)
 
-Two Quarto books with the same chapter numbering:
+Quarto books share one chapter numbering. The active editions are declared in `tools/langs.py`; French, Italian and
+Portuguese are registered as planned and become active when their chapters land:
 
 - `book/es/` — *Computación, información y física cuántica en el espacio qang* (Spanish)
 - `book/en/` — *Quantum Computing, Information and Physics in qang Space* (English)
 
-The master indices are `INDICE_MAESTRO_ES.md` and `INDICE_MAESTRO_EN.md`. `tools/make_book_skeleton.py` rebuilds each
-`_quarto.yml` from them and creates any missing chapter as a draft; it never overwrites a chapter that exists.
+Each active edition has a master index (`INDICE_MAESTRO_<LANG>.md`). `tools/make_book_skeleton.py` rebuilds each
+`_quarto.yml` from it and creates any missing chapter as a draft; it never overwrites a chapter that exists.
+`tools/make_book_landing.py` regenerates the cards in `book/index.html` from the same registry.
 
 ## Publishing (automatic)
 
-`.github/workflows/book.yml` runs on every push to `main` that touches `book/`: it renders both books as HTML, PDF and
-Word with Quarto and TinyTeX, adds the bilingual landing page `book/index.html`, and replaces the `gh-pages` branch with
+`.github/workflows/book.yml` runs on every push to `main` that touches `book/`: it renders every enabled book as HTML,
+PDF and Word with Quarto and TinyTeX, adds the landing page `book/index.html`, and replaces the `gh-pages` branch with
 that site only (`force_orphan`). The site is https://viny2030.github.io/qang/ (Spanish at `es/`, English at `en/`);
 each book has a download button for PDF and Word (`qang-libro-es.pdf/.docx`, `qang-book-en.pdf/.docx`).
 
