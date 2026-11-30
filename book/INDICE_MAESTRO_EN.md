@@ -503,6 +503,19 @@ devices until a real run exists (Part X).
 
 ### Chapter 65. QRNG entropy, drift, and extractor (v021)
 65.0 written: certified entropy, block drift, Toeplitz, CHSH; `book/en/qjax65.qmd`, `tools/verify_cap65.py`
+
+### Chapter 66. Chemistry Fisher: qg coordinate against θ (v022)
+66.0 written: 4/3 ratio, N=3 leakage filter, N=2 control; `book/en/qjax66.qmd`, `tools/verify_cap66.py`
+
+### Chapter 67. VQE under T1: energy bias and sector filter (v022)
+67.0 written: Hubbard dimer, N=2 sector, 0.120517 Ha gain; `book/en/qjax67.qmd`, `tools/verify_cap67.py`
+
+### Chapter 68. Kernel calibration: Gram repair (v022)
+68.0 written: categorical counts, raw against filtered-normalized Gram; `book/en/qjax68.qmd`, `tools/verify_cap68.py`
+
+### Chapter 69. Barren plateau: qg against global variance ratio (v022)
+69.0 written: n=8, L=2, ratio 40.917, n=4 control; `book/en/qjax69.qmd`, `tools/verify_cap69.py`
+
 ---
 
 ## Appendices
@@ -540,3 +553,4 @@ D-CTC (14.7) and the cost of postselection (14.8); larger black holes, the Page 
 (15.6–15.8); batteries (Ch. 19).
 
 | L | appendix_l.qmd | v021 preregistration (chapters 63-65) |
+| M | appendix_m.qmd | v022 preregistration (chapters 66-69) |

@@ -1,0 +1,31 @@
+# Appendix M — v022 preregistration (chapters 66-69) {#sec-appendix-m}
+
+This appendix records the v022 preregistered contract. Artifacts: `examples/data/v022.prereg`, `examples/data/v022.manifest`, `qang/qprereg_v022.py`, `qang/qv022_fronts.py`, `tools/verify_v022.py`, `tools/verify_cap66.py`, `tools/verify_cap67.py`, `tools/verify_cap68.py`, `tools/verify_cap69.py`.
+
+## Contract
+
+- `program=qang-v022`, `alpha=0.05`, `n_total=n_control=65536`, `control_offset_qga=50`.
+- Explicit null in both `null` and `null_value`; thresholds and seeds fixed per topic.
+- `control_delta` is measured on negative-control arms; `control_offset_qga=50` remains a registered constant.
+- Decision with `qang.qaudit.effect_decision`: if the control reaches half of `abs(delta)`, the result is `artefacto`.
+- Evidence `exact/simulated`; no promotion to `measured gain`.
+
+## Topics
+
+| Topic | Family | Metric | Null | Threshold | Seed | Expected status |
+|---|---|---|---:|---:|---:|---|
+| T01 | fisher+qchem | fisher_ratio_qg_over_theta | 1.0 | 1.25 | 175001 | exact/simulated |
+| T02 | qchem | bias_gain_ha | 0.0 | 0.0016 | 175002 | exact/simulated |
+| T03 | kernels | gram_error_gain | 0.0 | 0.01 | 175003 | exact/simulated |
+| T04 | qconcentration+qml | variance_ratio_qg_vs_global | 1.0 | 20.0 | 175004 | exact/simulated |
+
+## Frozen hashes
+
+| Topic | Payload SHA-256 |
+|---|---|
+| T01 | 70e2cfa438134ce133db17bff2961563ad9f9972ddea759574493004b881f670 |
+| T02 | aca6db7d5e7e2458b980db9d93111392e5a91d866dd4d26239b704c1e9f54b08 |
+| T03 | 1c5cd673185e4e64b7e005a662f1be9204d55f6ab14f2785b197210e4bfd3232 |
+| T04 | df2eda469c97c0f24ebaf34a226004c1f848fb3f108d7cb150c68a30e39d371b |
+
+The code `qang/qprereg_v022.py` is frozen at `67f1358c650db61ce5e8495b56270e5c5852e0fd5cb9a82a21b1e936dda06426`. Verification uses `qang.qfalsify.verify_registration_with_code`.

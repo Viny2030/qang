@@ -1,0 +1,38 @@
+# Chapter 68 — Kernel calibration: Gram repair (v022, T03)
+
+> **Status:** preregistered v022 validation program. Evidence: readout-noise simulation with categorical counts; no measured hardware gain is reported.
+
+## 68.0 Preregistered contrast
+
+The `gram_error_gain` metric subtracts the error of the filtered, normalized Gram from the error of the raw Gram. The `with qang` arm uses `kernel_from_counts` with the `other_w1` category as a control denominator; the `without qang` arm uses the direct `e0/w1` reading.
+
+| Arm | Value | Role |
+|---|---:|---|
+| with qang | 0.006807 | error of the filtered-normalized Gram |
+| without qang | 0.068429 | error of the raw Gram |
+| delta | 0.061621 | gain over the null 0.0 |
+| control | 0.000000 | zero readout noise |
+| decision | confirmada | preregistered threshold 0.01, seed 175003 |
+
+## 68.1 Encoding and noise
+
+The encoding is unary over 4 features (`unary_embedding`), with 8 samples and 100 replicas. Each kernel entry is simulated with `gamma=0.20` and 2000 shots split among `e0`, `other_w1` and `other_w0`; normalization uses the diagonal of each Gram.
+
+```python
+from qang.kernels import kernel_from_counts
+
+estimate = kernel_from_counts({"00001": 68, "00010": 12, "00000": 20})
+print(estimate["raw"], estimate["filtered"])
+```
+
+## 68.2 Scale and error
+
+The gain `0.061621` reads as `61.621 m-qg` of avoided Gram error. The replica standard error is `0.000191`, so the decision does not rest on a lucky realization.
+
+## 68.3 Ablation
+
+The coordinate ablation, `coordinate_qg=0.139205`, compares qang-angle error between the raw and filtered readings. The filter ablation, `cost_filter=0.001151`, separates normalization from filtering. The model ablation, `model=-0.001112`, uses `qang.kernels.alignment` against sign labels and shows no alignment gain: Gram repair must not be confused with predictive improvement.
+
+## 68.4 Verification
+
+`tools/verify_cap68.py` verifies the registration, runs the front and requires `decision=confirmada`. The contract hashes are in `examples/data/v022.prereg` and `examples/data/v022.manifest`.

@@ -502,6 +502,19 @@ hasta que exista una corrida real (Parte X).
 
 ### Capítulo 65. QRNG entropía, deriva y extractor (v021)
 65.0 escrito: entropía certificada, deriva por bloques, Toeplitz, CHSH; `book/es/qjax65.qmd`, `tools/verify_cap65.py`
+
+### Capítulo 66. Fisher química: coordenada qg frente a θ (v022)
+66.0 escrito: razón 4/3, filtro de fuga N=3, control N=2; `book/es/qjax66.qmd`, `tools/verify_cap66.py`
+
+### Capítulo 67. VQE con T1: sesgo de energía y filtro de sector (v022)
+67.0 escrito: dímero de Hubbard, sector N=2, ganancia 0.120517 Ha; `book/es/qjax67.qmd`, `tools/verify_cap67.py`
+
+### Capítulo 68. Calibración de kernels: reparación de Gram (v022)
+68.0 escrito: conteos categóricos, Gram crudo frente a filtrado-normalizado; `book/es/qjax68.qmd`, `tools/verify_cap68.py`
+
+### Capítulo 69. Meseta estéril: razón de varianza qg frente a global (v022)
+69.0 escrito: n=8, L=2, razón 40.917, control n=4; `book/es/qjax69.qmd`, `tools/verify_cap69.py`
+
 ---
 
 ## Apéndices
@@ -541,3 +554,4 @@ atravesables (15.6–15.8); baterías (Cap. 19).
 **Libro en inglés:** `book/INDICE_MAESTRO_EN.md`, con la misma numeración punto por punto.
 
 | L | apendice_l.qmd | Prerregistro v021 (capítulos 63-65) |
+| M | apendice_m.qmd | Prerregistro v022 (capítulos 66-69) |

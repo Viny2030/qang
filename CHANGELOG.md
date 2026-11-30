@@ -5,6 +5,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-11-30
+
+### Added (package/API)
+- v022 preregistered validation program (chapters 66-69, T01-T04): Fisher qg/θ ratio with a sector-preserving leakage filter (T01), Hubbard-dimer T1 energy bias repaired by `sector_projector` (T02), unary-kernel Gram repair from categorical readout counts (T03), and qg-local against global gradient-variance ratio with concentration proxies (T04).
+- Artifacts: `qang/qprereg_v022.py`, `qang/qv022_fronts.py`, `examples/data/v022.prereg`, `examples/data/v022.manifest`, `tools/verify_v022.py`, `tools/verify_cap66-69.py`, tests, ES/EN chapters and Appendix M. Payloads freeze `null`, `null_value`, thresholds and seeds 175001-175004; decisions use `qang.qaudit.effect_decision` with measured negative-control deltas.
+- Appendix L is now published in both editions together with Appendix M; indices and `_quarto.yml` cover 69/69 chapters.
+
+### Changed (package/API)
+- `qang.__version__`, `pyproject.toml`, `.zenodo.json` and `CITATION.cff` move to 0.22.0.
+
+### Book/docs summary
+- Chapters 66-69 report contrast, `delta`, decision and three-level ablations with only `exact/simulado` evidence; no hardware gain is claimed.
+
 ## [0.21.0] - 2026-11-29
 
 ### Added

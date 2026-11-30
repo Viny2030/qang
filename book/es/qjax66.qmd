@@ -1,0 +1,38 @@
+# Capítulo 66 — Fisher química: coordenada qg frente a θ (v022, T01)
+
+> **Estado:** programa de validación v022, preregistrado. Evidencia: identidad exacta más simulación determinista de fuga T1. No reporta ganancia medida en hardware.
+
+## 66.0 Contraste preregistrado
+
+La métrica `fisher_ratio_qg_over_theta` compara la información de Fisher en la coordenada qg con la de la coordenada angular θ. El contraste es `con qang = fisher_qg(q*)` frente a `sin qang = fisher_theta(theta*)`, con `q* = mean_qz_ideal(4,3) = -0.5` y `theta* = acos(q*)`.
+
+| Brazo | Valor | Papel |
+|---|---:|---|
+| con qang | 1.333333 | coordenada qg filtrada al sector N=3 |
+| sin qang | 1.000000 | coordenada θ sin filtro |
+| delta | 0.333333 | ganancia sobre el nulo 1.0 |
+| control | 1.000000 | sector N=2, q=0 |
+| decisión | confirmada | umbral preregistrado 1.25, semilla 175001 |
+
+## 66.1 Identidad exacta y fuga simulada
+
+La identidad `fisher_qg(q)/fisher_theta(theta) = 1/(1-q²)` da `4/3` en `q=-0.5`. La simulación inyecta `gamma=0.05` sobre 3 electrones ocupados en 4 orbitales y conserva sólo los disparos con `N=3`; esa es la ablación de filtro, no una medición de hardware.
+
+```python
+import qang.qv022_fronts as fronts
+
+result = fronts.t01_chemistry_fisher_qg_gain()
+print(result["with_qang"], result["without_qang"], result["delta"], result["decision"])
+```
+
+## 66.2 Decimal de qang en la métrica
+
+El exceso de Fisher se lee en m-qg como `1000·delta = 333.333 m-qg`. La escala no cambia la decisión: el umbral preregistrado es `1.25` en unidades de razón, equivalente a `250 m-qg` de exceso sobre el nulo.
+
+## 66.3 Ablación
+
+La ablación separa tres palancas: `coordinate_qg=0.333333` (coordenada), `cost_filter=74.8547 m-qg` (supresión del sesgo de fuga, escalado por 1000) y `model=0.0` (sector N=2 sin señal). El brazo de control no alcanza la mitad de `delta`, por lo que `qang.qaudit.effect_decision` devuelve `confirmada`.
+
+## 66.4 Verificación
+
+`tools/verify_cap66.py` comprueba el hash de `examples/data/v022.prereg` contra `qang/qprereg_v022.py`, ejecuta el frente y exige `decision=confirmada`. El registro completo está en `book/es/apendice_m.qmd`.

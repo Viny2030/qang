@@ -1,0 +1,38 @@
+# Capítulo 67 — VQE con T1: sesgo de energía y filtro de sector (v022, T02)
+
+> **Estado:** programa de validación v022, preregistrado. Evidencia: modelo de ruido T1 simulado en el dímero de Hubbard; no certifica una corrida VQE en hardware.
+
+## 67.0 Contraste preregistrado
+
+La métrica `bias_gain_ha` mide cuánto se reduce el error de energía al proyectar el estado ruidoso sobre el sector de peso N=2. El brazo `con qang` usa `filtered_energy` con `sector_projector`; el brazo `sin qang` usa la energía cruda.
+
+| Brazo | Valor (Ha) | Papel |
+|---|---:|---|
+| con qang | -1.236068 | energía filtrada |
+| sin qang | -1.115551 | energía cruda |
+| delta | 0.120517 | ganancia de sesgo sobre el nulo 0.0 |
+| control | 0.000000 | gamma=0 sin ruido |
+| decisión | confirmada | umbral preregistrado 0.0016, semilla 175002 |
+
+## 67.1 Dímero, ruido y observador
+
+El Hamiltoniano sale de `qang.qchem.hubbard_dimer`; el estado inicial es `ground_state_sector(H,N,2)` y el canal es `apply_t1_all(rho0,gamma,4)` con `gamma=0.05`. La simulación de 8192 disparos por réplica usa `multinomial` sobre la diagonal, sin inventar un modelo de detector.
+
+```python
+import qang.qv022_fronts as fronts
+
+result = fronts.t02_chemistry_vqe_t1_bias()
+print(result["with_qang"], result["without_qang"], result["delta"], result["decision"])
+```
+
+## 67.2 Precisión química y escala
+
+El umbral `0.0016 Ha` es la precisión química registrada en la familia `qchem`. La ganancia observada, `0.120517 Ha`, está muy por encima del umbral; el error estándar de la réplica es `0.000199 Ha`, por lo que la razón señal/error supera 600.
+
+## 67.3 Ablación
+
+`coordinate_qg=50.0 m-qg` mide el testigo de relajación de `qang.multiqubit.per_qubit_qg_z`, que el filtro devuelve al valor ideal del sector. `cost_filter=0.120517 Ha` es la propia métrica. `model=-0.283333 Ha` usa un estado de referencia N=3 proyectado con el sector N=2: la ganancia desaparece y cambia de signo, como corresponde a un modelo mal especificado.
+
+## 67.4 Verificación
+
+`tools/verify_cap67.py` verifica el registro, ejecuta el frente y exige `decision=confirmada`. El apéndice `book/es/apendice_m.qmd` congela semilla, nulo, umbral y constante de control.

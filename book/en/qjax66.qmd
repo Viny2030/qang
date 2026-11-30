@@ -1,0 +1,38 @@
+# Chapter 66 — Chemistry Fisher: qg coordinate against θ (v022, T01)
+
+> **Status:** preregistered v022 validation program. Evidence: exact identity plus deterministic T1 leakage simulation. No measured hardware gain is reported.
+
+## 66.0 Preregistered contrast
+
+The `fisher_ratio_qg_over_theta` metric compares Fisher information in the qg coordinate with the angular coordinate θ. The contrast is `with qang = fisher_qg(q*)` against `without qang = fisher_theta(theta*)`, with `q* = mean_qz_ideal(4,3) = -0.5` and `theta* = acos(q*)`.
+
+| Arm | Value | Role |
+|---|---:|---|
+| with qang | 1.333333 | qg coordinate filtered to the N=3 sector |
+| without qang | 1.000000 | unfiltered θ coordinate |
+| delta | 0.333333 | gain over the null 1.0 |
+| control | 1.000000 | N=2 sector, q=0 |
+| decision | confirmada | preregistered threshold 1.25, seed 175001 |
+
+## 66.1 Exact identity and simulated leakage
+
+The identity `fisher_qg(q)/fisher_theta(theta) = 1/(1-q²)` gives `4/3` at `q=-0.5`. The simulation injects `gamma=0.05` on three occupied electrons over four orbitals and keeps only shots with `N=3`; this is the filter ablation, not a hardware measurement.
+
+```python
+import qang.qv022_fronts as fronts
+
+result = fronts.t01_chemistry_fisher_qg_gain()
+print(result["with_qang"], result["without_qang"], result["delta"], result["decision"])
+```
+
+## 66.2 Qang decimal in the metric
+
+The Fisher excess reads as `1000·delta = 333.333 m-qg`. The scale does not change the decision: the preregistered threshold is `1.25` in ratio units, equivalent to `250 m-qg` of excess over the null.
+
+## 66.3 Ablation
+
+The ablation separates three levers: `coordinate_qg=0.333333` (coordinate), `cost_filter=74.8547 m-qg` (leakage-bias suppression, scaled by 1000), and `model=0.0` (N=2 sector without signal). The control arm does not reach half of `delta`, so `qang.qaudit.effect_decision` returns `confirmada`.
+
+## 66.4 Verification
+
+`tools/verify_cap66.py` checks the `examples/data/v022.prereg` hash against `qang/qprereg_v022.py`, runs the front and requires `decision=confirmada`. The full register is in `book/en/appendix_m.qmd`.

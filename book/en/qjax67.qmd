@@ -1,0 +1,38 @@
+# Chapter 67 — VQE under T1: energy bias and sector filter (v022, T02)
+
+> **Status:** preregistered v022 validation program. Evidence: simulated T1 noise model on the Hubbard dimer; no hardware VQE run is certified.
+
+## 67.0 Preregistered contrast
+
+The `bias_gain_ha` metric measures how much the energy error falls when the noisy state is projected onto the weight N=2 sector. The `with qang` arm uses `filtered_energy` with `sector_projector`; the `without qang` arm uses the raw energy.
+
+| Arm | Value (Ha) | Role |
+|---|---:|---|
+| with qang | -1.236068 | filtered energy |
+| without qang | -1.115551 | raw energy |
+| delta | 0.120517 | bias gain over the null 0.0 |
+| control | 0.000000 | gamma=0, no noise |
+| decision | confirmada | preregistered threshold 0.0016, seed 175002 |
+
+## 67.1 Dimer, noise and witness
+
+The Hamiltonian comes from `qang.qchem.hubbard_dimer`; the initial state is `ground_state_sector(H,N,2)` and the channel is `apply_t1_all(rho0,gamma,4)` with `gamma=0.05`. The 8192-shot-per-replica simulation uses `multinomial` over the diagonal, without inventing a detector model.
+
+```python
+import qang.qv022_fronts as fronts
+
+result = fronts.t02_chemistry_vqe_t1_bias()
+print(result["with_qang"], result["without_qang"], result["delta"], result["decision"])
+```
+
+## 67.2 Chemical accuracy and scale
+
+The `0.0016 Ha` threshold is the registered chemical-accuracy target for the `qchem` family. The observed gain, `0.120517 Ha`, is far above it; the replica standard error is `0.000199 Ha`, so the signal-to-error ratio exceeds 600.
+
+## 67.3 Ablation
+
+`coordinate_qg=50.0 m-qg` is the relaxation witness from `qang.multiqubit.per_qubit_qg_z`, returned to its ideal sector value by the filter. `cost_filter=0.120517 Ha` is the metric itself. `model=-0.283333 Ha` uses an N=3 reference state projected with the N=2 sector: the gain disappears and changes sign, as a misspecified model should.
+
+## 67.4 Verification
+
+`tools/verify_cap67.py` verifies the registration, runs the front and requires `decision=confirmada`. Appendix `book/en/appendix_m.qmd` freezes seed, null, threshold and control constant.

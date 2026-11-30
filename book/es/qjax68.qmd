@@ -1,0 +1,38 @@
+# Capítulo 68 — Calibración de kernels: reparación de Gram (v022, T03)
+
+> **Estado:** programa de validación v022, preregistrado. Evidencia: simulación de ruido de lectura con conteos categóricos; no reporta ganancia medida en hardware.
+
+## 68.0 Contraste preregistrado
+
+La métrica `gram_error_gain` resta el error del Gram filtrado y normalizado del error del Gram crudo. El brazo `con qang` usa `kernel_from_counts` con la categoría `other_w1` como denominador control; el brazo `sin qang` usa la lectura directa `e0/w1`.
+
+| Brazo | Valor | Papel |
+|---|---:|---|
+| con qang | 0.006807 | error del Gram filtrado-normalizado |
+| sin qang | 0.068429 | error del Gram crudo |
+| delta | 0.061621 | ganancia sobre el nulo 0.0 |
+| control | 0.000000 | ruido de lectura cero |
+| decisión | confirmada | umbral preregistrado 0.01, semilla 175003 |
+
+## 68.1 Codificación y ruido
+
+La codificación es unaria sobre 4 características (`unary_embedding`), con 8 muestras y 100 réplicas. Cada entrada del kernel se simula con `gamma=0.20` y 2000 disparos repartidos entre `e0`, `other_w1` y `other_w0`; la normalización usa las diagonales de cada Gram.
+
+```python
+from qang.kernels import kernel_from_counts
+
+estimate = kernel_from_counts({"00001": 68, "00010": 12, "00000": 20})
+print(estimate["raw"], estimate["filtered"])
+```
+
+## 68.2 Escala y error
+
+La ganancia `0.061621` se lee como `61.621 m-qg` de error de Gram evitado. El error estándar de la réplica es `0.000191`, de modo que la decisión no depende de una realización afortunada.
+
+## 68.3 Ablación
+
+La ablación de coordenada, `coordinate_qg=0.139205`, compara el error del ángulo qang entre la lectura cruda y la filtrada. La ablación de filtro, `cost_filter=0.001151`, separa normalización de filtrado. La ablación de modelo, `model=-0.001112`, usa `qang.kernels.alignment` contra etiquetas de signo y muestra que la alineación no mejora: la reparación del Gram no debe confundirse con una mejora predictiva.
+
+## 68.4 Verificación
+
+`tools/verify_cap68.py` comprueba el registro, ejecuta el frente y exige `decision=confirmada`. Los hashes del contrato están en `examples/data/v022.prereg` y `examples/data/v022.manifest`.

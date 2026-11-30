@@ -1,0 +1,38 @@
+# Capítulo 69 — Meseta estéril: razón de varianza qg frente a global (v022, T04)
+
+> **Estado:** programa de validación v022, preregistrado. Evidencia: simulación paramétrica controlada con n=8 y L=2; no reporta ganancia medida en hardware.
+
+## 69.0 Contraste preregistrado
+
+La métrica `variance_ratio_qg_vs_global` divide la varianza del gradiente del costo `qg_local_cost` entre la del costo global `1-p0`. El brazo `con qang` es la varianza local; el brazo `sin qang` es la varianza global.
+
+| Brazo | Valor | Papel |
+|---|---:|---|
+| con qang | 0.001034 | varianza del gradiente qg-local |
+| sin qang | 0.0000253 | varianza del gradiente global |
+| delta | 39.916711 | exceso sobre el nulo 1.0 |
+| control | 1.417599 | mismo cálculo con n=4 |
+| decisión | confirmada | umbral preregistrado 20.0, semilla 175004 |
+
+## 69.1 Circuito y derivada
+
+El circuito usa 8 qubits, 2 capas y 200 muestras de parámetros, con derivada de desplazamiento de fase sobre el primer ángulo. La razón observada, `40.917`, supera el umbral `20` fijado antes de ejecutar el frente; el error estándar por bootstrap es `1.251`.
+
+```python
+import qang.qv022_fronts as fronts
+
+result = fronts.t04_barren_plateau_variance_ratio()
+print(result["with_qang"], result["without_qang"], result["delta"], result["decision"])
+```
+
+## 69.2 Proxies de concentración
+
+La familia `qconcentration` aporta dos diagnósticos: `qang.qconcentration.moment_ratio` sobre los gradientes locales da `1.423` y `qang.qconcentration.tail_exponent` sobre los globales da `1.557`. Son proxies de concentración, no una prueba de meseta estéril asintótica.
+
+## 69.3 Ablación
+
+La ablación de coordenada, `coordinate_qg=57.941`, reescala la razón por `qang.gradients.inverse_jacobian_clipped` en el ángulo de sondeo. La ablación de costo es la razón misma. La ablación de modelo, `0.418`, es la razón del sistema de 4 qubits menos uno: el control no alcanza la mitad de `delta`, por lo que la decisión permanece `confirmada`.
+
+## 69.4 Verificación
+
+`tools/verify_cap69.py` comprueba el registro, ejecuta el frente y exige `decision=confirmada`. El registro completo y los hashes están en `book/es/apendice_m.qmd`.
