@@ -1,22 +1,157 @@
-# Chapitre 11
+# Chapitre 11 — Métrologie en qga : point de fonctionnement Ramsey, GHZ sous déphasage, thermométrie tanh et comparaison d'horloges {#sec-qjax11 .unnumbered}
 
-::: {.callout-note}
-Chapitre en préparation. Les numéros de section sont alignés avec l'édition de référence ; la traduction est en cours.
-:::
-## 11.1
+> **Date d'analyse et de mise à jour :** 22 novembre 2026
 
-## 11.2
+> Réécriture de l'ancien chap. 8 sur la base des chap. 1–9 (la Fisher générale vit désormais au chap. 9 ; ici seulement les applications). Module : `qang.qmetro` (JAX, `jax<0.9` ; aligné avec `qang.fisher`, `qang.clock_comparison`, exemples §25, §36, §58, §126). Vérification : `tools/verify_cap11.py`.
 
-## 11.3
+---
 
-## 11.4
+## 11.1 Point de fonctionnement Ramsey dans la coordonnée de lecture
 
-## 11.5
+Après la seconde impulsion $\pi/2$, la lecture est $qg_Z=C\cos\phi$, avec $C=e^{-T/T_2}$ le contraste et $\phi=\omega T$. Fisher par tir (chap. 9) :
+$$I_F(\phi)=\frac{C^2\sin^2\phi}{1-C^2\cos^2\phi}\ \le\ C^2,\qquad \text{égalité en }\phi=\tfrac\pi2\iff qg_Z=0\ (250\text{ qga}).$$
+Pour $C=1$, elle est uniforme ($I_F\equiv1$, $\sigma_{\text{qga}}=159.15/\sqrt N$) ; pour $C<1$, l'avantage de l'équateur est strict : opérer à $\phi=0.2$ rad perd 90 % ($C=0.8$) et 95 % ($C=0.5$) de l'information. **Règle `qang`** : fixer le point de fonctionnement par $qg_Z=0$ lu en `m-qg`, non par un $\phi$ nominal (`exact`). Temps optimal par unité de temps : $\max_T T e^{-2T/T_2}\Rightarrow T^\star=T_2/2$.
 
-## 11.6
+Pour $C=1$, l'expression est identiquement $1$ : l'équateur ne gagne pas d'information locale et `verify_cap11.py` marque `perte -0%` ; pour $C<1$, le maximum est strict en $qg_Z=0$, où $|dqg_Z/d\phi|=C$ est maximale. L'affirmation est **locale** : elle optimise la Fisher pour un $\phi$ connu ; avec des priors finis ou un risque bayésien, le point optimal peut se déplacer (optimisation variationnelle de Ramsey/horloges). Le temps optimal $T^\star=T_2/2$ suppose un déphasage markovien avec $C=e^{-T/T_2}$ et la métrique $I_F(\omega)/T=T e^{-2T/T_2}$ à l'équateur ; avec temps mort, bruit laser à mémoire non markovienne ou un estimateur bayésien à prior large, $T^\star$ n'est pas donné par cette formule fermée. Avec un contraste fini, l'équateur ($qg_Z=0$) est l'optimum unique ; le point de fonctionnement est fixé par la valeur de lecture, non par la phase nominale (`exact`). Le temps d'interrogation optimal par unité de temps est $T_2/2$.
 
-## 11.7
+**Sources de la section.** S. F. Huelga et al., « Improvement of Frequency Standards with Quantum Entanglement », *Phys. Rev. Lett.* 79, 3865 (1997), DOI `10.1103/PhysRevLett.79.3865`, <https://arxiv.org/abs/quant-ph/9707014> ; « Quantum Fisher information measurement and verification of the quantum Cramér–Rao bound in a solid-state qubit », *npj Quantum Information* (2022), <https://www.nature.com/articles/s41534-022-00547-x> ; R. Kaubruegger et al., « Quantum Variational Optimization of Ramsey Interferometry and Atomic Clocks », *Phys. Rev. X* 11, 041045 (2021), <https://journals.aps.org/prx/pdf/10.1103/PhysRevX.11.041045>.
 
-## 11.8
+## 11.2 GHZ versus produit sous déphasage markovien : `pas de gain`
 
-## 11.9
+Parité $\langle X^{\otimes n}\rangle=e^{-nT/T_2}\cos n\phi$ :
+$$\frac{I_F^{\text{GHZ}}(\omega)}{T}=n^2Te^{-2nT/T_2},\qquad \frac{I_F^{\text{prod}}(\omega)}{T}=nTe^{-2T/T_2},\qquad \max_T:\ \frac{nT_2}{2e}\ \text{dans les deux cas}\ (T^\star_{\text{GHZ}}=\tfrac{T_2}{2n},\ T^\star_{\text{prod}}=\tfrac{T_2}{2}).$$
+Vérifié par `optimal_T` (descente en $\log T$ avec `jax.grad`) pour $n=2,5,10$ à $10^{-9}$. À $T=T_2/2$ fixé, le GHZ de $n=5$ donne $0.092\times$ ; il ne gagne que si $T<T_2\ln n/(2(n-1))$. **Statut** `pas de gain` (Huelga et al. 1997 reproduit en coordonnées qg) ; cohérent avec THEORY_CORE §2 (ne pas affirmer d'avantage Heisenberg sous bruit markovien).
+
+La Fisher calculée est celle de la mesure de parité $\langle X^{\otimes n}\rangle=e^{-nT/T_2}\cos(n\phi)$, non la QCRB d'une mesure arbitraire. C'est pourquoi le `pas de gain` reste borné à un déphasage markovien indépendant et à une lecture de parité : Degen et al. et la mesure de décohérence de GHZ sur qubits supraconducteurs confirment que le taux de décohérence croît linéairement avec $n$ et compense le gain de phase. Il ne faut pas le généraliser à n'importe quel bruit : avec désintégration spontanée et une mesure corrélée à un estimateur non linéaire, Kielinski et al. montrent que des protocoles GHZ/heralded-uGHZ peuvent dépasser le SQL (1.8 dB et 2.25 dB) ; la parité ordinaire ne sature pas la QCRB dans ce modèle.
+
+**Sources de la section.** C. L. Degen, F. Reinhard et P. Cappellaro, « Quantum sensing », *Rev. Mod. Phys.* 89, 035002 (2017), <https://dspace.mit.edu/bitstream/handle/1721.1/124553/RevModPhys.89.035002.pdf?isAllowed=y&sequence=2> ; A. Ozaeta et P. L. McMahon, « Decoherence of up to 8-qubit entangled states in a 16-qubit superconducting quantum processor » (2018), <https://arxiv.org/html/1712.07080v2> ; T. Kielinski, P. O. Schmidt et K. Hammerer, « GHZ protocols enhance frequency metrology despite spontaneous decay », *Sci. Adv.* 10, eadr1439 (2024), <https://pmc.ncbi.nlm.nih.gov/articles/PMC11639174>.
+
+## 11.3 Thermométrie d'un qubit : qg_Z=tanh(x/2)
+
+État de Gibbs, $x=\hbar\omega/k_BT$ : $qg_Z=\tanh(x/2)$ (§25). Fisher par tir :
+$$I_F(x)=\frac{(\partial_xqg_Z)^2}{1-qg_Z^2}=\tfrac14\operatorname{sech}^2\tfrac x2,\qquad I_F(\ln T)=x^2I_F(x)\ \Rightarrow\ x^\star=2.399,\ qg_Z^\star=0.834\ (834\text{ m-qg}),\ I_F^\star=0.439 .$$
+Le capteur optimal de température relative se calibre donc à $834$ m-qg de lecture (`exact`) ; la méthode delta en $p_0$ s'effondre près de là ($p_0=0.917$), utiliser Bayes-Haar (chap. 8).
+
+Pour les états thermiques, la mesure dans la base d'énergie commute avec $\rho$ et atteint la QFI, équivalente à $\operatorname{Var}(H)/T^4$ ; l'avertissement sur la méthode delta est pratique : avec $p_1\simeq0.083$, l'approximation gaussienne nécessite $Np_1\gg1$ et un intervalle Bayes-Haar est plus sûr pour de petits échantillons.
+
+**Sources de la section.** « Quantum Fisher information matrix and multiparameter estimation » (2019), <https://arxiv.org/pdf/1907.08037> ; thèse UMBC sur la thermométrie quantique, $q=\tanh(\Delta/2T)$ et unicité de $T$ optimal, <https://api.mdsoar.org/server/api/core/bitstreams/2a193f11-5911-4759-928c-1354294bd751/content>.
+
+## 11.4 Comparaison d'horloges et décalage gravitationnel
+
+$$\Delta\phi=\frac{\omega\,T\,g\,\Delta h}{c^2},\qquad N(z\sigma)=\Big(\frac{z}{C\,\Delta\phi}\Big)^2\ \text{(lecture à l'équateur)}.$$
+Horloge de Sr ($\omega=2\pi\cdot429.228$ THz), $T=1$ s, $\Delta h=1$ cm : $\Delta\phi=2.943\cdot10^{-3}$ rad $=0.468$ qga ; $N(3\sigma)=1.04\cdot10^6$ tirs avec $C=1$, $4.16\cdot10^6$ avec $C=0.5$ (`exact` ; expérience réelle §126 référencée, non reproduite ici).
+
+Avec une lecture à l'équateur et $N$ tirs indépendants, $\sigma_\phi=1/(C\sqrt N)$ et $N=(z/(C\Delta\phi))^2$. L'estimation est de planification, avec $g$ constant et sans temps mort ; Bothwell et al. ont mesuré le gradient dans un échantillon millimétrique de Sr avec une incertitude fractionnaire $7.6\times10^{-21}$, mais ce résultat expérimental n'est pas reproduit ici.
+
+**Sources de la section.** T. Bothwell et al., « Resolving the gravitational redshift across a millimetre-scale atomic sample », *Nature* 602, 420–424 (2022), <https://www.nature.com/articles/s41586-021-04349-7>.
+
+## 11.5 Contraste opérationnel — sans `qang` vs. avec `qang`
+
+| Métrique / critère | Standard (sans `qang`) | `qang` (`qang.qmetro` + JAX) | Gain / Statut |
+| :--- | :--- | :--- | :--- |
+| Point de fonctionnement Ramsey, $C=0.8$ | $\phi$ nominal ; à $0.2$ rad $I_F=0.066$ | $qg_Z=0$ lu : $I_F=0.64$ | $\times9.8$ information / $-90\%$ tirs (`exact`) |
+| Temps d'interrogation | heuristique | $T^\star=T_2/2$ (`optimal_T`, `jax.grad`) | (`exact`) |
+| GHZ $n=5$ vs produit, Fisher/temps | « avantage Heisenberg » | égaux ($nT_2/2e$) ; à $T$ fixé GHZ $0.092\times$ | `pas de gain` |
+| Thermométrie, point de calibration | balayage | $qg_Z^\star=834$ m-qg | (`exact`) |
+| Horloge Sr, $\Delta h=1$ cm à $3\sigma$ | — | $N=1.04\cdot10^6$ ($C=1$) | (`exact`, planification) |
+
+## 11.6 Bloc JAX (`qang/qmetro.py`)
+
+```python
+@jax.jit
+def ramsey_fisher_phi(phi, C):          # I_F(φ) = C² sin²φ / (1 − C² cos²φ)
+    return C ** 2 * jnp.sin(phi) ** 2 / (1.0 - C ** 2 * jnp.cos(phi) ** 2)
+
+@jax.jit
+def ghz_fisher_omega(n, T, T2):         # n² T² e^{−2nT/T2}
+    return n ** 2 * T ** 2 * jnp.exp(-2.0 * n * T / T2)
+
+@jax.jit
+def product_fisher_omega(n, T, T2):     # n T² e^{−2T/T2}
+    return n * T ** 2 * jnp.exp(-2.0 * T / T2)
+
+def optimal_T(fisher_fn, T2, n):        # max_T I_F(ω)/T par descente en log T (jax.grad)
+    f = lambda lT: -(fisher_fn(jnp.asarray(n), jnp.exp(lT), jnp.asarray(T2)) / jnp.exp(lT))
+    g = jax.jit(jax.grad(f)); lT = jnp.log(jnp.asarray(T2) / 2.0)
+    for _ in range(2000): lT = lT - 0.1 * g(lT)
+    return float(jnp.exp(lT)), float(-f(lT))
+
+@jax.jit
+def thermal_fisher_x(x):                # ¼ sech²(x/2) via jax.grad de tanh(x/2)
+    q = jnp.tanh(x / 2); dq = jax.grad(lambda t: jnp.tanh(t / 2))(x)
+    return dq ** 2 / (1.0 - q ** 2)
+
+def shots_to_resolve_height(omega, T, dh, z=3.0, C=1.0, g=9.80665, c=299792458.0):
+    return (z / (C * omega * T * g * dh / c ** 2)) ** 2
+```
+
+## 11.7 Vérification — `tools/verify_cap11.py` (sortie reproductible)
+
+```
+[1] C=0.8: I_F max=0.6400 à φ=π/2 (qg_Z=0, 250 qga) ; à φ=0.2 rad : 0.0656 → perte 90%
+[1] C=0.5: I_F max=0.2500 à φ=π/2 (qg_Z=0, 250 qga) ; à φ=0.2 rad : 0.0130 → perte 95%
+[2] Ramsey: T* = 0.500000 T2 (I_F(ω)/T max = 0.183940 T2)
+[3] n= 5: GHZ T*=0.1000 T2, I/T=0.91970 | produit T*=0.5000 T2, I/T=0.91970 → égaux
+    à T=T2/2 fixé, n=5: I_GHZ/I_prod = 0.0916  (GHZ ne gagne que si T<0.201 T2 = T2·ln n/(2(n−1)))
+[4] thermométrie: x*=ħω/kT*=2.399, qg_Z*=0.834 (834 m-qg), I_F(ln T)*=0.4392/tir
+[5] Δφ = 2.943e-03 rad = 0.468 qga par cm ; N(3σ, C=1) = 1.039e+06 tirs ; avec C=0.5 : 4.157e+06
+verify_cap11: OK
+```
+
+La validation reproductible de cette révision est `verify_cap11: OK` : $I_F$ maximum $1.0000/0.6400/0.2500$ pour $C=1.0/0.8/0.5$, $T^\star=0.500000T_2$, GHZ et produit égaux pour $n=2,5,10$, ratio GHZ/produit $0.0916$ à $T=T_2/2$, $x^\star=2.399$ avec $qg_Z^\star=0.834$, et $\Delta\phi=2.943\times10^{-3}$ rad par cm avec $N(3\sigma)=1.039\times10^6$ ($C=1$) et $4.157\times10^6$ ($C=0.5$) ; `tests/test_qmetro.py` passe avec `3 passed`.
+
+Assertions : maximum de $I_F(\phi)$ en $\pi/2$ avec valeur $C^2$ ($10^{-6}$) ; $I_F\equiv1$ pour $C=1$ ($10^{-12}$) ; $T^\star$ à $10^{-6}$ ; égalité GHZ/produit à $10^{-9}$ pour $n=2,5,10$ ; $I_F(x)=\tfrac14\operatorname{sech}^2(x/2)$ à $10^{-12}$ ; $x^\star=2.399\pm0.005$.
+
+### `tests/test_qmetro.py`
+```python
+import pytest; jax = pytest.importorskip("jax")
+import numpy as np, jax.numpy as jnp
+from qang.qmetro import ramsey_fisher_phi, ghz_fisher_omega, product_fisher_omega, optimal_T, thermal_fisher_x
+
+def test_equator_optimum():
+    assert abs(float(ramsey_fisher_phi(jnp.pi / 2, 0.7)) - 0.49) < 1e-12
+
+def test_ghz_no_gain_per_time():
+    _, vg = optimal_T(ghz_fisher_omega, 1.0, 4.0); _, vp = optimal_T(product_fisher_omega, 1.0, 4.0)
+    assert abs(vg - vp) < 1e-9
+
+def test_thermal_fisher_closed_form():
+    x = jnp.asarray(1.3)
+    assert abs(float(thermal_fisher_x(x)) - 0.25 / np.cosh(0.65) ** 2) < 1e-12
+```
+
+## 11.8 Annexe H — nouvelles entrées dans `qang.measures`
+
+| id | famille | formule | fonction | statut |
+| :--- | :--- | :--- | :--- | :--- |
+| `ramsey_operating_point` | métrologie | $\arg\max I_F(\phi)=\pi/2\iff qg_Z=0$ | `ramsey_fisher_phi` | `exact` |
+| `ramsey_operating_point_shots` | métrologie | $I_F^{max}=C^2$; perte 90 %/95 % à $\phi=0{,}2$ | `tools/verify_exp11_1.py` | `exact` (sim.) ; matériel `non vérifié` |
+| `ramsey_T_opt` | métrologie | $T^\star=T_2/2$ | `optimal_T` | `exact` |
+| `ghz_dephasing` | métrologie | $\max_T I/T$ égal au produit | `ghz_fisher_omega`, `product_fisher_omega` | `pas de gain` |
+| `thermal_tanh_fisher` | métrologie | $\tfrac14\operatorname{sech}^2(x/2)$; $qg_Z^\star=0.834$ | `thermal_fisher_x`, `thermal_fisher_T` | `exact` |
+| `clock_redshift_shots` | métrologie | $N=(z/C\Delta\phi)^2$ | `shots_to_resolve_height` | `exact` (planification) |
+
+### `CHANGELOG.md` — `[Unreleased]`
+```
+### Added
+- `qang.qmetro`: `ramsey_fisher_phi`, `ramsey_fisher_omega`, `ghz_fisher_omega`, `product_fisher_omega`, `optimal_T`,
+  `thermal_qz`, `thermal_fisher_x`, `thermal_fisher_T`, `clock_redshift_phase`, `shots_to_resolve_height` (JAX, `jax<0.9`).
+- `tools/verify_cap11.py`, `tests/test_qmetro.py` ; annexe H : 5 entrées.
+```
+Commit : `docs(cap11): métrologie en qga réécrite sur les chap. 1–9 + qang.qmetro + verify_cap11`.
+
+## 11.9 Expérience 11.1 — Point de fonctionnement Ramsey en $qg_Z=0$
+
+**Hypothèse.** L'information de Fisher de Ramsey, $I_F(\phi)=C^2\sin^2\phi/(1-C^2\cos^2\phi)$, atteint son maximum $C^2$ en $\phi=\pi/2$, c'est-à-dire $qg_Z=0$ (250 qga). À $\phi=0{,}2$ rad, on perd 90 % de $I_F$ avec $C=0{,}8$ et 95 % avec $C=0{,}5$ ; avec $C=1$, $I_F\equiv1$.
+
+**Méthode.** `tools/verify_exp11_1.py` explore 2001 valeurs de $\phi$ avec `qang.qmetro.ramsey_fisher_phi`, vérifie `optimal_T` et calcule l'échelle de tirs avec `qang.probability.shot_noise_milliqang`.
+
+```text
+C=1.0: max I_F=1.000000 à φ=3.1222 rad ; à φ=0.2 perd -0.0 %
+C=0.8: max I_F=0.640000 à φ=1.5708 rad ; à φ=0.2 perd 89.8 %
+C=0.5: max I_F=0.250000 à φ=1.5708 rad ; à φ=0.2 perd 94.8 %
+C=1: I_F≡1 (σ=3.4e-14) ; T*=T2/2=0.500000
+N=20000: σ_m=7.0711 m-qg ; σ_qga≈1.1254 ; résolution 1 m-qg → 1000000 tirs
+```
+
+**Lecture.** Pour $C=1$, le maximum est dégénéré en $\phi$ et l'argmax numérique n'est pas informatif ; avec décohérence, l'optimum s'ancre en $\pi/2$. La règle opératoire est de fixer le point de travail par $qg_Z=0$ en m-qg, non par un $\phi$ nominal. `exact` ; matériel `non vérifié`.

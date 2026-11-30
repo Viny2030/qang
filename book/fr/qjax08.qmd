@@ -1,20 +1,131 @@
-# Chapitre 08
+# Chapitre 8 — Couplage QAN ↔ distributions de probabilités : moments qg, troncature k-locale, divergences et budget de tirs {#sec-qjax08 .unnumbered}
 
-::: {.callout-note}
-Chapitre en préparation. Les numéros de section sont alignés avec l'édition de référence ; la traduction est en cours.
-:::
-## 8.1
+> **Date d'analyse et de mise à jour :** 22 novembre 2026
 
-## 8.2
+> Module : `qang.qdist` (JAX, `jax<0.9` ; dépend de `qang.qan`). Vérification : `tools/verify_cap08.py`. Continue le chap. 7 (QAN/MI/IQAN) ; les phases géométriques et Fisher passent aux chap. 9–10 dans `BOOK_OUTLINE.md`.
 
-## 8.3
+---
 
-## 8.4
+## 8.1 Toute distribution de lecture est un vecteur de moments qg
 
-## 8.5
+Pour $n$ qubits lus en $Z$, $p(x)=|\langle x|\psi\rangle|^2$ admet le développement exact de Walsh–Hadamard en moments qang :
+$$p(x)=2^{-n}\sum_{S\subseteq[n]}qg_{Z_S}\,\chi_S(x),\qquad qg_{Z_S}=\langle Z_S\rangle=\sum_x p(x)\chi_S(x),\quad \chi_S(x)=\prod_{i\in S}z_i(x),\ z_i\in\{\pm1\}.$$
+$qg_{Z_\emptyset}=1$ ; $|S|=1$ sont les $qg_Z^{(q)}$ du chap. 1 ; $|S|=2$ les $qg_{ZZ}^{(pq)}$ du chap. 7. Parseval : $\|p-r\|_2^2=2^{-n}\sum_S(\Delta qg_{Z_S})^2$. Convention : le qubit $q\leftrightarrow$ bit $n-1-q$ de $x$ et de $S$ (big-endian), identique à `qang.qan`. La distribution de lecture en $Z$ est exactement la transformée de Walsh de ses moments qang ; les moments du premier et du second ordre sont les $qg_Z$ et $qg_{ZZ}$ des chap. 1 et 7. Parseval relie l'erreur $L_2$ sur $p$ à l'erreur $L_2$ sur les moments (`exact`).
 
-## 8.6
+## 8.2 Troncature k-locale et borne de tirs
 
-## 8.7
+Conserver les $M_k=\sum_{j\le k}\binom nj$ moments d'ordre $\le k$ donne la projection $L_2$ $p_{(k)}$ (elle peut être négative si $k<n$ : c'est un *estimateur*, pas une distribution). Borne d'erreur d'échantillonnage (Cauchy–Schwarz + Parseval, `exact`) :
+$$\mathbb E\big[\mathrm{TV}(\hat p,p)\big]\le\tfrac12\sqrt{M/N},\qquad M=\begin{cases}2^n-1&\text{histogramme complet}\\ M_k&\text{moments}\le k\end{cases}$$
+Comme chaque $\hat{qg}_{Z_S}$ a $\mathrm{Var}\le1/N$ uniformément en $S$, le budget pour TV $\le\varepsilon$ est $N^\star=M/(4\varepsilon^2)$ : l'économie par rapport à l'histogramme est exactement $1-M_k/(2^n-1)$ et elle se paie par le biais de troncature $\mathrm{TV}(p_{(k)},p)$, qui **dépend** de l'état (dans `verify_cap08.py` §2 : $0.126$ pour une couche QAN aléatoire de 4 qubits ; `mixed`). Ne conserver que les moments $k$-locaux échange une économie de tirs exacte et indépendante de l'état contre un biais de troncature dépendant de l'état ; les deux sont rapportés, aucun n'est masqué (borne `exact`, biais `mixed`).
 
-## 8.8
+## 8.3 Divergences en coordonnées qg
+
+$$D(qg_Z\|qg_Z')=\sum_{s=\pm}\tfrac{1+s\,qg_Z}{2}\log_2\frac{1+s\,qg_Z}{1+s\,qg_Z'}\ \text{[bit]},\qquad H^2(qg_Z,qg_Z')=1-\sqrt{p_0p_0'}-\sqrt{p_1p_1'}=1-\cos qg_L,$$
+avec $qg_L=|\theta-\theta'|/2$ la distance géodésique du chap. 1 (méridien commun, `exact`). En lecture `m-qg`, les deux sont évaluées en $m/1000$ ; la métrique de Fisher de $D$ en $qg_Z$ est $qg_\kappa=1/(\ln2(1-qg_Z^2))$ (chap. 1), ce qui réaffirme l'interdiction de descente plate en $qg_Z$ (THEORY_CORE §2.1) : toute optimisation de $D$ ou $H^2$ dans ce chapitre se fait en qga.
+
+## 8.4 A priori de Haar et lecture bayésienne
+
+$p_0\sim\mathrm{Beta}(1,1)\Leftrightarrow qg_Z\sim\mathcal U[-1,1]$ (chap. 4). A posteriori après $N$ tirs avec $k_0$ zéros : $\mathrm{Beta}(1+k_0,\,1+N-k_0)$,
+$$\mathbb E[qg_Z]=\frac{2(1+k_0)}{N+2}-1,\qquad \mathrm{Var}[qg_Z]=\frac{4(1+k_0)(1+N-k_0)}{(N+2)^2(N+3)}.$$
+À l'équateur ($k_0=N/2$) : $\sigma=1000/\sqrt{N+3}$ m-qg ($31.58$ m-qg à $N=1000$), sans effondrement de la couverture aux pôles (`exact`).
+
+## 8.5 Contraste opérationnel : sans qang vs. avec qang
+
+Instance de `tools/verify_cap08.py` §§4-5.
+
+| Métrique / critère | Sans qang (référence standard) | Avec qang (qg/m-qg/qga) | Delta | Statut |
+| :--- | :--- | :--- | :--- | :--- |
+| Paramétrage de la distribution | $2^n-1$ amplitudes/probabilités | Moments $qg_S$, famille $k$-locale $O(n^k)$ | $n=4,k=2$ : 15→10 coords | `exact` |
+| Tirs pour $\sigma_I\le0.01$ | Règle générique $\varepsilon^{-2}$ | $N^\star=g^\top\Sigma g/\sigma_I^2=3277$ dans le cas vérifié | $-67\%$ vs $10^4$ | `exact` |
+| Inversion de moments | MSE en probabilité | IQAN en qga, régularisation d'aire minimale | Récupère les paramètres avec $\|\Delta\theta\|<0.05$ qga | `exact` sim. / matériel non vérifié |
+| Fidélité/JS en qg | JS/fidélité en probabilités | $D_{JS}^{qg}$, $F_{qg}$, $D_{KL}^{qg}$ sur les moments | Même information, même échelle qg | `exact` |
+| Distributions sans intrication en Z | Même limite informationnelle | $I_Z$ n'est pas un témoin d'intrication | Aucun gain comme témoin | pas de gain / contre |
+
+## 8.6 Bloc JAX (`qang/qdist.py`)
+
+```python
+@partial(jax.jit, static_argnames=("n",))
+def qg_moments(p, n):               # qg_{Z_S} = Σ_x p(x) χ_S(x), 2^n moments (exact)
+    return _chi(n) @ p
+
+@partial(jax.jit, static_argnames=("n",))
+def probs_from_moments(q, n):       # inverse exacte de Walsh
+    return (_chi(n).T @ q) / (2 ** n)
+
+@partial(jax.jit, static_argnames=("n", "k"))
+def truncate_k_local(p, n, k):      # projection L2 sur les moments d'ordre ≤ k
+    q = jnp.where(moment_order(n) <= k, qg_moments(p, n), 0.0)
+    return probs_from_moments(q, n)
+
+@jax.jit
+def hellinger2_qg(qz, qz2):         # 1 − cos(qg_L)
+    p0, p0b = (1 + qz) / 2, (1 + qz2) / 2
+    return 1.0 - jnp.sqrt(p0 * p0b) - jnp.sqrt((1 - p0) * (1 - p0b))
+
+@jax.jit
+def haar_posterior_qz(k0, N):       # (E[qg_Z], Var[qg_Z]) avec a priori Beta(1,1)
+    a, b = 1.0 + k0, 1.0 + N - k0
+    return 2 * a / (a + b) - 1, 4 * a * b / ((a + b) ** 2 * (a + b + 1))
+
+def shots_tv_bound(n, M, tv):       # N* = M / (4 tv²)
+    return M / (4.0 * tv ** 2)
+
+# IQAN par moments (verify_cap08 §5) : loss = Σ_{|S|≤2} (qg_S(QAN) − qg_S*)², descente en qga
+vg = jax.jit(jax.value_and_grad(lambda th: loss_moments(th)))
+```
+
+## 8.7 Vérification — `tools/verify_cap08.py` (sortie reproductible)
+
+```
+[1] Walsh exacte : 2^n=16 moments ; ordre ≤2 = 10 nombres
+[2] E[TV] histogramme=0.0249 (borne 0.0433, M=15) ; moments ≤2 : 0.0246 (borne 0.0354, M=10)
+    biais de troncature 2-local (sans bruit) : TV=0.1262
+[3] Hellinger²=0.235158 = 1−cos(qg_L) ✔
+[4] A posteriori de Haar N=1000, k0=500 : E[qg_Z]=0, σ=31.58 m-qg
+[5] IQAN moments ≤2 : loss=1.30e-06  TV(p_fit,p)=0.0548  KL=0.0145 bit
+[6] n=8, TV≤0.05 : histogramme N=25500 (M=255) vs moments ≤2 N=3600 (M=36) → -86 % de tirs
+verify_cap08: OK
+```
+Assertions : aller-retour de Walsh à $10^{-14}$ ; $q_\emptyset=1$ ; moments d'ordre 1–2 $\equiv$ `qan_readout` à $10^{-13}$ ; moyennes MC $\le$ bornes ; identité de Hellinger à $10^{-14}$ ; a posteriori de Haar exact ; perte de moments $<10^{-5}$ et $\mathrm{TV}_{\text{fit}}<\mathrm{TV}_{\text{trunc}}$.
+
+### `tests/test_qdist.py`
+```python
+import pytest; jax = pytest.importorskip("jax")
+import numpy as np, jax.numpy as jnp
+from qang.qdist import qg_moments, probs_from_moments, hellinger2_qg, haar_posterior_qz, shots_tv_bound
+
+def test_walsh_roundtrip():
+    p = jnp.array(np.random.default_rng(0).dirichlet(np.ones(8)))
+    assert np.allclose(probs_from_moments(qg_moments(p, 3), 3), p, atol=1e-14)
+
+def test_hellinger_geodesic():
+    th, th2 = 0.3, 1.9
+    assert abs(float(hellinger2_qg(np.cos(th), np.cos(th2))) - (1 - np.cos(abs(th - th2) / 2))) < 1e-14
+
+def test_haar_posterior_equator():
+    m, v = haar_posterior_qz(jnp.array(50.0), jnp.array(100.0))
+    assert abs(float(m)) < 1e-14 and abs(float(v) - 1 / 103) < 1e-14
+
+def test_shots_bound():
+    assert abs(shots_tv_bound(8, 36, 0.05) - 3600.0) < 1e-6
+```
+
+## 8.8 Annexe H — nouvelles entrées dans `qang.measures`
+
+| id | famille | formule | fonction | statut |
+| :--- | :--- | :--- | :--- | :--- |
+| `qg_moments_walsh` | lecture | $qg_{Z_S}=\sum_x p(x)\chi_S(x)$ | `qang.qdist.qg_moments` | `exact` |
+| `k_local_truncation` | compilation | $p_{(k)}$, $N^\star=M_k/(4\varepsilon^2)$ | `truncate_k_local`, `shots_tv_bound` | borne `exact` ; biais `mixed` |
+| `hellinger_qg` | information | $1-\cos qg_L$ | `hellinger2_qg` | `exact` |
+| `kl_qg` | information | $D(qg_Z\|qg_Z')$ bits | `kl_qg_bits` | `exact` (optimiser seulement en qga) |
+| `haar_posterior` | statistique | Beta$(1+k_0,1+N-k_0)$ | `haar_posterior_qz` | `exact` |
+| `iqan_moment_fit` | compilation | $\min\sum_{|S|\le2}(\Delta qg_{Z_S})^2$ | `verify_cap08.py` §5 | `mixed` (résidu TV $0.055$) |
+
+### `CHANGELOG.md` — `[Unreleased]`
+```
+### Added
+- `qang.qdist` : moments de Walsh `qg_moments`/`probs_from_moments`, `truncate_k_local`, `tv_distance`, `kl_bits`,
+  `hellinger2_qg`, `kl_qg_bits`, `haar_posterior_qz`, `shots_tv_bound`, `n_moments_k_local` (JAX, `jax<0.9`).
+- `tools/verify_cap08.py`, `tests/test_qdist.py` ; annexe H : 6 entrées (`qg_moments_walsh` … `iqan_moment_fit`).
+```
+Commit : `feat(qdist): moments de Walsh qg, troncature k-locale et budget de tirs + verify_cap08`.

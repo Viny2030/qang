@@ -1,20 +1,133 @@
-# Chapitre 10
+# Chapitre 10 — Phases géométriques et théorème de Stokes sur la sphère : holonomie en qga, invariant de Bargmann et lecture sur une seule base {#sec-qjax10 .unnumbered}
 
-::: {.callout-note}
-Chapitre en préparation. Les numéros de section sont alignés avec l'édition de référence ; la traduction est en cours.
-:::
-## 10.1
+> **Date d'analyse et de mise à jour :** 22 novembre 2026
 
-## 10.2
+> Réécriture de l'ancien chap. 7 sur la base des chap. 1–9. Module : `qang.qgeom` (JAX, `jax<0.9` ; aligné avec `qang.geometric`, `qang.phase`). Vérification : `tools/verify_cap10.py`.
 
-## 10.3
+---
 
-## 10.4
+## 10.1 Courbure de Berry comme monopôle de charge ½ en coordonnées qga
 
-## 10.5
+Avec $|\psi(\alpha,\varphi)\rangle=\cos\tfrac\theta2|0\rangle+e^{i\phi}\sin\tfrac\theta2|1\rangle$, $\theta=2\pi\alpha/1000$, $\phi=2\pi\varphi/1000$ (tous deux en qga), la connexion et la courbure de Berry sont
+$$A=i\langle\psi|d\psi\rangle=-\sin^2\tfrac\theta2\,d\phi=-\tfrac{1-qg_Z}{2}\,d\phi,\qquad F=dA=\tfrac12\sin\theta\,d\theta\wedge d\phi .$$
+Théorème de Stokes : pour tout lacet fermé $\mathcal C=\partial\Sigma$,
+$$\gamma=\oint_{\mathcal C}A=-\iint_\Sigma F=-\tfrac12\,\Omega(\Sigma),$$
+avec $\Omega$ l'angle solide orienté. Dans la coordonnée de lecture, la 1-forme est **linéaire en $qg_Z$** : un lacet de latitude (un tour en $\varphi$ : $1000$ qga) donne
+$$\gamma_{\text{lat}}=-\pi\,(1-qg_Z)\quad\text{[rad]}\qquad(\texttt{berry\_phase\_latitude}),$$
+de sorte que la phase géométrique se lit avec **une seule base** ($Z$) et sans ancilla (`exact`). Courbure totale $\iint_{S^2}F=2\pi$ : charge $\tfrac12$ (chap. 1 : la courbure métrique de Fubini–Study $=4$ est une autre quantité ; ne pas confondre).
 
-## 10.6
+Cette famille est la branche « spin haut » du problème de spin-½ dans un champ directionnel. Dans la jauge du pôle nord, $A=i\langle\psi|d\psi\rangle=-\sin^2(\theta/2)\,d\varphi$, de sorte qu'un lacet de latitude donne $\oint A=-2\pi\sin^2(\theta/2)=-\pi(1-\cos\theta)=-\Omega/2$. C'est le résultat canonique $\gamma_\pm=\mp\Omega/2$ avec $\Omega=2\pi(1-\cos\theta)$ ; la coordonnée qga ne fait que rééchelonner $\theta$ et $\varphi$ et ne change pas la phase physique en radian.
 
-## 10.7
+Il y a une précision de signe qu'il convient d'expliquer. Avec la définition $A=i\langle\psi|d\psi\rangle$ de cette section, $dA=-\tfrac12\sin\theta\,d\theta\wedge d\varphi$ et Stokes donne $\gamma=\iint dA=-\Omega/2$. Le chapitre et `verify_cap10.py` écrivent en revanche $F_{\mathrm{cap}}=\tfrac12\sin\theta\,d\theta\wedge d\varphi=-dA$ et $\gamma=-\iint F_{\mathrm{cap}}$ ; c'est la même convention avec la 2-forme et l'orientation inversées. Dans les deux cas, le flux sur $S^2$ vaut $2\pi$, c'est-à-dire un monopôle de charge $+\tfrac12$ pour $F_{\mathrm{cap}}$ (ou $-\tfrac12$ pour $dA$), et il ne faut pas le confondre avec la courbure métrique de Fubini–Study $g=4$ du chap. 1. La connexion de Berry est linéaire dans la coordonnée de lecture $qg_Z$ ; la phase du lacet de latitude $\gamma=-\pi(1-qg_Z)$ découle du théorème de Stokes et se lit à partir d'un seul histogramme $Z$ (`exact`). La courbure de Berry est un monopôle de charge ½, distinct de la courbure métrique de Fubini–Study $4$ du chapitre 1.
 
-## 10.8
+**Sources de la section.** M. V. Berry, « Quantal phase factors accompanying adiabatic changes », *Proc. R. Soc. A* 392, 45–57 (1984), DOI `10.1098/rspa.1984.0543` ; notes de spin-½ avec connexion $-\sin^2(\theta/2)d\varphi$ et $\Phi_{\mathrm{Berry}}=-\Omega_{\mathrm{solid}}/2$ (<https://everettyou.github.io/teaching/PHYS130B/notes/ch4_phase-and-gauge/4-2-1-berry-phase.html>) ; notes d'isolants topologiques avec $\gamma_\pm(C)=\mp\tfrac12\Omega(C)$ et $\Omega=2\pi(1-\cos\theta)$ (<https://phy.ntnu.edu.tw/~changmc/Teach/Topo/latex/2023/02.pdf>).
+
+## 10.2 Invariant de Bargmann et phase de Pancharatnam
+
+$$\gamma_{123}=\arg\big(\langle\psi_2|\psi_1\rangle\langle\psi_3|\psi_2\rangle\langle\psi_1|\psi_3\rangle\big)=-\tfrac12\,\Omega(\triangle_{123}),\qquad \Omega=2\arctan\frac{\mathbf r_1\cdot(\mathbf r_3\times\mathbf r_2)}{1+\mathbf r_1\!\cdot\mathbf r_2+\mathbf r_2\!\cdot\mathbf r_3+\mathbf r_3\!\cdot\mathbf r_1}$$
+(Van Oosterom–Strackee ; $\mathbf r_k$ = vecteurs de Bloch $(qg_X,qg_Y,qg_Z)$). Invariant de jauge à $10^{-12}$ et convergent vers la limite continue comme $O(K^{-2})$ pour un polygone de $K$ sommets (`exact`). Convention fixée dans le code : $\gamma=i\oint\langle\psi|d\psi\rangle$ ; avec $\varphi$ croissant, $\gamma<0$ et $\Omega>0$.
+
+L'invariant de Bargmann à trois sommets est invariant de jauge parce que chaque état apparaît une fois comme bra et une fois comme ket. Le produit utilisé dans le code, $\langle\psi_2|\psi_1\rangle\langle\psi_3|\psi_2\rangle\langle\psi_1|\psi_3\rangle$, est le conjugué du produit $\langle\psi_1|\psi_2\rangle\langle\psi_2|\psi_3\rangle\langle\psi_3|\psi_1\rangle$ qui apparaît habituellement dans la littérature ; c'est pourquoi $\Phi_g=-\arg\prod\langle\psi_k|\psi_{k+1}\rangle=\arg\prod\langle\psi_{k+1}|\psi_k\rangle=-\Omega/2$. La décomposition d'un polygone géodésique en triangles et la limite continue expliquent la convergence observée : l'erreur de l'approximation par $K$ arcs décroît comme $O(K^{-2})$, de $6.93\times10^{-3}$ à $K=24$ à $2.70\times10^{-5}$ à $K=384$.
+
+La formule de Van Oosterom–Strackee est évaluée avec `atan2` afin de préserver le quadrant de l'angle solide orienté. Le numérateur $\mathbf r_1\cdot(\mathbf r_3\times\mathbf r_2)$ et le dénominateur $1+\mathbf r_1\cdot\mathbf r_2+\mathbf r_2\cdot\mathbf r_3+\mathbf r_3\cdot\mathbf r_1$ exigent des états non antipodaux ; si l'on inverse l'ordre du lacet, $\Omega$ change et, par conséquent, le signe de $\gamma$. Dans le code, $\varphi$ croissant fixe $\Omega>0$ et $\gamma<0$, ce qui est cohérent avec le lacet de latitude.
+
+**Sources de la section.** « Pancharatnam–Berry Phase in Quantum Optics », *Resonance* 28(11), 1669–1683 (2023), <https://www.ias.ac.in/public/Volumes/reso/028/11/1669-1683.pdf> ; « The Pancharatnam–Berry Phase: Theoretical and Experimental Aspects », *IntechOpen* (2018), <https://cdn.intechopen.com/pdfs/29588.pdf> ; A. van Oosterom et J. Strackee, « The Solid Angle of a Plane Triangle », *IEEE Trans. Biomed. Eng.* 30(2), 125–126 (1983), DOI `10.1109/TBME.1983.325207`.
+
+## 10.3 Porte Z géométrique versus Z virtuelle : résultat négatif sur l'aire
+
+Une phase relative $\Omega$ entre $|0\rangle$ et $|1\rangle$ ($R_Z(\Omega)$) s'obtient (a) **virtuellement** : $0$ impulsion, $0$ qga d'aire (chap. 2) ; (b) **physiquement** : $1$ impulsion, aire $\Omega\cdot1000/2\pi$ qga ; (c) **géométriquement** par le lacet pôle $\to(\theta,0)\to(\theta,\Delta\phi)\to$ pôle : $3$ impulsions, aire $(2\theta+d)\cdot1000/2\pi$ qga avec $d=\arccos(\cos^2\theta+\sin^2\theta\cos\Delta\phi)$. Instance ($\theta=150$ qga, $\Delta\phi=0.6$ rad) : $0$ / $39.4$ / $376.8$ qga. **Statut** : aire `pas de gain` (×9.6 pire que la physique) ; la robustesse holonomique face au bruit d'amplitude reste `non vérifié` dans ce traité (elle n'est pas affirmée).
+
+| Stratégie | Impulsions | Aire (qga) | Statut |
+| :--- | :---: | :---: | :--- |
+| Virtuelle (sans `qang`) | 0 | 0 | `exact` |
+| Physique (référence) | 1 | 39.4 | `exact` |
+| Géométrique (`qang`) | 3 | 376.8 | `pas de gain` ; robustesse `matériel non vérifié` |
+
+Enfin, la littérature de calcul géométrique/holonomique soutient la prudence de cette section : la robustesse concerne les erreurs qui déforment peu la trajectoire géométrique ou changent la vitesse de parcours, mais le bruit transverse, la décohérence ou des erreurs qui déplacent le lacet peuvent la détruire. C'est pourquoi le fait que le lacet géométrique utilise $376.8$ qga contre $39.4$ qga pour la porte physique ne se compense pas automatiquement ; le statut `pas de gain` et `robustesse non vérifié` est le bon jusqu'à ce qu'un modèle de bruit concret soit simulé.
+
+**Sources de la section.** « Geometric and holonomic quantum computation », *Physics Reports* (2023), <https://www.sciencedirect.com/science/article/pii/S0370157323002065> ; W. Dong, F. Zhuang, S. E. Economou et E. Barnes, « Doubly Geometric Quantum Control », *PRX Quantum* 2, 030333 (2021), <https://journals.aps.org/prxquantum/pdf/10.1103/PRXQuantum.2.030333>.
+
+## 10.4 Budget de tirs pour mesurer γ
+
+Lacet de latitude : $\sigma_\gamma=\pi\,\sigma_{qg_Z}=\pi\sqrt{(1-qg_Z^2)/N}$ ⇒ $N=\pi^2(1-qg_Z^2)/\sigma_\gamma^2$ (1 base, 0 ancilla). Lacet général de 3 états : tomographie de $\mathbf r_{1,2,3}$, $\ge9$ configurations de mesure. Notons que la précision **s'améliore vers les pôles** ($qg_Z\to\pm1$), contrairement à l'estimation angulaire du chap. 9 (uniforme en qga) : $\gamma$ est linéaire en $qg_Z$, non en $\alpha$.
+
+La lecture sur une seule base n'est pas un raccourci universel pour n'importe quelle phase : elle découle de ce que, pour cette famille à un paramètre, $qg_Z=\cos\theta$ et $\gamma=-\pi(1-qg_Z)$. Avec $N$ tirs en $Z$, $\operatorname{Var}(qg_Z)=(1-qg_Z^2)/N$ et $\sigma_\gamma=\pi\sqrt{(1-qg_Z^2)/N}$, d'où provient le budget $N=\pi^2(1-qg_Z^2)/\sigma_\gamma^2$. La divergence de $I_F(z)$ aux pôles vue au chap. 9 ne contredit pas cela : pour estimer $\gamma=f(z)$ avec $f'(z)=-\pi$, $I_F(\gamma)=I_F(z)/\pi^2$, qui s'améliore vers $|z|\to1$. L'affirmation « 1 base, 0 ancilla » se rapporte à ce paramètre et à cette paramétrisation.
+
+**Sans qang vs. avec qang.** La tomographie d'un lacet général de trois états exige $\ge9$ configurations de mesure et l'interférométrie avec ancilla ajoute une ancilla ; la lecture qang de latitude utilise une seule base ($Z$), zéro ancilla et les tirs $N=\pi^2(1-qg_Z^2)/\sigma_\gamma^2$ du tableau §10.5. La borne est `exact` pour le modèle de mesure décrit ; la validation sur matériel reste `non vérifié`.
+
+## 10.5 Contraste opérationnel — sans `qang` vs. avec `qang`
+
+| Métrique / critère | Standard (sans `qang`) | `qang` (`qang.qgeom` + JAX) | Gain / Statut |
+| :--- | :--- | :--- | :--- |
+| Lecture de $\gamma$ sur un lacet de latitude | interférométrie avec ancilla ou tomographie (≥3 bases) | $\gamma=-\pi(1-qg_Z)$ : 1 base, 0 ancilla | $-2$ bases, $-1$ ancilla (`exact`) |
+| Tirs pour $\sigma_\gamma=0.01$ rad | — | $N=9\,425$ ($\alpha=50$ qga) / $64\,597$ ($150$) / $98\,696$ ($250$) | (`exact`) |
+| Holonomie d'un lacet discret de $K$ sommets | produit de $K$ unitaires | $\sum$ triangles géodésiques (`solid_angle_polygon`), erreur $2.7\cdot10^{-5}$ à $K=384$ | (`exact`, $O(K^{-2})$) |
+| $R_Z(\Omega)$ géométrique vs virtuelle | 3 impulsions, $376.8$ qga | virtuelle : $0$ impulsion | géométrique : `pas de gain` ; robustesse `non vérifié` |
+
+## 10.6 Bloc JAX (`qang/qgeom.py`)
+
+```python
+@jax.jit
+def berry_phase_latitude(qz):            # γ = −π(1 − qg_Z)  [rad], Stokes exact
+    return -jnp.pi * (1.0 - qz)
+
+@jax.jit
+def solid_angle_triangle(r1, r2, r3):    # Van Oosterom–Strackee, orientation φ croissante ⇒ Ω>0
+    num = jnp.dot(r1, jnp.cross(r3, r2))
+    den = 1.0 + jnp.dot(r1, r2) + jnp.dot(r2, r3) + jnp.dot(r3, r1)
+    return 2.0 * jnp.arctan2(num, den)
+
+@jax.jit
+def bargmann_phase(p1, p2, p3):          # arg(<ψ2|ψ1><ψ3|ψ2><ψ1|ψ3>) = −Ω/2
+    return jnp.angle(jnp.vdot(p2, p1) * jnp.vdot(p3, p2) * jnp.vdot(p1, p3))
+
+def shots_for_berry_latitude(qz, sigma_gamma):   # N = π²(1−qg_Z²)/σ_γ²
+    return float(jnp.pi ** 2 * (1.0 - qz ** 2) / sigma_gamma ** 2)
+```
+
+## 10.7 Vérification — `tools/verify_cap10.py` (sortie reproductible)
+
+```
+[1] K= 384: γ_disc=-1.294984  γ_Stokes=-1.295011  |Δ|=2.70e-05
+    Ω polygone=2.589968 = 2π(1−qg_Z)=2.590022  (qg_Z=0.5878, α=150 qga)
+[2] arg(<ψ2|ψ1><ψ3|ψ2><ψ1|ψ3>) = −Ω/2 sur 5/5 triangles, invariant de jauge à 1e-12
+[3] ∬F = 1.295010823 = −γ ✔ (monopôle de charge ½)
+[4] R_Z(Ω=0.2473 rad = 39.4 qga): virtuelle 0 qga | physique 39.4 qga (1 impulsion) | géométrique 376.8 qga (3 impulsions)
+[5] α= 50 qga (qg_Z=+0.951): N = 9425 ; α=150: 64597 ; α=250: 98696
+verify_cap10: OK
+```
+
+La validation reproductible de cette révision est `verify_cap10: OK` avec une erreur de discrétisation $2.70\times10^{-5}$ à $K=384$, un invariant de jauge à $10^{-12}$, un flux $\iint F=1.295010823=-\gamma$, une comparaison d'aire $0/39.4/376.8$ qga et des budgets $9425/64597/98696$ tirs ; `tests/test_qgeom.py` passe avec `2 passed`.
+
+### `tests/test_qgeom.py`
+```python
+import pytest; jax = pytest.importorskip("jax")
+import numpy as np, jax.numpy as jnp
+from qang.qgeom import state_from_qga, bloch_from_state, bargmann_phase, solid_angle_triangle, berry_phase_latitude
+
+def test_bargmann_equals_minus_half_solid_angle():
+    ps = [state_from_qga(a, p) for a, p in ((40., 10.), (200., 300.), (330., 700.))]
+    Om = float(solid_angle_triangle(*[bloch_from_state(q) for q in ps]))
+    assert abs(float(bargmann_phase(*ps)) + Om / 2) < 1e-12
+
+def test_latitude_equator():
+    assert abs(float(berry_phase_latitude(0.0)) + np.pi) < 1e-15
+```
+
+## 10.8 Annexe H — nouvelles entrées dans `qang.measures`
+
+| id | famille | formule | fonction | statut |
+| :--- | :--- | :--- | :--- | :--- |
+| `berry_latitude_qz` | géométrie | $\gamma=-\pi(1-qg_Z)$ | `berry_phase_latitude` | `exact` (1 base, 0 ancilla) |
+| `bargmann_triangle` | géométrie | $\arg\prod\langle\psi_{k+1}|\psi_k\rangle=-\Omega/2$ | `bargmann_phase`, `solid_angle_triangle` | `exact` |
+| `berry_shots_latitude` | statistique | $N=\pi^2(1-qg_Z^2)/\sigma_\gamma^2$ | `shots_for_berry_latitude` | `exact` |
+| `holonomic_z_area` | compilation | aire $(2\theta+d)$ vs $0$ virtuelle | `verify_cap10.py` §4 | `pas de gain` ; robustesse `non vérifié` |
+
+### `CHANGELOG.md` — `[Unreleased]`
+```
+### Added
+- `qang.qgeom`: `state_from_qga`, `bloch_from_state`, `berry_phase_latitude`, `solid_angle_triangle`,
+  `solid_angle_polygon`, `bargmann_phase`, `shots_for_berry_latitude` (JAX, `jax<0.9`).
+- `tools/verify_cap10.py`, `tests/test_qgeom.py` ; annexe H : 4 entrées.
+```
+Commit : `docs(cap10): phases géométriques et Stokes réécrits sur les chap. 1–9 + qang.qgeom + verify_cap10`.

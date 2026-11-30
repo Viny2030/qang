@@ -1,5 +1,318 @@
-# Chapitre 05
+# Chapitre 5 — Le rayon local de Bloch comme mesure de pureté et d'intrication {#sec-cap05}
 
-::: {.callout-note}
-Chapitre en préparation. Les numéros de section sont alignés avec l'édition de référence ; la traduction est en cours.
-:::
+> **Jour d'analyse et de mise à jour :** 22 novembre 2026
+
+La partie I a traité le qubit comme un point de la surface de la sphère : un état pur, une probabilité $p_0$ et ses
+quatre lectures. Un qubit qui fait partie d'un registre n'est presque jamais pur : il est mélangé par le bruit ou par son
+intrication avec les autres, et il se situe *à l'intérieur* de la sphère. Ce chapitre ajoute à la base du chapitre 1 la
+grandeur manquante, le **rayon local** $r$, et montre que l'équation de probabilité reste valable avec un seul
+changement : le biais polaire n'est plus $\cos\theta$ mais $r\cos\theta$. Du rayon découlent une mesure d'intrication, une
+façon de séparer la direction de l'état de sa pureté et la dualité onde-particule, le tout lu en unités qg.
+
+## L'équation de probabilité avec rayon {#sec-radio-ecuacion}
+
+Pour un qubit dans un état mixte, son vecteur de Bloch $(qg_X,qg_Y,qg_Z)$ a une longueur $r\le1$, et la règle de Born
+dans la base $Z$ s'écrit
+
+$$
+p_0=\frac{1+qg_Z}{2}=\frac{1+r\cos\theta}{2}.
+$$
+
+C'est l'équation de probabilité du chapitre 1 avec le rayon à l'intérieur : les lectures $qg_Z=2p_0-1$ et $m=2000\,p_0-1000$
+m-qg ne changent pas, mais elles ne déterminent plus l'angle, parce qu'un même $p_0$ peut provenir d'un état pur incliné ou
+d'un état mélangé plus proche du pôle. Chaque axe a sa propre probabilité, $p_0^{(a)}$ dans la base $a\in\{X,Y,Z\}$, et
+le rayon au carré est la somme des trois lectures au carré (§97) :
+
+$$
+r^2=qg_X^2+qg_Y^2+qg_Z^2=\frac{m_X^2+m_Y^2+m_Z^2}{10^6}=2\operatorname{Tr}\rho^2-1 .
+$$
+
+Le rayon au carré est linéaire en la pureté, $r^2=2\operatorname{Tr}\rho^2-1$ (le rayon est sa racine) : il vaut 1 sur la
+surface (état pur) et 0 au centre (état maximalement mélangé). La sphère de rayon $r$ a une aire $4\pi r^2$, et le **déficit de surface**
+$4\pi(1-r^2)$ est l'aire que le qubit a perdue ; la bibliothèque travaille avec $1-r^2$, qui porte la même information.
+
+## Le déficit comme mesure d'intrication {#sec-deficit}
+
+Si le registre complet est dans un état pur, tout ce qui manque de rayon à un qubit est dû à son
+intrication avec le reste. Dans ce cas, $1-r_q^2=4\det\rho_q$ est le *one-tangle* du qubit $q$, qui pour deux
+qubits est la concurrence au carré [@coffman2000], et sa moyenne sur les qubits est l'
+intrication globale de @meyer2002 :
+
+$$
+Q=\frac1n\sum_q\left(1-r_q^2\right).
+$$
+
+Deux exemples fixent l'échelle. Dans l'état de Bell, chaque qubit est au centre de sa sphère, $r=0$, et $Q=1$. Dans l'
+état W de 3 qubits, chacun a $r^2=1/9$ et $Q=0{,}889$. Si l'état global est mixte, le déficit mélange
+intrication et bruit et ne peut pas les séparer : le rayon ne mesure l'intrication que lorsque l'on sait, ou garantit,
+que le registre est pur. Lire $r^2$ coûte trois configurations de mesure pour tout le registre (tous les qubits
+en $X$, en $Y$ et en $Z$), non trois par qubit.
+
+## Le rayon face aux portes et aux algorithmes {#sec-radio-compuertas}
+
+Une porte à un qubit fait tourner la sphère et conserve le rayon, y compris pour les qubits mixtes. SWAP échange les
+rayons de deux qubits. CNOT, CZ, iSWAP, Toffoli et Fredkin peuvent amener un qubit d'une entrée produit au centre
+($r=0$, depuis des entrées du type $|{+}0\rangle$ ou $|{+}{+}\rangle$) et aussi le ramener à la surface ; sur les états de la base
+de calcul, elles ne créent pas de déficit, parce qu'elles agissent comme des permutations classiques (§97). Dans les algorithmes, le rayon des
+qubits de lecture indique où se trouve la réponse :
+
+| algorithme | $r^2$ des qubits de lecture | lecture |
+|---|---|---|
+| Bernstein-Vazirani, Deutsch-Jozsa constant | 1 sur chaque qubit | sortie produit : le $qg_Z$ local est toute la réponse |
+| Simon ($s=110$) | 0 sur chaque qubit | la réponse se trouve entièrement dans les corrélations |
+| Grover ($n=5$), $k=0\ldots4$ | $1\to0{,}82\to0{,}66\to0{,}84\to0{,}998$ | intrique et désintrique ; revient à 1 à l'optimum |
+| comptage ($N=16$, $M=3$) | $(1-2M/N)^2=0{,}39$ | déficit $4(M/N)(1-M/N)=0{,}61$ |
+| QAOA, anneau de 4, $p=1$ | 0,25 | le coût vit dans $ZZ$ |
+
+: Le rayon des qubits de lecture dans les algorithmes standard (§97). {#tbl-radio-algoritmos}
+
+## Poids défini : le rayon depuis la base Z {#sec-peso-radio}
+
+Dans un état de poids de Hamming défini, tous les $qg_X$ et $qg_Y$ locaux sont nuls, de sorte que $r_q=|qg_Z^{(q)}|$ et
+le rayon se lit uniquement avec des tirs en $Z$. Avec l'équation de probabilité, le déficit devient
+
+$$
+1-r^2=1-\left(\frac{m}{1000}\right)^2=4\,p_0\,(1-p_0):
+$$
+
+**quatre fois la variance binomiale du résultat**, la même $p_0(1-p_0)$ qui gouverne le bruit de tir du
+chapitre 1. La @fig-deficit la montre sur l'échelle du milli-qang. Le déficit est nul aux pôles, maximal à l'
+équateur et très sensible près d'un pôle : un qubit à 990 m-qg a un déficit de 0,02, et un à 800 m-qg, ce que donne
+10 % de tirs mal placés sur un état de base, marque déjà 0,36.
+
+![Le déficit d'un qubit de poids défini en fonction de sa lecture en milli-qang (en bas) et de sa probabilité (en haut). Près d'un pôle, peu de tirs mal placés produisent un grand déficit.](figuras/cap05_deficit.png){#fig-deficit width=90%}
+
+C'est le point où le filtre de symétrie (chapitres 20-21) et le rayon se rencontrent. Sous T1 égal sur tous les
+qubits, l'état filtré est l'état pur sans bruit, de sorte que le déficit filtré est une mesure exacte d'
+intrication. Les prédictions ont été enregistrées avant exécution (§98) ; sur des circuits RBS de 4 et 6 qubits :
+
+| bruit | erreur exacte du déficit, avec qang | sans qang | MSE plus faible avec le filtre |
+|---|---|---|---|
+| T1 égal | $<3\cdot10^{-15}$ | 0,061-0,370 | 30 sur 30 |
+| T1 inégal | 0,013-0,045 | 0,070-0,342 | 30 sur 30 |
+| déphasage 0,01 | 0,031-0,307 | 0,080-0,352 | 24 sur 30 |
+
+: Le déficit comme mesure d'intrication sous bruit, avec et sans le filtre qg (§98). {#tbl-deficit-ruido}
+
+Sur les états produit, le déficit filtré est exactement 0 avec les trois bruits, tandis que la lecture brute marque
+0,60-0,95 sur chaque qubit excité uniquement par la décroissance : intrication fausse. Une prédiction a échoué : on s'attendait à ce que
+l'erreur brute soit plus faible à demi-remplissage, et elle a été plus grande (0,177 contre 0,074), parce que l'annulation du premier
+ordre ne vaut qu'à $p=1/2$ exact.
+
+Dans des modèles de bruit de dispositifs réels (trois d'IBM et deux d'IonQ, §100), le filtre a abaissé l'erreur du déficit
+de 3,2 à 4,0× là où le déficit est grand, mais il n'a pas servi de test « pas d'intrication » : sur un état produit,
+il n'a retiré que 15 à 33 % du déficit faux. La cause est celle de la @fig-deficit : les erreurs à l'intérieur du secteur laissent 10 à 21 %
+de tirs mal placés, et près du pôle cela se lit déjà comme 0,36. Un petit déficit a besoin d'un étalonnage par
+écho avant d'être interprété.
+
+## Direction et rayon séparément {#sec-direccion}
+
+Le biais polaire $qg_Z=r\cos\theta$ mélange la direction du vecteur avec sa longueur. La lecture habituelle
+$\theta=\arccos(qg_Z)$ se décale vers l'équateur chaque fois que le bruit raccourcit le vecteur. Avec le rayon, les deux choses se
+séparent (§102) :
+
+$$
+\theta=\operatorname{atan2}\!\left(\sqrt{qg_X^2+qg_Y^2},\,qg_Z\right)=\arccos\frac{qg_Z}{r}.
+$$
+
+L'expression exige $r>0$ : au centre de la boule, il n'y a pas de direction à récupérer. Un état à $30^\circ$ raccourci à
+$r=0{,}8$ par un bruit dépolarisant a $qg_Z=0{,}693$ : $\arccos(qg_Z)$ lit
+$46{,}1^\circ$, et l'angle séparé lit les $30^\circ$ vrais. La @fig-direccion montre l'effet pour plusieurs
+rayons : l'angle naïf s'aplatit vers $90^\circ$, et l'angle séparé ne dépend pas de $r$.
+
+![L'angle lu en fonction de la direction vraie. Les courbes en pointillé sont $\arccos(qg_Z)$ pour des vecteurs raccourcis ; la droite est l'angle séparé du rayon, exact pour tout $r$ sous bruit dépolarisant.](figuras/cap05_direccion.png){#fig-direccion width=90%}
+
+La séparation a un coût et ne gagne pas toujours. Avec la même quantité totale de tirs répartie sur trois bases :
+
+- **Dépolarisant :** l'angle séparé est exact et $\arccos(qg_Z)$ se trompe jusqu'à 0,70 rad près des pôles ;
+  avec des tirs, l'erreur quadratique moyenne baisse de 5,8×.
+- **Déphasage :** c'est là qu'il perd. Le déphasage ne raccourcit pas $qg_Z$, donc $\arccos(qg_Z)$ est exact, et l'angle séparé
+  se décale de 0,03 à 0,12 rad vers les pôles.
+- **Sans bruit :** mesurer trois bases coûte 1,6× en erreur quadratique moyenne.
+- **Dispositifs :** dans les modèles d'IBM, le vecteur se raccourcit presque uniformément et l'angle séparé est 5 à 9× plus
+  précis. Sur IonQ, $\arccos(qg_Z)$ a d'abord gagné, parce que le compilateur avait éliminé des paires de CX identiques ; dans l'
+  ensemble de portes natif, l'angle séparé gagne aussi là, de 8,7 à 9,0× (§103).
+
+La règle pratique : si le rayon mesuré est proche de 1, il convient d'utiliser $\arccos(qg_Z)$ avec tous les tirs en $Z$ ; s'il
+est nettement en dessous de 1 et que le bruit n'est pas un déphasage pur, il convient d'utiliser l'angle séparé. Sur l'échelle angulaire du
+chapitre 1 (@sec-qga), l'exemple ci-dessus correspond à 83,3 qga vrais contre 128,1 qga lus.
+
+**La phase azimutale ne dépend pas du rayon.** Comme $qg_X=r\sin\theta\cos\varphi$ et $qg_Y=r\sin\theta\sin\varphi$, le
+rapport élimine $r$ et $\sin\theta$, et $\varphi=\operatorname{atan2}(qg_Y,qg_X)$ est la même pour le vecteur raccourci. Cela
+vaut tant que le bruit raccourcit également les deux composantes transverses : le dépolarisant, le déphasage et la
+relaxation T1 conservent la phase. Un canal qui traite différemment $X$ et $Y$ la décale : avec une inversion de bit de probabilité
+0,15, qui conserve $qg_X$ et raccourcit $qg_Y$, une phase de 0,70 rad se lit 0,53 rad.
+
+**Propositions ouvertes.** La version de travail de l'auteur ajoute une pénalisation de pureté $\lambda_r(1-r^2)$ à l'
+énergie régularisée du chapitre 1, atténue avec $r$ la partie azimutale de la fonction de rayonnement et, contre les plateaux
+stériles induits par le bruit [@wang2021nibp], propose de surveiller le rayon par couche, d'écarter les couches avec $r<0{,}3$ et
+de compiler avec une courbure minimale $\kappa_{qg}$, avec une réduction du temps d'exposition de 35 à 60 %. Que le bruit
+produise des plateaux est un résultat connu ; les trois propositions et ces chiffres **n'ont pas été vérifiés**.
+
+## Dualité onde-particule et incertitude entropique {#sec-dualidad}
+
+Le rayon ordonne aussi un résultat classique des fondements. La **prévisibilité** $P=|qg_Z|=|m|/1000$ mesure
+ce que l'on sait du chemin (particule) et la **visibilité** $V=\sqrt{qg_X^2+qg_Y^2}$ mesure le contraste de l'
+interférence (onde). Leur relation est exactement le rayon [@greenberger1988; @englert1996] :
+
+$$
+P^2+V^2=r^2\le1 .
+$$
+
+L'inégalité de dualité est, en unités qg, l'affirmation que l'état se trouve à l'intérieur de la sphère, et c'est une
+égalité pour les états purs (@fig-dualidad). Un état à $60^\circ$ avec $r=0{,}9$ a $P=0{,}45$, $V=0{,}779$ et
+$P^2+V^2=0{,}81$. Cela a été vérifié sur 2000 états aléatoires avec un écart maximal de $2{,}2\cdot10^{-16}$ (§127).
+
+![Dualité onde-particule en unités qg : chaque état est un point du quart de disque, à distance $r$ de l'origine. Les états purs se trouvent sur l'arc $r=1$.](figuras/cap05_dualidad.png){#fig-dualidad width=60%}
+
+La version entropique utilise la dispersion $qg_S$ du chapitre 1 dans deux bases. Pour $Z$ et $X$, le recouvrement maximal est
+$c=\max_{x,z}\lvert\langle x_Z|x_X\rangle\rvert^2=1/2$, donc $-\log_2 c=1$ ; la relation de Maassen-Uffink, avec la
+correction de Berta et collaborateurs pour les états mixtes, donne
+
+$$
+qg_S(Z)+qg_S(X)\ \ge\ 1+S(\rho),\qquad S(\rho)=H\!\left(\frac{1+r}{2}\right),
+$$
+
+où les valeurs propres de $\rho$ sont $(1\pm r)/2$ et son entropie de von Neumann est cette $H$ binaire.
+
+Pour l'état précédent, la somme vaut 1,349 et la borne 1,286. La borne est serrée : l'état $|0\rangle$ l'atteint avec
+égalité. De là découle un avertissement pratique. Avec des estimateurs directs de l'entropie (sans correction), un état pur
+semble violer la relation dans 93 % des exécutions de 100 tirs, parce que l'entropie estimée est biaisée vers le
+bas ; avec la correction de Miller-Madow, dans 37 %. Un test de la borne nécessite des estimateurs corrigés ou
+des intervalles, comme ceux du chapitre 4.
+
+## Estimer le rayon avec des tirs {#sec-radio-disparos}
+
+Comme $r^2$ est une somme de carrés, il hérite du biais des estimateurs quadratiques du chapitre 4
+(@sec-qg2) : chaque axe ajoute $(1-qg^2)/N$, et un état intriqué paraît plus pur qu'il ne l'est. La correction exacte
+$(N\widehat{qg}^{\,2}-1)/(N-1)$ s'applique axe par axe (`radius2_estimate`), et dans un état de poids défini il suffit de
+l'axe $Z$.
+
+## Les grandeurs dérivées à l'intérieur de la sphère {#sec-derivadas-radio}
+
+Les grandeurs dérivées du chapitre 1 (@sec-derivadas) ont été définies sur la lecture, et valent aussi pour un qubit
+mélangé. Avec le rayon, quatre d'entre elles se trouvent liées ; le chapitre 4 (@sec-derivadas-muestreo) a déjà traité la façon dont
+elles s'estiment.
+
+**Le déficit dissipatif est la racine du déficit de surface.** Comme $qg_\tau=\sqrt{1-r^2}=2\sqrt{\det\rho}$, le
+*one-tangle* de la @sec-deficit est $qg_\tau^2$ et l'intrication globale est $Q=\frac1n\sum_q qg_{\tau,q}^2$. Dans un
+registre pur de deux qubits, le $qg_\tau$ de l'un ou l'autre est la concurrence [@coffman2000] : il vaut 1 dans l'
+état de Bell, et dans le W de 3 qubits chaque qubit a $qg_\tau=\sqrt{8/9}=0{,}943$. En poids défini, il atteint la base
+$Z$ : pour $0{,}6\,|01\rangle+0{,}8\,|10\rangle$, les lectures sont $\mp280$ m-qg et $qg_\tau=\sqrt{1-0{,}28^2}=0{,}96$, ce
+qui est $2|ab|$, la concurrence.
+
+**La dualité à trois termes.** De la définition découle une égalité pour tout état d'un qubit :
+
+$$
+P^2+V^2+qg_\tau^2=1 .
+$$
+
+Ce que l'inégalité $P^2+V^2\le1$ de la @sec-dualidad laisse sans attribution est le déficit dissipatif. Lorsque le qubit fait
+partie d'une paire pure, $qg_\tau$ est la concurrence et l'égalité est la relation de complémentarité de @jakob2010
+entre particule, onde et intrication. L'état à $60^\circ$ avec $r=0{,}9$ se répartit en $0{,}2025+0{,}6075+0{,}19$, avec
+$qg_\tau=0{,}436$. L'avertissement de la @sec-deficit vaut : avec un état global mixte, le troisième terme mélange
+intrication et bruit.
+
+**Le bruit de tir se répartit en deux.** La même égalité, écrite pour la variance d'un tir en $Z$, est
+
+$$
+1-qg_Z^2=qg_\tau^2+V^2 :
+$$
+
+une partie vient du manque de pureté et l'autre de la cohérence. En poids défini, $V=0$ et $r=|qg_Z|$, de sorte que
+$qg_\tau$ est l'écart type d'un tir et les deux autres grandeurs sont fonctions de lui :
+$qg_{SNR}=r/qg_\tau$ et $qg_\kappa=1/(\ln2\,qg_\tau^2)$. À 800 m-qg, $qg_\tau=0{,}6$, $qg_{SNR}=1{,}33$ et
+$qg_\kappa=4{,}01$ ; à 990 m-qg, $0{,}141$, $7{,}02$ et $72{,}5$.
+
+**Les tirs d'un signe avec le vecteur raccourci.** $qg_{SNR}$ se calcule avec la lecture, et la lecture est
+$r\cos\theta$ : le bruit qui raccourcit le vecteur abaisse le signal et augmente le bruit en même temps,
+
+$$
+N_\text{signe}=z^2\,\frac{1-r^2\cos^2\theta}{r^2\cos^2\theta}.
+$$
+
+Cela découle de l'exigence $\lvert qg_Z\rvert\ge z\sqrt{(1-qg_Z^2)/N}$ et de l'isolement de $N$, avec $qg_Z=r\cos\theta$. À $60^\circ$ et 3s,
+ce sont 27 tirs avec $r=1$, 36 avec $r=0{,}9$, 48 avec $r=0{,}8$ et 135 avec $r=0{,}5$. Le budget
+de tirs se planifie avec le rayon attendu du dispositif, non avec l'état idéal.
+
+**La distance géodésique ne voit qu'une partie du raccourcissement.** $qg_L$ compare deux lectures en $Z$ avec l'angle qang
+$\arccos qg_Z$, non avec l'angle polaire de Bloch. Dans l'exemple de la @sec-direccion, l'état à $30^\circ$ et le même
+état raccourci à $r=0{,}8$ sont à $qg_L=0{,}141$ rad (22,4 qga). Leur distance en tant qu'états quantiques est l'angle de
+Bures, $\arccos\sqrt F=0{,}322$ rad avec $F=(1+r)/2=0{,}9$, et comme une mesure ne peut pas augmenter la distinguabilité
+[@nielsen2010], $qg_L$ est toujours une borne inférieure : ici elle voit 44 %. Les deux coïncident si l'état est à un pôle,
+parce que $\arccos r=2\arccos\sqrt{(1+r)/2}$ et $qg_L$ prend la moitié, et à l'équateur $qg_L=0$ pour tout rayon. Avec l'angle de référence connu, $\widehat{qg}_L$ a un écart type de
+$1/(2\sqrt N)$, et voir ce raccourcissement à 3s demande $N=(z/2qg_L)^2=114$ tirs en $Z$. D'où la décision : un état d'
+étalonnage près d'un pôle révèle le raccourcissement sans mesurer trois bases ; près de l'équateur, les trois sont nécessaires.
+
+**Une base contre trois, en tirs.** Lire le déficit d'un état de poids défini uniquement en $Z$ économise deux
+configurations et aussi des tirs. Avec 300 tirs au total et un qubit à 800 m-qg, l'erreur type de
+$\hat r^{\,2}$ est 0,055 avec tous en $Z$ et 0,098 répartis sur trois bases (sommes binomiales exactes) : la variance est 3,1
+fois plus grande, et au moins 3 fois dans les cas vérifiés (de 0 à 990 m-qg). Le gain vient de la symétrie de poids, qui annule $qg_X$ et $qg_Y$ ; l'équation
+de probabilité la transforme en lecture.
+
+## Contraste opérationnel : Sans qang vs. Avec qang {#sec-comparacion05}
+
+| Métrique / action | Sans qang (référence standard) | Avec qang (qg/m-qg) | Différence | Statut |
+|---|---|---|---|---|
+| Pureté locale | Tomographie sur 3 bases et $\operatorname{Tr}\rho^2$ | $r^2=qg_X^2+qg_Y^2+qg_Z^2$ ; en poids défini, $1-r^2=4p_0(1-p_0)$ depuis $Z$ | 1 base au lieu de 3 en poids défini ; gain par symétrie | `exact` |
+| Intrication d'un registre pur | One-tangle/Meyer-Wallach | Déficit $1-r^2$ moyenné | Même valeur ; avec état global mixte, mélange intr. et bruit | `exact` |
+| Direction avec bruit | $\theta=\arccos qg_Z$ | $\theta=\arccos(qg_Z/r)$ | Gagne avec dépolarisant ; perd avec déphasage pur | `exact` / conditionnel |
+| Dualité onde-particule | $P,V$ séparément | $P^2+V^2=r^2$ | Reformulation équivalente | `exact` |
+| Tirs pour le déficit en poids défini | $N$ sur 3 bases | $N$ en $Z$ | Variance ~3× plus faible ; gain par symétrie de poids | `tested` (simulation) |
+| Concurrence d'une paire pure | Définition standard | $qg_\tau$ d'un qubit ; en poids défini $\sqrt{1-qg_Z^2}$ | Même valeur ; une base en poids défini | `exact` |
+| Détecter le raccourcissement du vecteur | Angle de Bures avec tomographie | $qg_L$ entre lectures en $Z$ | Borne inférieure : exacte au pôle, 44 % à 30°, aveugle à l'équateur | `exact` / limité |
+
+: Contraste opérationnel Sans qang vs. Avec qang. {#tbl-comparacion05}
+
+**Bilan.** La différence pratique est de lire la pureté en poids défini avec une seule base de mesure, ce qui
+abaisse aussi la variance d'environ 3 fois avec les mêmes tirs. Le reste sont des identités connues écrites sur l'échelle
+qang, et la séparation direction-rayon gagne ou perd selon le bruit.
+
+## En code {#sec-codigo05}
+
+```python
+import math
+import numpy as np
+from qang import algebra, complementarity, formulation, probability, statistics
+
+bell = np.array([1, 0, 0, 1]) / math.sqrt(2)
+formulation.radius_profile(bell, 2)          # [0.0, 0.0]: chaque qubit au centre
+w = np.zeros(8); w[[1, 2, 4]] = 1 / math.sqrt(3)
+formulation.meyer_wallach(w, 3)              # 0.889: intrication globale de l'état W
+formulation.weight_sector_radius([0.99, 0.8])    # [0.0199, 0.36]: déficit depuis qg_Z (990 et 800 m-qg)
+
+formulation.direction_from_qg(0.4, 0.0, 0.6928)  # (0.524, 0.0, 0.8): ? = 30° séparé de r = 0.8
+complementarity.duality_sum(0.779, 0.0, 0.45)    # 0.81 = P² + V² = r²
+complementarity.entropic_sum(0.45, 0.779)        # 1.35 = borne 1.29
+
+probability.dissipative_deficit(0.7794, 0.0, 0.45)   # 0.436: qg_t, avec P² + V² + qg_t² = 1
+probability.quantum_snr(0.45), probability.shots_for_sign(0.45)   # 0.504 et 36 tirs: 60° avec r = 0.9
+algebra.geodesic_distance(0.866, 0.693)          # 0.141 rad: l'état à 30° et le même raccourci à r = 0.8
+```
+
+Les figures sont générées avec `tools/make_cap05_figures.py`.
+
+## Résumé {#sec-resumen05}
+
+- Avec un état mixte, l'équation de probabilité du chapitre 1 reste valable avec $qg_Z=r\cos\theta$ ; le rayon
+  local $r^2=qg_X^2+qg_Y^2+qg_Z^2=2\operatorname{Tr}\rho^2-1$ est la lecture manquante.
+- Si le registre est pur, le déficit $1-r^2$ est le one-tangle et sa moyenne est la mesure de Meyer-Wallach ; avec un
+  état global mixte, il mélange intrication et bruit.
+- En poids défini, $1-r^2=4p_0(1-p_0)$ se lit uniquement en $Z$, et avec le filtre sous T1 égal il est exact ; près d'un pôle,
+  peu de tirs mal placés l'enflent, et sur les dispositifs un petit déficit nécessite un étalonnage.
+- $\theta=\arccos(qg_Z/r)$ sépare la direction de la pureté : gagne avec du bruit dépolarisant et perd avec du déphasage pur.
+- La dualité onde-particule est $P^2+V^2=r^2$, et l'incertitude entropique borne $qg_S(Z)+qg_S(X)$ par $1+S(\rho)$.
+- Parmi les grandeurs dérivées : $P^2+V^2+qg_\tau^2=1$, et $qg_\tau$ est la concurrence d'une paire pure ; en poids défini,
+  $qg_\tau$ est l'écart type d'un tir, avec $qg_{SNR}=r/qg_\tau$ et $qg_\kappa=1/(\ln2\,qg_\tau^2)$ ; $qg_L$
+  en $Z$ est une borne inférieure de l'angle de Bures, aveugle à l'équateur.
+
+## Notes bibliographiques {.unnumbered}
+
+Le *one-tangle* et la concurrence sont de @coffman2000, et l'intrication globale, de @meyer2002. La dualité
+onde-particule est @greenberger1988 et @englert1996, et son extension avec la concurrence, @jakob2010 ; l'incertitude entropique, @maassen1988 et, avec mémoire quantique,
+@berta2010 (DOI `10.1038/nphys1734`). La forme $P=|\rho_{11}-\rho_{22}|$, $V=2|\rho_{12}|$ et la borne
+$H(X)+H(Z)\ge\log_2(1/c)+S(\rho)$ avec $c=1/2$ coïncident avec les formulations revues de la dualité et de l'
+incertitude entropique ; l'équivalence entre les deux est exposée dans Coles, Kaniewski et Wehner, *Nature Communications*
+5, 5814 (2014), DOI `10.1038/ncomms6814`. Les algorithmes de Deutsch-Jozsa, Bernstein-Vazirani, Simon et Grover sont
+@deutsch1992, @bernstein1997, @simon1997 et @grover1996. Les notes de recherche numérotées (§) citées par le chapitre et
+les scripts qui le vérifient se trouvent dans le dépôt [@qangrepo] ; la définition de l'unité qang, dans @monteverde2026.

@@ -1,5 +1,749 @@
-# Chapitre 01
+# Chapitre 1 — L’unité qang : définition, milli-qang et équation de probabilité {#sec-cap01 .unnumbered}
 
-::: {.callout-note}
-Chapitre en préparation. Les numéros de section sont alignés avec l'édition de référence ; la traduction est en cours.
-:::
+> **Jour d’analyse et de mise à jour :** 22 novembre 2026
+
+Un qubit se conçoit avec des angles et s’observe avec des fréquences. Celui qui écrit un circuit choisit des rotations
+$R_y(\theta)$ ; celui qui l’exécute reçoit des comptes de zéros et de uns. Entre ces deux descriptions se trouve une
+fonction trigonométrique que l’on ne nomme presque jamais, et qui est à l’origine de plusieurs difficultés pratiques :
+des gradients qui divergent, des barres d’erreur qui se resserrent ou se dilatent selon l’état, et des paramètres qui ne
+peuvent pas être lus directement à partir de l’expérience. Ce chapitre construit la base du livre en trois étapes : la
+**définition** de l’unité qang (qg), la **théorie du milli-qang** (son sous-multiple) et l’**équation de probabilité** qui
+relie les deux à ce qui est mesuré. Chaque résultat s’appuie sur une figure calculée avec le paquet lui-même
+(`qang.probability`, §167), de sorte que les figures et le texte citent les mêmes nombres.
+
+## Définition du qang {#sec-definicion}
+
+Tout état pur d’un qubit s’écrit, à une phase globale près, comme
+
+$$
+|\psi\rangle = \cos\frac{\theta}{2}\,|0\rangle + e^{i\varphi}\sin\frac{\theta}{2}\,|1\rangle ,
+\qquad \theta\in[0,\pi],\ \varphi\in[0,2\pi).
+$$
+
+Le couple $(\theta,\varphi)$ est un point de la sphère de Bloch et constitue la manière naturelle de *préparer* l’état :
+une rotation $R_y(\theta)$ suivie d’une phase $R_z(\varphi)$. Une mesure dans la base computationnelle ne renvoie pas
+$\theta$ : elle renvoie, à chaque tir, le résultat 0 avec la probabilité
+
+$$
+p_0 = \cos^2\frac{\theta}{2}\qquad\text{(règle de Born).}
+$$
+
+**Définition.** L’unité qang prend comme coordonnée primaire la valeur moyenne de $\sigma_z$, appelée *biais polaire* :
+
+$$
+\boxed{\;qg_Z = \langle\sigma_z\rangle = p_0 - p_1 = 2p_0 - 1 = \cos\theta\;}\qquad qg_Z\in[-1,1].
+$$
+
+De cette même probabilité proviennent les deux autres lectures de l’unité : l’**angle qang**
+$\theta=\arccos(qg_Z)\in[0,\pi]$ et la **dispersion de superposition** $qg_S=H(p_0)\in[0,1]$, l’entropie de Shannon du
+résultat (étudiée plus loin). La @fig-circulo résume la définition : le point du cercle est l’état, sa projection sur
+l’axe vertical est $qg_Z$, et l’échelle de droite donne la même lecture en milli-qang et en probabilité.
+
+![Le cercle qang. L’état d’angle $\theta=60^\circ$ a $p_0=0{,}75$, $qg_Z=\cos\theta=0{,}5$ et une lecture de $+500$ m-qg. Les quatre équations de droite sont la même probabilité lue de quatre manières.](figuras/cap01_circulo.png){#fig-circulo width=100%}
+
+Trois propriétés font de $qg_Z$ une bonne coordonnée de travail :
+
+1. **C’est une bijection.** Sur $\theta\in[0,\pi]$, la fonction $\cos\theta$ est strictement décroissante et parcourt
+   $[-1,1]$ : chaque valeur de $qg_Z$ correspond à une unique latitude de la sphère.
+2. **Elle est directement mesurable.** $\widehat{qg}_Z = (n_0-n_1)/N$ est la moyenne des résultats $\pm1$ des tirs ;
+   elle ne nécessite ni inversion ni ajustement.
+3. **Elle vaut pour tout état.** Pour un état mixte, $qg_Z = \operatorname{Tr}(\rho\,\sigma_z)$, et se réduit à
+   $\cos\theta$ lorsque $\rho=|\psi\rangle\langle\psi|$ (§3).
+
+Le signe et la plage ont une lecture physique immédiate : $qg_Z=+1$ est le pôle $|0\rangle$, $qg_Z=-1$ le pôle
+$|1\rangle$, et $qg_Z=0$ tout point de l’équateur, où le résultat de la mesure est maximalement incertain.
+
+**Une unité d’ingénierie.** Une unité utile n’a pas besoin d’être une nouvelle grandeur physique ; elle doit rendre
+lisible ce qui est mesuré. Le décibel n’ajoute aucune physique à la puissance : il l’exprime sur une échelle qui rend
+additifs les gains d’une chaîne d’amplificateurs. Le qang joue un rôle analogue pour le qubit : il exprime son état sur
+l’échelle dans laquelle l’expérience le fournit, de sorte que la préparation, le bruit et la lecture se comparent dans
+les mêmes unités. C’est une convention opérationnelle, et comme toute convention, elle vaut par ce qu’elle simplifie.
+
+## Théorie du milli-qang {#sec-miliqang}
+
+### Définition et échelle
+
+Les écarts qui importent dans un qubit réel sont petits : erreurs de calibration, dérive, bruit de lecture. Pour les
+exprimer, il convient d’utiliser un sous-multiple, le **milli-qang** (m-qg) :
+
+$$
+1\ \text{qg} = 1000\ \text{m-qg},\qquad m = 1000\,qg_Z\ \in[-1000,\,+1000]\ \text{m-qg}.
+$$
+
+L’échelle va de $-1000$ m-qg au pôle $|1\rangle$ à $+1000$ m-qg au pôle $|0\rangle$, avec le zéro à l’équateur. Un état
+avec $qg_Z=0{,}5018$ est à $501{,}8$ m-qg ; sa différence avec l’idéal $0{,}5$ est de $1{,}8$ m-qg. La même définition
+vaut pour les autres axes, $qg_X$ et $qg_Y$, ce qui permet d’exprimer tout le vecteur de Bloch en m-qg.
+
+### Linéaire en probabilité, non linéaire en angle
+
+Comme $qg_Z=2p_0-1$, le milli-qang est **linéaire en probabilité** : un m-qg équivaut toujours à $\Delta p_0=0{,}0005$,
+c’est-à-dire 0,05 point de pourcentage, partout sur l’échelle. En revanche, il **n’est pas linéaire en angle** :
+
+$$
+\frac{dm}{d\theta} = -1000\,\sin\theta
+\qquad\Longrightarrow\qquad
+\Delta\theta \approx \frac{1}{1000\,\sin\theta}\ \text{rad par m-qg}.
+$$
+
+À l’équateur ($\theta=90^\circ$), un m-qg vaut exactement un milliradian ; à $\theta=30^\circ$, il en vaut deux. Près
+d’un pôle, la relation linéaire cesse d’être valable et il faut utiliser la relation exacte : un état situé à $\delta$
+m-qg en dessous du pôle $|0\rangle$ forme avec lui l’angle
+
+$$
+\theta_\delta = \arccos\!\left(1-\frac{\delta}{1000}\right)\approx\sqrt{\frac{2\delta}{1000}} .
+$$
+
+Un m-qg du pôle correspond à $0{,}0447$ rad ($2{,}56^\circ$) ; dix m-qg, à $8{,}1^\circ$. La @fig-regla montre la
+conséquence : sur la règle du milli-qang, les marques de probabilité sont équidistantes et celles d’angle se
+resserrent vers les pôles. C’est pourquoi l’unité se définit sur la probabilité et non sur l’angle : c’est l’échelle
+dans laquelle l’instrument fournit les données.
+
+![La règle du milli-qang. En haut, l’échelle en m-qg ; au milieu, la probabilité $p_0$, alignée et linéaire ; en bas, l’angle qang en degrés (graduations tous les $15^\circ$) et en qga, l’échelle angulaire de la @sec-qga (graduations tous les 25 qga) ; les deux se compriment vers les pôles.](figuras/cap01_regla.png){#fig-regla width=100%}
+
+### Résolution par tirs
+
+Avec $N$ tirs, l’estimateur $\hat p_0$ est binomial, avec $\operatorname{Var}(\hat p_0)=p_0(1-p_0)/N$. Comme
+$\widehat{qg}_Z=2\hat p_0-1$, la règle de la chaîne donne $\operatorname{Var}(\widehat{qg}_Z)=4p_0(1-p_0)/N=\sin^2\theta/N$,
+en utilisant $p_0=\cos^2(\theta/2)$ (le même résultat est retrouvé à la @sec-arcoseno). Par conséquent, l’écart type de
+la lecture en milli-qang est
+
+$$
+\sigma_m = \frac{1000\,\sin\theta}{\sqrt N}\ \text{m-qg},
+\qquad
+N_\delta = \left(\frac{1000\,\sin\theta}{\delta}\right)^{2}
+$$
+
+où $N_\delta$ est le nombre de tirs nécessaire pour résoudre $\delta$ m-qg à un sigma. À l’équateur, résoudre 10 m-qg
+requiert $10^4$ tirs et résoudre 1 m-qg, $10^6$. À $60^\circ$ et avec 1000 tirs, $\sigma_m=27{,}4$ m-qg ; pour descendre
+à 5 m-qg au même point, il faut 30 000 tirs. La @fig-ruido compare $\sigma_m$ à l’incertitude sur l’angle,
+$\sigma_\theta=1/\sqrt N$ : la lecture en m-qg est plus précise près des pôles, et celle de l’angle vaut la même chose
+sur tout le cercle. Les deux courbes se rejoignent à l’équateur, où un m-qg vaut un milliradian.
+
+![Résolution par tirs. Lignes pleines : écart type $\sigma_m$ de la lecture en m-qg ; lignes pointillées : $\sigma_\theta$ de l’angle qang en milliradians, qui ne dépend pas de l’état. Pour chaque $N$, les deux coïncident à $\theta=90^\circ$.](figuras/cap01_ruido.png){#fig-ruido width=90%}
+
+### Budget d’erreur de porte
+
+L’échelle permet d’exprimer une erreur de porte dans les mêmes unités que la lecture. Si l’amplitude d’une impulsion a
+une erreur aléatoire relative d’écart type $\sigma$, le biais polaire attendu après $R_x(\theta)$ est
+
+$$
+\mathbb E[qg_Z] = \cos\theta\; e^{-\theta^2\sigma^2/2}
+\qquad\Longrightarrow\qquad
+\varepsilon_m = 1000\cos\theta\left(e^{-\theta^2\sigma^2/2}-1\right)\ \text{m-qg}
+$$
+
+(§160). L’erreur rapproche la lecture de l’équateur : avec $\sigma=0{,}05$, une porte $X$ ($\theta=\pi$) fournit
+$qg_Z=-0{,}988$ au lieu de $-1$, un décalage de $12{,}3$ m-qg. Aux multiples de $\pi$, le décalage croît avec le carré
+de l’angle, et toujours vers l’équateur ; en général, il varie comme $\theta^2\cos\theta$ (@fig-pulso). Une rotation de
+$\pi/2$ ne se décale pas du tout, car elle est déjà à l’équateur. Le chapitre 2 utilise cette formule pour choisir,
+parmi des représentations équivalentes d’une même porte, celle qui a la plus petite aire d’impulsion.
+
+![Budget d’erreur en milli-qang : décalage du biais polaire après $R_x(\theta)$ pour différentes erreurs relatives d’amplitude $\sigma$.](figuras/cap01_pulso.png){#fig-pulso width=90%}
+
+Les chapitres 2 et 3 utilisent deux dérivées de la lecture par rapport à l’angle, qu’il convient de nommer ici. Le
+**gradient polaire** et la **courbure** (ou *impédance d’impulsion*) sont
+
+$$
+\nabla_{qg} = \frac{dm}{d\theta} = -1000\,\sin\theta\ \ \text{m-qg/rad},
+\qquad
+\kappa_{qg} = \left|\frac{d^2m}{d\theta^2}\right| = 1000\,\lvert\cos\theta\rvert\ \ \text{m-qg/rad}^2 .
+$$
+
+Ce ne sont pas de nouvelles lectures : ce sont des dérivées de $m=1000\cos\theta$. La courbure explique le budget
+précédent, car au second ordre en l’erreur, $\lvert\varepsilon_m\rvert\approx\tfrac12\,\theta^2\sigma^2\,\kappa_{qg}$ :
+l’erreur aléatoire d’amplitude décale la lecture proportionnellement à $\kappa_{qg}$, qui vaut 1000 aux pôles et 0 à
+l’équateur.
+
+## L’équation de probabilité du qang et du milli-qang {#sec-ecuacion}
+
+Les sections précédentes conduisent à un énoncé unique, qui constitue la base de tout le livre : **toutes les lectures
+qang d’un qubit sont des fonctions exactes d’une seule probabilité**, $p_0$ :
+
+$$
+\boxed{\;
+\theta = 2\arccos\sqrt{p_0},\qquad
+qg_Z = 2p_0-1,\qquad
+qg_S = H(p_0),\qquad
+m = 2000\,p_0-1000\ \text{m-qg}
+\;}
+$$
+
+et, dans le sens inverse, l’équation de probabilité du milli-qang :
+
+$$
+p_0 = \frac{1000+m}{2000},\qquad \theta = \arccos\frac{m}{1000}.
+$$
+
+Il n’y a aucune approximation : ce sont quatre lectures d’un même nombre. La @fig-lecturas les montre ensemble. $qg_Z$
+et le milli-qang sont la même droite, sur deux échelles ; l’angle est monotone mais se redresse aux pôles ; l’entropie
+monte jusqu’à l’équateur puis redescend, c’est pourquoi elle nécessite une branche pour être inversée. La @tbl-anclajes
+donne les valeurs de référence.
+
+![Les lectures d’une même probabilité. L’axe de droite exprime $qg_Z$ en milli-qang.](figuras/cap01_lecturas.png){#fig-lecturas width=90%}
+
+| $\theta$ | $p_0$ | $qg_Z$ | m-qg | état |
+|---|---|---|---|---|
+| $0$ | $1$ | $+1$ | $+1000$ | pôle $\vert{}0\rangle$ |
+| $\pi/4$ | $0{,}854$ | $+0{,}707$ | $+707$ | |
+| $\pi/3$ | $0{,}75$ | $+0{,}5$ | $+500$ | |
+| $\pi/2$ | $0{,}5$ | $0$ | $0$ | équateur ($\vert{}+\rangle$, $\vert{}{+i}\rangle$, …) |
+| $2\pi/3$ | $0{,}25$ | $-0{,}5$ | $-500$ | |
+| $\pi$ | $0$ | $-1$ | $-1000$ | pôle $\vert{}1\rangle$ |
+
+: Points d’ancrage de l’équation de probabilité. {#tbl-anclajes}
+
+### Plus de deux résultats : la distance statistique
+
+L’équation se généralise à une mesure à plusieurs résultats. Pour deux distributions $p=(p_k)$ et $q=(q_k)$, la
+**distance statistique de Wootters** [-@wootters1981], ou angle de Bhattacharyya [@bhattacharyya1943], est
+
+$$
+d(p,q) = \arccos\sum_k\sqrt{p_k\,q_k}.
+$$
+
+Pour deux résultats, la distance entre $(p_0,1-p_0)$ et le pôle $(1,0)$ est $\arccos\sqrt{p_0}=\theta/2$ : l’angle qang
+est, à un facteur 2 près, la distance statistique entre ce qui est mesuré et l’état de référence. Cette identification
+avec l’angle dans l’espace de Hilbert suit Wootters (DOI `10.1103/PhysRevD.23.357`). Avec trois résultats, par exemple,
+$p=(0{,}5;\,0{,}3;\,0{,}2)$ et $q=(0{,}4;\,0{,}4;\,0{,}2)$ sont à $0{,}113$ rad. C’est la porte par laquelle l’unité
+sort du qubit : la Partie II l’utilise pour l’information de Fisher et la métrique de Fubini–Study, et la même
+géométrie vaut pour toute proportion mesurée, quantique ou non.
+
+## L’échelle angulaire : le qang angulaire (qga) {#sec-qga}
+
+La *Fondation géométrique et dimensionnelle du système qang* [@monteverde2026fund] propose de mesurer les angles sur une
+base millésimale : un tour complet correspond à 1000 unités. Le livre adopte cette échelle, mais avec un autre nom, car
+dans tout le livre, dans la bibliothèque et dans les chapitres qui suivent, **m-qg désigne la lecture**
+$m=1000\,qg_Z$, qui est linéaire en probabilité et n’est pas un angle (section précédente). L’échelle angulaire
+s’écrit **qga** (qang angulaire) et son millième, **m-qga** :
+
+$$
+1\ \text{tour} = 2\pi\ \text{rad} = 1000\ \text{qga} = 10^6\ \text{m-qga},
+\qquad
+\theta[\text{rad}] = \frac{2\pi}{1000}\,\theta_{qga},
+\qquad 1\ \text{m-qga}\approx 6{,}283\cdot10^{-6}\ \text{rad}.
+$$
+
+Avec l’angle polaire de Bloch en qga, la règle de Born et la lecture deviennent
+
+$$
+p_0 = \cos^2\!\frac{\pi\,\theta_{qga}}{1000} = \frac{1+\cos(2\pi\theta_{qga}/1000)}{2},
+\qquad
+m = 1000\cos\frac{2\pi\,\theta_{qga}}{1000}\ \text{m-qg}.
+$$
+
+Le pôle $\vert0\rangle$ est à 0 qga, l’équateur à 250 qga et le pôle $\vert1\rangle$ à 500 qga ; la phase $\varphi$
+parcourt $[0,1000)$ qga. Les deux échelles se complètent : le qga est uniforme en angle et le m-qg est uniforme en
+probabilité. L’état de la @fig-circulo, par exemple, est à $166{,}667$ qga et lit $+500$ m-qg ; à l’équateur, un m-qg
+de lecture équivaut à un milliradian, c’est-à-dire à $0{,}159$ qga ($159$ m-qga).
+
+En code, depuis la version 0.14.0, `qang.qga` effectue ces conversions : `p0_from_qga(250)` donne 0,5,
+`milliqang_from_qga(1000/6)` donne +500 m-qg et `qga_from_milliqang(-1000)` donne 500 qga.
+
+**La coordonnée azimutale.** La phase se lit avec deux mesures transversales,
+$\varphi=\operatorname{atan2}(qg_Y,\,qg_X)$, car $qg_X=\sin\theta\cos\varphi$ et $qg_Y=\sin\theta\sin\varphi$ et le
+rapport élimine $\sin\theta$. Exprimée comme fraction de tour, $qg_\varphi=(\varphi\bmod 2\pi)/2\pi\in[0,1)$, elle est
+exactement l’angle azimutal en qga divisé par 1000. Elle n’est pas définie aux pôles, où $qg_X=qg_Y=0$.
+
+**Géométrie.** La métrique de Fubini–Study d’un qubit et l’information de Fisher de la mesure en $Z$ ont, en qga, un
+facteur constant :
+
+$$
+ds^2 = \tfrac14\left(d\theta^2+\sin^2\theta\,d\varphi^2\right)
+     = \frac{\pi^2}{10^6}\left(d\theta_{qga}^2+\sin^2\theta\,d\varphi_{qga}^2\right),
+\qquad
+I_F(\theta) = 1\ \text{rad}^{-2} = 4\pi^2\cdot10^{-6}\ \text{qga}^{-2}.
+$$
+
+Le facteur $\tfrac14$ fixe la **convention de normalisation** de la métrique. Avec lui, $ds^2$ est la métrique d’une
+sphère de rayon $1/2$, dont la courbure gaussienne est $K=4$ ; d’autres conventions écrivent $ds^2_\mathrm{FS}=4\,ds^2$
+et obtiennent la sphère de rayon 1 avec $K=1$. Les deux décrivent la même géométrie : on conserve $\tfrac14$ parce que
+c’est la normalisation qui fait coïncider la distance géodésique avec la distance statistique de Wootters de la
+@sec-ecuacion, $\arccos\lvert\langle\psi|\psi'\rangle\rvert=|\theta-\theta'|/2$. L’information de Fisher se vérifie
+directement avec la règle de la chaîne,
+
+$$
+I_F(\theta)=\frac{(dp_0/d\theta)^2}{p_0(1-p_0)}
+=\frac{\sin^2\theta/4}{\cos^2(\theta/2)\sin^2(\theta/2)}=1\ \text{rad}^{-2},
+$$
+
+pour tout $\theta\in(0,\pi)$ : c’est la stabilisation de la section sur l’arcsinus dite dans une autre unité. L’écart
+type de l’angle qang est $159{,}15/\sqrt N$ qga sur tout le cercle ($5{,}03$ qga avec 1000 tirs). La courbure de Berry,
+$F=\tfrac12\sin\theta\,d\theta\wedge d\varphi$, intégrée sur la sphère ($\theta$ couvre 500 qga et $\varphi$, 1000)
+donne $2\pi$, c’est-à-dire un nombre de Chern $C=1$ avec l’orientation et la branche choisies (l’état propre orthogonal
+donne $C=-1$ ; la valeur absolue est l’invariant topologique).
+
+**Corrections à la Fondation.** Trois affirmations du document source ne sont pas adoptées, car ses propres formules les
+contredisent :
+
+- Il attribue $p_0=0{,}5$ à 125 qga. Avec sa propre équation, $p_0(125\ \text{qga})=\cos^2(\pi/8)=0{,}854$ (+707 m-qg) ;
+  $p_0=0{,}5$ correspond à 250 qga.
+- Il attribue une courbure $K=1$ à la métrique $ds^2=\tfrac14\,d\theta^2$. Cette métrique, avec son terme azimutal, est
+  celle d’une sphère de rayon $1/2$, dont la courbure gaussienne est $K=4$ ; $K=1$ est celle de la sphère de Bloch de
+  rayon 1.
+- Il suggère qu’un réseau en m-qga évite les plateaux stériles. Changer l’unité du paramètre multiplie toutes les
+  dérivées par la constante $2\pi/1000$ : cela ne change ni le rapport entre la variance du gradient et son échelle ni
+  sa décroissance avec le nombre de qubits. L’unité n’a aucun effet sur les plateaux. Les outils de qang, en revanche,
+  les atténuent dans des régimes éprouvés : le coût local en qg ([chap. 26](qjax26.qmd#sec-qjax26)) et le filtre de bas
+  poids T1 ([chap. 23](qjax23.qmd#sec-qjax23)).
+
+### Proposition non vérifiée : énergie et antimatière en qga {#sec-qga-energia}
+
+La Fondation étend l’échelle à la cinématique relativiste. Ce qui suit est une **proposition non vérifiée** : les
+identités sont corrigées, mais l’interprétation physique n’est pas prouvée et le reste du livre ne l’utilise pas.
+
+**Angle relativiste.** De $E^2=(mc^2)^2+(pc)^2$, en divisant par $E^2$, on obtient $\cos\theta_r=mc^2/E=1/\gamma$ et
+$\sin\theta_r=pc/E=\beta$. L’identité est exacte, car $1/\gamma^2+\beta^2=1$. Avec $\theta_r$ en qga,
+$E=mc^2/\cos(2\pi\theta_{r,qga}/1000)$ : le repos est à 0 qga et la limite ultrarelativiste ($E=pc$), à 250 qga. L’angle
+$\theta_r$ est relié à la rapidité $\eta$ par $\cos\theta_r=1/\cosh\eta$ (la fonction de Gudermann), sans qu’une
+rotation de Wick soit nécessaire.
+
+**Antimatière.** L’équation de Dirac donne deux branches, $E_\pm=\pm\sqrt{(pc)^2+(mc^2)^2}=\pm\,mc^2/\cos\theta_r$. La
+Fondation attribue à la branche négative un décalage de 500 qga, lié à la symétrie CPT. Cette identification n’a pas de
+fondement et n’est pas adoptée.
+
+**Probabilités.** La Fondation identifie $P_\text{reposo}=(mc^2/E)^2$ à $p_0(\theta_{qga})$. Il y a un facteur 2 dans
+l’angle : $(mc^2/E)^2=\cos^2\theta_r$, tandis que $p_0=\cos^2(\theta/2)$, de sorte que l’égalité ne vaut que si l’angle
+de Bloch est $2\theta_r$. Si, en revanche, on prend l’angle de Bloch égal à $\theta_r$, il existe bien un résultat connu
+derrière les formules $\cos^2(\pi\,\text{qg}/1000)$ et $\sin^2(\pi\,\text{qg}/1000)$ du document : dans le spineur de
+Dirac libre, la grande composante pèse $(E+mc^2)/2E=\cos^2(\theta_r/2)$ et la petite, $\sin^2(\theta_r/2)$. Mais ces
+poids ne sont pas des probabilités de « matière » et d’« antimatière », comme les appelle le document source : les deux
+appartiennent à la même solution d’énergie positive.
+
+L’annexe G (@sec-apendice-g) développe cette proposition. Elle trouve une lecture exacte de $E=mc^2$, la valeur moyenne
+de la matrice de Dirac $\beta$, qui vaut $mc^2/E$ et est donc un $qg_Z$. Elle montre aussi que la conjugaison de charge
+inverse cette lecture.
+
+**Noms proposés.** La @tbl-nombres-qga rassemble les noms introduits par la Fondation et la manière dont le livre les
+traite.
+
+| nom de la Fondation | définition | traitement dans le livre |
+|---|---|---|
+| angle relativiste $\theta_r$ | $\cos\theta_r=mc^2/E$, $\sin\theta_r=\beta$ | identité exacte ; en qga, proposition |
+| $E(\text{qg})=mc^2/\cos(2\pi\,\text{qg}/1000)$ | énergie totale en fonction de $\theta_r$ | exacte, avec $\theta_r$ en qga |
+| $E_\pm$, feuilles de matière et d’antimatière | $\pm\,mc^2/\cos\theta_r$ | branches de Dirac ; le décalage CPT de 500 qga n’est pas adopté |
+| $P_\text{reposo}$, $P_\text{cinético}$ | $(mc^2/E)^2$, $\beta^2$ | leur somme vaut 1 ; ce ne sont pas $p_0$, $p_1$ du même angle (facteur 2) |
+| $P_\text{materia}$, $P_\text{antimateria}$ | $\cos^2$, $\sin^2$ du demi-angle | poids des grandes et petites composantes du spineur, pas des probabilités d’antimatière |
+| Q-Hertz (qHz) | qga par seconde | unité de fréquence angulaire ; proposition |
+| Q-Fisher (qFi) | information de Fisher par qga² | $4\pi^2\cdot10^{-6}$ qga$^{-2}$ pour un qubit pur |
+| Q-Shannon ($qg_S$) | entropie de Shannon du résultat | c’est $qg_S$ ; ce n’est pas l’entropie de von Neumann |
+| Q-Courbure, Q-SNR, Q-Géodésique, déficit dissipatif | $qg_\kappa$, $qg_{SNR}$, $qg_L$, $qg_\tau$ | définis et vérifiés à la @sec-derivadas |
+| Q-Force, Q-Conductance, Q-Moment | gradient de phase, qga par volt, $(\pi/500)\hbar$ | noms proposés, sans usage dans le livre |
+
+: Noms de la Fondation pour l’énergie, l’antimatière et les unités dérivées, et la manière dont le livre les traite. {#tbl-nombres-qga}
+
+## Pourquoi mesurer en qg : l’écart géométrie–probabilité {#sec-bloch}
+
+La relation $p_0=\cos^2(\theta/2)$ entre le paramètre de contrôle et la grandeur observée est non linéaire, et sa
+dérivée s’annule aux pôles. Cela a des conséquences concrètes. Si un algorithme variationnel veut ajuster l’état en
+fonction de ce qu’il mesure, la règle de la chaîne introduit le facteur
+
+$$
+\frac{dE}{dq} = -\frac{1}{\sin\theta}\,\frac{dE}{d\theta},
+$$
+
+qui diverge en $\theta=0$ et $\theta=\pi$ (notes de recherche, §1). Et si l’on veut estimer $\theta$ à partir de $N$
+tirs, la variance de $\hat p_0$ change avec l’état, de sorte que l’incertitude de chaque lecture dépend de l’endroit où
+se trouve le qubit (§5). Aucun de ces deux problèmes n’est exotique : ils apparaissent dès que l’on tente de raisonner
+en termes de ce que l’expérience fournit, et l’équation de probabilité est l’outil pour les traiter.
+
+## Inversion et signe de branche {#sec-inversion}
+
+L’angle se récupère avec $\theta=\arccos(qg_Z)$. L’inversion a une limite : $\cos\theta$ est paire, de sorte que $qg_Z$
+ne distingue pas $\theta$ de $-\theta$. Tant que l’on travaille dans $[0,\pi]$, il n’y a pas de problème, mais un
+optimiseur qui doit franchir un pôle reste bloqué. Le remède est de mesurer aussi le signe du sinus : le couple
+$(qg_Z, s)$ avec $s=\operatorname{sign}(qg_X)$ est bijectif sur tout le cercle (§65). Dans la molécule de H₂, l’optimum
+variationnel est à $\theta\approx-0{,}22$ ; toute mise à jour qui n’utilise que $qg_Z$ s’arrête à l’état de
+Hartree–Fock, tandis que la version avec signe atteint l’énergie exacte.
+
+## L’entropie du résultat : $qg_S$ {#sec-qgs}
+
+Le biais polaire dit *vers où* pointe le qubit ; il ne dit pas à quel point la mesure est imprévisible. C’est le rôle de
+la **dispersion de superposition**, l’entropie de Shannon du résultat :
+
+$$
+qg_S = H(p_0) = -p_0\log_2 p_0 - (1-p_0)\log_2(1-p_0) \in [0,1].
+$$
+
+Comme $qg_Z$ et $qg_S$ dépendent de la même population $p_0$, elles sont liées par une identité exacte et sans branche
+(§7) :
+
+$$
+qg_S = H\!\left(\frac{1+qg_Z}{2}\right),
+$$
+
+valable pour tout état d’un qubit, pur ou mixte, quelle que soit sa préparation. Sa dérivée,
+$\tfrac{d\,qg_S}{d\,qg_Z}=\tfrac12\log_2\tfrac{1-qg_Z}{1+qg_Z}$, diverge aux pôles : c’est la contrepartie entropique de
+la singularité du gradient. Près d’un pôle, un changement minime du biais produit un changement relatif énorme de
+l’entropie.
+
+## Inversibilité de $qg_S$ et ses barres d’erreur {#sec-qgs-errores}
+
+Contrairement à $qg_Z$, l’entropie n’est pas inversible sur tout le domaine : $qg_S(\theta)=qg_S(\pi-\theta)$. La
+population $p_0$ décroît de 1 à 0 sur $[0,\pi]$ et $H$ croît jusqu’à $p=\tfrac12$ puis décroît, de sorte que $qg_S$ est
+strictement croissante sur $[0,\pi/2]$ et strictement décroissante sur $[\pi/2,\pi]$ (@fig-lecturas). L’inversion exige
+de choisir l’une des deux moitiés (§2).
+
+Estimer $qg_S$ avec un nombre fini de tirs pose un problème supplémentaire : l’entropie est plate à son maximum, et la
+méthode delta donne une erreur type nulle exactement là où $qg_S\approx1$. La solution native de qang est de construire
+l’intervalle de Wilson pour $qg_Z$ et de le transformer avec l’identité précédente ; comme $H$ est unimodale, l’image
+est un intervalle valide. Avec 2000 répétitions, cet intervalle a maintenu une couverture de 0,90–0,99 dans tous les
+cas testés, même là où l’intervalle de Wald ou le bootstrap tombaient en dessous de 0,40 (§51).
+
+## L’angle qang comme transformation arcsinus {#sec-arcoseno}
+
+La propriété statistique centrale de l’unité s’obtient en propageant le bruit de tir. Avec
+$\widehat{qg}_Z = 2\hat p_0-1$,
+
+$$
+\operatorname{Var}(\widehat{qg}_Z)=\frac{\sin^2\theta}{N},
+\qquad
+\operatorname{Var}(\hat\theta)\approx \operatorname{Var}(\widehat{qg}_Z)\left(\frac{d\theta}{d\,qg_Z}\right)^2
+=\frac{\sin^2\theta}{N}\cdot\frac{1}{\sin^2\theta}=\frac1N .
+$$
+
+Les facteurs $\sin^2\theta$ s’annulent exactement : **l’incertitude sur l’angle qang ne dépend pas de l’état** (§5),
+c’est la ligne pointillée horizontale de la @fig-ruido. Ce n’est pas une coïncidence. Comme $p_0=\cos^2(\theta/2)$,
+l’angle qang est, à la réflexion $\theta\to\pi-\theta$ près, la transformation arcsinus classique d’une proportion,
+$\phi=2\arcsin\sqrt p$, introduite par @bartlett1947, @anscombe1948 et Freeman–Tukey [@freeman1950] précisément pour
+stabiliser la variance (§125).
+
+L’affirmation a été vérifiée avec des sommes binomiales exactes, sans simulation : avec $n=100$,
+$(n+\tfrac12)\operatorname{Var}(\hat\theta)$ vaut entre 1,000 et 1,001 ; la couverture de l’intervalle
+$\hat\theta\pm z/\sqrt{n+1/2}$ se situe entre 0,930 et 0,962 pour $n\in\{30,100,1000\}$. La prédiction a échoué dans un
+cas, et il convient de le dire : avec $np\approx2{,}5$, tant l’intervalle angulaire que celui de Wald perdent en
+couverture. La stabilisation est asymptotique, et le régime de très peu d’événements requiert les intervalles exacts du
+chapitre 4.
+
+## États mixtes et registres de plusieurs qubits {#sec-mixtos}
+
+Les définitions s’étendent sans changement aux états mixtes et aux registres :
+
+- **États mixtes.** $qg_Z=\operatorname{Tr}(\rho\sigma_z)$ ne détermine plus l’état. Le mélange classique de
+  $|0\rangle$ avec un poids de 0,2 et de $|1\rangle$ avec un poids de 0,8 a $qg_Z=-0{,}6$ et une entropie de von Neumann
+  de 0,72, une combinaison qu’aucun état pur ne reproduit (§3). L’angle qang $\theta=\arccos qg_Z$
+  reste une fonction de $p_0$, donc il conserve $\operatorname{Var}(\hat\theta)=1/N$ ici aussi : la probabilité ne sait pas
+  si l’état est pur. Ce qui perd la stabilisation, c’est l’estimation de l’angle polaire de Bloch,
+  $\arccos(qg_Z/r)$, d’un qubit de longueur $r<1$ :
+  $\operatorname{Var}=\big[1+\tfrac{1-r^2}{r^2\sin^2\theta}\big]/N$, égale à la borne quantique de Cramér–Rao
+  $1/(Nr^2)$ à l’équateur (§45).
+- **Registres.** Chaque qubit a son profil local, obtenu par trace partielle, et le registre a une entropie
+  conjointe normalisée par le nombre de qubits (§4). L’état de Bell l’illustre : chaque qubit a $qg_Z=0$ et une entropie
+  locale de 1 bit, mais l’entropie de Shannon conjointe des résultats, normalisée, est de 0,5 (celle de von Neumann du
+  registre est 0). Le registre est globalement pur et localement mélangé ; les profils locaux ne suffisent pas à le
+  décrire, et le chapitre 5 revient sur ce point avec le rayon de Bloch.
+
+## Grandeurs dérivées de la lecture {#sec-derivadas}
+
+La formulation du traité [@monteverde2026fund] nomme, sur cette base, sept grandeurs dérivées. Toutes proviennent de la
+lecture — de $qg_Z$, ou du vecteur qg complet lorsque c’est nécessaire —, de sorte qu’elles n’ajoutent aucune
+information à $p_0$ : elles donnent un nom à des combinaisons que le reste du livre utilise. La @tbl-derivadas les
+réunit avec leur définition, ce qu’elles sont en termes de statistique ou de physique usuelles, et le traitement qu’elles
+reçoivent ici. L’annexe H (@sec-apendice-h) catalogue celles-ci et les autres sous-mesures du livre avec la décision que
+chacune améliore et son évidence.
+
+| grandeur | définition | ce que c’est | traitement dans le livre |
+|---|---|---|---|
+| Q-Hertz (qHz) | qga par seconde | fréquence angulaire sur l’échelle qga : 1 qHz $=2\pi/1000$ rad/s | unité de commodité |
+| Q-Fisher (qFi) | information de Fisher par qga² | $I_F=4\pi^2\cdot10^{-6}$ qga$^{-2}$ sur l’angle qang, pour tout état pur | exacte (@sec-qga) |
+| Q-Shannon ($qg_S$) | $H(p_0)=H\big((1+qg_Z)/2\big)$ | entropie de Shannon du résultat | exacte (@sec-qgs) |
+| Q-Courbure ($qg_\kappa$) | $-d^2qg_S/d\,qg_Z^2=1/[\ln2\,(1-qg_Z^2)]$ | information de Fisher sur $qg_Z$, en bits | exacte ; dans les optimiseurs, pas de gain ([chap. 34](qjax34.qmd#sec-qjax34)) |
+| Q-SNR ($qg_{SNR}$) | $\lvert qg_Z\rvert/\sqrt{1-qg_Z^2}=\lvert\cot\theta\rvert$ | rapport signal sur bruit d’un tir | exacte ; fixe les tirs pour lire un signe |
+| Q-Géodésique ($qg_L$) | $\arccos\big(\sqrt{p_0p_0'}+\sqrt{p_1p_1'}\big)=\lvert\theta-\theta'\rvert/2$ | angle de Bhattacharyya entre deux lectures | exacte ; c’est la distance de Fubini–Study sur un méridien commun |
+| Déficit dissipatif ($qg_\tau$) | $\sqrt{1-r^2}=\sqrt{1-qg_X^2-qg_Y^2-qg_Z^2}$ | $2\sqrt{\det\rho}$, le manque de pureté | exacte ; mesure la perte de pureté de toute origine |
+
+: Grandeurs dérivées de la formulation et manière dont le livre les traite. {#tbl-derivadas}
+
+Les trois premières sont déjà apparues. À propos de la Q-Fisher, une précision : la formulation décrit sa constance
+comme celle d’une variété plate, ce qu’elle n’est pas. Ce qui est constant, c’est l’information sur une seule
+coordonnée, l’angle polaire ; la sphère de Bloch avec la métrique de Fubini–Study a une courbure gaussienne de 4
+(@sec-qga).
+
+**Courbure d’information.** En dérivant deux fois l’identité $qg_S=H((1+qg_Z)/2)$ de la @sec-qgs,
+
+$$
+\frac{d\,qg_S}{d\,qg_Z}=\frac12\log_2\frac{1-qg_Z}{1+qg_Z},
+\qquad
+qg_\kappa=-\frac{d^2qg_S}{d\,qg_Z^2}=\frac{1}{\ln 2\,(1-qg_Z^2)} .
+$$
+
+Le dénominateur est la variance d’un tir, de sorte que $qg_\kappa=I_F(qg_Z)/\ln 2$ : la courbure de l’entropie est
+l’information de Fisher qu’un tir apporte sur le biais polaire, exprimée en bits. Elle vaut $1/\ln2=1{,}443$ à
+l’équateur et diverge aux pôles, où l’entropie est la plus sensible. Pour un état pur, $1-qg_Z^2=\sin^2\theta$ et
+$qg_\kappa=1/(\ln2\,\sin^2\theta)$. **Attention à la notation :** $qg_\kappa$ n’est pas la courbure d’impulsion
+$\kappa_{qg}=1000\,\lvert\cos\theta\rvert$ de la @sec-miliqang. Celle-là est la dérivée seconde de la lecture par rapport
+à l’angle ; celle-ci, celle de l’entropie par rapport à la lecture. La formulation propose d’utiliser $qg_\kappa$ pour
+amortir le pas d’un optimiseur près des pôles. Mettre à l’échelle le pas par l’inverse de l’information de Fisher est le
+gradient naturel [@amari1998], et le chapitre 34 le mesure ([chap. 34](qjax34.qmd#sec-qjax34)) : dans la coordonnée $qg_Z$, ce pas est, au premier ordre,
+la descente de gradient sur $\theta$, et il n’apporte aucune accélération propre.
+
+**Rapport signal sur bruit par tir.** Un tir vaut $\pm1$, avec une moyenne $qg_Z$ et un écart type $\sqrt{1-qg_Z^2}$,
+pour tout état, pur ou mixte. Leur quotient et le nombre de tirs que requiert un signe sont
+
+$$
+qg_{SNR}=\frac{\lvert qg_Z\rvert}{\sqrt{1-qg_Z^2}}=\lvert\cot\theta\rvert,
+\qquad
+N_\text{signe}=\left(\frac{z}{qg_{SNR}}\right)^{2},
+$$
+
+avec $\theta=\arccos qg_Z$, l’angle qang. Avec $N$ tirs, le rapport signal sur bruit est $\sqrt N\,qg_{SNR}$, et
+$N_\text{signe}$ est le nombre de tirs pour que le signe de $qg_Z$ soit à $z$ écarts types de zéro : c’est le critère
+d’arrêt que propose la formulation. À $60^\circ$ ($+500$ m-qg), $qg_{SNR}=0{,}577$ et 27 tirs suffisent pour un signe à
+3σ ; à $80^\circ$, il en faut 290, et à $89^\circ$, environ 29 500. À l’équateur, le signal s’annule et le critère ne
+se termine pas. Comme toute formule de ce chapitre fondée sur l’approximation normale, elle vaut lorsque $N_\text{signe}$
+n’est pas très petit ; avec peu de tirs, on utilise le test binomial exact.
+
+**Distance géodésique.** Deux lectures $(p_0,p_1)$ et $(p_0',p_1')$ sont à la distance statistique de Wootters de la
+@sec-ecuacion, et pour deux résultats cette distance est
+
+$$
+qg_L=\arccos\big(\sqrt{p_0p_0'}+\sqrt{p_1p_1'}\big)=\frac{\lvert\theta-\theta'\rvert}{2},
+$$
+
+car $\sqrt{p_0p_0'}+\sqrt{p_1p_1'}=\cos\tfrac\theta2\cos\tfrac{\theta'}2+\sin\tfrac\theta2\sin\tfrac{\theta'}2
+=\cos\tfrac{\theta-\theta'}{2}$. C’est la moitié de la différence des angles qang, c’est-à-dire la distance entre lectures
+sur l’échelle qui stabilise la variance. Si les deux états sont purs et partagent le méridien, $qg_L$ coïncide avec la
+distance de Fubini–Study $\arccos\lvert\langle\psi\vert\psi'\rangle\rvert$. Avec des azimuts différents, c’est une borne
+inférieure, car une mesure ne distingue pas deux états mieux que ne le fait leur recouvrement. Le chapitre 3 l’utilise
+entre les états d’un réflecteur (@sec-ptransicion).
+
+**Déficit dissipatif.** Avec les trois lectures $qg_X$, $qg_Y$ et $qg_Z$, on forme le vecteur qg $\mathbf r$, de
+longueur $r\le1$, et
+
+$$
+qg_\tau=\sqrt{1-r^2}=2\sqrt{\det\rho},
+\qquad
+\operatorname{Tr}\rho^2=1-\tfrac12\,qg_\tau^2 .
+$$
+
+Il vaut 0 pour un état pur et 1 pour l’état maximalement mélangé. Le mélange 0,2/0,8 de la section précédente a $r=0{,}6$
+et $qg_\tau=0{,}8$ ; chaque qubit d’une paire de Bell, $qg_\tau=1$. La formulation l’associe à la relaxation $T_1$ et
+$T_2$, qui en est une des causes, mais la grandeur mesure la perte de pureté sans distinguer son origine : une moyenne
+sur des erreurs de calibration la produit aussi (chapitre 2, @sec-area). Contrairement aux précédentes, ce n’est pas une
+fonction de $p_0$ : elle requiert des mesures dans trois bases.
+
+## Lectures vérifiables d’une mesure {#sec-readings01}
+
+Le livre ne définit pas un objet agrégateur qui décide de ce que signifie « rapport ». Une lecture auditable s’assemble
+avec des primitives explicites : `qang.interop.canonical_counts` fixe l’ordre des bits et le qubit 0,
+`qang.probability.readings_from_p0` dérive les grandeurs d’une seule probabilité et `qang.statistics.qg_estimate`
+construit l’intervalle de l’estimateur choisi. Chaque élément est nommé dans le préenregistrement ; aucun n’ajoute
+d’information aux comptes.
+
+```python
+from qang.probability import amplitudes_from_p0, readings_from_p0
+
+readings = readings_from_p0(0.75)
+amplitudes_from_p0(0.75), readings
+```
+
+Pour $p_0=0{,}75$, les amplitudes positives sont $\sqrt{0{,}75}=0{,}8660254$ et $\sqrt{0{,}25}=0{,}5$ ; la lecture
+renvoie en outre $\theta=1{,}047198$ rad, $qg_Z=0{,}5$, $qg_S=0{,}811278$ et $m=+500$ m-qg. $\sigma_m=1000/\sqrt N$
+reste l’écart type de l’état pur préparé, et l’intervalle de l’angle polaire s’obtient avec
+`qang.statistics.confidence_interval_theta` et se propage en qga avec le jacobien $1000/(2\pi)=159{,}1549$ qga/rad. Cet
+intervalle est polaire : ce n’est ni un intervalle azimutal ni un intervalle de phase de cône.
+
+| Situation | Sans `qang` | Avec `qang` (primitives) |
+| :--- | :--- | :--- |
+| `{"0": 750, "1": 250}` | `p0 = 0,75` isolé | `readings_from_p0` donne amplitudes, `theta`, `qg_Z`, `qg_S` et `milliqang` |
+| Phase | n’apparaît pas dans une mesure $Z$ | l’azimut se déclare ou se mesure en $X/Y$ ; $Z$ ne l’estime pas (chapitre 48) |
+| Incertitude | formule réécrite dans chaque domaine | `sigma_m` et `confidence_interval_theta` avec l’estimateur déclaré |
+| Cohérence | chaque chapitre choisit l’ordre des qubits et `N` | `canonical_counts` fixe l’ordre ; le préenregistrement fixe `N` et l’estimateur |
+
+La séparation est organisationnelle : elle n’apporte aucune information nouvelle et ne réduit pas le nombre de tirs. Le
+chapitre 47 montre comment combiner les primitives sans les transformer en une nouvelle API agrégatrice.
+
+## Portée et limites de la base {#sec-alcance}
+
+Il convient de dire avec précision ce qu’apporte cette base et ce qu’elle n’apporte pas, avant de construire le reste
+du livre sur elle.
+
+**Ce que ce n’est pas.** L’unité qang n’est pas une nouvelle physique. Le biais polaire est la valeur moyenne de
+$\sigma_z$, l’angle qang est la transformation arcsinus d’une proportion et le milli-qang est, mathématiquement,
+$1000\,\langle\sigma_z\rangle$. Aucune de ces lectures ne contient d’information que la probabilité $p_0$ n’ait déjà ;
+l’équation de probabilité le dit explicitement. Elle ne réduit pas non plus les tirs qu’exige une précision donnée
+(chapitre 4).
+
+**Ce que c’est.** Une échelle de travail, au sens du décibel : elle met dans les mêmes unités la préparation, l’erreur
+de porte, le bruit de tir et la lecture, de sorte qu’ils s’additionnent, se comparent et se budgètent. La question qui
+importe est alors empirique : raisonner en milli-qang prédit-il ce que fait un processeur réel ?
+
+**Première épreuve sur matériel (§168).** On y a répondu par une expérience préenregistrée sur un qubit du processeur
+supraconducteur IQM Garnet : 26 circuits de 4000 tirs, avec quatre prédictions fixées avant l’exécution. Le résultat a
+été mitigé, et il est rapporté en entier :
+
+- **Le coût d’une porte est mesurable et budgétable en m-qg.** En enchaînant de 3 à 41 portes $X$, le déficit de la
+  lecture (corrigé des erreurs de lecture mesurées aux pôles) croît avec une seule pente : **1,64 m-qg par porte $X$**,
+  avec un $\chi^2$ par degré de liberté de 0,81. Après 41 portes, cela fait 63 m-qg, huit écarts types au-dessus de
+  zéro (@fig-hardware, gauche). Le fait que la croissance soit linéaire et non quadratique indique une erreur
+  incohérente, une relaxation pendant les impulsions, et non une sur-rotation cohérente.
+- **L’échelle rend visible une erreur que le modèle de lecture masque.** La lecture affine prédite depuis les pôles
+  s’ajuste à l’équateur, mais les quatre angles intermédiaires lisent entre 16 et 55 m-qg en dessous (@fig-hardware,
+  droite). Le processeur calibre bien les angles $0$, $\pi/2$ et $\pi$ ; les autres sont sur-tournés entre $1{,}3^\circ$
+  et $3{,}9^\circ$. La prédiction a réussi selon la règle de 4 sur 5, pas de manière nette.
+- **Une prédiction a échoué.** Les dix copies du circuit de l’équateur ont varié de moitié moins que ce que permet le
+  bruit de tir binomial, ce que des tirs indépendants ne peuvent pas produire et ce qui, par hasard, se produit avec une
+  probabilité de 0,013. Une seule exécution ne permet pas de décider si c’était un hasard ou une propriété de la manière
+  dont l’appareil renvoie des circuits par lots.
+- **Une autre prédiction était mal conçue.** L’ajustement de deux paramètres sur quatre points a laissé une bande
+  d’extrapolation si large que toute lecture passait. Elle est enregistrée comme un défaut de conception, pas comme un
+  succès.
+
+![Première épreuve du milli-qang sur matériel (§168, IQM Garnet, un qubit, 4000 tirs par circuit). Gauche : déficit de la lecture après $k$ portes $X$, corrigé par la lecture, avec la droite à une seule pente. Droite : différence entre le mesuré et le prédit par la lecture affine ; les pôles valent zéro par construction, car ils définissent la calibration.](figuras/cap01_hardware.png){#fig-hardware width=100%}
+
+Le bilan : sur une puce réelle, le milli-qang a transformé l’erreur d’une porte en un nombre budgétable et a mis au jour
+une erreur d’angle que le modèle usuel ne voit pas. Mais cela a été testé sur un qubit, une fois, et le bruit de tir n’a
+pas décrit la dispersion des circuits répétés. La réplication sur davantage de qubits et un autre jour reste en attente,
+et le livre traite cette base comme solide sur le plan mathématique et prometteuse, mais pas encore consolidée, sur le
+plan expérimental.
+
+**Seconde épreuve sur matériel (§170).** Sur le même qubit de Garnet, $E=mc^2$ a été lue comme une lecture, avec le
+qubit de $\beta$ de l’annexe G (@sec-g-garnet). L’état propre de Dirac à $0{,}6c$ a lu $+759{,}9\pm14{,}9$ m-qg, alors
+que la valeur prévue était $1000/\gamma=+800$, et son reflet sur la branche négative a lu $-809{,}4$. Le
+*Zitterbewegung* est apparu à la fréquence prévue, avec 0,44 % d’écart. Les cinq prédictions ont été vérifiées. Le biais
+bas aux angles intermédiaires est réapparu, dans la même direction qu’en §168, ce qui pointe vers un trait du dispositif
+plutôt que vers un hasard d’une exécution. Les deux épreuves portent sur un seul qubit : la réplication reste en attente.
+
+**Propositions ouvertes.** La version de travail de l’auteur ajoute à cette base trois propositions, que le livre
+enregistre comme **non vérifiées** :
+
+- Une énergie variationnelle régularisée,
+  $E_\text{total}=\langle H\rangle+\lambda_\theta L_\text{qang}(\theta)+\lambda_\varphi L_\text{qang}(\varphi)$. Ici,
+  l’énergie est la valeur moyenne d’un hamiltonien, pas l’énergie relativiste de la section précédente. La forme des
+  pénalisations $L_\text{qang}$ et la valeur des poids $\lambda$ ne sont pas définies.
+- Une fonction de rayonnement normalisée, $R(\theta,\varphi)=N\,[\,p_1+\alpha\cos\varphi\,]$, avec la population excitée
+  $p_1=\sin^2(\theta/2)$ comme puissance émettrice. Ni $N$ ni $\alpha$ ne sont fixés, et elle n’est pas confrontée à un
+  modèle d’émission.
+- Des mécanismes contre les plateaux stériles (coûts locaux en m-qg, compilation de courbure minimale $\kappa_{qg}$,
+  initialisation avec le signe de branche). Deux outils de qang sont déjà éprouvés sur les réseaux du livre. Le **coût
+  local en qg**, $(1-\overline{qg_Z})/2$, l’idée de @cerezo2021 écrite comme lecture, a 470 fois plus de variance du
+  gradient que le coût global avec 10 qubits et des circuits courts ([chap. 26](qjax26.qmd#sec-qjax26)). Le **filtre de
+  poids** renvoie sous T1 exactement le gradient sans bruit, à $10^{-16}$, contre un plateau induit par le bruit
+  ([chap. 23](qjax23.qmd#sec-qjax23) ; prédiction préenregistrée, §112). Les deux ont des limites mesurées : avec des
+  circuits profonds, le coût local décroît aussi exponentiellement et, là où il échappe au plateau, il est simulable
+  classiquement ; et le secteur de poids lui-même aplatit le gradient à mesure que le registre grandit, avec ou sans
+  filtre : comme un polynôme en poids 1, qui est simulable, et exponentiellement à demi-remplissage. Le chapitre 23 réunit
+  les trois sources de plateau et ce que qang fait avec chacune ([chap. 26](qjax26.qmd#sec-qjax26)). La compilation par
+  $\kappa_{qg}$ et l’initialisation avec signe de branche n’ont pas été testées contre les plateaux.
+
+## Contraste opérationnel : Sans qang vs. Avec qang {#sec-comparacion01}
+
+| Métrique / action | Sans qang (référence standard) | Avec qang (qg/m-qg/qga) | Différence | Statut |
+|---|---|---|---|---|
+| Décrire le résultat d’un qubit | Probabilité $p_0$ (ou $\langle Z\rangle$) | $qg_Z$, $\theta$, $m=1000\,qg_Z$ m-qg et $qg_S$, fonctions exactes de $p_0$ | Même information ; échelle opérationnelle $[-1000,+1000]$ m-qg | `exact` |
+| Barre d’erreur de lecture | $\sigma_{p_0}=\sqrt{p_0(1-p_0)/N}$, dépend de l’état | Angle : $\operatorname{Var}(\hat\theta)\approx1/N$ ; m-qg : $\sigma_m=1000\sin\theta/\sqrt N$ | Coordonnée à variance stabilisée (arcsinus) = paramètre de porte | `exact` (asymptotique) |
+| Erreur de porte vs. bruit de tir | Infidélité et écart binomial dans des unités différentes | Les deux en m-qg ; Garnet : 1,64 m-qg par $X$ vs. bruit de tir de l’exécution | Budget d’erreur sur une seule échelle | `tested on hardware` (§168, 1 qubit) |
+| Tirs pour le signe de la lecture | Test binomial/approximation normale | $N=(z/qg_{SNR})^2$, $qg_{SNR}=\lvert\cot\theta\rvert$ | Même approximation normale écrite en lecture qg | `exact` |
+| Angle de porte/phase | Radians avec facteurs $\pi$ | qga : 1000 par tour ($X=500$ qga, équateur $250$ qga) | Même information ; ne change pas les gradients/plateaux | `exact` (convention) |
+| Amélioration du dispositif | — | — | L’échelle mesure, ne corrige pas ; la prédiction M2 a échoué | `hardware unverified` / `no gain` |
+
+: Contraste opérationnel Sans qang vs. Avec qang. {#tbl-comparacion01}
+
+**Bilan.** La base n’ajoute aucune information à $p_0$ : elle la réorganise. Ce qu’elle gagne, c’est une barre d’erreur
+uniforme sur l’angle et une unité commune pour les erreurs de porte et le bruit de tir, qui sont exactement les deux
+choses que le reste du livre utilise.
+
+## En code {#sec-codigo01}
+
+Le module `qang.probability` est l’outil d’analyse de ce chapitre : il lit des comptes et renvoie toutes les lectures,
+chacune avec son intervalle.
+
+```python
+import math
+from qang import probability as pb
+
+pb.readings_from_p0(0.75)        # theta = 1.047 (60°), qg_Z = 0.5, qg_S = 0.811, 500 m-qg
+
+# 750 zéros en 1000 tirs, face à une cible qg_Z = 0.5
+r = pb.analyze(750, 1000, target_qg_z=0.5)
+r.milliqang                      # (500.0, 444.5, 551.7) m-qg : estimation et intervalle de Wilson
+r.theta                          # (1.047, 0.986, 1.110) rad = 60.0°, 56.5°, 63.6°
+r.qg_s                           # (0.811, 0.768, 0.852)
+r.deviation_milliqang            # 0.0 m-qg par rapport à la cible
+
+pb.angle_per_milliqang(math.pi / 2)        # 0.001 rad : un m-qg est un milliradian à l'équateur
+pb.pole_angle(1.0)                         # 0.0447 rad : un m-qg en dessous du pôle
+pb.shots_for_resolution(10, math.pi / 2)   # 10000 tirs pour résoudre 10 m-qg
+pb.pulse_error_milliqang(math.pi, 0.05)    # 12.3 m-qg : porte X avec 5 % d'erreur d'amplitude
+pb.statistical_angle([0.5, 0.3, 0.2], [0.4, 0.4, 0.2])   # 0.113 rad
+
+# grandeurs dérivées
+pb.quantum_snr(0.5)                        # 0.577 : rapport signal sur bruit d'un tir à 60°
+pb.shots_for_sign(0.5)                     # 27 tirs pour un signe à 3σ
+pb.information_curvature(0.0)              # 1.443 = 1/ln 2, la courbure minimale (équateur)
+pb.dissipative_deficit(0.0, 0.0, -0.6)     # 0.8 : le mélange 0,2/0,8
+```
+
+Les figures de ce chapitre sont générées avec `tools/make_cap01_figures.py`, qui utilise les mêmes fonctions.
+
+## Résumé {#sec-resumen01}
+
+- **Définition.** Le biais polaire $qg_Z=\langle\sigma_z\rangle=2p_0-1=\cos\theta$ est bijectif, directement mesurable
+  et valable pour les états mixtes ; l’angle qang $\theta=\arccos qg_Z$ et l’entropie $qg_S=H(p_0)$ complètent l’unité.
+- **Milli-qang.** $1\ \text{qg}=1000$ m-qg ; l’échelle est linéaire en probabilité (1 m-qg $=\Delta p_0=0{,}0005$) et
+  non linéaire en angle (1 mrad à l’équateur, $2{,}56^\circ$ près du pôle). Résoudre $\delta$ m-qg requiert
+  $(1000\sin\theta/\delta)^2$ tirs, et les erreurs de porte se budgètent dans les mêmes unités.
+- **Équation de probabilité.** $\theta$, $qg_Z$, $qg_S$ et $m$ sont des fonctions exactes d’une seule probabilité $p_0$ ;
+  avec plusieurs résultats, l’angle qang se généralise à la distance statistique de Wootters.
+- **Lectures auditables.** Il n’y a pas de rapport agrégateur : `qang.interop.canonical_counts`,
+  `qang.probability.readings_from_p0` et `qang.statistics.qg_estimate` séparent extraction, lecture et intervalle ; la
+  phase azimutale se déclare ou se mesure dans d’autres bases, jamais elle ne s’estime à partir de comptes $Z$.
+- **Échelle angulaire.** Le qang angulaire mesure les angles avec 1000 qga par tour et est distinct du m-qg, qui est
+  une lecture : $p_0=\cos^2(\pi\theta_{qga}/1000)$ et $I_F=4\pi^2\cdot10^{-6}$ qga$^{-2}$. L’extension à l’énergie
+  relativiste et à l’antimatière reste une proposition non vérifiée, avec trois erreurs du document source corrigées.
+- **Statistique.** L’angle qang est la transformation arcsinus d’une proportion : sa variance est $1/N$ pour tout état,
+  pur ou mixte ; ce qui se corrige dans un état mixte, c’est l’estimation de l’angle de Bloch.
+- **Grandeurs dérivées.** $qg_\kappa$ est l’information de Fisher sur $qg_Z$ en bits (et non la courbure d’impulsion
+  $\kappa_{qg}$) ; $qg_{SNR}=\lvert\cot\theta\rvert$ fixe les tirs pour lire un signe ; $qg_L=\lvert\theta-\theta'\rvert/2$
+  est la distance de Wootters entre deux lectures ; $qg_\tau=\sqrt{1-r^2}$ mesure le manque de pureté et est la seule
+  qui nécessite trois bases.
+- **Portée.** L’unité n’est pas une nouvelle physique mais une échelle de travail. Sur matériel réel (§168), elle a
+  mesuré un coût de 1,64 m-qg par porte $X$, linéaire en nombre de portes, et a mis au jour des décalages de lecture de
+  16–55 m-qg (sur-rotations de $1{,}3^\circ$–$3{,}9^\circ$) ; une prédiction sur le bruit de tir a échoué et la
+  réplication reste en attente.
+
+## F9 — Règle de Born : p₀ = cos²(θ/2), la lecture qg_Z et la résolution en qga
+*F9 — Born's Rule: p₀ = cos²(θ/2), the qg_Z Reading and qga Resolution*
+
+**Hypothèse H9 (`unverified`).** Un qubit pur décrit par un seul angle polaire est déterminé par la probabilité de Born $p_0$ : les quatre lectures du chap. 1 ($\theta$, $qg_Z$, $qg_S$ et m-qg) sont des fonctions exactes de cette unique probabilité, et les estimateurs avec $N=65536$ tirs tombent à moins de $5\sigma$ aux pôles, à l’équateur et à un angle intermédiaire. L’affirmation opérationnelle est vérifiée ici ; la règle de Born comme principe physique général reste `unverified`.
+
+**Théorème T9 (`exact`).** $p_0(\theta)=\cos^2(\theta/2)=(1+qg_Z)/2$, $qg_Z=2p_0-1=\cos\theta$, $m=1000\,qg_Z$ et $\theta_{\mathrm{qga}}=(1000/\pi)\arccos\sqrt{p_0}$ ; l’information de Fisher d’un tir dans la base $Z$ est $1$ rad$^{-2}=4\pi^2\cdot10^{-6}$ qga$^{-2}$ pour tout état pur. La phase du cône fermé est $\gamma_{\mathrm{qga}}=1000\,p_0 \pmod{1000}$.
+
+**Conception du circuit.** Un qubit avec angle polaire $\theta_{\mathrm{qga}}\in\{0,125,250,500\}$ (`exact`) : $k_0\sim\mathrm{Bin}(N,p_0)$ avec $N=65536$ et `seed=21`, inversion $\hat p_0=k_0/N$ et lecture $\hat\theta_{\mathrm{qga}}=(1000/\pi)\arccos\sqrt{\hat p_0}$. Appels réels de l’API : `qang.probability.readings_from_p0`, `qang.qga.p0_from_qga`, `qga_from_p0`, `radians_from_qga`, `qga_from_radians`, `angle_sigma_qga`, `cone_phase_qga`, `FISHER_PER_QGA2` et `qang.qfalsify.decide`/`binom_upper` (`exact` ; `tools/verify_exp_f9.py`).
+
+**Critère quantitatif de falsification.** On fixe `N=65536` tirs, `sigma=0.621699 qga`, `delta_5sigma=3.108 qga`, `p0=2*delta/1000=0.006216`, `alpha=0.05` et `M=600` estimations indépendantes (`exact`). Chaque estimation réussit si $|\hat\theta_{\mathrm{qga}}-\theta_{\mathrm{qga}}|\le\delta$ ; les `hits` sont confrontés à la décision de `qang.qfalsify.decide` au moyen de la borne supérieure binomiale `binom_upper` : 600/600 réussites donnent la décision `confirmada` aux quatre angles (`simulado`), et le contrôle décalé de +50 qga donne 0/600 et la décision `refutada` (`simulado`). `tools/verify_exp_f9.py` affiche `verify_exp_f9: OK` (`simulado`).
+
+**Résultat.**
+
+| Grandeur | Valeur | Statut |
+| :--- | :--- | :--- |
+| `shots` | `65536` | `exact` |
+| `sigma` | `0.621699 qga` | `exact` |
+| `delta_5sigma` | `3.108 qga` | `exact` |
+| `p0` sous l’hypothèse nulle | `0.006216` | `exact` |
+| `alpha` | `0.05` | `exact` |
+| `M` | `600` | `exact` |
+| `FISHER` | `3.94784e-05 qga^-2 = 1 rad^-2` | `exact` |
+| `p0` à 0 / 125 / 250 / 500 qga | `1.0 / 0.853553 / 0.5 / 0.0` | `exact` |
+| `qg_Z` à 0 / 125 / 250 / 500 qga | `1.0 / 0.707107 / 0.0 / -1.0` | `exact` |
+| `m-qg` à 125 qga | `707.106781` | `exact` |
+| `fase media` à 0 / 125 / 250 / 500 qga | `0.0 / 124.998745 / 249.996811 / 500.0 qga` | `simulado` |
+| `hits` | `600/600` aux quatre angles | `simulado` |
+| `decisión` | `confirmada` | `simulado` |
+| `control +50 qga` | `0/600 refutada` | `simulado` |
+| `fase cónica` | `1000 p0 mod 1000 qga` | `exact` |
+| `verificador` | `verify_exp_f9: OK` | `simulado` |
+
+**Sources.** Born 1926 [@born1926] : règle de Born ; Bloch 1946 [@bloch1946] : sphère de Bloch ; la transformation arcsinus et sa variance stabilisée, @bartlett1947, @anscombe1948 et @freeman1950 ; l’information de Fisher et la distance de Wootters, @braunstein1994. Le reste de la section est `exact` dans le modèle d’un qubit ; le comportement sur matériel bruité reste `unverified`.
+
+## Notes bibliographiques {.unnumbered}
+
+La règle de Born [@born1926] et la sphère de Bloch [@bloch1946] sont le point de départ ; pour les états, les mesures et
+les canaux en général, voir @nielsen2010. La distance statistique de Wootters [-@wootters1981] et sa relation avec
+l’information de Fisher sont dans @braunstein1994 ; la borne de Cramér–Rao, dans @cramer1946 et @rao1945. La
+transformation arcsinus qui stabilise la variance binomiale vient de @bartlett1947, @anscombe1948 et @freeman1950, et
+l’intervalle de score est celui de @wilson1927. L’entropie binaire derrière $qg_S$ est celle de @shannon1948 ; le
+gradient naturel, auquel se compare la courbure d’information $qg_\kappa$, est celui de @amari1998. Les notes de
+recherche numérotées (§) citées dans ce chapitre et les scripts qui le vérifient sont dans le dépôt [@qangrepo] ; la
+définition de l’unité qang, dans @monteverde2026. L’échelle angulaire qga et la proposition relativiste viennent du
+document de travail @monteverde2026fund ; le spineur de Dirac libre et ses composantes sont dans tout texte de mécanique
+quantique relativiste.

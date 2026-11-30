@@ -1,5 +1,274 @@
-# Chapitre 02
+# Chapitre 2 — Portes natives, algèbre fermée et opérateur universel {#sec-cap02}
 
-::: {.callout-note}
-Chapitre en préparation. Les numéros de section sont alignés avec l'édition de référence ; la traduction est en cours.
-:::
+> **Date d'analyse et de mise à jour :** 22 novembre 2026
+
+Le chapitre 1 a décrit l'état d'un qubit en unités qg et a ramené toutes ses lectures à une seule probabilité,
+$p_0$, avec le milli-qang comme échelle de travail. Ce chapitre fait de même pour les opérations : comment un
+état est préparé à partir de sa probabilité ou de sa lecture en m-qg, comment toute porte d'un qubit s'écrit comme
+une fonction algébrique de $qg_Z$, pourquoi son action sur les populations est l'équation de probabilité du chapitre 1,
+comment l'idée s'étend aux systèmes à plus de niveaux, et quelles règles de compilation en découlent lorsque l'erreur
+d'une porte, mesurée en m-qg, dépend de son angle.
+
+## La porte élémentaire $R_{qg}$ {#sec-rqang}
+
+L'opération de base consiste à préparer, à partir de $|0\rangle$, l'état de biais polaire $q$ : une rotation $R_y(\theta)$ avec
+$\theta=\arccos q$. qang la propose comme porte native dans les trois kits de développement les plus utilisés (§6) :
+
+- **Qiskit :** `RQangGate(q)` et `FullRQangGate(q, φ)`, cette dernière avec la phase azimutale.
+- **Cirq :** `rqang_gate(q)`, construite sur `cirq.ry`, et `full_rqang_gate(q, φ)`, une `MatrixGate` avec la
+  même convention que la porte `U` de Qiskit.
+- **PennyLane :** la même paire, différentiable par rapport à $q$.
+
+Dans les trois modules, l'alias `R_qg` est conservé pour la porte à un paramètre (`RQangGate` dans Qiskit,
+`rqang_gate` dans Cirq et `rqang` dans PennyLane). C'est le nom utilisé dans le texte ; les noms longs restent disponibles.
+
+Par l'équation de probabilité (@sec-ecuacion), le paramètre de la porte peut être fixé à partir de n'importe laquelle des
+lectures : pour obtenir une probabilité $p_0$ on utilise $q=2p_0-1$, et pour une lecture de $m$ m-qg, $q=m/1000$. Demander
+$p_0=0{,}75$ ou $+500$ m-qg revient à demander la même porte, $R_y(60^\circ)$. Sur l'échelle angulaire qga de la @sec-qga
+(1000 qga par tour), cette porte est $R_y(166{,}667\ \text{qga})$ : l'angle d'une porte s'écrit sans
+facteurs $\pi$, avec $X$ à 500 qga et l'équateur à 250 qga.
+
+Les trois préparent exactement le même état pour une même valeur de qg, ce que l'on vérifie aussi bien avec les
+probabilités mesurées qu'avec la fidélité du vecteur d'état. La porte accepte des paramètres symboliques
+(`Parameter` de Qiskit, symboles sympy), de sorte qu'elle peut faire partie de circuits paramétrés.
+
+Une variante avec signe, `SignedRQangGate`, applique $R_y(s\cdot\arccos q)$ avec $s=\pm1$ : c'est la forme de porte du
+signe de branche du chapitre 1, et elle prépare le même état que la porte complète avec $\varphi=0$ ou $\pi$ (§68).
+
+## L'opérateur universel en qg {#sec-u3qang}
+
+Toute porte d'un qubit est, à une phase globale près, $U(\theta,\varphi,\lambda)$. Avec $q=\cos\theta$ les
+demi-angles deviennent algébriques,
+
+$$
+\cos\frac{\theta}{2}=\sqrt{\frac{1+q}{2}},\qquad \sin\frac{\theta}{2}=\sqrt{\frac{1-q}{2}},
+$$
+
+et la porte universelle s'écrit sans fonctions trigonométriques en $q$ :
+
+$$
+U_3^{qg}(q,\varphi,\lambda)=
+\begin{pmatrix}
+\sqrt{\dfrac{1+q}{2}} & -e^{i\lambda}\sqrt{\dfrac{1-q}{2}}\\[2ex]
+e^{i\varphi}\sqrt{\dfrac{1-q}{2}} & e^{i(\varphi+\lambda)}\sqrt{\dfrac{1+q}{2}}
+\end{pmatrix}.
+$$
+
+L'amplitude ne dépend que du biais polaire et les phases restent découplées dans les facteurs $e^{i\varphi}$ et
+$e^{i\lambda}$. Une conséquence immédiate est la **matrice de transition**, les probabilités $|U_{ij}|^2$ :
+
+$$
+T(q)=\begin{pmatrix}\tfrac{1+q}{2}&\tfrac{1-q}{2}\\[0.5ex]\tfrac{1-q}{2}&\tfrac{1+q}{2}\end{pmatrix},
+$$
+
+doublement stochastique : chaque ligne et chaque colonne somment à 1. Son action sur $(p_0,1-p_0)$ est
+
+$$
+p_0^{(\text{sortie})} = p_0^{(\text{entrée})}\,p_0(q) + \bigl(1-p_0^{(\text{entrée})}\bigr)\bigl(1-p_0(q)\bigr).
+$$
+
+**Démonstration intégrée (canal et capacité).** La seule lecture qui compte est $q$ : les phases n'entrent pas dans les populations. Avec $p=1-p_0(q)=(1-q)/2$, $T(q)$ est un canal binaire symétrique de probabilité de bascule $p$ ; sa capacité est $C(q)=1-H(p_0(q))=1-qg_S(q)$, atteinte avec une entrée uniforme (Shannon, DOI `10.1002/j.1538-7305.1948.tb01338.x` ; §164), et sa courbure $d^2C/dq^2=-qg_\kappa(q)$ est l'information de Fisher sur $qg_Z$ en bits. La porte agit ainsi sur des populations d'entrée sans cohérences ; pour des entrées cohérentes, les phases redeviennent importantes dans les termes hors diagonale de l'état de sortie, mais les populations restent fixées par $q$.
+
+## Vérification contre les bibliothèques standard {#sec-verificacion}
+
+La formule a été vérifiée contre la porte `U` de Qiskit 2.6 sur 2000 portes aléatoires, avec une différence
+maximale de $1{,}8\times10^{-16}$, et de même contre Cirq, PennyLane et QuTiP (§166, `tools/verify_cap02.py`). Les portes usuelles apparaissent à des valeurs simples :
+
+| porte | $q$ | m-qg | $\theta$ (qga) | $\varphi$ | $\lambda$ |
+|---|---|---|---|---|---|
+| $I$ | $1$ | $+1000$ | $0$ | $0$ | $0$ |
+| $X$ | $-1$ | $-1000$ | $500$ | $0$ | $\pi$ (500 qga) |
+| $Z$ | $1$ | $+1000$ | $0$ | $0$ | $\pi$ (500 qga) |
+| $H$ | $0$ | $0$ | $250$ | $0$ | $\pi$ (500 qga) |
+
+: Portes standard comme points de $U_3^{qg}$. {#tbl-compuertas}
+
+Le tableau se lit en qg : $X$ est le seul cas de biais $-1$ (il inverse le qubit), $Z$ et l'identité ne
+changent pas les populations ($q=1$) et ne diffèrent que par une phase, et la Hadamard amène à l'équateur ($q=0$).
+
+## Au-delà du qubit : la sous-algèbre de Cartan {#sec-qudits}
+
+Pour un système à $d$ niveaux (un qudit), l'analogue de $\sigma_z$ n'est pas une seule matrice mais la **sous-algèbre de
+Cartan** de $\mathfrak{su}(d)$ : les $d-1$ matrices de Gell-Mann généralisées diagonales,
+
+$$
+\lambda_k=\sqrt{\frac{2}{k(k+1)}}\;\operatorname{diag}(\underbrace{1,\dots,1}_{k},-k,0,\dots,0),\qquad k=1,\dots,d-1,
+$$
+
+normalisées avec $\operatorname{Tr}(\lambda_j\lambda_k)=2\delta_{jk}$. Leurs valeurs moyennes sont linéaires en les
+populations et les déterminent :
+
+$$
+p=\frac1d+\frac12\sum_{k=1}^{d-1}\langle\lambda_k\rangle\,\operatorname{diag}(\lambda_k).
+$$
+
+Cette expression est la partie diagonale de la décomposition de Bloch complète
+$\rho=\frac1d I+\frac12\sum_{k=1}^{d^2-1}\langle\Lambda_k\rangle\Lambda_k$ : les $d^2-d$ générateurs restants sont
+hors diagonale et codent les cohérences, qui n'affectent pas les populations mesurées dans la base de calcul.
+
+Pour $d=2$ il ne reste qu'une seule matrice, $\lambda_1=\sigma_z$, sa valeur moyenne est $qg_Z$ et la formule se réduit à
+$p_0=\tfrac12+\tfrac12\,qg_Z$ : l'équation de probabilité du chapitre 1. C'est la généralisation naturelle de
+l'unité : un vecteur de $d-1$ valeurs qg mesurables dans la base de calcul, chacune exprimable en m-qg, qui fixe les
+$d$ probabilités de la même manière que $qg_Z$ fixe $p_0$ (§166).
+
+Il convient de séparer la définition de l'utilité. La question de savoir si une lecture à trois niveaux donne à qang un
+avantage a été posée sur un cas concret, la fuite d'un transmon vers le niveau $|2\rangle$ dans une mémoire à code de
+surface, et la réponse a été négative : lire $|2\rangle$ comme 1 est généralement correct, et déclarer le qubit effacé
+écarte cette information (§70). qang reste une construction de qubits ; la généralisation aux qudits est une
+identité, non un avantage démontré.
+
+## Le principe d'aire d'impulsion minimale {#sec-area}
+
+Dans les dispositifs à portes fractionnaires (rotations $R_X(\theta)$ ou $R_{ZZ}(\theta)$ d'angle continu), l'aire
+de l'impulsion croît avec $|\theta|$, et avec elle croissent l'erreur due à une mauvaise calibration d'amplitude et la relaxation
+pendant l'impulsion. En unités qg, une erreur d'amplitude aléatoire d'écart-type $\sigma$ amortit la lecture comme
+
+$$
+qg_Z=\cos\theta\;e^{-\theta^2\sigma^2/2},
+$$
+
+et une erreur fixe $\varepsilon$ donne $\cos(\theta(1+\varepsilon))$, avec une erreur du premier ordre $-1000\,\varepsilon\,\theta\sin\theta$
+m-qg. La sensibilité à une erreur absolue d'angle, $d\,qg_Z/d\theta=-\sin\theta$, est maximale en $\pi/2$ et s'annule
+en $0$ et $\pi$ ; l'erreur fixe est relative ($\varepsilon\theta$) et pèse davantage près de $116^\circ$ (§160). C'est le budget d'erreur en milli-qang du chapitre 1 (@fig-pulso), et l'échelle rend comparables l'erreur
+de la porte et le bruit de grenaille de la lecture : avec $\sigma=0{,}05$, le décalage d'une $X$ (12,3 m-qg) vaut
+environ huit fois la résolution de $10^4$ coups à sa lecture, $-987{,}7$ m-qg, où
+$\sigma_m=1000\sin\theta/\sqrt N=1{,}6$ m-qg (à l'équateur, ce serait 10 m-qg). En termes de la courbure du
+chapitre 1, le décalage aléatoire est, au second ordre, $\tfrac12\theta^2\sigma^2\kappa_{qg}$ : il dépend de l'aire
+($\theta^2$) et de l'endroit où l'état se termine ($\kappa_{qg}=1000\lvert\cos\theta\rvert$), qui s'annule à l'équateur.
+
+Chaque porte a des représentants plus courts. $R_X(\theta)=-R_X(\theta-2\pi)$ a une période $2\pi$ à une phase
+globale près (1000 qga), et la @fig-area montre ce que l'on y gagne : demander $R_X(324^\circ)=R_X(900\ \text{qga})$ tel quel décale
+la lecture de $-31{,}7$ m-qg, tandis que son représentant $R_X(-36^\circ)=R_X(-100\ \text{qga})$, la même porte,
+la décale de $-0{,}4$ m-qg.
+
+Le déficit dissipatif du chapitre 1 (@sec-derivadas) complète le budget. La moyenne sur l'erreur d'amplitude
+ne déplace pas le vecteur qg hors de son méridien ; elle le raccourcit :
+
+$$
+\mathbf r=e^{-\theta^2\sigma^2/2}\,(0,\,-\sin\theta,\,\cos\theta),
+\qquad
+qg_\tau=\sqrt{1-e^{-\theta^2\sigma^2}}\approx\lvert\theta\rvert\,\sigma .
+$$
+
+Contrairement au décalage en m-qg, qui dépend de l'endroit où l'état se termine et s'annule à l'équateur, $qg_\tau$
+ne dépend que de l'aire. Avec $\sigma=0{,}05$ il vaut $0{,}156$ pour $X$ et $0{,}078$ pour $R_X(\pi/2)$, dont la lecture ne se
+décale pas du tout ; pour $R_X(324^\circ)$ il vaut $0{,}277$ et pour son représentant $R_X(-36^\circ)$, $0{,}031$. La lecture
+en m-qg ne voit l'aire que lorsque l'état se termine loin de l'équateur ; $qg_\tau$, qui exige de mesurer dans trois bases, la voit
+toujours. Ici le déficit ne vient pas de la relaxation mais de la moyenne sur des portes qui diffèrent d'un coup à l'autre : le
+nom de la formulation décrit une de ses causes, non la seule.
+
+![Erreur en milli-qang de $R_x(\theta)$ avec une erreur d'amplitude aléatoire $\sigma=0{,}05$ : l'angle tel qu'il est demandé face au représentant d'aire minimale. En dessous de $180^\circ$ ils coïncident ; au-dessus, le représentant court évite l'erreur qui, aux multiples de $\pi$, croît avec le carré de l'angle.](figuras/cap02_area.png){#fig-area width=90%}
+
+Plus intéressant : $R_{ZZ}(\theta+\pi)=R_{ZZ}(\theta)\,(-i\,Z\otimes Z)$, et $Z\otimes Z$ sont deux rotations $R_Z(\pi)$
+virtuelles, sans coût sur les processeurs supraconducteurs. L'identité se vérifie avec
+$\exp[-i(\theta+\pi)Z\otimes Z/2]=R_{ZZ}(\theta)\exp(-i\pi Z\otimes Z/2)$ et $\exp(-i\pi Z\otimes Z/2)=-i\,Z\otimes Z$.
+Ainsi $R_{ZZ}$ a une période $\pi$ (500 qga) et son aire
+n'a jamais besoin de dépasser $\pi/2$ (250 qga). La fonction `minimal_area_circuit` réécrit un circuit avec ces représentants et conserve
+exactement l'unitaire, phase globale comprise.
+
+Dans un modèle QAOA à 4 qubits avec des erreurs proportionnelles à l'aire (150 instances), réduire les angles modulo
+$2\pi$ a abaissé l'aire totale de 4,4× et l'erreur (distance de variation totale) de 4,1× ; utiliser en outre la période $\pi$ de $R_{ZZ}$
+l'a abaissée de 1,37× de plus dans le même rapport de médianes. La prédiction enregistrée portait sur la médiane des
+rapports par instance, qui valait 1,14× contre 1,5×, et elle a échoué : la moitié de l'aire, celle des rotations $R_X$, était déjà
+minimale après la première réduction. Le résultat général tient : **l'erreur suit l'aire**. Deux précisions de
+portée : sur les processeurs IBM les rotations ordinaires d'un qubit sont des $R_Z$ virtuelles plus des impulsions $\sqrt X$ fixes, de
+durée indépendante de l'angle, de sorte que la règle s'applique aux portes fractionnaires ; et le bénéfice dépend
+de la façon dont l'erreur évolue avec l'aire sur chaque plateforme.
+
+La version de travail de l'auteur propose en outre d'utiliser cette compilation de courbure minimale, avec une énergie
+variationnelle régularisée et une fonction de rayonnement liée à la population excitée $p_1=(1-q)/2$, contre les plateaux
+stériles induits par le bruit. Ce sont les propositions ouvertes du chapitre 1 (@sec-alcance) : **non vérifiées**, et le
+livre ne leur attribue aucun résultat.
+
+## Écran d'exposition avant de lancer {#sec-exposicion}
+
+Le filtre de symétrie (chapitres 20–21) écarte les coups sortis du secteur de poids de Hamming conservé.
+Mais une décroissance qui survient pendant qu'une partie de l'état est hors du secteur peut y revenir et passer le
+filtre. Cela suggère une mesure préalable, calculable sans bruit : l'**exposition**, la population hors du secteur
+immédiatement après chaque porte à deux qubits (`qang.sectors.sector_exposure`).
+
+Sur 16 compilations d'un pas d'une chaîne XXZ, la corrélation des rangs entre exposition et fuite de T1 valait
+exactement 0,80, le seuil enregistré, et les compilations d'exposition nulle ont éliminé au moins 98 % de l'erreur de
+T1 (§68) :
+
+| compilation | exposition | fuite de T1 |
+|---|---|---|
+| 3 CNOT | 0,42 | 16–52% |
+| Mølmer–Sørensen, ZZ par changement de base | 0,16–0,24 | 20–78% |
+| rotations Mølmer–Sørensen | 0,0006–0,047 | 0,4–17% |
+| qui conserve le nombre | 0 | 0,0–2,0% |
+
+: Exposition calculée sans bruit face à la fuite mesurée. {#tbl-exposicion}
+
+L'écran classe les compilations, non les pas de temps : au sein d'une même compilation la relation est plus faible. Sa
+valeur pratique est de choisir la compilation avant de dépenser des coups.
+
+## Un ordre unique de qubits pour tous les kits {#sec-orden}
+
+Un détail pratique qui provoque des erreurs silencieuses : Qiskit écrit le qubit 0 à droite de la chaîne de bits,
+tandis que Cirq, PennyLane, Braket et pytket le placent en premier. `qang.interop` convertit tout résultat en
+$\{(b_0,\dots,b_{n-1}):\text{compte}\}$ et calcule sur cette forme les lectures qg : $qg_Z$ par qubit avec son erreur, le
+filtre et l'entropie du registre (§130). Un état W de 3 qubits échantillonné avec 20 000 coups dans chaque kit a donné
+$qg_Z$ entre 0,316 et 0,343 (idéal $1/3$), tous les coups en poids 1 et une entropie du registre de 0,528 (idéal
+$\log_2 3/3$), identique dans les trois. En milli-qang, les lectures vont de 316 à 343 m-qg contre 333 idéales ; avec
+20 000 coups la résolution est $\sigma_m=1000\sin\theta/\sqrt N=6{,}7$ m-qg, de sorte que le plus grand écart
+($-17$ m-qg) se situe à environ 2,6σ : c'est du bruit de grenaille, non une différence entre kits.
+
+## Contraste opérationnel : sans qang vs. avec qang {#sec-comparacion02}
+
+| Métrique / action | Sans qang (référence standard) | Avec qang (qg/m-qg) | Différence | Statut |
+|---|---|---|---|---|
+| Préparer un état avec une probabilité cible | Calculer $\theta=2\arccos\sqrt{p_0}$ et appliquer $R_Y(\theta)$ | $R_{qg}$ reçoit la lecture cible en qg/m-qg | Même porte physique ; interface directe en lecture | `exact` |
+| Action sur les populations | Matrice unitaire complète avec phases | $T(q)$ doublement stochastique fixée par $q$ ; capacité $1-qg_S$ | Commode pour les populations ; perd les phases cohérentes | `exact` |
+| Erreur de porte fractionnaire | Fidélité de processus | Erreur en m-qg ; $R_X(324^\circ)$ : $-31.7$ à $-0.4$ m-qg avec aire minimale | Gain du principe d'aire minimale ; le m-qg la compare au bruit de grenaille | `exact` modèle / `matériel non vérifié` |
+| Aire d'impulsion à l'équateur | Fidélité/tomographie | $qg_\tau=\sqrt{1-e^{-\theta^2\sigma^2}}$ | Pureté/défaut dissipatif sur la même échelle | `exact` |
+| Généraliser aux qudits | Matrices de Gell-Mann | Sous-algèbre de Cartan comme identité qg | Sans avantage démontré | `pas de gain` / `non vérifié` |
+
+: Contraste opérationnel sans qang vs. avec qang. {#tbl-comparacion02}
+
+**Bilan.** Pour les portes, qang est une façon compacte d'écrire ce qui arrive aux populations, et le m-qg est
+l'unité dans laquelle l'erreur d'impulsion et le bruit de grenaille se comparent. Le gain mesuré, celui de l'aire minimale, relève du
+principe physique, non de l'unité.
+
+## En code {#sec-codigo02}
+
+```python
+import math
+from qang import algebra, probability, pulse_area
+
+U = algebra.u3_qang(0.0, 0.0, math.pi)     # la Hadamard comme point (q, φ, λ) = (0, 0, π)
+algebra.transition_matrix(0.3)             # [[0.65, 0.35], [0.35, 0.65]] : p0 = 0.65, +300 m-qg
+algebra.cartan_values([0.5, 0.3, 0.2])     # les deux valeurs qg d'un qutrit
+
+pulse_area.minimal_area_angle(3.5, math.pi)    # (0.358, 1) : RZZ(3.5) = RZZ(0.358) · (Z ⊗ Z) · phase
+pulse_area.rx_qg_z_random_amplitude(math.pi, 0.05)   # -0.988 au lieu de -1
+probability.pulse_error_milliqang(math.pi, 0.05)     # 12.3 m-qg d'erreur sur une X
+
+th, s = math.radians(324), 0.05                      # R_X(324°) avec 5 % d'erreur d'amplitude
+r = math.exp(-(th * s) ** 2 / 2)
+probability.dissipative_deficit(0.0, -r * math.sin(th), r * math.cos(th))   # 0.277 ; avec -36°, 0.031
+```
+
+## Résumé {#sec-resumen02}
+
+- La préparation par biais polaire est native dans Qiskit, Cirq et PennyLane, avec la même convention et une variante avec
+  signe.
+- Toute porte d'un qubit est une fonction algébrique de $q=qg_Z$ et de deux phases ; sa matrice de transition est
+  doublement stochastique, ne dépend pas des phases et constitue l'équation de probabilité du chapitre 1 : un seul nombre en
+  m-qg fixe son action sur les populations d'une entrée sans cohérences, et la capacité du canal est $1-qg_S$, de
+  courbure $qg_\kappa$ : on perd de la capacité bien plus vite en s'éloignant d'un pôle que de l'équateur.
+- La sous-algèbre de Cartan de $\mathfrak{su}(d)$ généralise $qg_Z$ aux qudits comme une identité ; aucun avantage
+  de la lecture à plus de niveaux n'a été démontré.
+- Dans les portes fractionnaires l'erreur suit l'aire d'impulsion ; choisir le représentant le plus court la réduit (de
+  $-31{,}7$ à $-0{,}4$ m-qg pour $R_X(324^\circ)$), et le budget s'exprime en m-qg, la même échelle que le bruit de
+  grenaille. Le déficit dissipatif $qg_\tau\approx\lvert\theta\rvert\sigma$ ne dépend que de l'aire et la montre aussi
+  là où la lecture en m-qg ne se décale pas.
+- L'exposition hors du secteur, calculée sans bruit, classe les compilations selon la quantité de T1 que le filtre laissera passer.
+
+## Notes bibliographiques {.unnumbered}
+
+L'universalité des portes d'un qubit plus un intriqueur figure dans @barenco1995 et @nielsen2010 ; la
+décomposition de Cartan de $SU(2^n)$, dans @khaneja2001. Les kits contre lesquels la porte est vérifiée sont Qiskit
+[@javadiabhari2024], PennyLane [@bergholm2018], Cirq [@cirq] et Amazon Braket [@braket]. Les notes de recherche
+numérotées (§) citées dans le chapitre et les scripts qui le vérifient se trouvent dans le dépôt [@qangrepo] ; la définition de
+l'unité qang, dans @monteverde2026.

@@ -1,18 +1,128 @@
-# Chapitre 12
+# Chapitre 12 — Oscillation de saveur dans le vide : un qubit par paire de saveurs, lecture en m-qg et point de fonctionnement pour Δ m² {#sec-qjax12 .unnumbered}
 
-::: {.callout-note}
-Chapitre en préparation. Les numéros de section sont alignés avec l'édition de référence ; la traduction est en cours.
-:::
-## 12.1
+> **Date d'analyse et de mise à jour :** 22 novembre 2026
 
-## 12.2
+> Réécriture de l'ancien chap. 9 sur la base des chap. 1–11. Module : `qang.qneutrino` (JAX, `jax<0.9` ; aligné avec `qang.neutrino`). Vérification : `tools/verify_cap12.py`. Matériel : §165 IQM Garnet (`testé sur matériel`).
 
-## 12.3
+---
 
-## 12.4
+## 12.1 Deux saveurs = un qubit : la phase d'oscillation en qga
 
-## 12.5
+L'état de saveur $|\nu_e\rangle=\cos\theta|\nu_1\rangle+\sin\theta|\nu_2\rangle$ est un qubit dont l'axe de masse forme un angle de Bloch $2\theta$ avec l'axe de saveur. La propagation est une rotation $R_Z(\phi)$ dans la base de masse,
+$$\phi=2\cdot1.267\,\frac{\Delta m^2[\mathrm{eV^2}]\,L[\mathrm{km}]}{E[\mathrm{GeV}]}\ \text{rad},\qquad \phi_{\text{qga}}=\frac{1000}{2\pi}\phi,\qquad L_{\text{osc}}=\frac{4\pi E}{\Delta m^2}\equiv1000\ \text{qga}.$$
+Circuit exact : $R_Y(-2\theta)\,R_Z(\phi)\,R_Y(2\theta)|0\rangle$ — deux impulsions physiques et une $R_Z$ **virtuelle** (chap. 2). Lecture :
+$$P(\nu_\alpha\to\nu_\beta)=\sin^22\theta\,\sin^2\tfrac\phi2,\qquad qg_Z=1-2P,\qquad m\text{-qg}=1000-2000P .$$
+Toute la phénoménologie à deux saveurs est donc une lecture `m-qg` d'un qubit à un seul paramètre angulaire $\phi_{\text{qga}}$ (`exact`).
 
-## 12.6
+La codification $|\nu_e\rangle=|0\rangle$, $|\nu_\mu\rangle=|1\rangle$ et la phase $\phi=\Delta m^2L/(2E)$ sont le schéma standard en simulation quantique des oscillations (Argüelles et Jones) : $U_{\mathrm{PMNS}}^{2\times2}=U3(2\theta,0,0)$ et une porte de phase dans la base de masse. L'ordre $R_Y(-2\theta)R_Z(\phi)R_Y(2\theta)|0\rangle$ du vérificateur est la même construction avec $|\nu_e\rangle=|0\rangle$ ; inverser l'ordre ou changer le signe est une redéfinition de phase de $|\nu_\mu\rangle$ qui ne modifie pas les probabilités. La $R_Z$ virtuelle remplace la rotation physique par un déplacement du référentiel : durée nulle et sans erreur de calibration, c'est pourquoi le circuit nécessite deux impulsions physiques, non trois.
 
-## 12.7
+La forme $L_{\mathrm{osc}}=4\pi E/\Delta m^2$ est en unités naturelles ($\hbar=c=1$). Dans les unités pratiques du chapitre, $\kappa=1.267$ convertit $\Delta m^2[\mathrm{eV^2}]\,L[\mathrm{km}]/E[\mathrm{GeV}]$ et $\phi=2\kappa\Delta m^2L/E$, de sorte que $L_{\mathrm{osc}}[\mathrm{km}]=\pi E/(\kappa\Delta m^2)=4\pi E/(2\cdot1.267\cdot2\Delta m^2)$, ce qui, pour $\Delta m^2_{21}=7.42\cdot10^{-5}$ eV$^2$ et $E=2.5$ GeV, donne $83\,543$ km. Mélanger la formule naturelle avec $\kappa$ sans convertir donnerait un facteur $4\pi$ incorrect. L'oscillation à deux saveurs est un qubit : axe de masse incliné de $2\theta$, propagation par une $R_Z(\phi)$ virtuelle, et probabilité de transition en lecture m-qg. Une longueur d'oscillation est un tour qga (`exact`).
+
+**Sources de la section.** C. A. Argüelles et B. J. P. Jones, « Neutrino Oscillations in a Quantum Processor », *Phys. Rev. Research* 1, 033176 (2019), <https://arxiv.org/html/1904.10559v3> ; R. Joshi et al., « Simulating neutrino oscillations on a quantum circuit using virtual-Z gates », *DAE Symp. Nucl. Phys.* 68 (2024) 1051, <https://inspirehep.net/files/f181b1d4e2698810dab5879baf3a5aed>.
+
+## 12.2 Point de fonctionnement : θ versus Δ m²
+
+Fisher par événement (chap. 9, via `jax.grad`) :
+$$I_F(\theta)=\frac{(\partial_\theta P)^2}{P(1-P)},\quad\max\ \text{à }\phi=\pi\ (\text{maximum d'oscillation}),\qquad I_F(\phi)=\frac{\sin^22\theta\cos^2\frac\phi2}{1-\sin^22\theta\sin^2\frac\phi2},\quad\text{décroissante sur }[0,\pi],\ I_F(\pi)=0 .$$
+**Constat** : le maximum d'oscillation, optimal pour $\theta$ ($16.0$/événement pour $\theta_{12}$), est le **pire** point pour $\Delta m^2$ ($1.4\cdot10^{-6}$/événement). En $\phi=\pi/2$ (phase $250$ qga), $I_F(\phi)=0.731$ contre $0.444$ en $\phi=0.75\pi$ : $\times1.65$ moins d'événements pour le même $\sigma_{\Delta m^2}$ (`exact`, par événement ; le flux et la section efficace entrent séparément).
+
+Avec $S=\sin^22\theta$ et $u=\sin^2(\phi/2)$, $P=Su$, $I_F(\theta)=4\sin^24\theta\,u/[S(1-Su)]$ et $I_F(\phi)=S(1-u)/(1-Su)$. Sur $[0,\pi]$, $u$ croît monotoniquement : $I_F(\theta)$ est maximisée en $u=1$ ($\phi=\pi$, $16.0$/événement pour $\theta_{12}$), tandis que $I_F(\phi)\to S$ quand $\phi\to0$, tombe à $0$ en $\phi=\pi$ et est strictement décroissante parce que $dI_F/du=S(S-1)/(1-Su)^2<0$. Pour estimer $\Delta m^2$ à $L,E$ fixés, on applique la règle de la chaîne : $I_F(\Delta m^2)=I_F(\phi)(2\kappa L/E)^2$ ; en unités naturelles, le facteur est $(L/2E)^2$. La comparaison $\times1.65$ moins d'événements est le quotient $0.7313/0.4436=1.65$, à comptage binomial, flux et efficacité constants ; ce n'est pas une sensibilité expérimentale complète avec spectre, résolution ni section efficace.
+
+La Fisher employée est classique et par événement ; la QFI de l'état pur pour $\theta$ est $4$ et la mesure de saveur ne la sature qu'à des phases concrètes, c'est pourquoi le maximum $16.0$/événement du tableau n'est pas une borne quantique globale.
+
+**Sources de la section.** E. C. Nogueira et al., « Quantum Estimation in Neutrino Oscillations », *Int. J. Quant. Inf.* 15, 1750045 (2017), <https://arxiv.org/html/1610.05388v2> ; N. R. S. Chundawat et Y.-F. Li, « Information-Theoretic Gaps in Solar and Reactor Neutrino Oscillation Measurements » (2026), <https://arxiv.org/html/2602.07991v1>.
+
+## 12.3 Trois saveurs sur deux qubits et le filtre de secteur
+
+Codification $e,\mu,\tau\mapsto|00\rangle,|01\rangle,|10\rangle$ ; $|11\rangle$ (poids de Hamming 2) est **non physique** : $P(|11\rangle)=0$ idéalement, de sorte que tout poids y est un bruit diagnostiquable et le filtre de secteur (`qang.sectors`) le rejette et renormalise. Sous dépolarisation $\varepsilon$, l'erreur moyenne par saveur chute $\times1.18$–$1.22$ en simulation ; sur matériel (IQM Garnet, §165, $8\times300$ tirs), elle a chuté de $\times1.59$ ($0.062\to0.039$) et a retrouvé le minimum de $P_{\mu e}$ à $2.6$ GeV (`testé sur matériel` ; THEORY_CORE §3). PMNS de référence : $\theta_{12}=33.4^\circ,\theta_{13}=8.57^\circ,\theta_{23}=49^\circ,\delta=195^\circ$, $\Delta m^2_{21}=7.42\cdot10^{-5}$, $\Delta m^2_{31}=2.51\cdot10^{-3}$ eV$^2$.
+
+La lecture $qg_Z=1-2P$ et $m\text{-qg}=1000-2000P$ est une transformation affine du livre, non un observable nouveau : pour $P=0.9739$, elle donne $-947.8$ m-qg. La condition $P(|11\rangle)=0$ est une conséquence de l'intégration d'un espace de dimension 3 dans un registre de 2 qubits ; le filtre de secteur est une post-sélection classique qui rejette le poids en $|11\rangle$ et renormalise. Les gains $1.18$–$1.22$ correspondent au canal dépolarisant jouet du vérificateur ; le facteur $1.59$ d'IQM Garnet (§165, $8\times300$ tirs) est cité comme résultat matériel, il n'est pas recalculé ici. Pour trois saveurs, `p3_vacuum` utilise l'amplitude $\sum_i U_{\beta i}e^{-i\phi_i}U^*_{\alpha i}$, commode pour la phase globale de $\nu_1$ ; les phases de Majorana s'annulent dans les probabilités d'oscillation (PDG).
+
+Les valeurs $\theta_{12}=33.4^\circ$, $\theta_{13}=8.57^\circ$, $\theta_{23}=49^\circ$, $\delta=195^\circ$, $\Delta m^2_{21}=7.42\cdot10^{-5}$ et $\Delta m^2_{31}=2.51\cdot10^{-3}$ eV$^2$ sont un ensemble de référence arrondi, non un nouvel ajustement global ; PDG 2024 et NuFIT 6.0 donnent des valeurs centrales proches avec des incertitudes et une ambiguïté d'octant/hiérarchie sur $\theta_{23}$ et $\delta_{\mathrm{CP}}$. La révision ne change pas ces nombres : elle vérifie seulement que le circuit, la lecture et le point de fonctionnement sont intérieurement cohérents avec cet ensemble.
+
+**Sources de la section.** S. Navas et al. (Particle Data Group), *Phys. Rev. D* 110, 030001 (2024), <https://pdg.lbl.gov/2024/reviews/rpp2024-rev-neutrino-mixing.pdf> ; I. Esteban et al., « NuFit-6.0: updated global analysis of three-flavor neutrino oscillations », *JHEP* 12 (2024) 216, <https://arxiv.org/abs/2410.05380>.
+
+## 12.4 Contraste opérationnel — sans `qang` vs. avec `qang`
+
+| Métrique / critère | Standard (sans `qang`) | `qang` (`qang.qneutrino` + JAX) | Gain / Statut |
+| :--- | :--- | :--- | :--- |
+| Circuit de 2 saveurs | 3 rotations physiques | $R_Y,R_Y$ + $R_Z$ virtuelle : 2 impulsions | $-1$ impulsion (`exact`) |
+| Lecture, type DUNE ($1300$ km, $2.5$ GeV, secteur atm.) | $P_{\mu\tau}=0.9739$ | $\phi=526.4$ qga, $-948$ m-qg | (`exact`) |
+| Événements pour $\sigma_{\Delta m^2}$ donnée, $\theta_{12}$ | en $\phi=0.75\pi$ : $I_F=0.444$ | en $\phi=\pi/2$ : $0.731$ | $\times1.65$ moins d'événements (`exact`, par événement) |
+| Erreur par saveur, 3 saveurs / 2 qubits, $\varepsilon=0.10$ | $0.0371$ | filtre de secteur : $0.0307$ | $\times1.21$ sim. ; hw §165 $\times1.59$ (`testé sur matériel`) |
+| Qubits pour 3 saveurs | 3 (one-hot) | 2 + secteur physique | $-1$ qubit (`exact`) |
+
+## 12.5 Bloc JAX (`qang/qneutrino.py`)
+
+```python
+@jax.jit
+def osc_phase_qga(dm2, L, E):                # 1000/(2π) · 2·1.267·Δm² L/E
+    return 2.0 * 1.267 * dm2 * L / E / RAD_PER_QGA
+
+@jax.jit
+def survival_qz(theta, phi):                 # qg_Z = 1 − 2 sin²2θ sin²(φ/2)
+    return 1.0 - 2.0 * jnp.sin(2 * theta) ** 2 * jnp.sin(phi / 2) ** 2
+
+@jax.jit
+def fisher_phi(theta, phi):                  # (∂φ P)² / (P(1−P)) via jax.grad
+    p = p_transition(theta, phi); dp = jax.grad(p_transition, argnums=1)(theta, phi)
+    return dp ** 2 / jnp.clip(p * (1 - p), 1e-300)
+
+def p3_vacuum(U, m2, L, E, alpha):           # P(ν_α→ν_β) = |Σ_i U_βi e^{−iφ_i} U*_αi|²
+    ph = jnp.exp(-1j * 2.0 * 1.267 * m2 * L / E)
+    return jnp.abs(U @ (ph * jnp.conj(U)[alpha, :])) ** 2
+
+@jax.jit
+def sector_filter(p4):                       # rejette |11>, renormalise {|00>,|01>,|10>}
+    q = p4.at[3].set(0.0); return q / jnp.sum(q)
+```
+
+## 12.6 Vérification — `tools/verify_cap12.py` (sortie reproductible)
+
+```
+[1] circuit 1 qubit = formule (1e-14) ; L_osc(Δm²21, 2.5 GeV) = 83543 km ≡ 1000 qga ; 2 impulsions physiques + RZ virtuelle
+[2] θ12: I_F(θ) max à φ=3.1416 (=π), 16.000/événement
+    I_F(φ) par événement: φ→0: 0.8448 (=sin²2θ) | φ=π/2 (250 qga): 0.7313 | φ=0.75π: 0.4436 | φ=π: 1.36e-06
+[3] L=1300 km, E=2.5 GeV: φ=3.307 rad = 526.4 qga; P(νμ→ντ)=0.9739; qg_Z=-0.9478 → -948 m-qg
+[4] ε=0.05: 0.0185 → 0.0151 (×1.22) | ε=0.10: 0.0371 → 0.0307 (×1.21) | ε=0.20: 0.0742 → 0.0629 (×1.18)
+    matériel IQM Garnet §165 (8×300 tirs): 0.062 → 0.039 (×1.59) [testé sur matériel]
+verify_cap12: OK
+```
+
+La validation reproductible de cette révision est `verify_cap12: OK` : circuit = formule à $10^{-14}$, $L_{\mathrm{osc}}=83\,543$ km $\equiv1000$ qga, $I_F(\theta)$ maximale $16.000$/événement en $\phi=\pi$, $I_F(\phi)=0.8448/0.7313/0.4436/1.36\cdot10^{-6}$ pour $\phi\to0/\pi/2/0.75\pi/\pi$, $\phi=3.307$ rad $=526.4$ qga avec $P_{\mu\tau}=0.9739$ et $-948$ m-qg, et gains du filtre $1.22/1.21/1.18$ pour $\varepsilon=0.05/0.10/0.20$ ; `tests/test_qneutrino_vacuum.py` passe avec `3 passed`.
+
+### `tests/test_qneutrino_vacuum.py`
+```python
+import pytest; jax = pytest.importorskip("jax")
+import numpy as np, jax.numpy as jnp
+from qang.qneutrino import osc_phase_qga, survival_qz, pmns, p3_vacuum, sector_filter, embed_two_qubits
+
+def test_one_turn_is_one_oscillation_length():
+    dm2, E = 7.42e-5, 2.5; L = 4 * np.pi * E / (2 * 1.267 * 2 * dm2)
+    assert abs(float(osc_phase_qga(dm2, L, E)) - 1000.0) < 1e-9
+
+def test_unitarity_three_flavors():
+    U = pmns(0.583, 0.1496, 0.855, 3.4); p = p3_vacuum(U, jnp.array([0.0, 7.42e-5, 2.51e-3]), 1300.0, 2.5, 1)
+    assert abs(float(p.sum()) - 1) < 1e-12
+
+def test_sector_filter_removes_11():
+    q = sector_filter(jnp.array([0.4, 0.3, 0.2, 0.1])); assert float(q[3]) == 0.0 and abs(float(q.sum()) - 1) < 1e-15
+```
+
+## 12.7 Annexe H — nouvelles entrées dans `qang.measures`
+
+| id | famille | formule | fonction | statut |
+| :--- | :--- | :--- | :--- | :--- |
+| `osc_phase_qga` | neutrinos | $\phi_{\text{qga}}=\frac{1000}{2\pi}\cdot2.534\,\Delta m^2L/E$ | `osc_phase_qga` | `exact` |
+| `survival_mqg` | neutrinos | $m=1000-2000P$ | `survival_qz` | `exact` |
+| `dm2_operating_point` | métrologie | $I_F(\phi)\downarrow$ sur $[0,\pi]$; $I_F(\pi)=0$ | `fisher_phi`, `fisher_theta` | `exact` (par événement) |
+| `flavor_sector_filter` | compilation | rejet de $|11\rangle$ | `sector_filter`, `flavor_error` | sim. `exact` ; §165 `testé sur matériel` |
+
+### `CHANGELOG.md` — `[Unreleased]`
+```
+### Added
+- `qang.qneutrino` (partie vide): `osc_phase_rad/qga`, `p_transition`, `survival_qz`, `fisher_phi`, `fisher_theta`,
+  `pmns`, `p3_vacuum`, `embed_two_qubits`, `depolarize`, `sector_filter`, `flavor_error` (JAX, `jax<0.9`).
+- `tools/verify_cap12.py`, `tests/test_qneutrino_vacuum.py` ; annexe H : 4 entrées.
+```
+Commit : `docs(cap12): oscillation dans le vide réécrite sur les chap. 1–11 + qang.qneutrino + verify_cap12`.

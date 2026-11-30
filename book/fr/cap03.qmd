@@ -1,5 +1,320 @@
-# Chapitre 03
+# Chapitre 3 — Réflexions, Householder et la dynamique de Grover {#sec-cap03}
 
-::: {.callout-note}
-Chapitre en préparation. Les numéros de section sont alignés avec l'édition de référence ; la traduction est en cours.
-:::
+> **Date d'analyse et de mise à jour :** 22 novembre 2026
+
+L'algorithme de Grover est, au fond, une suite de réflexions. Écrit en unités qg, chaque réflexion est une
+matrice algébrique selon le biais polaire, la trajectoire de l'algorithme est un polynôme de Chebyshev et l'information que
+apporte chaque itération a une formule fermée. Tout repose sur la base du chapitre 1 : la probabilité de
+transition entre deux états est une probabilité comme $p_0$, dotée de son propre angle qang et de sa lecture en m-qg, et le
+biais du drapeau de Grover se lit sur la même échelle. Les grandeurs dérivées du chapitre 1 (@sec-derivadas) se
+lisent ici sur l'algorithme : la distance géodésique $qg_L$ entre les états d'un réflecteur, le rapport signal sur bruit
+$qg_{SNR}$ et la courbure d'information $qg_\kappa$ le long de la trajectoire, et le déficit dissipatif $qg_\tau$ comme
+mesure de la visibilité que le bruit laisse à l'estimation d'amplitude. Le chapitre développe cette lecture et la
+confronte à ce qui se passe lorsque les portes sont bruitées, où la lecture qg perd face à l'outil le plus
+simple.
+
+## Matrices de transition sans fonctions transcendantes {#sec-transicion}
+
+Le chapitre 2 a montré que toute porte d'un qubit a pour matrice de transition
+
+$$
+T(q)=\begin{pmatrix}\tfrac{1+q}{2}&\tfrac{1-q}{2}\\[0.5ex]\tfrac{1-q}{2}&\tfrac{1+q}{2}\end{pmatrix},
+$$
+
+doublement stochastique et rationnelle en $q$. Par construction elle est *unistochastique* : elle provient d'un unitaire. Sa
+composition enseigne la différence entre probabilité classique et amplitude quantique. Deux canaux classiques de biais
+$q_1$ et $q_2$ se composent par multiplication : $T(q_1)T(q_2)=T(q_1q_2)$. Deux rotations quantiques successives donnent en revanche
+
+$$
+q_{12}=\cos(\theta_1+\theta_2)=q_1q_2-\sqrt{(1-q_1^2)(1-q_2^2)} .
+$$
+
+Le terme $-\sqrt{(1-q_1^2)(1-q_2^2)}$ est l'interférence : la partie transversale de chaque état, invisible dans $T$,
+qui s'additionne en amplitude. Avec $q_1=0{,}3$ et $q_2=-0{,}5$, la composition classique donne $-0{,}15$ et la quantique $-0{,}976$ :
+en milli-qang, $-150$ contre $-976$, une interférence de 826 m-qg, proche de la moitié de l'échelle. La matrice de
+transition décrit chaque porte séparément, mais pas la séquence : pour cela il faut les phases. Sur l'échelle
+angulaire qga du chapitre 1 (@sec-qga) la composition quantique est simplement additive : $\theta_1=201{,}5$ qga,
+$\theta_2=333{,}3$ qga, la somme vaut $534{,}8$ qga et $\cos(2\pi\cdot534{,}8/1000)=-0{,}976$. Ce qui n'est pas additif, c'est la
+lecture en m-qg.
+
+## Le réflecteur de Householder dans l'espace qg {#sec-householder}
+
+Une réflexion par rapport à l'état $|\psi\rangle$ est l'opérateur de Householder $I-2|\psi\rangle\langle\psi|$. Pour
+$|\psi(q)\rangle=\sqrt{\tfrac{1+q}{2}}|0\rangle+\sqrt{\tfrac{1-q}{2}}|1\rangle$ on obtient
+
+$$
+H(q)=I-2|\psi(q)\rangle\langle\psi(q)|=-q\,\sigma_z-\sqrt{1-q^2}\;\sigma_x ,
+$$
+
+une matrice hermitienne, unitaire et vérifiant $H(q)^2=I$, dont les coefficients sont les valeurs qg de l'état elles-mêmes : $q$ sur
+$\sigma_z$ et sa partie transversale $\sqrt{1-q^2}$ sur $\sigma_x$ (§166). Sur la sphère de Bloch, c'est la rotation d'angle
+$\pi$ (500 qga) autour de l'axe de l'état, composée avec un changement de signe global.
+
+## Le diffuseur de Grover comme réflexion qg {#sec-difusor}
+
+Le diffuseur de Grover réfléchit par rapport à l'état initial : $D=2|\psi\rangle\langle\psi|-I$. En comparant avec la section
+précédente,
+
+$$
+D(q)=-H(q)=q\,\sigma_z+\sqrt{1-q^2}\;\sigma_x .
+$$
+
+Dans le plan bidimensionnel de l'algorithme (l'état « bon », recherché, et le « mauvais », son complément), l'oracle
+est la réflexion par rapport à l'axe mauvais et le diffuseur la réflexion par rapport à l'état initial. Le produit de deux
+réflexions est une rotation du double de l'angle entre leurs axes : c'est là toute la dynamique de Grover. Dans la métrique
+de Fubini–Study (@sec-qga), chaque itération parcourt la même longueur d'arc sur un grand cercle : $2t$ dans l'espace
+de Hilbert, c'est-à-dire $4t$ dans l'angle de Bloch du qubit drapeau de la section de Chebyshev.
+
+## Probabilité de transition entre états qg {#sec-ptransicion}
+
+La fidélité entre deux états purs s'écrit avec leurs vecteurs qg $\mathbf r=(qg_X,qg_Y,qg_Z)$ :
+
+$$
+|\langle\psi_1|\psi_2\rangle|^2=\frac{1+\mathbf r_1\cdot\mathbf r_2}{2}.
+$$
+
+Si les deux états partagent le méridien (la même phase azimutale), elle ne dépend plus que des biais polaires :
+
+$$
+P(q_1\to q_2)=\frac{1+q_1q_2+\sqrt{(1-q_1^2)(1-q_2^2)}}{2}.
+$$
+
+La condition est importante : avec des azimuts différents, les biais polaires ne suffisent pas et il faut la partie transversale
+complète. La formule a été vérifiée contre le produit scalaire sur 200 paires aléatoires (§166).
+
+**La probabilité de transition dans l'équation du chapitre 1.** $P$ est une probabilité, de sorte qu'elle a ses
+propres lectures qang. Si $\gamma$ est l'angle entre les deux vecteurs de Bloch, $\mathbf r_1\cdot\mathbf r_2=\cos\gamma$ et
+$P=\cos^2(\gamma/2)$ : c'est la règle de Born avec $\gamma$ à la place de $\theta$. Par conséquent
+
+$$
+2\arccos\sqrt P=\gamma,\qquad m_P = 2000\,P-1000 = 1000\;\mathbf r_1\cdot\mathbf r_2\ \text{m-qg}:
+$$
+
+l'angle qang de la probabilité de transition est l'angle entre les états, et sa lecture en milli-qang vaut mille
+fois le produit scalaire de leurs vecteurs qg. C'est la distance statistique de Wootters du chapitre 1 appliquée à deux
+états (@sec-ecuacion). Avec $q_1=0{,}3$ et $q_2=-0{,}5$ sur le même méridien, $P=0{,}838$, $m_P=+676$ m-qg et
+$\gamma=0{,}828$ rad, qui vaut exactement $|\theta_1-\theta_2|=|\arccos 0{,}3-\arccos(-0{,}5)|$. En qga,
+$\gamma=131{,}8$ qga et $P=\cos^2(\pi\gamma_{qga}/1000)$.
+
+**La distance géodésique.** La distance de Fubini–Study entre les deux états, le trajet minimal entre eux sur
+l'espace des états, est
+
+$$
+qg_L=\arccos\sqrt P=\frac{\gamma}{2},
+$$
+
+la grandeur $qg_L$ du chapitre 1 : dans l'exemple, $0{,}414$ rad ($65{,}9$ qga). Sur un méridien commun, elle coïncide avec l'angle de Bhattacharyya des deux lectures en $Z$, de sorte qu'on l'obtient à partir de deux histogrammes d'un qubit sans tomographie. Avec des azimuts différents, la lecture en $Z$ la sous-estime : deux états avec $q=0{,}45$ et des phases $0$ et $\pi$
+ont la même lecture, donc un angle de Bhattacharyya nul en $Z$, mais $\lvert\langle\psi_1\vert\psi_2\rangle\rvert
+=0{,}45$ et ils sont à $qg_L=\arccos0{,}45=1{,}104$ rad ($175{,}7$ qga). Il faut alors la partie transversale complète.
+
+## La trajectoire de Grover comme polynôme de Chebyshev {#sec-chebyshev}
+
+Soit $a=\sin^2 t$ la fraction d'états bons, lue avec un qubit drapeau dont le biais initial est $qg_0=1-2a=\cos 2t$.
+Chaque itération fait avancer l'angle d'amplitude de $2t$, de sorte qu'après $k$ itérations l'angle est $(2k+1)t$ et
+
+$$
+qg_k=\cos\big((2k+1)\,2t\big)=T_{2k+1}(qg_0),
+$$
+
+avec $T_m$ le polynôme de Chebyshev de première espèce, $T_m(\cos x)=\cos mx$ (§37). Par l'équation de
+probabilité, la probabilité de succès est $P_k=(1-qg_k)/2$, et le succès certain est le pôle $-1000$ m-qg. Par exemple,
+avec $a=0{,}1$, $qg_0=0{,}8$ et les itérations successives donnent $+800$, $-352$, $-997$ et $-206$ m-qg : le biais traverse
+le pôle à $k=2$ ($P_2=0{,}9986$) puis s'en éloigne (@fig-grover). En qga le pas est uniforme : $t=51{,}2$ qga, l'angle de Bloch du drapeau part de $2t=102{,}4$ qga et avance de $4t=204{,}8$ qga par itération ; à $k=2$ il atteint
+$512{,}1$ qga, 12 qga au-delà du pôle (500 qga).
+
+![La trajectoire de Grover en milli-qang : le biais du drapeau échantillonne un cosinus aux points impairs $(2k+1)\,2t$. Avec $a=0{,}1$ le succès arrive à $k=2$ ; avec $a=0{,}3$ l'angle est grossier, il arrive à $k=1$ et à $k=2$ le pôle est déjà dépassé.](figuras/cap03_grover.png){#fig-grover width=90%}
+
+La structure de Chebyshev fournit gratuitement l'information de Fisher d'un coup à la profondeur $m=2k+1$. Comme
+$T_m'=mU_{m-1}$ et $1-T_m^2=(1-q^2)U_{m-1}^2$,
+
+$$
+F_m=\frac{m^2}{1-qg_0^2}:
+$$
+
+en effet, pour un coup à la profondeur $m$,
+$I=(\partial qg_k/\partial qg_0)^2/(1-qg_k^2)=m^2U_{m-1}^2/[(1-qg_0^2)U_{m-1}^2]$ : le facteur $U_{m-1}$ se simplifie
+complètement. La profondeur multiplie par $m^2$ l'information qg du chapitre 1, de façon uniforme le long de
+la frange. C'est
+la forme qg du facteur connu $4m^2$ pour l'angle [@suzuki2020]. Sur l'échelle du milli-qang, la
+résolution sur $qg_0$ avec $N$ coups à la profondeur $m$ est $1000\sqrt{1-qg_0^2}/(m\sqrt N)$ m-qg : avec $a=0{,}1$ et
+100 coups, 60 m-qg sans itérer et 12 m-qg à la profondeur $m=5$. Par rapport à l'angle initial du drapeau, l'information est $m^2$ fois celle du chapitre 1 sans dépendre de l'état : $m^2\cdot4\pi^2\cdot10^{-6}$ qga$^{-2}$, avec une
+résolution de $159{,}15/(m\sqrt N)$ qga, c'est-à-dire 15,9 qga sans itérer et 3,2 qga à la profondeur 5. En termes de la
+fraction recherchée, $1-qg_0^2=4a(1-a)$, de sorte que $F_m=m^2/[4a(1-a)]$ et la résolution est
+$2000\sqrt{a(1-a)}/(m\sqrt N)$ m-qg.
+
+### La trajectoire comme oscillation harmonique {#sec-grover-armonico}
+
+La formulation du traité lit $qg_k=\cos\big((2k+1)\,2t\big)$ comme un oscillateur harmonique échantillonné : le drapeau
+parcourt un cosinus à pas angulaire constant, $4t$ par itération. Si chaque itération dure $\Delta t$, c'est une
+fréquence angulaire de $4t_{qga}/\Delta t$ qga par seconde, c'est-à-dire en qHz (@sec-derivadas) ; avec $a=0{,}1$, 204,8 qga
+par itération. L'image a une conséquence utile. Au pôle le cosinus est à son point de rebroussement, où la
+vitesse $d\,qg/dk$ s'annule : là, le succès est insensible, au premier ordre, à une erreur d'angle. Si le drapeau s'arrête à
+$\delta$ du pôle, $P=\cos^2(\delta/2)\approx1-\delta^2/4$. Les 12,1 qga d'excès de $k=2$ ne coûtent que 0,14 % de succès
+($P_2=0{,}9986$) ; 25 qga coûteraient 0,6 %, et 50 qga, 2,4 %. C'est pourquoi l'arrondi de $k^\ast$ pèse peu lorsque $a$ est petit
+et beaucoup lorsque le pas est grossier. La distance géodésique à la solution le dit en un chiffre : après $k=2$,
+$qg_L(qg_2,-1)=6{,}04$ qga, la moitié de l'excès d'angle de Bloch.
+
+L'entropie du résultat parcourt le même cycle : $qg_S$ vaut $0{,}469$, $0{,}909$, $0{,}016$ et $0{,}969$ bits en
+$k=0,\dots,3$. Elle tombe presque à zéro à l'optimum et remonte une fois dépassé. Comme les autres grandeurs dérivées, elle est
+fonction de $qg_k$ et ne distingue pas de quel côté du pôle se trouve le drapeau.
+
+**Matière et antimatière : ce que l'analogie permet de dire.** Le traité propose de lire la rotation de Grover comme un
+canal de conversion entre matière et antimatière, avec l'équateur comme « méson neutre » et l'inversion comme conjugaison de
+charge. Comme affirmation physique, elle **n'est pas adoptée** : les sous-espaces marqué et non marqué d'une recherche ne sont pas particule et
+antiparticule. Ce qui est exact est plus modeste. L'oscillation d'un méson neutre entre son état de particule et celui d'antiparticule est elle aussi une rotation à deux niveaux, et son asymétrie de mélange
+$(N_\text{non mélangés}-N_\text{mélangés})/(N_\text{non mélangés}+N_\text{mélangés})=\cos(\Delta m\,t)$, valable lorsque
+les deux largeurs sont égales [@pdg2024], est un $qg_Z$ : avec $g_\pm(t)\propto e^{-\Gamma t/2}[\cosh(\Delta\Gamma t/2)\pm
+\cos(\Delta m t)]$, l'asymétrie vaut $\cos(\Delta m t)/\cosh(\Delta\Gamma t/2)$ et se réduit à $\cos(\Delta m t)$ lorsque
+$\Delta\Gamma=0$. Elle a pour angle qang $\Delta m\,t$ et une barre d'erreur uniforme en cet
+angle, comme toute lecture du chapitre 1. Grover et le méson partagent la cinématique, un cosinus, et rien de plus : le
+méson décroît en outre. L'annexe G (@sec-apendice-g) donne la lecture correcte de la conjugaison de charge, qui inverse
+la valeur moyenne de la matrice $\beta$ de Dirac.
+
+Deux états orthogonaux, comme le marqué et son complément, sont à $qg_L=\pi/2$, c'est-à-dire 250 qga, la distance
+maximale ; une évolution unitaire idéale conserve la pureté ($qg_\tau=0$) le long de tout l'arc.
+
+## Limites analytiques : angle grossier et dépassement {#sec-limites}
+
+Le nombre optimal d'itérations est $k^\ast=\operatorname{round}\!\big(\tfrac{\pi}{4t}-\tfrac12\big)$ ; avec $t$ en qga,
+$k^\ast=\operatorname{round}(125/t_{qga}-\tfrac12)$. Lorsque la fraction
+recherchée $a=M/N$ est petite, $t$ est petit, $k^\ast\approx\tfrac{\pi}{4}\sqrt{N/M}$ et l'arrondi pèse à peine. Lorsque
+$M/N$ n'est pas négligeable, l'angle par itération est *grossier* : le biais saute par grands pas sur la courbe
+$\cos((2k+1)2t)$ et peut dépasser le pôle. Itérer davantage n'améliore rien ; cela empire, car la rotation continue sa course. La
+lecture qg rend ce comportement visible : $qg_k$ parcourt un cosinus échantillonné en des points impairs. Avec $a=0{,}3$,
+$k^\ast=1$ donne $-944$ m-qg ($P=0{,}972$) et une itération de plus saute à $+884$ m-qg ($P=0{,}058$), la courbe orange de la
+@fig-grover.
+
+### Rapport signal sur bruit et courbure le long de la trajectoire
+
+La formulation propose de lire la trajectoire avec deux grandeurs dérivées du chapitre 1 : le rapport signal sur bruit par coup
+$qg_{SNR}=\lvert qg_k\rvert/\sqrt{1-qg_k^2}$ et la courbure d'information $qg_\kappa=1/[\ln2\,(1-qg_k^2)]$. La
+@tbl-grover-derivadas les donne pour $a=0{,}1$.
+
+| itération $k$ | profondeur $m$ | $qg_k$ (m-qg) | angle de Bloch (qga) | succès $P_k$ | $qg_{SNR}$ | $qg_\kappa$ |
+|---|---|---|---|---|---|---|
+| 0 | 1 | $+800{,}0$ | $102{,}4$ | $0{,}1000$ | $1{,}33$ | $4{,}01$ |
+| 1 | 3 | $-352{,}0$ | $307{,}2$ | $0{,}6760$ | $0{,}38$ | $1{,}65$ |
+| 2 (optimum) | 5 | $-997{,}1$ | $512{,}1$ | $0{,}9986$ | $13{,}15$ | $250{,}8$ |
+| 3 (dépassé) | 7 | $-206{,}4$ | $716{,}9$ | $0{,}6032$ | $0{,}21$ | $1{,}51$ |
+
+: La trajectoire de Grover avec $a=0{,}1$ et ses grandeurs dérivées. {#tbl-grover-derivadas}
+
+Près du pôle, les deux explosent, et la formulation propose de les utiliser comme détecteur de proximité du pôle pour interrompre les
+itérations avant le dépassement. Il y a deux précisions. Premièrement, ce sont des fonctions de $qg_k$ : un seuil sur
+$qg_{SNR}$ ou sur $qg_\kappa$ est un seuil sur $\lvert qg_k\rvert$, et il ne distingue pas si le drapeau a atteint le pôle ou l'a déjà
+dépassé. À $k=2$ il est 12 qga au-delà du pôle, et les deux valent la même chose que 12 qga avant. Ce qui dit si une autre
+itération est utile, c'est la formule de $k^\ast$, non la grandeur. Deuxièmement, les lire coûte des coups : mesurer le drapeau détruit l'état, de sorte que chaque $k$ interrogé est une exécution séparée. L'usage qu'elles apportent réellement est celui du chapitre 1 : $qg_{SNR}$
+dit combien de coups sont nécessaires pour confirmer le signe de la lecture finale, $N=(3/qg_{SNR})^2$, c'est-à-dire un
+coup à $k=2$ et 64 à $k=1$.
+
+### Grover avec bruit
+
+Avec des portes bruitées, le tableau change, et il est utile de l'enregistrer tel qu'il a été obtenu (§63). Dans des recherches de 4 à 6
+qubits, chaque $Z$ multicontrôlée étant compilée en 14, 36 et 84 CNOT et avec un bruit dépolarisant sur chaque CNOT :
+
+- **Le bruit avance la meilleure itération et consomme l'avantage.** Avec $n=6$ et $p_2=0{,}005$ la meilleure itération passe de
+  4 à 1 et le coût par succès vérifié monte de 6,1 à 27,6 appels à l'oracle, contre 32 pour la recherche classique.
+- **La formule qg échoue sous le bruit de porte.** Si les résultats non recherchés étaient uniformes, chaque qubit
+  aurait $qg_{Z,i}=\pm(NP-1)/(N-1)$, et les signes donneraient la réponse et la magnitude la probabilité de succès sans
+  la connaître. La valeur s'obtient de ce que, avec une probabilité $P$ pour le résultat marqué et $(1-P)/(N-1)$ pour chacun
+  des autres, la probabilité que le bit $i$ coïncide avec le marqué est
+  $P+\tfrac{N/2-1}{N-1}(1-P)=\tfrac{N(P+1)/2-1}{N-1}$, de sorte que $qg_{Z,i}=2p_\text{coïnc}-1=(NP-1)/(N-1)$. Le
+  bruit dépolarisant n'est pas uniforme après le diffuseur, et l'estimation sans étiquettes s'est révélée pire que
+  la fréquence du résultat le plus courant dans tous les cas.
+- **Lire la réponse par les signes perd.** Avec $n=5$, 100 coups trouvent l'élément marqué 66 % du temps
+  avec les signes qg et 91 % avec la chaîne de bits la plus fréquente.
+
+Le bilan honnête : dans la recherche de Grover l'histogramme des résultats est un meilleur estimateur que la lecture qg par
+qubit. qg apporte l'image de Chebyshev et le facteur d'information, non un estimateur supérieur. La version de travail
+de l'auteur propose en outre une énergie variationnelle régularisée pour les circuits de réflexion et une fonction de rayonnement
+qui suivrait $P_k$ pendant l'amplification ; ce sont les propositions ouvertes du chapitre 1 (@sec-alcance), **non
+vérifiées**.
+
+## Estimation d'amplitude {#sec-amplitud}
+
+Là où la structure de Chebyshev est réellement payante, c'est dans l'*estimation d'amplitude* : utiliser des profondeurs croissantes pour
+estimer $a$ avec moins de requêtes à l'oracle que l'échantillonnage direct. Avec l'estimation par maximum de vraisemblance
+(profondeurs 0, 1, 2, 4, …, 100 coups chacune), sans bruit, l'erreur décroît comme requêtes$^{-0{,}93\ldots-1{,}12}$
+contre requêtes$^{-0{,}5}$ pour le Monte-Carlo, et elle est 8,4–9,3 fois plus faible avec 26 200 requêtes (§37).
+
+Le bruit impose des limites. Avec une dépolarisation $p=0{,}01$ par itération, une vraisemblance qui ignore le bruit finit
+plus mal que le Monte-Carlo ($6{,}8\cdot10^{-3}$ contre $2{,}7\cdot10^{-3}$), tandis qu'une vraisemblance qui l'inclut conserve un
+avantage de 4×. Avec $p=0{,}05$, même la vraisemblance tenant compte du bruit ne dépasse pas le Monte-Carlo : au-delà d'une
+profondeur de l'ordre de $1/p$ les itérations n'apportent presque plus de signal.
+
+Le déficit dissipatif du chapitre 1 place cette limite sur l'échelle qg. Dans le modèle de visibilité de la vraisemblance,
+chaque itération raccourcit le vecteur qg du drapeau d'un facteur $V$ ; après $k$ itérations la frange a une amplitude $V^k$
+et
+
+$$
+qg_\tau=\sqrt{1-V^{2k}} .
+$$
+
+Avec $V=1-p$, $V^k\approx e^{-kp}$ : vers $k\approx1/p$ la frange tombe à $1/e$ de son amplitude et $qg_\tau$ dépasse $0{,}93$,
+de sorte que les itérations suivantes ajoutent de la profondeur sur un état presque mélangé. Avec une visibilité de
+$0{,}975$ par itération, au centre de la plage ajustée sur IonQ (paragraphe suivant), $qg_\tau$ vaut $0{,}63$ après 10 itérations et $0{,}80$ après 20. C'est la même frontière de profondeur
+$1/p$, lue comme perte de pureté.
+
+Sur le simulateur bruité calibré d'IonQ (3 qubits, $a=0{,}3$, 36 000 requêtes), l'estimation a été précise, avec une
+erreur quadratique moyenne de 0,0005–0,0015 et une visibilité ajustée de 0,965–0,985 par itération, et de 7 à 30 fois meilleure
+qu'un Monte-Carlo réaliste, dont le circuit de profondeur nulle est biaisé par le bruit du dispositif (§39).
+
+## Contraste opérationnel : sans qang vs. avec qang {#sec-comparacion03}
+
+| Métrique / action | Sans qang (référence standard) | Avec qang (qg/m-qg/qga) | Différence | Statut |
+|---|---|---|---|---|
+| Probabilité de transition entre états | $\lvert\langle\psi\vert\phi\rangle\rvert^2$ | $(1+\mathbf r_1\cdot\mathbf r_2)/2$ ; angle qang $\gamma$, lecture $1000\,\mathbf r_1\cdot\mathbf r_2$ m-qg | Même valeur ; lecture géométrique en m-qg | `exact` |
+| Trajectoire de Grover | $\sin^2((2k+1)\theta_0)$ | $qg_k=T_{2k+1}(qg_0)$, succès à $-1000$ m-qg | Équivalent ; Chebyshev met en évidence le facteur $m$ dans la résolution | `exact` |
+| Distance entre états | $\arccos\lvert\langle\psi\vert\phi\rangle\rvert$ | $qg_L=\gamma/2$ ; sur un méridien commun, issue de deux histogrammes Z | Commode sur le méridien ; Z ne suffit pas avec des azimuts différents | `exact` |
+| Critère d'arrêt | $k^\ast$ par formule | Seuil sur $qg_{SNR}$ ou $qg_\kappa$ | Ne voient pas le dépassement du pôle ; $k^\ast$ reste nécessaire | `exact` / `pas de gain` |
+| Recherche avec bruit | Histogramme des chaînes de bits | Lecture qg par qubit | L'histogramme gagne dans les cas bruités testés | `contre` (bruit simulé) |
+| Estimation d'amplitude avec bruit | MLE sur les comptages | Même MLE avec le bruit dans la vraisemblance qg ; limite $qg_\tau=\sqrt{1-V^{2k}}$ | Avantage jusqu'à $\sim1/p$ ; puis disparaît | `exact` modèle / `matériel non vérifié` |
+
+: Contraste opérationnel sans qang vs. avec qang. {#tbl-comparacion03}
+
+**Bilan.** Les identités du chapitre sont exactes, mais aucune ne donne un nombre que l'amplitude habituelle
+n'obtienne pas. La seule comparaison avec du bruit réel du chapitre est défavorable à la lecture qg, et elle est écrite telle quelle.
+
+## En code {#sec-codigo03}
+
+```python
+from qang import algebra, probability
+
+algebra.householder_qg(0.45)        # -0.45 Z - 0.893 X, une réflexion : H @ H = I
+algebra.grover_diffuser_qg(0.45)    # +0.45 Z + 0.893 X
+P = algebra.transition_probability(0.3, -0.5)        # 0.838, même méridien
+algebra.transition_probability(0.3, -0.5, 0.0, 1.2)  # avec des azimuts différents
+probability.readings_from_p0(P)     # theta = 0.828 rad (l'angle entre les états), +676 m-qg
+algebra.geodesic_distance(0.3, -0.5)                 # qg_L = 0.414 rad (65.9 qga) = gamma / 2
+
+qg_2 = algebra.chebyshev_trajectory(0.8, 2)          # -0.9971 (-997 m-qg, P = 0.9986), a = 0.1
+probability.quantum_snr(qg_2)                        # 13.15
+probability.information_curvature(qg_2)              # 250.8
+algebra.grover_fisher_information(0.8, 5)            # 69.4 par coup : 25 fois celle de m = 1
+algebra.geodesic_distance(qg_2, -1.0)                # 0.038 rad (6.04 qga) jusqu'à la solution
+```
+
+## Résumé {#sec-resumen03}
+
+- La matrice de transition d'une porte est rationnelle en $q$, mais elle ne se compose pas comme la porte : la différence
+  entre $q_1q_2$ et $\cos(\theta_1+\theta_2)$ est l'interférence.
+- Le réflecteur de Householder et le diffuseur de Grover sont $\mp(q\,\sigma_z+\sqrt{1-q^2}\,\sigma_x)$.
+- La probabilité de transition entre deux états est $(1+\mathbf r_1\cdot\mathbf r_2)/2$ ; sur un même méridien elle ne dépend que
+  des biais polaires. Lue avec l'équation du chapitre 1, son angle qang est l'angle entre les états et sa
+  lecture est $1000\,\mathbf r_1\cdot\mathbf r_2$ m-qg. La distance géodésique est $qg_L=\gamma/2$.
+- La trajectoire de Grover est $qg_k=T_{2k+1}(qg_0)$, avec succès certain à $-1000$ m-qg, et l'information de Fisher à
+  la profondeur $m$ est $m^2/(1-qg_0^2)$ : la résolution en m-qg s'améliore d'un facteur $m$.
+- $qg_{SNR}$ et $qg_\kappa$ explosent près du pôle, mais comme critère d'arrêt ils ne voient pas si le drapeau l'a déjà dépassé ; ce
+  qu'ils apportent, c'est le nombre de coups pour confirmer le signe de la lecture finale.
+- La trajectoire est un cosinus échantillonné : au pôle il est à son point de rebroussement, de sorte qu'un excès de 12 qga
+  ne coûte que 0,14 % de succès. La lecture matière–antimatière de la rotation n'est pas adoptée ; ce qui est exact, c'est que l'asymétrie de mélange d'un méson neutre, $\cos(\Delta m\,t)$, est un $qg_Z$.
+- Avec du bruit, la lecture qg par qubit perd face à l'histogramme dans la recherche ; dans l'estimation d'amplitude l'avantage se maintient si le bruit entre dans la vraisemblance, et s'achève près de la profondeur $1/p$, où le déficit
+  dissipatif du drapeau, $qg_\tau=\sqrt{1-V^{2k}}$, dépasse $0{,}93$.
+
+## Notes bibliographiques {.unnumbered}
+
+Le réflecteur est celui de @householder1958. La recherche de Grover est @grover1996, et l'amplification et l'estimation de
+amplitude, @brassard2002 ; l'estimation par maximum de vraisemblance sans estimation de phase est @suzuki2020. La probabilité
+de transition entre états qg est la distance de @wootters1981. Les notes de recherche numérotées (§) citées dans le
+chapitre et les scripts qui le vérifient se trouvent dans le dépôt [@qangrepo] ; la définition de l'unité qang, dans
+@monteverde2026.

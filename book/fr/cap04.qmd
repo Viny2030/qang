@@ -1,5 +1,314 @@
-# Chapitre 04
+# Chapitre 4 — Statistique d'échantillonnage, inférence bayésienne et distribution de Haar {#sec-cap04}
 
-::: {.callout-note}
-Chapitre en préparation. Les numéros de section sont alignés avec l'édition de référence ; la traduction est en cours.
-:::
+> **Jour d'analyse et de mise à jour :** 22 novembre 2026
+
+Chaque nombre délivré par un processeur quantique est une estimation faite avec un nombre fini de tirs. Ce
+chapitre rassemble les outils statistiques de l'unité qg : comment se propage le bruit de tir, quelle distribution
+a priori est naturelle pour un qubit inconnu, comment construire des intervalles qui ne s'effondrent pas près des pôles, comment
+corriger les biais des grandeurs quadratiques et combien de tirs il faut prévoir. Tous s'appuient sur la
+base du chapitre 1 : ce que l'on estime est toujours la probabilité $p_0$, et comme le milli-qang est linéaire en elle, chaque
+intervalle et chaque plan de tirs s'exprime directement en m-qg. Il se conclut par le fondement mathématique qui explique
+pourquoi $qg_Z$ est la lecture canonique.
+
+## Propagation du bruit de tir {#sec-delta}
+
+Avec $N$ tirs et $k_0$ résultats 0, l'estimateur naturel est $\widehat{qg}_Z=2k_0/N-1$. Il est sans biais et sa variance
+est exactement
+
+$$
+\operatorname{Var}(\widehat{qg}_Z)=\frac{1-qg_Z^2}{N}=\frac{\sin^2\theta}{N},
+$$
+
+qui atteint la borne de Cramér-Rao du paramètre $qg_Z$ : il n'existe pas de meilleur estimateur sans biais avec la même information.
+En milli-qang, c'est la résolution $\sigma_m=1000\sqrt{1-qg_Z^2}/\sqrt N$ du chapitre 1 (@fig-ruido).
+Propagée à l'angle par la méthode delta, la variance devient constante, $\operatorname{Var}(\hat\theta)\approx1/N$,
+comme on l'a vu au chapitre 1 (§5). Les deux affirmations sont compatibles : $qg_Z$ est la coordonnée *courbe*, avec
+information de Fisher $1/(1-qg_Z^2)$ par tir, et $\theta$ la coordonnée *plate*, avec information 1 (chapitre 23).
+
+La méthode delta est une approximation du premier ordre et échoue là où la dérivée s'annule. Près d'un pôle,
+$\widehat{qg}_Z$ vaut exactement $\pm1$ dans une fraction appréciable des expériences, et l'erreur type estimée
+$\sqrt{(1-\widehat{qg}_Z^2)/N}$ devient nulle : l'intervalle s'effondre précisément là où l'état est le plus extrême.
+
+### La phase azimutale
+
+La phase s'estime avec les deux bases transverses, $\hat\varphi=\operatorname{atan2}(\widehat{qg}_Y,\widehat{qg}_X)$
+(@sec-qga). Avec $N$ tirs dans chaque base, la méthode delta donne
+
+$$
+\operatorname{Var}(\hat\varphi)\approx\frac{1-\tfrac12\sin^2\theta\,\sin^2 2\varphi}{N\sin^2\theta}
+\;\le\;\frac{1}{N\sin^2\theta}.
+$$
+
+La dérivation est directe : avec $X=\sin\theta\cos\varphi$ et $Y=\sin\theta\sin\varphi$,
+$\partial\varphi/\partial X=-Y/(X^2+Y^2)=-\sin\varphi/\sin\theta$ et
+$\partial\varphi/\partial Y=X/(X^2+Y^2)=\cos\varphi/\sin\theta$ ; comme les deux bases se mesurent sur des copies distinctes,
+$\operatorname{Cov}(\widehat{qg}_X,\widehat{qg}_Y)=0$ et la formule s'obtient en additionnant
+$\sin^2\varphi\,(1-\sin^2\theta\cos^2\varphi)/N$ et $\cos^2\varphi\,(1-\sin^2\theta\sin^2\varphi)/N$.
+La borne de droite, qui est celle qu'utilise la version de travail de l'auteur, est exacte sur les axes ($\varphi$ multiple
+de $90^\circ$) et près des pôles, mais à l'équateur à $\varphi=45^\circ$ elle double la variance réelle. L'essentiel ne
+change pas : la phase devient inobservable à l'approche d'un pôle, où $\sin\theta\to0$. Sur l'échelle angulaire du
+chapitre 1, à l'équateur et sur un axe, l'écart type est de $159{,}15/\sqrt N$ qga, comme celui de l'angle polaire. La
+lecture transverse $\widehat{qg}_X=\sin\theta\cos\varphi$, en revanche, ne diverge pas : sa variance est
+$(1-qg_X^2)/N\le1/N$, pour la même raison que celle de $\widehat{qg}_Z$.
+
+## La distribution de Haar dans l'espace qg {#sec-haar}
+
+Que sait-on d'un qubit avant de le mesurer ? Si son état est « quelconque », la distribution naturelle est la mesure de
+Haar, la seule invariante par rotations. En unités qg, elle prend une forme remarquable : **$qg_Z$ est uniforme sur
+$[-1,1]$**. C'est le théorème de la boîte à chapeau d'Archimède : l'aire d'une bande de la sphère entre deux
+latitudes est proportionnelle à la différence des hauteurs, non des angles. En coordonnées sphériques,
+$dA=\sin\theta\,d\theta\,d\varphi=d(\cos\theta)\,d\varphi$, donc la densité de $qg_Z=\cos\theta$ est
+$1/2$ sur tout $[-1,1]$. Cela a été vérifié avec 200 000 états de Haar (§15).
+
+La conséquence statistique est directe. Une loi a priori uniforme sur $qg_Z$ équivaut à $p_0\sim\mathrm{Beta}(1,1)$, et avec
+$k_0$ zéros sur $N$ tirs la loi a posteriori est
+
+$$
+p_0\mid k_0\ \sim\ \mathrm{Beta}(k_0+1,\ N-k_0+1),
+$$
+
+dont on obtient un intervalle de crédibilité pour $qg_Z=2p_0-1$ avec seulement une fonction bêta (`bayes_qg_estimate`,
+implémentée sans dépendances externes et vérifiée contre `scipy.stats.beta`).
+
+L'équation de probabilité du chapitre 1 explique pourquoi cette loi a priori est si simple. Comme $m=2000\,p_0-1000$ est
+linéaire, une distribution uniforme en $qg_Z$ est uniforme en milli-qang et uniforme en $p_0$ : les trois énoncés sont le
+même. Pour l'angle, en revanche, la même mesure a pour densité $\tfrac12\sin\theta$ et se concentre à l'équateur
+(@fig-haar). La loi a priori « non informative » dépend de l'échelle dans laquelle on l'écrit, et celle de Haar est plate
+exactement dans l'échelle où l'on mesure.
+
+![Deux cent mille états de Haar lus en milli-qang (à gauche) et en angle (à droite). La ligne pointillée est la densité théorique : $1/2000$ par m-qg et $\tfrac12\sin\theta$ en angle.](figuras/cap04_haar.png){#fig-haar width=100%}
+
+## Intervalles exacts près des pôles {#sec-intervalos}
+
+La comparaison avec 50 tirs montre où le choix de l'intervalle importe (§15) :
+
+| cas | méthode delta | Wilson | Bayes-Haar |
+|---|---|---|---|
+| près d'un pôle ($\theta=0{,}08$) : couverture de l'intervalle à 95% | 7,6% | 92,4% | 92,4% |
+| états aléatoires de Haar : couverture | 89,8% | 95,1% | 94,9% |
+
+: Couverture des intervalles à 95% avec 50 tirs. {#tbl-cobertura}
+
+Près du pôle, la méthode delta couvre la valeur vraie dans moins d'une expérience sur dix ; Wilson et la
+loi a posteriori de Haar retrouvent la couverture nominale. Sur les états de Haar, la moyenne a posteriori a une erreur
+quadratique moyenne inférieure de 4% à celle de la fréquence brute.
+
+La @fig-intervalos montre la cause en milli-qang. Avec 50 tirs, la largeur de l'intervalle de la méthode delta tombe à
+zéro aux extrémités de l'échelle : avec 50 zéros sur 50 tirs, elle donne $[+1000,+1000]$ m-qg, un intervalle sans largeur. Avec
+48 zéros, elle donne $[+811,+1029]$ m-qg, qui dépasse l'échelle par le haut. Wilson donne $[+731,+978]$ et Bayes-Haar
+$+885$ $[+731,+975]$ m-qg : des largeurs qui ne s'effondrent pas et restent dans $[-1000,+1000]$.
+
+![Largeur de l'intervalle à 95 % avec 50 tirs, en milli-qang, selon l'estimation. La méthode delta s'effondre aux pôles ; Wilson et Bayes-Haar ne s'effondrent pas.](figuras/cap04_intervalos.png){#fig-intervalos width=90%}
+
+La lecture honnête du tableau comporte deux volets. La loi a priori de Haar répare l'effondrement de la méthode delta et a une
+justification géométrique nette ; mais l'intervalle de Wilson, standard en statistique, obtient la même couverture, et
+le gain par rapport à une bonne pratique fréquentiste se situe dans l'estimation ponctuelle et reste modeste. **L'unité qg ne
+réduit pas le nombre de tirs qu'exige une précision donnée** ; ce qu'elle apporte, c'est de rendre le coût explicite et de bien choisir
+l'intervalle.
+
+## Estimateurs sans biais du second ordre {#sec-qg2}
+
+Les grandeurs quadratiques ont un biais systématique. Si $\widehat{qg}=qg+\varepsilon$ avec
+$\mathbb E\varepsilon=0$ et $\operatorname{Var}\varepsilon=(1-qg^2)/N$, alors
+$\mathbb E[\widehat{qg}^{\,2}]=qg^2+(1-qg^2)/N$ : l'estimateur direct surestime $qg^2$ parce que le bruit de tir
+ajoute toujours de la variance. En isolant $qg^2=\bigl[N\,\mathbb E(\widehat{qg}^{\,2})-1\bigr]/(N-1)$, on obtient la correction exacte :
+
+$$
+\widehat{qg^2}=\frac{N\,\widehat{qg}^{\,2}-1}{N-1},\qquad \mathbb E\big[\widehat{qg^2}\big]=qg^2 ,
+$$
+
+valable pour $N\ge2$ (`qg2_unbiased`). Elle peut donner des valeurs négatives lorsque $qg\approx0$, le prix à payer pour être sans biais. Avec
+$N=20$ et $qg=0{,}6$, l'estimateur direct donne en moyenne 0,390 et le corrigé 0,358, contre la valeur vraie 0,36.
+
+C'est important parce que le rayon de Bloch du chapitre 5, $r^2=qg_X^2+qg_Y^2+qg_Z^2$, est une somme de carrés : sans la
+correction, chaque axe ajoute son biais et un état intriqué paraît plus pur qu'il ne l'est (§97). La même correction
+intervient dans la lecture du décalage gravitationnel avec deux horloges (§126, chapitre 8).
+
+## Planifier les tirs {#sec-plan}
+
+La relation inverse, combien de tirs il faut pour une erreur donnée, est celle qu'on utilise lors de la préparation d'une expérience.
+`plan_shots` convertit une erreur type cible du $qg_Z$ filtré en tirs et en secondes estimées de
+processeur, en tenant compte de la fraction de tirs que le filtre va conserver (§143). Pour un objectif de 0,02
+(20 m-qg) sur deux circuits par dispositif, elle a prévu 3000-3400 tirs, et sur 30 répétitions l'erreur du pire qubit
+a été de 0,021-0,023 (21-23 m-qg) : le plan a été respecté. À titre de référence, la formule du chapitre 1 sans filtre donne
+$N=(1000\sin\theta/\delta)^2=2500$ tirs pour 20 m-qg à l'équateur ; le plan en demande davantage parce qu'il déduit les
+tirs que le filtre va écarter. La règle simple est $N_\text{exécution}=N/(1-P_\text{rejet})$ : avec 20 % de
+rejet, les 2500 tirs utiles demandent 3125.
+
+La prédiction par qubit, en revanche, s'est avérée 1,4 à 1,6 fois trop optimiste en moyenne, et son analyse est instructive : les
+qubits qui ont échoué étaient ceux proches d'un pôle ($|qg|>0{,}8$, avec des rapports de 2,4 à 3,1), dont le $qg_Z$ est éloigné de
+$\pm1$ par le bruit et dont la variance réelle est supérieure à la variance idéale. Le plan utilise le pire qubit et se tient donc ; l'option sûre, sans
+supposer la valeur de qg, est de planifier pour le pire cas, $qg=0$. La version de travail de l'auteur attribue cet
+excès à la courbure $\kappa_{qg}=1000\,\lvert qg_Z\rvert$ du chapitre 1, maximale aux pôles : une erreur aléatoire de
+pulse décale la lecture vers l'équateur proportionnellement à $\kappa_{qg}$, et là la variance binomiale est plus grande. C'est une
+interprétation cohérente avec le chapitre 1, mais elle **n'a pas été vérifiée** sur les données du §143.
+
+## Tomographie avec peu de tirs et ombres classiques {#sec-tomografia}
+
+Le vecteur de Bloch complet est $(qg_X,qg_Y,qg_Z)$, un par axe de mesure. Avec 10 tirs par axe, six
+estimateurs ont été comparés sur 2000 états (§35). La version qg applique la loi a priori de Haar axe par axe,
+$\hat r_a=(2k_a-N)/(N+2)$, et projette sur la boule :
+
+| ensemble d'états | inversion linéaire | inv. + projection | vraisemblance maximale | **qg-Haar** | Jeffreys |
+|---|---|---|---|---|---|
+| purs de Haar | 0,203 | 0,157 | 0,150 | 0,165 | 0,159 |
+| mixtes uniformes | 0,247 | 0,211 | 0,210 | **0,185** | 0,196 |
+| purs près d'un pôle | 0,199 | 0,159 | 0,109 | 0,163 | 0,159 |
+| très mixtes ($|r|<0{,}3$) | 0,298 | 0,293 | 0,293 | **0,208** | 0,245 |
+
+: Erreur quadratique moyenne du vecteur de Bloch avec 10 tirs par axe. {#tbl-tomografia}
+
+L'inversion linéaire donne des états non physiques dans 52 à 88 % des exécutions sur les états purs. Sur les états mixtes, l'
+estimateur qg-Haar est la meilleure formule fermée (12 à 29 % en dessous de la vraisemblance maximale) ; sur les états purs, sa
+contraction vers le centre est une erreur, et il perd face à la vraisemblance maximale, jusqu'à 50 % près d'un pôle. La
+loi a priori adéquate dépend des états attendus.
+
+Conviendrait-il de mesurer avec des *ombres classiques* (mesures de Pauli aléatoires) au lieu de mesurer directement les bases ?
+Pour les grandeurs que qang utilise, non (§62). Avec des variances exactes par tir sur des états de 6 qubits, les ombres
+nécessitent 3 à 41 fois plus de tirs pour la même erreur : 3,0 à 4,3× pour tous les $qg_Z$, 5,8 à 8,1× pour le témoin de
+poids moyen du registre, 9 à 12,6× pour tous les corrélateurs $ZZ$ et 41× pour le déséquilibre filtré. Elles n'égalent la
+mesure directe que lorsque l'objectif porte sur toutes les grandeurs à un et deux qubits à la fois. Et le filtre par tir
+n'existe pas avec les ombres : seuls $3^{-6}=0{,}14\%$ des tirs aléatoires ont tous les qubits mesurés en $Z$.
+
+## Le fondement : Riesz-Fréchet {#sec-riesz}
+
+Il reste une question conceptuelle : pourquoi $qg_Z$ et non une autre fonction des populations ? Les opérateurs d'un registre
+de $n$ qubits forment un espace de Hilbert de dimension finie avec le produit de Hilbert-Schmidt
+$\langle A,B\rangle=\operatorname{Tr}(A^\dagger B)$, et les matrices densité y vivent. Le théorème de représentation de
+Riesz-Fréchet affirme que toute fonctionnelle linéaire continue $f$ sur un espace de Hilbert a la forme
+$f(x)=\langle y_f,x\rangle$ pour un unique $y_f$ ; en dimension finie, la continuité est automatique et le théorème se réduit
+à de l'algèbre linéaire (annexe F).
+
+L'application est immédiate. $\rho\mapsto qg_Z(\rho)=\operatorname{Tr}(\rho\,\sigma_z)$ est linéaire en $\rho$, donc elle a un
+représentant unique, $\sigma_z$. Toute lecture linéaire d'un état (une valeur moyenne, une population, une moyenne par
+tir) est de cette forme, et $qg_Z$ est celle dont le représentant est l'observable $Z$. En revanche,
+$qg_S(\rho)=H(\langle0|\rho|0\rangle)$ est concave en $\rho$ - strictement comme fonction de $p_0$, mais plate le long des
+directions qui conservent $p_0$ - et non linéaire : il n'existe aucun opérateur qui la représente. De ce fait structurel
+découlent deux propriétés déjà vues : les fonctionnelles linéaires ont des estimateurs sans biais par moyenne d'échantillon et
+l'entropie n'en a pas (inégalité de Jensen), et l'identité $qg_S=H((1+qg_Z)/2)$ montre que $qg_S$ ne contient aucune information
+sur l'état que le représentant de $qg_Z$ n'extraie déjà, bien que $qg_S$ ne détermine pas $qg_Z$ à cause de la symétrie
+$p_0\leftrightarrow1-p_0$.
+
+Le milli-qang hérite de cette propriété : $m(\rho)=1000\,\operatorname{Tr}(\rho\,\sigma_z)$ est lui aussi linéaire, avec le représentant
+$1000\,\sigma_z$, et c'est pourquoi son estimateur est la moyenne des tirs, sans biais. C'est la raison de fond pour laquelle le
+chapitre 1 a défini l'unité sur la probabilité et non sur l'angle : $\theta=\arccos(qg_Z)$ n'est pas linéaire en
+$\rho$, n'a pas de représentant et son estimateur direct est biaisé. Il en va de même pour l'angle sur l'échelle qga
+du chapitre 1 : c'est le même $\theta$ multiplié par $1000/2\pi$, de sorte que l'échelle angulaire change l'unité de
+l'angle mais ne le rend pas linéaire en $\rho$.
+
+**Propositions ouvertes.** La version de travail de l'auteur ajoute à ce chapitre trois propositions que le livre enregistre
+**sans vérification** : surveiller l'information de Fisher $qg_F=4000\,\operatorname{Var}(\sigma_z)$ pour qu'un ansatz ne
+s'approche pas d'un 2-design de Haar global (que la mesure de Haar sur tout $SU(2^n)$ produise des plateaux stériles est un
+résultat connu [@mcclean2018] ; que $qg_F$ serve à le surveiller, non) ; des formules de propagation du bruit de tir
+pour l'énergie régularisée et la fonction de rayonnement du chapitre 1, qui dépendent de pénalisations encore non
+définies ; et que le gradient naturel en qg diagonalise de façon canonique le tenseur de Fubini-Study, ce qui n'est vrai
+que pour les coordonnées $(\theta,\varphi)$ d'un qubit (@sec-qga).
+
+## Les grandeurs dérivées dans l'échantillonnage {#sec-derivadas-muestreo}
+
+La formulation du traité porte dans l'échantillonnage les grandeurs dérivées du chapitre 1 (@sec-derivadas). Toutes
+s'estiment à partir des mêmes comptages, et chacune hérite d'une propriété statistique de ce chapitre.
+
+**Deux informations de Fisher.** Un tir porte sur le biais polaire l'information $F_{qg}=1/(1-qg_Z^2)$, qui
+diverge aux pôles, et sur l'angle qang $F_\theta=1$, constante. Ce sont la même information dans deux coordonnées, et
+la courbure d'information est la première en bits : $qg_\kappa=F_{qg}/\ln2$.
+
+**Signal sur bruit et courbure lorsque tous les tirs concordent.** Les estimateurs directs de $qg_{SNR}$ et $qg_\kappa$
+divisent par $1-\widehat{qg}_Z^{\,2}$ et deviennent infinis lorsque les $N$ tirs coïncident, ce qui est précisément le cas
+de la @sec-intervalos. La moyenne a posteriori de Bayes-Haar les maintient finis : avec 50 sur 50, $qg_Z=50/52=0{,}962$,
+$qg_{SNR}=3{,}50$ et $qg_\kappa=19{,}1$.
+
+**La distance géodésique entre deux échantillons.** Avec $N_1$ et $N_2$ tirs, chaque angle qang a pour variance $1/N$, de
+sorte que
+
+$$
+\widehat{qg}_L=\frac{\lvert\hat\theta_1-\hat\theta_2\rvert}{2},
+\qquad
+\operatorname{Var}\big(\widehat{qg}_L\big)\approx\frac14\left(\frac1{N_1}+\frac1{N_2}\right),
+$$
+
+sans dépendre de l'endroit où se trouvent les deux états. C'est la moitié du $h$ de Cohen, la taille d'effet classique pour
+comparer deux proportions, si bien que le test n'est pas propre à qang : qang lui donne le nom de distance. La transformation
+arcsinus $\phi=2\arcsin\sqrt p$ stabilise la variance binomiale, $\operatorname{Var}(\hat\phi)\approx1/N$, de sorte que
+$\operatorname{Var}(h)\approx1/N_1+1/N_2$ et $\operatorname{Var}(\widehat{qg}_L)=\tfrac14\operatorname{Var}(h)$.
+Avec 750 et 700 zéros sur 1000 tirs chacun, $\widehat{qg}_L=0{,}056$ rad (8,9 qga) avec une erreur type de
+$0{,}0224$ : une différence de 2,5s. Ce qui a été dit au chapitre 1 vaut : sur un méridien commun, c'est la distance de Fubini-Study ; avec
+des azimuts différents, une borne inférieure.
+
+**Le déficit dissipatif à partir des comptages.** $qg_\tau=\sqrt{1-r^2}$ est une grandeur quadratique, et elle hérite du biais de la
+@sec-qg2 avec le signe opposé. Avec $N$ tirs par axe, le rayon direct satisfait
+
+$$
+\mathbb E\big[\hat r^{\,2}\big]=r^2+\frac{3-r^2}{N},
+$$
+
+ce qui résulte de l'addition des trois variances $\operatorname{Var}(\widehat{qg}_a)=(1-qg_a^2)/N$, $a=X,Y,Z$, de sorte que le
+bruit de tir fait paraître l'état plus pur qu'il ne l'est. Un état pur mesuré avec 100 tirs
+par axe donne en moyenne $\hat r^{\,2}=1{,}02$, hors de la sphère. Un état avec $r=0{,}9$ ($qg_\tau=0{,}436$) donne en moyenne
+$\hat r^{\,2}=0{,}832$ avec l'estimateur direct et $0{,}810$ avec le corrigé, qui est la valeur vraie. La racine, en
+revanche, ne devient pas sans biais même avec la correction : $\widehat{qg}_\tau$ donne en moyenne $0{,}376$ avec le rayon direct et
+$0{,}404$ avec le corrigé, les deux en dessous de $0{,}436$, parce que la racine est concave et est tronquée à zéro. La
+formulation propose $\sqrt{\max(0,1-\hat r^{\,2})}$ ; cette racine n'est pas sans biais : avec le $r^2$ corrigé, le biais est réduit de
+moitié, mais il n'est pas éliminé.
+
+## Contraste opérationnel : Sans qang vs. Avec qang {#sec-comparacion04}
+
+| Métrique / action | Sans qang (référence standard) | Avec qang (qg/m-qg) | Différence | Statut |
+|---|---|---|---|---|
+| Intervalle près d'un pôle | Méthode delta : couverture <10% | Bayes-Haar, $\mathrm{Beta}(1,1)$ : uniforme en m-qg, couverture nominale | L'amélioration vient de la méthode ; qang justifie la loi a priori uniforme en m-qg | `exact` / méthode |
+| Grandeurs quadratiques ($qg^2$, rayons) | Élever l'estimation au carré : biais $(1-qg^2)/N$ | $(N\widehat{qg}^{\,2}-1)/(N-1)$ sans biais | Estimateur sans biais standard, encapsulé dans qang | `exact` |
+| Planifier les tirs | Variance binomiale de l'état | $N=(1000\sin\theta/\delta)^2$ pour résoudre $\delta$ m-qg | Équivalent ; formule directe en m-qg | `exact` |
+| Comparer deux lectures | $h$ de Cohen | $qg_L=h/2$, variance $\tfrac14(1/N_1+1/N_2)$ | Même test, nom de distance | `exact` |
+| Estimer le manque de pureté | $1-\operatorname{Tr}\rho^2$ avec tomographie | $qg_\tau$ avec carrés sans biais | Le biais de $\hat r^2$ disparaît ; le biais de $\widehat{qg}_\tau$ ne fait que diminuer de moitié | `exact` / `partial` |
+| Mesurer les grandeurs qang | Ombres classiques | Mesure directe en $Z$ | 3 à 41× moins de tirs ; c'est un choix de mesure, pas d'unité | `tested` (simulation) |
+| Justifier la lecture | - | Riesz-Fréchet : $qg_Z$ est la lecture linéaire canonique | Explique quoi moyenner ; ne change pas la donnée | `exact` |
+
+: Contraste opérationnel Sans qang vs. Avec qang. {#tbl-comparacion04}
+
+**Bilan.** La statistique du chapitre est la statistique classique des proportions. qang apporte le choix de
+coordonnée (uniforme sous Haar, linéaire par Riesz-Fréchet) qui indique quelle loi a priori utiliser et quoi moyenner ; l'amélioration de
+couverture existe aussi sans qang.
+
+## En code {#sec-codigo04}
+
+```python
+import math
+from qang import probability, proportions, statistics
+
+statistics.bayes_qg_estimate(48, 50)     # loi a posteriori de Haar : qg_Z 0.885, intervalle [0.731, 0.975]
+statistics.wilson_qg_estimate(48, 50)    # l'alternative fréquentiste
+statistics.qg2_unbiased(16, 20)          # qg^2 sans le biais (1 - qg^2)/N
+statistics.radius2_estimate([(77, 100), (50, 100), (86, 100)])   # r^2 sans biais et son erreur, trois axes
+proportions.cohens_h(0.75, 0.70) / 2     # qg_L entre deux lectures : 0.056 rad
+
+probability.analyze(48, 50).milliqang    # (920.0, 730.8, 977.9) m-qg avec l'intervalle de Wilson
+probability.shots_for_resolution(20, math.pi / 2)   # 2500 tirs pour 20 m-qg à l'équateur
+```
+
+## Résumé {#sec-resumen04}
+
+- $\widehat{qg}_Z$ est sans biais et atteint la borne de Cramér-Rao ; la méthode delta s'effondre près des pôles, où son
+  intervalle en m-qg perd sa largeur ou dépasse l'échelle.
+- Sous la mesure de Haar, $qg_Z$ est uniforme sur $[-1,1]$, c'est-à-dire uniforme en milli-qang et en $p_0$ ; la loi a priori
+  correspondante est $\mathrm{Beta}(1,1)$ et donne des intervalles exacts avec une fonction bêta.
+- Wilson et Bayes-Haar retrouvent la couverture nominale là où la méthode delta couvre moins de 10 % ; aucun ne réduit les
+  tirs nécessaires.
+- Les grandeurs quadratiques nécessitent la correction $(N\widehat{qg}^{\,2}-1)/(N-1)$ ; sans elle, les rayons de Bloch sont
+  surestimés.
+- Parmi les grandeurs dérivées, $qg_L$ entre deux échantillons est la moitié du $h$ de Cohen, avec variance
+  $\tfrac14(1/N_1+1/N_2)$ ; $qg_\tau$ estimé à partir des comptages reste biaisé vers le bas même avec la correction quadratique.
+- Planifier avec le pire qubit atteint l'objectif ; les qubits près d'un pôle sont ceux que le bruit éloigne le plus.
+- Pour les grandeurs de qang, mesurer directement en $Z$ coûte 3 à 41 fois moins de tirs que les ombres classiques.
+- $qg_Z$, et avec lui le milli-qang, est la lecture linéaire canonique par le théorème de Riesz-Fréchet ; $qg_S$ et l'angle ne
+  sont pas linéaires et n'ont pas de représentant.
+
+## Notes bibliographiques {.unnumbered}
+
+La borne de Cramér-Rao se trouve dans @cramer1946 et @rao1945, et la loi a priori invariante, dans @jeffreys1946. L'intervalle de score
+est @wilson1927. Pour échantillonner la mesure de Haar, voir @mezzadri2007 ; les ombres classiques sont @huang2020. Le théorème
+de représentation de Riesz-Fréchet est @riesz1907 et @frechet1907. L'uniformité de $qg_Z$ sous Haar et l'argument
+de l'aire égale par tranches de hauteur coïncident avec l'exposé de la mesure de Haar pour qubits de PennyLane et avec l'
+entrée *Bloch sphere* de Wikipédia ; la transformation arcsinus de Cohen et sa variance asymptotique $\approx1/N$ apparaissent
+dans la documentation de *Cohen's h* et dans des implémentations statistiques standard (consultation de novembre 2026). Les
+notes de recherche numérotées (§) citées par le chapitre et les scripts qui le vérifient se trouvent dans le dépôt
+[@qangrepo] ; la définition de l'unité qang, dans @monteverde2026.
