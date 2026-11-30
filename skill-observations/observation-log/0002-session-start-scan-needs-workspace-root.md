@@ -9,7 +9,7 @@ target_file: []
 siblings_checked: "none — no family registry for task-observer in this install; no sibling skill owns session-start scanning"
 area: "session-start scan invocation in WSL-mapped Git Bash"
 date: 2026-11-27
-session_context: "Resuming a qang research session after compaction; the user had to prompt to continue after two failed scan invocations. Recurred on 2026-11-30 while starting the v022 preregistration-planning session: the scan was again invoked with the skill-observations directory before the workspace root. Recurred on 2026-11-30 in an opencode session on this Windows host: bash is not on PATH, so the scan was skipped entirely."
+session_context: "Resuming a qang research session after compaction; the user had to prompt to continue after two failed scan invocations. Recurred on 2026-11-30 while starting the v022 preregistration-planning session: the scan was again invoked with the skill-observations directory before the workspace root. Recurred on 2026-11-30 in an opencode session on this Windows host: bash is not on PATH, so the scan was skipped entirely. Recurred again 2026-11-30 in another opencode/PowerShell session: `bash \"C:\\Users\\...\\session-start-scan.sh\"` had its backslashes stripped, and `bash \"C:/Users/.../new-observation.sh\"` gave `/bin/bash: No such file or directory`, so both the scan and the id helper were unreachable on first try; the session proceeded and editing the existing log file directly worked."
 parked_until:
 resolved:
 resolution:
