@@ -104,7 +104,7 @@ LANGS = {
         "read_label": "Lire en ligne",
     },
     "it": {
-        "enabled": False,
+        "enabled": True,
         "index": "INDICE_MAESTRO_IT.md",
         "chapter_word": "Capitolo",
         "part_xiv": "PARTE XIV",
@@ -136,7 +136,7 @@ LANGS = {
         "read_label": "Leggi online",
     },
     "pt": {
-        "enabled": False,
+        "enabled": True,
         "index": "INDICE_MAESTRO_PT.md",
         "chapter_word": "Capítulo",
         "part_xiv": "PARTE XIV",

@@ -17,7 +17,7 @@ print("m-qg:", round(q.milliqang, 1))
 print("qg_S:", round(qg_s_from_qg_z(q.value), 6))
 ```
 
-**Colab:** [full reference notebook](https://colab.research.google.com/github/Viny2030/qang/blob/main/notebooks/qang_full_reference.ipynb) · **Book:** [English](https://viny2030.github.io/qang/en/) · [Español](https://viny2030.github.io/qang/es/)
+**Colab:** [full reference notebook](https://colab.research.google.com/github/Viny2030/qang/blob/main/notebooks/qang_full_reference.ipynb) · **Book:** [English](https://viny2030.github.io/qang/en/) · [Español](https://viny2030.github.io/qang/es/) · [Français](https://viny2030.github.io/qang/fr/) · [Italiano](https://viny2030.github.io/qang/it/) · [Português](https://viny2030.github.io/qang/pt/)
 **Paper:** [Zenodo DOI](https://doi.org/10.5281/zenodo.22832150) · **Repo:** [Viny2030/qang](https://github.com/Viny2030/qang)
 **Verify:** examples, pytest suite and `tools/check_book_api.py` keep book snippets aligned with the public API.
 **Scope:** research library; the ledger separates exact results, tested hardware runs, mixed outcomes and no-gain results.
@@ -287,7 +287,8 @@ English edition still follows the earlier numbering), from the unit and the mill
 applications and qang as a module of other libraries, plus appendices A–H (Appendix H is the catalogue of sub-measures with their statuses). Every chapter compares the same task without
 qang and with qang and states the difference, and every number in it comes from a script in `tools/` or `examples/`.
 Read it at [viny2030.github.io/qang](https://viny2030.github.io/qang/) ([Español](https://viny2030.github.io/qang/es/) ·
-[English](https://viny2030.github.io/qang/en/)); the source is in `book/`.
+[English](https://viny2030.github.io/qang/en/) · [Français](https://viny2030.github.io/qang/fr/) ·
+[Italiano](https://viny2030.github.io/qang/it/) · [Português](https://viny2030.github.io/qang/pt/)); the source is in `book/`.
 
 ## Installation
 
