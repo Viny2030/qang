@@ -1,27 +1,28 @@
-# qang — The Qang (qg) Python Framework
+# qang — measurement-level quantum computing in Python
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Viny2030/qang/blob/main/notebooks/qang_full_reference.ipynb)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22832150.svg)](https://doi.org/10.5281/zenodo.22832150)
-[![PyPI](https://img.shields.io/pypi/v/qang.svg)](https://pypi.org/project/qang/)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
-[![Tests](https://github.com/Viny2030/qang/actions/workflows/tests.yml/badge.svg)](https://github.com/Viny2030/qang/actions/workflows/tests.yml)
-[![Qiskit Ecosystem](https://qisk.it/e-16c304f9)](https://qisk.it/e)
+[![PyPI](https://img.shields.io/pypi/v/qang.svg)](https://pypi.org/project/qang/) · [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/) · [![Tests](https://github.com/Viny2030/qang/actions/workflows/tests.yml/badge.svg)](https://github.com/Viny2030/qang/actions/workflows/tests.yml)
+[![Qiskit Ecosystem](https://qisk.it/e-16c304f9)](https://qisk.it/e) · [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22832150.svg)](https://doi.org/10.5281/zenodo.22832150) · [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT) · [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Viny2030/qang/blob/main/notebooks/qang_full_reference.ipynb)
 
-Reference implementation and computational toolkit for:
+`qang` turns rotation angles and Z-basis counts into one measurement-level vocabulary: `qg_Z = ⟨Z⟩ ∈ [-1, 1]`, `qg_S = H(p₀)` and `m-qg = 1000·qg_Z`. The core needs only NumPy; `qang.interop` reads Qiskit, Cirq, PennyLane, Braket and pytket results with one qubit order.
+Measurement-first: compute from counts and expectation values instead of assuming an ideal statevector; intervals and shot-noise propagation live in `qang.statistics` and `qang.probability`.
+The same reading is available as native gates for Qiskit, Cirq and PennyLane, plus adapters for Qiskit V2 primitives.
+Install with `pip install qang`. Verifiable artifacts: PyPI releases, the Qiskit Ecosystem entry, a Zenodo DOI, and a bilingual Quarto book whose chapters pair modules with verifiers and tests. Claims are ledgered; no hardware gain is asserted without a stored run.
 
-> V. H. Monteverde, *"The Qang (qg): A Unified Angular-Probability Unit and Metric for Parametric Quantum Circuit Design."*
-> ORCID: [0000-0001-8884-4811](https://orcid.org/0000-0001-8884-4811) · DOI: [10.5281/zenodo.22832150](https://doi.org/10.5281/zenodo.22832150)
+```python
+import math
+from qang import Qang, qg_s_from_qg_z
+q = Qang.from_angles(math.pi / 3)
+print("qg_Z:", round(q.value, 6))
+print("m-qg:", round(q.milliqang, 1))
+print("qg_S:", round(qg_s_from_qg_z(q.value), 6))
+```
 
-`qang` bridges the gap between continuous Bloch-sphere rotation angles (θ ∈ [0, π]) and projective measurement spaces in parameterized quantum circuits (PQCs). It provides native representations for:
-- **Polar Bias Qang (qg_Z):** qg_Z(θ) = cos θ = ⟨σ_z⟩ ∈ [−1, 1].
-- **Measurement-Outcome Entropy Qang (qg_S):** qg_S(θ) = H(cos²(θ/2)) ∈ [0, 1] (Shannon entropy of computational-basis outcomes).
-- Native SDK gate classes for **Qiskit**, **Cirq** and **PennyLane** (differentiable in qg_Z), regularized gradient optimizers, shot-noise error propagation, and density matrix/POVM metrics.
-- **Verified chapters, not claims:** the book's chapters 7–52 carry the ledger; each implemented chapter comes with a module in `qang/`, a verifier in `tools/` and a pytest block, and every sub-measure carries a status (`exact`, `measured gain`, `tested on hardware`, `mixed`, `no gain`, `against`, `unverified`, `not adopted`). The ledger records **no `measured gain`** so far; the only real-device results are the stored IQM Garnet runs.
-- qg read-outs from **Qiskit, Cirq, PennyLane, Braket and pytket** results with one qubit order, including the Qiskit V2 primitives.
-- **IBM Quantum** through IBM Runtime (transpiler pass, calibrated readout correction, qubit selection) and **qiskit-machine-learning** integration.
-- **IQM** devices (`qang.iqm`): readout correction from the two poles or the error profile, qg read-outs of `IQMBackend` counts, chain choice; the project's first real-hardware runs were on IQM Garnet.
-- A bilingual **book**, *Quantum Computing, Information and Physics in qang Space*: [English](https://viny2030.github.io/qang/en/) · [Español](https://viny2030.github.io/qang/es/).
+**Colab:** [full reference notebook](https://colab.research.google.com/github/Viny2030/qang/blob/main/notebooks/qang_full_reference.ipynb) · **Book:** [English](https://viny2030.github.io/qang/en/) · [Español](https://viny2030.github.io/qang/es/)
+**Paper:** [Zenodo DOI](https://doi.org/10.5281/zenodo.22832150) · **Repo:** [Viny2030/qang](https://github.com/Viny2030/qang)
+**Verify:** examples, pytest suite and `tools/check_book_api.py` keep book snippets aligned with the public API.
+**Scope:** research library; the ledger separates exact results, tested hardware runs, mixed outcomes and no-gain results.
+
+**Cite:** V. H. Monteverde, *The Qang (qg): A Unified Angular-Probability Unit and Metric for Parametric Quantum Circuit Design*; ORCID 0000-0001-8884-4811.
 
 ### What's new in 0.18.0 — preregistered research fronts and ledger audit
 
