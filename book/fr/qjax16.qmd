@@ -1,16 +1,87 @@
-# Chapitre 16
+# Chapitre 16 — Double rail, perte comme effacement annoncé et fidélité à longue distance : taux et fidélité se découplent après le filtre de secteur {#sec-qjax16 .unnumbered}
+*Chapter 16 — Dual Rail, Loss as Heralded Erasure and Long-Distance Fidelity: Rate and Fidelity Decouple after the Sector Filter*
 
-::: {.callout-note}
-Chapitre en préparation. Les numéros de section sont alignés avec l'édition de référence ; la traduction est en cours.
-:::
-## 16.1
 
-## 16.2
+> **Jour d'analyse et de mise à jour :** 23 novembre 2026
 
-## 16.3
+> Réécriture de l'ancien chap. 13 sur la base des chap. 1–15. Module : `qang.qdualrail` (JAX, `jax<0.9` ; aligné avec `qang.qpon`, `qang.sectors`, §158). Vérification : `tools/verify_cap16.py`.
 
-## 16.4
+---
 
-## 16.5
+## 16.1 Le qubit à double rail vit dans le secteur de poids de Hamming 1
 
-## 16.6
+$|0_L\rangle=|10\rangle$, $|1_L\rangle=|01\rangle$ (modes $a,b$). La perte avec transmission $\eta=10^{-\alpha L/10}$ ($\alpha=0.2$ dB/km) est un amortissement d'amplitude indépendant par mode : le poids sort du secteur $\{|10\rangle,|01\rangle\}$ vers le vide $|00\rangle$ et ne se mélange **jamais** à l'intérieur du secteur. Par conséquent (`exact`) :
+$$\text{sans annonce :}\quad qg_Z'=\eta\,qg_Z+(1-\eta)\ \ (\text{vide lu comme }0_L),\qquad \text{avec filtre de secteur :}\quad qg_Z'=qg_Z,\ \ \text{taux}=\eta .$$
+Le biais sans filtre est $(1-\eta)(1-qg_Z)$ : à $50$ km une entrée de $-600$ m-qg se lit $+840$ m-qg ; à $200$ km, $+1000$ m-qg (toute l'information détruite). Avec filtre, la lecture est exacte à toute distance, ainsi que $qg_X,qg_Y$ (la matrice densité post-sélectionnée est $\rho_L$).
+
+La lecture $qg_Z'=\eta qg_Z+(1-\eta)$ correspond à un lecteur binaire **naïf** qui assigne le vide à $0_L$ : un détecteur avec résolution en nombre de photons marque la perte et écarte l'événement, de sorte que le biais est un biais de lecture, non d'évolution à l'intérieur du secteur. Les cohérences $qg_X,qg_Y$ restent intactes **après** post-sélection du secteur de poids 1 ; sans post-sélection, elles sont atténuées par $\eta$. L'atténuation $\alpha=0.2$ dB/km est la valeur typique d'une fibre monomode à 1550 nm, pas une constante universelle : $\eta(50)=10^{-1}$, $\eta(100)=10^{-2}$ et $\eta(200)=10^{-4}$. Le produit $\eta(L/2)^2=\eta(L)$ vaut pour toute répartition des $L$ km totaux entre les deux bras, car les pertes en dB s'additionnent.
+
+**Sources de la section.** Error Correction Zoo, *Dual-rail quantum code*, <https://errorcorrectionzoo.org/c/dual_rail> : effacement par perte d'un photon et post-sélection ; Kok et al. 2007, *Rev. Mod. Phys.* 79, 135, DOI `10.1103/RevModPhys.79.135`, <https://journals.aps.org/rmp/abstract/10.1103/RevModPhys.79.135> ; guide d'essais de fibre de VIAVI, atténuation typique $0.20$ dB/km à 1550 nm, <https://www.normann-engineering.com/support/white_papers/fiberguide1-bk-fop-tm-ae.pdf>.
+
+## 16.2 Téléportation à longue distance : la perte coûte du taux, le bruit intra-secteur coûte de la fidélité
+
+Paire de Werner $V$ (chap. 15) avec un photon par bras : taux d'annonce $\eta(L/2)^2=\eta(L)$. Après le filtre, $\bar F=(1+V)/2$ **ne dépend pas de $L$** ; le budget de tirs est multiplié par $1/\eta(L)$ : $\times10$ (50 km), $\times100$ (100 km), $\times10^4$ (200 km). Le critère d'utilité reste $qg_{ZZ}>333$ m-qg (chap. 15) mesuré **à l'intérieur du secteur**. Règle de conception : optimiser $\eta$ et $V$ séparément ; il n'existe aucune compensation entre les deux après le filtre (modèle d'effacement pur ; comptes sombres et perte dépendante du mode brisent la séparation : `mixed` en matériel, §158).
+
+L'indépendance de $\bar F=(1+V)/2$ vis-à-vis de $L$ vaut dans le modèle d'effacement pur. Comptes sombres, détecteurs non idéaux, perte dépendante du mode, multibruit et sources multiphotoniques brisent la séparation perte↔taux / bruit↔fidélité ; c'est pourquoi le statut en matériel est `mixed` (§158), et non `exact`. Le multiplicateur $1/\eta$ est le surcroît **moyen** de tirs : dans une session, le nombre réalisé est aléatoire et, à 200 km, la moyenne est $10^4$, avec la dispersion propre au processus d'annonce. Le seuil $qg_{ZZ}>333$ m-qg se mesure à l'intérieur du secteur post-sélectionné et hérite des réserves du chap. 15 : il suppose le modèle de Werner et une lecture sans erreurs de détecteur. La téléportation à longue distance est citée comme cadre de référence, non reproduite : ici, on ne modélise ni amplification annoncée, ni purification, ni correction d'erreurs, nécessaires dans les expériences réelles pour dépasser la transmission directe.
+
+**Sources de la section.** Wei et al. 2022, *Quantum channel correction outperforming direct transmission*, <https://pmc.ncbi.nlm.nih.gov/articles/PMC8983674> ; Zhou et al. 2023, *Hertz-rate metropolitan quantum teleportation*, <https://www.nature.com/articles/s41377-023-01158-7> ; *Nature Physics* 2026, implémentation avec avantage inconditionnel sur la transmission directe dans un canal avec perte, <https://www.nature.com/articles/s41567-026-03348-7>.
+
+## 16.3 Contraste opérationnel — Sans `qang` vs. avec `qang`
+
+| Métrique / Metric | Standard (sans filtre) | `qang` (`qang.qdualrail`, filtre de secteur) | Gain / Statut |
+| :--- | :--- | :--- | :--- |
+| Lecture à 50 km, entrée $-600$ m-qg | $+840$ m-qg (biais $+1440$) | $-600$ m-qg | biais éliminé (`exact`) |
+| Cohérences $qg_X,qg_Y$ après perte | atténuées $\times\eta$ | intactes | (`exact`) |
+| $\bar F$ de téléportation vs $L$ | décroît avec $\eta$ | $(1+V)/2$ constant ; coût $\times1/\eta$ en tirs | (`exact`, effacement) |
+| Diagnostic | mélangé | perte ↔ taux ; bruit ↔ $qg_{ZZ}$ | séparables (`exact`) ; matériel `mixed` |
+
+## 16.4 Bloc JAX (`qang/qdualrail.py`)
+
+```python
+def apply_loss(rho4, eta):                       # Kraus d'amortissement par mode, produit a⊗b
+    K0 = jnp.array([[1, 0], [0, jnp.sqrt(eta)]]); K1 = jnp.array([[0, jnp.sqrt(1 - eta)], [0, 0]])
+    return sum(jnp.kron(Ka, Kb) @ rho4 @ jnp.conj(jnp.kron(Ka, Kb)).T for Ka in (K0, K1) for Kb in (K0, K1))
+
+@jax.jit
+def readout_unfiltered(rho4):                    # qg_Z' = 1 − 2 P(clic sur b)
+    p = jnp.real(jnp.diag(rho4)); return 1.0 - 2.0 * (p[1] + p[3])
+
+@jax.jit
+def readout_sector_filtered(rho4):               # (qg_Z, taux) en post-sélectionnant le poids 1
+    p = jnp.real(jnp.diag(rho4)); acc = p[1] + p[2]; return (p[2] - p[1]) / acc, acc
+```
+
+## 16.5 Vérification — `tools/verify_cap16.py`
+
+```
+[1] L=   50 km η=0.1000: entrée −600 m-qg → sans filtre +840 m-qg (biais +1440) | filtré −600 m-qg avec taux 0.1000
+[1] L=  200 km η=0.0001: entrée −600 m-qg → sans filtre +1000 m-qg (biais +1600) | filtré −600 m-qg avec taux 0.0001
+[2] perte pure: ρ post-sélectionnée = ρ_L exacte (qg_X, qg_Y, qg_Z intacts) → effacement annoncé
+[3] L= 100 km: F̄ filtrée = 0.950 (V=0.9, sans dépendance en L); sortie +540 m-qg; tirs × 100 par annonce
+verify_cap16: OK
+```
+La validation reproductible de cette révision est `verify_cap16: OK` : biais à $10^{-14}$ sur 12 cas, $qg_Z$ filtré à $10^{-13}$, taux $=\eta$ à $10^{-14}$, $qg_X$ post-sélectionné intact et multiplicateur $1/\eta(100\text{ km})=100$ ; `tests/test_qdualrail.py` passe avec `1 passed`.
+
+Assertions : biais $=\eta qg_Z+(1-\eta)$ à $10^{-14}$ (12 cas) ; $qg_Z$ filtré à $10^{-13}$ et taux $=\eta$ à $10^{-14}$ ; $qg_X$ post-sélectionné intact ; multiplicateur $1/\eta(100\text{ km})=100$.
+
+### `tests/test_qdualrail.py`
+```python
+import pytest; jax = pytest.importorskip("jax")
+from qang.qdualrail import dual_rail_state, apply_loss, readout_unfiltered, readout_sector_filtered
+
+def test_bias_and_filter():
+    rho = apply_loss(dual_rail_state(-0.6), 0.1)
+    assert abs(float(readout_unfiltered(rho)) - (0.1 * -0.6 + 0.9)) < 1e-14
+    q, acc = readout_sector_filtered(rho); assert abs(float(q) + 0.6) < 1e-13 and abs(float(acc) - 0.1) < 1e-14
+```
+
+## 16.6 Annexe H
+
+| id | famille | formule | fonction | statut |
+| :--- | :--- | :--- | :--- | :--- |
+| `dual_rail_loss_bias` | optique | $qg_Z'=\eta qg_Z+(1-\eta)$ | `readout_unfiltered` | `exact` |
+| `dual_rail_sector_filter` | compilation | $qg_Z$ exact, taux $\eta$ | `readout_sector_filtered` | `exact` ; matériel §158 `mixed` |
+| `teleport_distance_budget` | statistique | tirs $\times1/\eta(L)$, $\bar F$ constante | `shots_multiplier_two_photons` | `exact` (effacement) |
+
+`CHANGELOG.md [Unreleased]` : `qang.qdualrail` (`transmission`, `dual_rail_state`, `apply_loss`, `readout_unfiltered`, `readout_sector_filtered`, `shots_multiplier_two_photons`) ; `tools/verify_cap16.py` ; `tests/test_qdualrail.py`.
+Commit : `docs(cap16): double rail et filtre de secteur réécrits sur la base des chap. 1–15 + qang.qdualrail + verify_cap16`.

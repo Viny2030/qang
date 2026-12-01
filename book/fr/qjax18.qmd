@@ -1,22 +1,169 @@
-# Chapitre 18
+# Chapitre 18 — Trous noirs comme scramblers : Hayden–Preskill, la loi P·F=1/4 du décodeur de Yoshida–Kitaev, OTOC et pourquoi qgS ne voit pas la courbe de Page {#sec-qjax18 .unnumbered}
+*Chapter 18 — Black Holes as Scramblers: Hayden–Preskill, the P·F=1/4 Law of the Yoshida–Kitaev Decoder, OTOC and Why qgS Cannot See the Page Curve*
 
-::: {.callout-note}
-Chapitre en préparation. Les numéros de section sont alignés avec l'édition de référence ; la traduction est en cours.
-:::
-## 18.1
 
-## 18.2
+> **Jour d'analyse et de mise à jour :** 23 novembre 2026
 
-## 18.3
+> Réécriture de l'ancien chap. 15 sur la base des chap. 1–17. Module : `qang.qscramble` (JAX, `jax<0.9` ; §164). Vérification : `tools/verify_cap18.py` (10 qubits en vecteur d'état).
 
-## 18.4
+---
 
-## 18.5
+## 18.1 Décodeur probabiliste et identité PEPRFEPR=1/dA²
 
-## 18.6
+Message $A$ ($d_A=2$) intriqué avec la référence $R$ ; trou noir $B$ ($n_B=3$) maximalement intriqué avec le rayonnement précoce $B'$ ; dynamique $U$ sur $AB$ ; rayonnement tardif $D$ ($n_D=2$). Le décodeur applique $U^*$ sur $A'B'$ (avec $A'R'$ en EPR) et **projette** $DD'$ sur EPR : succès avec probabilité $P_{\text{EPR}}$ et fidélité $F_{\text{EPR}}=\langle\text{EPR}|\rho_{RR'}|\text{EPR}\rangle$. Identité (Yoshida–Kitaev) :
+$$P_{\text{EPR}}\cdot F_{\text{EPR}}=\frac1{d_A^2}=\frac14\quad\text{pour tout }U,$$
+vérifiée à $10^{-12}$ pour $U$ Haar et $U=I$. Pour $U$ Haar : $P\approx d_A^{-2}+d_D^{-2}=0.3125$ (mesuré $0.298\pm0.003$ avec corrections de taille finie), $F\approx0.84$. La fidélité se lit avec **trois corrélateurs** de $(R,R')$ (chap. 15) : $F=(1+qg_{XX}-qg_{YY}+qg_{ZZ})/4$, coïncidant avec la projection directe à $10^{-12}$ (`exact`). Budget : $\times1/P_{\text{EPR}}\approx3.4$ tirs par décodage annoncé.
 
-## 18.7
+Le protocole implémenté est le décodeur probabiliste de Yoshida–Kitaev pour l'expérience de Hayden–Preskill : on applique $U^*$ à la copie simulée $(A'B')$, on projette chaque paire $(D_j,D'_j)$ sur EPR et on n'accepte que si toutes les projections réussissent. Dans l'article original, la probabilité de succès est notée $\Delta$ et s'échelonne comme $1/(d_A d_R)+1/d_D^2$ pour $U$ aléatoire et bon scrambling ; avec $d_R=d_A=2$ et $d_D=4$, cela donne $0.25+0.0625=0.3125$, tandis que la moyenne de 20 échantillons Haar du vérificateur est $0.2980\pm0.0027$. La différence est de taille finie : la moyenne Haar exacte inclut des corrections $O(1/(d^2-1))$, absentes de la forme asymptotique.
 
-## 18.8
+L'identité rapportée doit se lire avec son domaine. Yoshida–Kitaev donnent la borne $F\ge 1/(d_A d_R P)$ (ici $d_A d_R=4$), qui dans ce cas qubit à qubit se sature dans les trois $U$ testés : $P\cdot F=1/4$ à $10^{-12}$. C'est pourquoi le chapitre utilise $1/d_A^2=1/4$ : cela vaut parce que $d_R=d_A=2$. On n'affirme pas la même égalité pour $d_R\ne d_A$, du bruit, un $U$ inconnu ni une thermalité réelle ; le résultat est une propriété du modèle idéal d'EPR maximalement intriqué et du projecteur EPR employé.
 
-## 18.9
+$F=(1+qg_{XX}-qg_{YY}+qg_{ZZ})/4$ est la fidélité au projecteur $|\Phi^+\rangle\langle\Phi^+|_{RR'}$, non une fidélité de processus ni d'état complet. Trois produits de Pauli suffisent pour ce scalaire ; la tomographie de deux qubits requiert neuf corrélateurs non identité. L'accord avec la projection directe est de $10^{-12}$ sous vecteur d'état idéal. « 2 copies du système » signifie deux registres simulés couplés de façon cohérente : $(A,B)$ avec $U$ et $(A',B')$ avec $U^*$, plus l'accès à $B'$. Ce ne sont pas deux répliques indépendantes du trou noir ; le compte suppose de connaître et d'implémenter $U^*$, une idéalisation signalée par Yoshida–Kitaev et Harlow–Hayden. Enfin, $\times1/P\approx3.4$ est la moyenne des tentatives pour $U$ Haar à cette taille, pas un coût déterministe : pour $U=I$, $P=1/4$ et la moyenne est $\times4$, avec un nombre aléatoire dans une session concrète.
+
+**Sources de la section.** Hayden et Preskill 2007, *JHEP* 09, 120, DOI `10.1088/1126-6708/2007/09/120`, <https://arxiv.org/abs/0708.4025> : miroir quantique, seuil postérieur au point de Page et décodage possible du point de vue de l'information ; Yoshida et Kitaev 2017, *Efficient decoding for the Hayden–Preskill protocol*, <https://arxiv.org/abs/1710.03363> : projection EPR, échelle $1/(d_A d_R)$, borne de fidélité $F\ge1/(d_A d_R\Delta)$ et décodeur déterministe via Grover.
+
+## 18.2 OTOC comme diagnostic de scrambling
+
+$\mathrm{OTOC}=\tfrac1d\mathrm{Re\,Tr}(W^\dagger V_t^\dagger WV_t)$ avec $W=Z_A$, $V=Z_{B_3}$ : $+1.000$ pour $U=I$, $-0.009\approx O(1/d^2)$ pour $U$ Haar. C'est une lecture $qg$ d'un circuit composé ($U^\dagger VU$ suivi de $W$), coût 1 configuration (`exact`).
+
+L'OTOC se calcule pour un $U$ concret. La valeur $-0.009$ illustre la décroissance attendue pour Haar, mais un seul échantillon peut avoir un signe et une magnitude différents ; l'énoncé robuste est la moyenne sur l'ensemble, pas ce nombre individuel.
+
+## 18.3 Résultat négatif : qgS est plat là où la courbe de Page monte et descend
+
+État Haar de $n=8$ qubits. Rényi-2 du sous-système de $k$ qubits (depuis la pureté, $4^k-1$ corrélateurs) : $0.98,1.90,2.61,\mathbf{3.00},2.61,1.89,0.95$ — courbe de Page. Moyenne de $qg_S$ (une base, chap. 1) : $1.00$ pour tout $k$. **$qg_S$ ne mesure pas l'intrication** (THEORY_CORE §2.4, `against`) ; son usage ici est seulement comme coordonnée de lecture, jamais comme entropie d'intrication.
+
+La courbe de Page du vérificateur est $S_2=-\log_2\mathrm{Tr}\rho_k^2$ pour **une** réalisation Haar de $n=8$. Le maximum en $k=4$ est la forme attendue, mais ce n'est pas la courbe de Page analytique moyennée ni l'entropie de von Neumann ; obtenir $S_2$ par pureté requiert $4^k-1$ corrélateurs du sous-système de $k$ qubits. $qg_S$ est l'entropie de Shannon de la distribution dans une seule base $Z$, moyennée sur les $k$ qubits. Pour un état Haar typique, les marginales computationnelles sont presque uniformes pour tout $k$, d'où la valeur plate $1.00$ : cela confirme le résultat `against`, $qg_S$ ne mesure pas l'intrication et ne peut remplacer ni $S_2$ ni l'entropie de Page. Le statut `exact` du chapitre couvre l'identité $P\cdot F$ dans les cas simulés, les trois corrélateurs et le calcul de l'OTOC pour le $U$ donné ; la transition de Page, la complexité de décodage et la viabilité physique de préparer $B'$ restent hors de cette étiquette.
+
+**Sources de la section.** Page 1993, *Phys. Rev. Lett.* 71, 1291, DOI `10.1103/PhysRevLett.71.1291`, et *Phys. Rev. Lett.* 71, 3743, DOI `10.1103/PhysRevLett.71.3743` : entropie moyenne d'un sous-système et information dans le rayonnement des trous noirs ; Shenker et Stanford 2014, *JHEP* 03, 067, DOI `10.1007/JHEP03(2014)067`, et Maldacena, Shenker et Stanford 2016, *JHEP* 08, 106, DOI `10.1007/JHEP08(2016)106` : OTOC, effet papillon et borne du chaos.
+
+## 18.4 Contraste opérationnel : Sans qang vs. Avec qang
+
+| Métrique / Metric | Sans qang (référence standard) | Avec qang (`qang.qscramble` + JAX) | Statut |
+| :--- | :--- | :--- | :--- |
+| Fidélité de décodage | tomographie de $\rho_{RR'}$ (9 bases) | 3 corrélateurs $qg$ | $-6$ bases (`exact`) |
+| Vérification de $P\cdot F=1/4$ | — | $10^{-12}$ sur 3 $U$ ; 20 Haar | `exact` |
+| Coût du décodeur | — | $\times1/P\approx3.4$ tirs ; 2 copies du système | `exact` (compte) |
+| Scrambling | — | OTOC : 1 configuration | `exact` |
+| Courbe de Page avec $qg_S$ | — | plat $1.00$ | `against` |
+
+## 18.5 Bloc JAX (`qang/qscramble.py`, noyau)
+
+```python
+def yoshida_kitaev(U, nB, nD):          # (P_EPR, F_EPR, F via qg_XX, qg_YY, qg_ZZ de (R,R'))
+    psi = initial_state(nB)             # EPR(R,A) ⊗ EPR(B_i,B'_i) ⊗ EPR(A',R')
+    psi = _apply(psi, U, AB, n); psi = _apply(psi, jnp.conj(U), ABp, n)
+    for j in range(nD): psi = _apply(psi, jnp.outer(EPR, jnp.conj(EPR)), (AB[j], ABp[j]), n)
+    P = ‖psi‖²; rho = ρ_{RR'}(psi/√P)
+    return P, <EPR|rho|EPR>, (1 + qg_XX − qg_YY + qg_ZZ)/4
+
+def otoc(U, W, V):                      # (1/d) Re Tr(W† V_t† W V_t), V_t = U† V U
+def renyi2_subsystem(psi, n, k)         # −log2 Tr ρ_k²
+def qg_S_mean(psi, n, k)                # moyenne de H((1+qg_Z)/2) sur k qubits (seulement base Z)
+```
+
+## 18.6 Vérification — `tools/verify_cap18.py`
+
+```
+[1] U=Haar #1: P_EPR=0.2964  F_EPR=0.8435  P·F=0.250000  F(qg)=0.8435 → tirs ×3.37
+[1] U=I      : P_EPR=0.2500  F_EPR=1.0000  P·F=0.250000  (A ⊂ D: trivialement décodable)
+    <P_EPR>_Haar (20 échantillons) = 0.2980 ± 0.0027  (théorie asymptotique 0.3125)
+[2] OTOC(Haar) = -0.0090 | OTOC(I) = +1.0000
+[3] S2(k):  0.98 1.90 2.61 3.00 2.61 1.89 0.95 | qg_S(k): 1.00 × 7
+verify_cap18: OK
+```
+La validation reproductible de cette révision est `verify_cap18: OK` : $|PF-\tfrac14|<10^{-12}$ et $|F-F_{qg}|<10^{-12}$ sur 3 $U$ ; $\langle P\rangle_{\text{Haar}}=0.2980\pm0.0027$ face à $0.3125$ ; OTOC$(I)=1$ ; $S_2$ avec maximum central et $\max qg_S-\min qg_S<0.05$ ; `tests/test_qscramble.py` passe avec `1 passed`.
+
+Assertions : $|PF-\tfrac14|<10^{-12}$, $|F-F_{qg}|<10^{-12}$ (3 $U$) ; $|\langle P\rangle-0.3125|<0.03$ ; OTOC$(I)=1$ ; $S_2$ avec maximum central et $\max qg_S-\min qg_S<0.05$.
+
+### `tests/test_qscramble.py`
+```python
+import pytest; jax = pytest.importorskip("jax")
+import jax.numpy as jnp
+from qang.qscramble import yoshida_kitaev, haar_unitary
+
+def test_pf_law():
+    P, F, Fq = yoshida_kitaev(haar_unitary(jax.random.PRNGKey(0), 16), 3, 2)
+    assert abs(P * F - 0.25) < 1e-12 and abs(F - Fq) < 1e-12
+```
+
+## 18.7 Annexe H
+
+| id | famille | formule | fonction | statut |
+| :--- | :--- | :--- | :--- | :--- |
+| `yk_pf_law` | scrambling | $P_{\text{EPR}}F_{\text{EPR}}=1/d_A^2$ | `yoshida_kitaev` | `exact` |
+| `yk_fidelity_3qg` | scrambling | $F=(1+qg_{XX}-qg_{YY}+qg_{ZZ})/4$ | `yoshida_kitaev` | `exact` |
+| `otoc_qg` | scrambling | $\tfrac1d\mathrm{Tr}(W^\dagger V_t^\dagger WV_t)$ | `otoc` | `exact` |
+| `page_curve_qgS` | information | $qg_S$ plat vs $S_2$ | `renyi2_subsystem`, `qg_S_mean` | `against` |
+| `yk_pf_shots` | scrambling | $\hat P\hat F=1/4$ sous bruit de tirs | `yoshida_kitaev` | `exact` (sim.) ; matériel `unverified` |
+| `page_purity_correlators` | information | $\mathrm{Tr}\rho_k^2=2^{-k}\sum\langle P\rangle^2$, $4^k-1$ | `renyi2_subsystem` | `exact` (sim.) ; matériel `unverified` |
+
+`CHANGELOG.md [Unreleased]` : `qang.qscramble` (`haar_unitary`, `initial_state`, `yoshida_kitaev`, `otoc`, `renyi2_subsystem`, `qg_S_mean`) ; `tools/verify_cap18.py` ; `tests/test_qscramble.py`.
+Commit : `docs(cap18): Hayden–Preskill, loi P·F=1/4 et courbe de Page réécrits sur la base des chap. 1–17 + qang.qscramble + verify_cap18`.
+
+## 18.8 Expérience 18.1 — Loi P·F sous bruit de tirs
+
+**Hypothèse.** L'identité $P_{\text{EPR}}F_{\text{EPR}}=1/4$ survit à l'échantillonnage fini : $\hat P\hat F$ tombe dans $5\sigma$ de la valeur exacte et le surcoût mesuré $N/\hat k$ reproduit $1/P$.
+
+**Méthode.** `tools/verify_exp18_1.py` utilise `qang.qscramble.yoshida_kitaev` avec $n_B=3$, $n_D=2$ pour $U$ Haar, $X_A$ et $I$. Chaque essai est un Bernoulli de succès $P$ ; conditionné au succès, un second Bernoulli mesure la fidélité contre $|\Phi^+\rangle_{RR'}$. On utilise $N=20000$ tentatives × 3 graines. L'incertitude du produit se propage comme $\sigma_{PF}=\sqrt{(F^2P(1-P)+PF(1-F))/N}$.
+
+```text
+U=Haar #1 : P=0.2964 F=0.8435 F(qg)=0.8435 P·F=0.250000 | mesuré P=0.2933 F=0.8434 P·F=0.2474±0.0018 | acceptés=5866/20000 (×3.41) m_F=+687 m-qg
+U=X en A  : P=0.2500 F=1.0000 F(qg)=1.0000 P·F=0.250000 | mesuré P=0.2471 F=1.0000 P·F=0.2471±0.0018 | acceptés=4942/20000 (×4.05) m_F=+1000 m-qg
+U=I       : P=0.2500 F=1.0000 F(qg)=1.0000 P·F=0.250000 | mesuré P=0.2471 F=1.0000 P·F=0.2471±0.0018 | acceptés=4942/20000 (×4.05) m_F=+1000 m-qg
+verify_exp18_1: OK
+```
+
+**Lecture.** Pour Haar, $\hat P\hat F=0.2474\pm0.0018$ contre $0.25$ exact ; $m_F=1000(2F-1)=+687$ m-qg. Le surcoût est stochastique : $\times3.41$ mesuré face à $1/P=3.37$ attendu, et $\times4.05$ pour $U=I$, où $P=1/4$. L'identité et le compte sont `exact` sous le modèle idéal ; en matériel avec bruit et post-sélection finie, `unverified`.
+
+## 18.9 Expérience 18.2 — Pureté par corrélateurs face à qg_S plat
+
+**Hypothèse.** $S_2=-\log_2\mathrm{Tr}\rho_k^2$ reconstruit la courbe de Page avec $4^k-1$ corrélateurs non identité, tandis que $qg_S$ (une base $Z$) reste plat et ne mesure pas l'intrication.
+
+**Méthode.** `tools/verify_exp18_2.py` prend une réalisation Haar de $n=8$ qubits. La pureté des $k$ premiers qubits se reconstruit comme $\mathrm{Tr}\rho_k^2=2^{-k}\sum_{P\in\{I,X,Y,Z\}^{\otimes k}}\langle P\rangle^2$, identité incluse. On compare $k=1$ (3 corrélateurs) et $k=2$ (15), et on ajoute un bruit gaussien de $\sqrt{(1-q_i^2)/N}$ par corrélateur avec $N=20000$ et 3 graines.
+
+```text
+S2(k)  :  0.98 1.90 2.61 3.00 2.61 1.89 0.95 | qg_S(k): 1.00 × 7
+k=1: pureté=0.505620670 = 2^-S2 (0.505620670); 3 corrélateurs
+k=2: pureté=0.267976034 = 2^-S2 (0.267976034); 15 corrélateurs
+S2(k=1) avec bruit: 0.9836 / 0.9841 / 0.9758 vs 0.9839 ± 0.0021
+verify_exp18_2: OK
+```
+
+**Lecture.** La reconstruction coïncide avec $2^{-S_2}$ à $10^{-12}$ en $k=1,2$ ; le coût croît comme $4^k-1$ (3 et 15) face à une seule configuration de $qg_S$. Sous bruit de 20000 tirs, $S_2=0.9839\pm0.0021$. Cela quantifie le résultat `against` de la section 18.3 : $qg_S$ est une coordonnée de lecture, pas une entropie d'intrication. `exact` en vecteur d'état ; matériel `unverified`.
+
+## F1 — Pare-feu post-Page : P·F=1/4, courbe de Page et OTOC
+*F1 — Post-Page Firewall: P·F=1/4, Page Curve and OTOC*
+
+**Hypothèse H1 (`unverified`).** Dans un modèle jouet post-Page, la lecture angulaire du corrélateur composé ne montre aucune signature de pare-feu ; $P\cdot F=1/4$ est `exact` et l'OTOC de Haar est $O(1/d^2)$ (`exact`). Hypothèse opérationnelle validée pour cette vérification ; `unverified` comme affirmation physique.
+
+**Théorème T1 (`exact`).** $P_{\text{EPR}}F_{\text{EPR}}=1/d_A^2=1/4$ et $\mathrm{OTOC}_{\text{Haar}}=-1/(d^2-1)=-0.003921569$ (`exact`).
+
+**Conception du circuit.** Circuit de 8 qubits (`exact`) : $d_A=d_R=2$, $n_B=3$, $n_D=2$, $U$ Haar sur $AB$, $U^*$ sur $A'B'$ et projection $DD'$ sur EPR, avec $F=(1+qg_{XX}-qg_{YY}+qg_{ZZ})/4$ (`exact`). Appels réels de l'API : `QangPhi.from_complex`, `qga.azimuth_qga`, `qecho.invert_readout`, `qang.qfalsify.decide`/`binom_upper`, `geometric_phase_qg`, `pancharatnam_phase` et `sectors.filter_distribution` (`exact` ; `tools/verify_exp_f1.py`).
+
+**Critère quantitatif de falsification.** On fixe `N=65536` tirs, `sigma=0.622 qga`, `delta_5sigma=3.108 qga`, `p0=2*delta/1000=0.006216`, `alpha=0.05` et `M=600` estimations indépendantes, `e01=0.02`, `e10=0.06` et `seed=21` (`exact`). Les `hits` sont confrontés à la décision de `qang.qfalsify.decide` au moyen de la borne supérieure binomiale `binom_upper` : 600/600 succès donnent la décision `confirmada` (`simulado`), et le contrôle décalé de +50 qga donne 0/600 et la décision `refutada` (`simulado`). `tools/verify_exp_f1.py` affiche `verify_exp_f1: OK` (`simulado`).
+
+**Résultat.**
+
+| Magnitude | Valeur | État |
+| :--- | :--- | :--- |
+| `shots` | `65536` | `exact` |
+| `sigma` | `0.622 qga` | `exact` |
+| `delta_5sigma` | `3.108 qga` | `exact` |
+| `p0` | `0.006216` | `exact` |
+| `alpha` | `0.05` | `exact` |
+| `M` | `600` | `exact` |
+| `S2_Page_k1..7` | `0.983,1.918,2.684,3.006,2.684,1.918,0.983` | `exact` |
+| `P_Haar asintótico` | `0.3125` | `exact` |
+| `P_repo` | `0.298 +/- 0.003` | `simulado` |
+| `F` | `0.84` | `simulado` |
+| `phase_pred` | `250.0 qga` | `exact` |
+| `phase_mean` | `250.011086 qga` | `simulado` |
+| `hits` | `600/600` | `simulado` |
+| `decisión` | `confirmada` | `simulado` |
+| `control` | `0/600 refutada` | `simulado` |
+| `cono y Pancharatnam` | `500.0 qga` | `exact` |
+| `singlet kept` | `1.0` | `exact` |
+| `interpretación firewall` | `sans signature de pare-feu` | `unverified` |
+| `verificador` | `verify_exp_f1: OK` | `simulado` |
+
+**Sources.** Page 1993, entropie d'un sous-système, `gr-qc/9305007` (`exact` comme référence) ; Hayden et Preskill 2007, miroir quantique, `arXiv:0708.4025` (`exact` comme référence) ; Yoshida et Kitaev 2017, décodeur probabiliste, `arXiv:1710.03363` (`exact` comme référence). L'interprétation de pare-feu reste `unverified`.

@@ -1,18 +1,92 @@
-# Chapitre 19
+# Chapitre 19 — Démarcation : cryptographie quantique (QKD/QRNG) face à la post-quantique (PQC). Où il y a un qubit à lire en m-qg et où il n'y en a pas {#sec-qjax19 .unnumbered}
 
-::: {.callout-note}
-Chapitre en préparation. Les numéros de section sont alignés avec l'édition de référence ; la traduction est en cours.
-:::
-## 19.1
+> **Date d'analyse et de mise à jour :** 23 novembre 2026
 
-## 19.2
+> Réécriture de l'ancien chap. 16 sur la base des chap. 1–18. Module : `qang.qdemarc` (JAX, `jax<0.9`). Vérification : `tools/verify_cap19.py`. Détail de BB84 et QRNG : chap. 20–21.
 
-## 19.3
+---
 
-## 19.4
+## 19.1 Critère de démarcation
 
-## 19.5
+`qang` mesure des angles et des probabilités de **qubits physiques** (chap. 1). Il s'applique là où la sécurité repose sur une lecture projective : QKD (le QBER est un $qg_Z$) et QRNG (l'entropie min est une fonction de $|qg_Z|$) ; il **ne s'applique pas** à la PQC (ML-KEM, ML-DSA, SLH-DSA, HQC) : arithmétique classique sur réseaux/hachages/codes, sans qubit, avec des paramètres de sécurité $\delta\le2^{-138.8}$ dont le « budget de tirs » serait $N=(3/2\delta)^2=2^{278.8}$ : incomptable (`contre`, THEORY_CORE §2.6). Un nombre qui ne peut pas être mesuré avec des tirs n'est pas une lecture `m-qg`.
 
-## 19.6
+La frontière proposée n'est pas une hiérarchie entre protocoles, mais une différence d'objet : `qang` lit un observable d'un qubit physique, tandis que la cryptographie post-quantique est de l'arithmétique classique sur des réseaux, des hachages ou des codes. C'est pourquoi QKD et QRNG entrent par la porte du chap. 1 — une mesure projective avec $qg_Z$ — et la PQC reste marquée comme `contre` : il n'y a pas de base de mesure, d'angle ni de lecture en m-qg à évaluer. Ce n'est pas un jugement de sécurité sur la PQC ; c'est un décalage de catégorie. Le $\delta=2^{-138.8}$ est la probabilité d'échec de décapsulation de ML-KEM-512 selon FIPS 203, non le paramètre général de sécurité post-quantique ; la même norme donne $2^{-164.8}$ pour ML-KEM-768 et $2^{-174.8}$ pour ML-KEM-1024. Les catégories NIST 1/3/5 se réfèrent à des résistances classiques de $128/192/256$ bits et se comparent à des algorithmes de référence, non à un $\delta$ d'échec. $N_{\mathrm{PQC}}=(3/(2\delta))^2=2^{278.8}$ est une analogie comptable destinée à souligner l'incomparabilité : tenter de résoudre un événement de probabilité $2^{-138.8}$ avec le budget de tirs d'un qubit donnerait un nombre inatteignable, sans compter qu'un tel qubit n'existe pas. Ce n'est ni une attaque ni une borne de sécurité de la PQC ; l'étiquette `contre` signifie « hors de l'observable `qang` ».
 
-## 19.7
+**Sources de la section.** FIPS 203, <https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf> : tableau 1 des taux d'échec de décapsulation de ML-KEM et catégories NIST 1/3/5 ; FIPS 204 et FIPS 205, finalisés en 2024, complètent ML-DSA et SLH-DSA ; NIST IR 8545, DOI `10.6028/NIST.IR.8545`, et NIST 2025, <https://www.nist.gov/news-events/news/2025/03/nist-selects-hqc-fifth-algorithm-post-quantum-encryption> : sélection de HQC comme second KEM, avec normalisation en cours. Un QRNG peut fournir des graines à un schéma PQC, mais cela se produit à une autre couche : le QRNG apporte de l'entropie classique certifiée et la PQC consomme des bits, sans exposer un nouvel observable quanto-métrique.
+
+## 19.2 QKD : le QBER comme lecture m-qg et le seuil de 780 m-qg
+
+$e\leftrightarrow qg_Z=1-2e$ sur l'axe de la base réconciliée. Taux asymptotique BB84 (un seul passage, attaques collectives) : $r=1-2h(e)>0\iff e<0.1100\iff qg_Z>0.780$ ($780$ m-qg). Tableau : QBER $0.02\to+960$ m-qg, $r=0.717$ ; $0.08\to+840$, $r=0.196$ ; $0.15\to+700$, $r=-0.220$ (abandonner). Décision de protocole = seuil en m-qg, avec des intervalles Wilson/Bayes-Haar (chap. 4, 8) pour la couverture près du pôle (`exact`).
+
+Le taux $r=1-2h(e)$ est la borne asymptotique de BB84 idéal avec post-traitement à sens unique et attaques collectives. Il donne $r=0$ en $e^\star\simeq0.1100$, équivalent à $qg_Z^\star\simeq0.7799$ (780 m-qg). Il n'inclut ni le facteur de tamisage $1/2$, ni les corrections de clé finie, ni l'efficacité des détecteurs, ni le désalignement, ni les decoy states. Avec une randomisation locale, le seuil prouvé monte à $12.41\%$ ; sans ce pré-traitement, la preuve de Shor–Preskill ne couvre que jusqu'à $11\%$ et l'insécurité est connue au-delà de $\sim14.64\%$. Avec un post-traitement bidirectionnel, l'intervalle connu est de $20\%$–$25\%$. Le $780$ m-qg est une décision à l'intérieur du modèle indiqué, non une constante universelle. La relation $e\leftrightarrow qg_Z=1-2e$ vaut dans la base réconciliée et pour les erreurs de bit ; la sécurité complète de BB84 nécessite en outre d'estimer les erreurs de phase et le paramètre de confidentialité du canal. Un seul $qg_Z$ est la coordonnée de la lecture, non la preuve complète. Les intervalles Wilson/Bayes-Haar des chap. 4 et 8 sont la bonne façon d'assurer la couverture lors de l'estimation de $e$ avec des échantillons finis près du pôle.
+
+**Sources de la section.** Bennett et Brassard, *Quantum cryptography: Public key distribution and coin tossing*, original de 1984, réimpression dans *Theoretical Computer Science* 560, 2014, DOI `10.1016/j.tcs.2014.05.025`, <https://arxiv.org/abs/2003.06557> : BB84 et détection de l'interception par erreur induite ; Shor et Preskill 2000, *Phys. Rev. Lett.* 85, 441, DOI `10.1103/PhysRevLett.85.441` : sécurité asymptotique et taux $1-2h(e)$ ; Woodhead 2014, *Phys. Rev. A* 90, 022306, DOI `10.1103/PhysRevA.90.022306`, <https://arxiv.org/abs/1405.5625> : seuil $11\%$, amélioration à $12.41\%$ et intervalle bidirectionnel $20\%$–$25\%$.
+
+## 19.3 QRNG : entropie min à partir de |qgZ|
+
+$H_{\min}=-\log_2\frac{1+|qg_Z|}{2}$ : $0$ m-qg → $1.000$ bit ; $20$ m-qg → $0.971$ ; $100$ m-qg → $0.863$ ; $500$ m-qg → $0.415$. Certifier un biais de $20$ m-qg ($\delta=0.01$) à $3\sigma$ coûte $N=22\,500$ tirs (`exact`).
+
+$H_{\min}=-\log_2\max_x p_x=-\log_2\big((1+|qg_Z|)/2\big)$ est l'entropie min d'**une** distribution d'un qubit mesurée dans la base $Z$. En cryptographie, la quantité opérationnelle est $H_{\min}(X|E)$ conditionnée à l'information latérale. Les valeurs $0.9714$ bit à $20$ m-qg et $0.4150$ bit à $500$ m-qg supposent IID, sans mémoire et sans information classique supplémentaire sur le biais. $N=(z/(2\delta))^2$ est l'approximation normale près de l'équateur ($p\simeq1/2$), où $\sigma_p=1/(2\sqrt N)$. Pour $\delta=0.01$ et $z=3$, elle donne $22\,500$ tirs. Près de $p=0$ ou $p=1$, ou avec des corrélations temporelles, des temps morts de détecteur et du bruit classique, le nombre doit être remplacé par des limites binomiales exactes et par les tests de santé d'une source d'entropie ; le décompte du chapitre est idéal.
+
+**Sources de la section.** NIST SP 800-90B, DOI `10.6028/NIST.SP.800-90B`, <https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-90B.pdf> : entropie min, validation de sources d'entropie et *health tests*.
+
+## 19.4 Contraste opérationnel : sans qang vs. avec qang
+
+| Sans qang (domaine) | Objet mesuré | Avec qang (lecture `qang`) | Statut |
+| :--- | :--- | :--- | :--- |
+| QKD (BB84) | QBER $e$ | $qg_Z=1-2e$; clé $\iff qg_Z>780$ m-qg | `exact` |
+| QRNG | biais d'un qubit | $H_{\min}(|qg_Z|)$; $N=(z/2\delta)^2$ | `exact` |
+| PQC (ML-KEM/ML-DSA/SLH-DSA/HQC) | $\delta\le2^{-138.8}$ | aucune : $2^{278.8}$ tirs, sans qubit | `contre` |
+| Batteries/réseaux quantiques (chap. 22) | $qg_Z$ de cellules | s'applique | voir chap. 22 |
+
+## 19.5 Bloc JAX (`qang/qdemarc.py`)
+
+```python
+@jax.jit
+def bb84_rate_from_qz(qz):            # r = 1 − 2 h((1 − qg_Z)/2)
+    return 1.0 - 2.0 * h2((1.0 - qz) / 2.0)
+
+def bb84_threshold_qz(tol=1e-12):     # bissection : qg_Z* = 0.7799
+    ...
+
+@jax.jit
+def qrng_min_entropy_from_qz(qz):     # −log2((1 + |qg_Z|)/2)
+    return -jnp.log2((1.0 + jnp.abs(qz)) / 2.0)
+
+def shots_to_resolve_bias(delta, z=3.0):   # (z/(2δ))²
+    return (z / (2.0 * delta)) ** 2
+```
+
+## 19.6 Vérification — `tools/verify_cap19.py`
+
+```
+[1] BB84: r = 1 − 2h(e) = 0 à e* = 0.1100  ⇔  qg_Z* = 0.7799 (780 m-qg)
+    QBER=0.08 → +840 m-qg → r = +0.1956 (clé) | QBER=0.15 → +700 m-qg → r = -0.2197 (abandonner)
+[2] |qg_Z| = 20 m-qg → H_min = 0.9714 bit; certifier δ=0.01 à 3σ: N = 22500 tirs
+[3] PQC: δ = 2^-138.8 → N = 2^278.8 'tirs' — incomptable; sans qubit: qang ne s'applique pas (contre)
+verify_cap19: OK
+```
+La validation reproductible de cette révision est `verify_cap19: OK` : $e^\star=0.1100\pm2\cdot10^{-4}$ avec $1-2h(e^\star)=0$ à $10^{-9}$ ; $H_{\min}(0)=1$ ; $\log_2 N_{\text{PQC}}>270$ ; `tests/test_qdemarc.py` passe avec `3 passed`.
+
+Assertions : $e^\star=0.1100\pm2\cdot10^{-4}$ avec $1-2h(e^\star)=0$ à $10^{-9}$ ; $H_{\min}(0)=1$ ; $\log_2N_{\text{PQC}}>270$.
+
+### `tests/test_qdemarc.py`
+```python
+import pytest; jax = pytest.importorskip("jax")
+from qang.qdemarc import bb84_threshold_qz, qrng_min_entropy_from_qz, shots_to_resolve_bias
+
+def test_bb84_threshold(): assert abs(bb84_threshold_qz() - 0.7799) < 1e-3
+def test_qrng_unbiased(): assert abs(float(qrng_min_entropy_from_qz(0.0)) - 1.0) < 1e-15
+def test_pqc_uncountable(): import math; assert math.log2(shots_to_resolve_bias(2.0 ** -138.8)) > 270
+```
+
+## 19.7 Annexe H
+
+| id | famille | formule | fonction | statut |
+| :--- | :--- | :--- | :--- | :--- |
+| `qber_mqg_threshold` | cryptographie | $qg_Z>0.780$ ⇔ $r>0$ | `bb84_rate_from_qz`, `bb84_threshold_qz` | `exact` |
+| `qrng_hmin_qz` | cryptographie | $-\log_2\frac{1+|qg_Z|}{2}$ | `qrng_min_entropy_from_qz` | `exact` |
+| `pqc_out_of_scope` | démarcation | $N=2^{278.8}$, sans qubit | `shots_to_resolve_bias` | `contre` |
+
+`CHANGELOG.md [Unreleased]`: `qang.qdemarc` (`h2`, `qber_to_qz`, `qz_to_qber`, `bb84_rate_from_qz`, `bb84_threshold_qz`, `qrng_min_entropy_from_qz`, `shots_to_resolve_bias`); `tools/verify_cap19.py`; `tests/test_qdemarc.py`.
+Commit : `docs(cap19): démarcation QKD/QRNG vs PQC réécrite sur chap. 1–18 + qang.qdemarc + verify_cap19`.

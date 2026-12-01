@@ -1,20 +1,112 @@
-# Chapitre 23
+# Chapitre 23 — Réseaux neuronaux quantiques qui conservent le poids : chargeur unaire, portes RBS en qga, filtre de symétrie sous T1 et QSP comme polynôme de Chebyshev en qg {#sec-qjax23 .unnumbered}
 
-::: {.callout-note}
-Chapitre en préparation. Les numéros de section sont alignés avec l'édition de référence ; la traduction est en cours.
-:::
-## 23.1
+> **Date d'analyse et de mise à jour :** 23 novembre 2026
 
-## 23.2
+> Réécriture de l'ancien chap. 20 sur la base des chap. 1–22 (`WeightQNN`, `MultiClassQNN`, `qang.qsp`). Module : `qang.qweightqnn` (JAX, `jax<0.9`). Vérification : `tools/verify_cap23.py`.
 
-## 23.3
+---
 
-## 23.4
+## 23.1 Secteur de poids 1 : chargeur unaire et portes RBS
 
-## 23.5
+Un vecteur unitaire $x\in\mathbb R^n$ est chargé comme $|x\rangle=\sum_kx_k|e_k\rangle$ dans le secteur de poids de Hamming 1 avec $n-1$ portes RBS (Givens) — exact à $10^{-13}$, y compris le signe de la dernière composante. Le réseau est une séquence de $\mathrm{RBS}(\theta_k)$ avec $\theta_k$ en qga sur des paires adjacentes ; il conserve le poids **exactement** (masse hors du secteur $=0$ à la précision machine) et réalise une rotation $O\in SO(n)$ du secteur (universel : 9 RBS sur $(0,1),(2,3),(1,2)\times3$ ajustent n'importe quel $O\in SO(4)$ à $10^{-30}$). Lecture : $y=\sum_{k\in A}p(e_k)-\sum_{k\notin A}p(e_k)=x^\top O^\top DO\,x$, une forme quadratique de spectre $(\pm1)$ (`exact`). Le même secteur qu'aux chap. 12 (3 saveurs), 14 (stériles) et 16 (double rail). Le chargeur unaire et les couches RBS maintiennent l'état exactement dans le secteur de poids 1 ; la sortie du classifieur est une forme quadratique lue à partir de $n$ probabilités d'un histogramme $Z$ (`exact`).
 
-## 23.6
+La portée physique et algorithmique des affirmations du chapitre est délimitée en confrontant le chargeur unaire/RBS, le filtre de symétrie sous $T_1$, l'entraînabilité en qga et l'identification QSP/Chebyshev à des sources primaires.
 
-## 23.7
+## 23.2 Entraînement différentiable en qga
 
-## 23.8
+Tâche : étiquettes $\mathrm{sign}(x^\top RDR^\top x)$ avec $R$ cachée ($n=4$, 200/400 échantillons). Perte de corrélation $-\langle y\,\ell\rangle$ (la famille est exactement celle de l'objectif) ; `jax.value_and_grad`, 6 graines, 500 pas, $\eta=4000$ qga² : exactitude de test $0.982$, marge moyenne $|y|=0.539$ (optimum théorique de corrélation $0.513$, atteint $0.513$). Sans plateaux (9 paramètres ; chap. 9 §4).
+
+**Extension P3 (coût local en qg).** La conclusion de non-mitigation par unité se maintient, mais le coût local $C_L=(1-\overline{qg_Z})/2$ améliore le signal de gradient par rapport à $C_G=(1-\langle Z^{\otimes n}\rangle)/2$ dans l'instance simulée pré-enregistrée P3-SHOT-GRAD-QG-LOCAL (voir chap. 9 §9.4.1, `tools/verify_p3_shot_gradient_qg_local.py`, ratio theta 8.42x, 100 shots, $n=6,L=2$, seed 7 ; `exact` sim., matériel `non vérifié`).
+
+**Entraînabilité et absence de plateaux n'est pas générique.** Le résultat du §23.2 (9 paramètres, sans plateaux, exactitude 0.982) est une observation empirique dans une petite instance à codage unaire et perte de corrélation ; il ne contredit pas les résultats de plateaux stériles pour des circuits profonds/fortement expressifs. McClean *et al.* prouvent que, pour des PQC aléatoires formant des 2-designs, le gradient se concentre exponentiellement en le nombre de qubits (Nat. Commun. 9, 4812, 2018 ; DOI `10.1038/s41467-018-07090-4` ; arXiv:1803.11173). Cerezo *et al.* bornent en outre la dépendance à la localité de l'observable : les coûts globaux induisent des plateaux même dans des circuits peu profonds, tandis que les coûts locaux peuvent être entraînables à une profondeur $\mathcal{O}(\log n)$ (Nat. Commun. 12, 1791, 2021 ; DOI `10.1038/s41467-021-21728-w` ; arXiv:2001.00550). L'affirmation correcte ici est `exact` pour l'instance vérifiée et `non vérifié` comme garantie de passage à l'échelle.
+
+**Sources de la section.** McClean *et al.* 2018, DOI `10.1038/s41467-018-07090-4` ; Cerezo *et al.* 2021, DOI `10.1038/s41467-021-21728-w` (contexte des plateaux cité au §23.2).
+
+## 23.3 Filtre de symétrie sous relaxation T1 : exact en marge, gain en tirs, `mixed` en exactitude
+
+Relaxation $T_1$ uniforme $\gamma$ sur l'histogramme : sans filtre $y\to(1-\gamma)y$ ; avec filtre de secteur $y$ **exact** avec un taux d'acceptation $(1-\gamma)$. Tirs pour confirmer le signe à $3\sigma$ (chap. 1, $N_{\text{signe}}$) : $\gamma=0.3$ : sans filtre $63$, avec filtre $44$ ⇒ $\times1.43=1/(1-\gamma)$ (`exact`). Avec $\gamma$ **non uniforme** $(0.05,0.35,0.10,0.30)$ le filtre laisse un biais : exactitude $0.967$ avec et sans filtre (propre $0.982$) — le gain est de budget, non d'exactitude (`mixed` ; cohérent avec l'ancien chap. 21, F5).
+
+**Conservation du poids et portée du filtre de symétrie.** Le réseau RBS conserve le poids de Hamming exactement parce que chaque $\mathrm{RBS}(\theta)$ agit comme une rotation réelle dans le sous-espace $\{|01\rangle,|10\rangle\}$ et laisse invariants $|00\rangle,|11\rangle$ ; c'est pourquoi la masse hors du secteur est $0$ à la précision machine au §23.1. Le filtre de secteur post-sélectionne la composante de poids 1, mais ne certifie pas une correction logique générale : Sagastizabal *et al.* montrent expérimentalement que la vérification de symétrie améliore l'estimation d'énergie/d'état dans un VQE de $\mathrm{H}_2$ en atténuant la relaxation et l'excitation résiduelle qui violent la symétrie, mais aussi qu'elle ne détecte que les erreurs qui font sortir l'état du sous-espace symétrique ; les erreurs intra-secteur restent invisibles (PRA 100, 010302(R), DOI `10.1103/PhysRevA.100.010302`). Au §23.3 cela coïncide avec le cas $T_1$ non uniforme : le gain est de budget de tirs, non d'exactitude (`mixed`).
+
+**$T_1$ uniforme : scalaire global plus fuite irréversible, pas « correction complète ».** L'exactitude de $y$ après filtrage sous $\gamma$ uniforme vaut parce que $K_0^{\otimes n}$ pondère également tous les $|e_k\rangle$ et $K_1$ envoie la masse vers le poids 0 ; le taux accepté est $(1-\gamma)$ par couche effective. La précision nécessaire est que le filtre élimine la composante hors secteur, non le bruit physique : avec $T_1$ non uniforme ou avec des canaux intra-secteur (déphasage, crosstalk, erreurs de porte cohérentes) la lecture peut rester biaisée. Par conséquent le statut `exact` du §23.3 ne s'applique qu'au modèle diagonal d'amortissement uniforme sur l'histogramme ; toute extension au matériel exige de calibrer $\gamma_k$ par qubit et de déclarer le modèle de bruit.
+
+**Sources de la section.** Sagastizabal *et al.* 2019, *Phys. Rev. A* 100, 010302(R), DOI `10.1103/PhysRevA.100.010302` (vérification de symétrie / atténuation d'erreurs en VQE).
+
+## 23.4 QSP : d impulsions, polynôme de degré d dans la lecture
+
+$U=R_Z(\phi_0)\prod_{k=1}^d W(a)R_Z(\phi_k)$, $W(a)=R_X$ avec $\cos(\theta/2)=a$. Avec $\phi\equiv0$ : $qg_Z=T_d(2a^2-1)$ (Chebyshev, $10^{-12}$ pour $d=1,3,7$). Coût : $d$ impulsions physiques $W$ et $d+1$ $R_Z$ virtuelles (chap. 2). Ajustement de $\mathbf 1[|a|>0.5]$ avec $d=7$ (phases en qga, JAX) : exactitude $1.000$ sur la grille, MSE $0.107$. Un classifieur scalaire à **1 qubit, 0 ancilla, 7 impulsions** (`exact` sim. ; matériel `non vérifié`).
+
+**QSP/Chebyshev : identification mathématique et limites d'implémentation.** L'identité $qg_Z=T_d(2a^2-1)$ pour $\phi\equiv0$ est exacte dans le modèle du §23.4 et est vérifiée numériquement à $10^{-12}$ pour $d=1,3,7$. Martyn *et al.* situent QSP/QSVT comme cadre unificateur des transformations polynomiales de valeurs singulières/blocs encodés, dont QSP est le cas scalaire (PRX Quantum 2, 040203, 2021 ; DOI `10.1103/PRXQuantum.2.040203` ; arXiv:2105.02859). La précision opératoire est que la correspondance chapitre$\to$QSP utilise $W(a)=R_X(\theta)$ avec $\cos(\theta/2)=a$ et des phases $R_Z$ virtuelles : le coût de 7 impulsions est celui du modèle ; la fidélité matérielle, la compilation en impulsions natives et la stabilité de phase restent `non vérifié`.
+
+**Sources de la section.** Martyn *et al.* 2021, *PRX Quantum* 2, 040203, DOI `10.1103/PRXQuantum.2.040203`, arXiv:2105.02859 (QSVT/QSP comme transformations polynomiales).
+
+## 23.5 Contraste opérationnel : sans qang vs. avec qang
+
+| Métrique / critère | Sans qang | Avec qang (`qang.qweightqnn` + JAX) | Statut |
+| :--- | :--- | :--- | :--- |
+| Chargement de $x\in\mathbb R^4$ | amplitude générale ($2^n$ amplitudes, $O(2^n)$ portes) | unaire : 3 RBS, exact | (`exact`) |
+| Lecture du classifieur | observable + tomographie | $n$ probabilités de 1 histogramme | (`exact`) |
+| Tirs sous $T_1$, $\gamma=0.3$ | 63 | 44 (filtre de secteur) | $-30\%$ (`exact`, $1/(1-\gamma)$) |
+| Exactitude sous $T_1$ non uniforme | 0.967 | 0.967 | `mixed` (pas de gain) |
+| Classifieur scalaire | réseau classique / codage répété | QSP : 1 qubit, 7 impulsions, $T_d$ | (`exact` sim.) |
+
+**Densités/mélanges et modèles QML efficaces à l'entraînement.** La réécriture ne doit pas se lire comme une affirmation générale d'avantage QML. Coyle *et al.* proposent des modèles de densité (mélanges d'unitaires entraînables avec contrainte distributionnelle) et utilisent le lemme de mélange de Hastings-Campbell pour relier des combinaisons linéaires d'unitaires à des modèles de densité de circuits moins profonds, cherchant à équilibrer expressivité et entraînabilité (arXiv:2405.20237, 2024 ; DOI `10.48550/arXiv.2405.20237`). Ce résultat est pertinent comme contexte de conception : le filtre de symétrie de qang agit sur des distributions de lecture/état effectif, mais le chapitre n'implémente ni ne vérifie un density-QNN de Coyle *et al.* ; tout transfert de garantie est `non vérifié` et doit être déclaré comme analogie méthodologique, non comme équivalence.
+
+**Sources de la section.** Coyle *et al.* 2024/2025, arXiv:2405.20237, DOI `10.48550/arXiv.2405.20237` (density quantum machine learning, LCU/Hastings-Campbell, entraînabilité).
+
+## 23.6 Bloc JAX (`qang/qweightqnn.py`)
+
+```python
+def unary_loader(x, n):                 # |x> = Σ x_k |e_k> avec n−1 RBS (signe final par arctan2(x_{n-1}, x_{n-2}))
+@partial(jax.jit, static_argnames=("n", "pairs"))
+def weight_qnn(theta_qga, psi_in, n, pairs):   # Π RBS(θ_k·2π/1000) sur pairs
+def sector_readout(p, n, group_a):      # (Σ_A p(e_k) − Σ_¬A p(e_k)) / Σ p(e_k)   ← filtre de symétrie
+def amplitude_damping_probs(p, n, gammas)      # T1 classique sur l'histogramme
+@jax.jit
+def qsp_readout(phis_qga, a):           # qg_Z après R_Z(φ0) Π W(a) R_Z(φk); φ≡0 → T_d(2a²−1)
+```
+
+## 23.7 Vérification — `tools/verify_cap23.py`
+
+```
+[1] chargeur unaire : 3 RBS, erreur 1e-13 ; réseau de 9 RBS : poids hors du secteur = 0.0e+00
+[2] WeightQNN 4 qubits/9 RBS : loss=-0.513, exactitude test=0.982, |y| moyen=0.539
+[3] γ=0.3 : sans filtre y→0.7·y (N_3σ≈63) | avec filtre y exact, taux 0.7 (N_3σ≈44) → ×1.43 moins de tirs
+    γ non uniforme (0.05, 0.35, 0.1, 0.3) : exactitude avec filtre=0.967, sans filtre=0.967, propre=0.982 (mixed)
+[4] QSP φ≡0 : qg_Z = T_d(2a²−1) à 1e-12 pour d=1,3,7
+[4] QSP d=7 ajusté à 1[|a|>0.5] : MSE=0.107, exactitude=1.000
+verify_cap23: OK
+```
+La validation reproductible de cette révision est `verify_cap23: OK` : chargeur à $10^{-13}$, masse hors du secteur $<10^{-14}$, exactitude $>0.9$, $y_{\text{sans}}=(1-\gamma)y$ et $y_{\text{avec}}=y$ à $10^{-12}$, Chebyshev à $10^{-12}$ et exactitude QSP $>0.85$ ; `tests/test_qweightqnn.py` passe avec `3 passed`.
+
+Assertions : chargeur à $10^{-13}$ ; masse hors du secteur $<10^{-14}$ ; exactitude $>0.9$ ; $y_{\text{sans}}=(1-\gamma)y$ et $y_{\text{avec}}=y$ à $10^{-12}$ ; Chebyshev à $10^{-12}$ ; exactitude QSP $>0.85$.
+
+### `tests/test_qweightqnn.py`
+```python
+import pytest; jax = pytest.importorskip("jax")
+import numpy as np, jax.numpy as jnp
+from qang.qweightqnn import unary_loader, weight_qnn, weight_mask, qsp_readout
+
+def test_loader_signs():
+    x = jnp.array([0.5, -0.5, 0.5, -0.5]); psi = unary_loader(x, 4)
+    assert np.allclose(np.asarray(jnp.real(psi[np.array([8, 4, 2, 1])])), np.asarray(x), atol=1e-13)
+
+def test_weight_conserved():
+    psi = weight_qnn(jnp.array([123., 456., 789.]), unary_loader(jnp.array([1., 0, 0, 0]), 4), 4, ((0, 1), (2, 3), (1, 2)))
+    assert float(jnp.sum(jnp.abs(psi) ** 2 * (~weight_mask(4, 1)))) < 1e-14
+
+def test_qsp_chebyshev():
+    a = 0.3; assert abs(float(qsp_readout(jnp.zeros(4), a)) - np.cos(3 * np.arccos(2 * a * a - 1))) < 1e-12
+```
+
+## 23.8 Annexe H
+
+| id | famille | formule | fonction | statut |
+| :--- | :--- | :--- | :--- | :--- |
+| `unary_loader_rbs` | QML | $n-1$ RBS, secteur poids 1 | `unary_loader` | `exact` |
+| `weightqnn_quadratic_readout` | QML | $y=x^\top O^\top DOx$ | `weight_qnn`, `sector_readout` | `exact` |
+| `symmetry_filter_T1_shots` | QML | $N\times(1-\gamma)$ vs $(1-\gamma)^{-2}$ | `amplitude_damping_probs` | `exact` ; exactitude `mixed` |
+| `qsp_chebyshev_qg` | QML | $qg_Z=T_d(2a^2-1)$ ; $d$ impulsions | `qsp_readout` | `exact` sim. |
+
+`CHANGELOG.md [Unreleased]` : `qang.qweightqnn` ; `tools/verify_cap23.py` ; `tests/test_qweightqnn.py`.
+Commit de clôture : `docs: révision théorique et validation chap. 23`.

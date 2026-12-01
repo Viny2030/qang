@@ -1,16 +1,86 @@
-# Chapitre 21
+# Chapitre 21 — Nombres aléatoires certifiés et audit de canal : entropie min avec intervalle crédible et dérive par blocs en m-qg {#sec-qjax21 .unnumbered}
 
-::: {.callout-note}
-Chapitre en préparation. Les numéros de section sont alignés avec l'édition de référence ; la traduction est en cours.
-:::
-## 21.1
+> **Date d'analyse et de mise à jour :** 23 novembre 2026
 
-## 21.2
+> Réécriture de l'ancien chap. 18 sur la base des chap. 1–20 (§31, §41, §42). Module : `qang.qrng` (NumPy/SciPy en option ; compatible avec le cœur). Vérification : `tools/verify_cap21.py`.
 
-## 21.3
+---
 
-## 21.4
+## 21.1 Point contre certificat
 
-## 21.5
+$H_{\min}=-\log_2\frac{1+|qg_Z|}{2}$ (chap. 19) évaluée au **point** $\hat{qg}_Z=2k_0/N-1$ surestime : avec $k_0=N/2$, elle donne $1.000$ bit pour tout $N$. La version certifiée prend le maximum de $|qg_Z|$ sur l'intervalle crédible de queue $0.1\%$ de chaque côté — masse centrale $99.8\%$ — du postérieur Bayes-Haar $\mathrm{Beta}(1+k_0,1+N-k_0)$ (chap. 8) :
+$$H_{\min}^{\text{cert}}=-\log_2\frac{1+\max(|qg_Z^{\text{bas}}|,|qg_Z^{\text{haut}}|)}{2}:\quad N=10^3\to0.866,\ 10^4\to0.956,\ 10^5\to0.986,\ 10^6\to0.9955\ \text{bit}.$$
+Budget pour certifier $H_{\min}\ge0.99$ ($|qg_Z|\le7.0$ m-qg avec une queue de $0.1\%$ de chaque côté) : $N\approx1.97\cdot10^5$ tirs (`exact` pour le modèle i.i.d.). Avec un biais réel de $30$ m-qg ($N=2\cdot10^5$) : point $0.9528$, certifié $0.9431$, vrai $0.9574$ — le certificat est une borne inférieure. La valeur certifiée utilise l'intervalle crédible à queues égales du postérieur Bayes-Haar de $qg_Z$ avec des queues de $0.1\%$ (masse centrale $99.8\%$) et constitue une borne inférieure (`exact`, modèle i.i.d.).
 
-## 21.6
+L'étiquette correcte du code avec `q=0.999` est **queue de $0.1\%$ de chaque côté / masse centrale $99.8\%$**, et non « $99.9\%$ ». Un intervalle central à $99.9\%$ exigerait les quantiles $0.0005$ et $0.9995$ ; changer `q` modifierait tous les nombres de ce chapitre ($0.866$, $0.956$, $0.986$, $0.9955$ et $N\approx197358$). $H_{\min}^{\mathrm{cert}}=-\log_2((1+\max|qg_Z|)/2)$ prend le pire extrême de l'intervalle, c'est pourquoi il constitue une borne inférieure du paramètre à l'intérieur du modèle i.i.d. Il n'est valide que sous un échantillonnage indépendant et un modèle Beta-Bernoulli avec une loi a priori uniforme/Bayes-Haar. $N=(z/q_{\max})^2$ avec $q_{\max}=2\cdot2^{-h}-1$ inverse l'approximation normale $|qg_Z|\le z/\sqrt{N}$ autour de $qg_Z=0$ ; ce n'est pas une borne exacte dans les petites queues. Avec $z=3.09$, on utilise le quantile normal $0.999$, cohérent avec la queue de $0.1\%$ de chaque côté, ce qui donne $|qg_Z|\le7.0$ m-qg et $N\approx197358$ pour $h=0.99$.
+
+**Sources de la section.** NIST TN 2119, *Estimating Instrument Performance: with Confidence Intervals and Confidence Bounds*, DOI `10.6028/NIST.TN.2119`, <https://nvlpubs.nist.gov/nistpubs/TechnicalNotes/NIST.TN.2119.pdf>, §4.5 : intervalle crédible *equal-tailed* défini comme les quantiles $\alpha/2$ et $1-\alpha/2$ du postérieur (ici $\alpha=0.002$) ; NIST SP 800-90B, DOI `10.6028/NIST.SP.800-90B`, <https://csrc.nist.gov/pubs/sp/800/90/b/final> : estimation d'entropie et *health tests*.
+
+## 21.2 Audit de canal : stationnarité de qgZ par blocs
+
+$\chi^2$ d'homogénéité de $p_0$ entre blocs de $10^4$ ($19$ d.d.l.) : canal stationnaire $27.1$ ; dérive linéaire de $0\to80$ m-qg : $130.7$, avec des lectures par bloc de $+7,-32,-22,-49,-71$ m-qg. La dérive invalide l'hypothèse i.i.d. de §21.1 avant que le point ne le montre (`exact` statistique). L'extraction Toeplitz et l'arithmétique CHSH sont vérifiées dans `tools/verify_cap21.py` ; Trevisan et la certification indépendante de l'appareil restent référencés (§41, §42), non reproduits.
+
+L'audit $\chi^2$ d'homogénéité d'un tableau $2\times B$ a $B-1$ degrés de liberté ; avec $B=20$ blocs, ils sont $19$. Rejeter l'homogénéité ($130.7$ contre $27.1$) indique que le processus n'est pas i.i.d., mais n'identifie pas la cause et ne certifie pas l'aléa cryptographique : cela ne diagnostique qu'une dérive dans la fréquence des zéros. La dérive détectée rompt l'hypothèse de §21.1 : le certificat doit être recalculé par blocs ou après avoir éliminé la non-stationnarité. NIST SP 800-90B évalue l'entropie de la source de bruit et les tests de santé (*health tests*) de l'implémentation, pas seulement un intervalle sur une sortie idéalisée. C'est pourquoi Trevisan et la certification indépendante de l'appareil (§41–42) restent référencés et marqués `non vérifié` ici : `bell_chsh` n'évalue que des corrélations déjà mesurées et n'atteste ni la séparation spatiale ni le libre choix des réglages. L'extraction Toeplitz et le calcul CHSH sont `exact` à l'intérieur du modèle i.i.d. audité ci-dessus. NIST IR 8446 sépare l'estimation d'entropie de la qualité statistique de la sortie ; le statut `exact` signifie une exactitude algébrique **à l'intérieur du modèle**, non une accréditation normative ni une preuve de résistance à des attaquants ayant accès à la source.
+
+**Sources de la section.** NIST/SEMATECH *e-Handbook of Statistical Methods*, §7.4.6, <https://www.itl.nist.gov/div898/handbook/prc/section4/prc46.htm> : $\chi^2$ d'homogénéité avec $(2-1)(B-1)$ degrés de liberté ; NIST SP 800-90B, DOI `10.6028/NIST.SP.800-90B` : health tests ; NIST IR 8446, DOI `10.6028/NIST.IR.8446`, <https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8446.pdf> : comparaison SP 800-90B/AIS 20/31.
+
+## 21.3 Contraste opérationnel : sans qang vs. avec qang
+
+| Métrique | Sans qang (standard) | Avec qang (`qang.qrng`) | Statut |
+| :--- | :--- | :--- | :--- |
+| $H_{\min}$, $N=10^4$, sans biais | point : $1.000$ | certifié queue $0.1\%$ : $0.956$ | borne honnête (`exact`) |
+| Tirs pour $H_{\min}\ge0.99$ | — | $1.97\cdot10^5$ | (`exact`) |
+| Biais caché de $30$ m-qg | point $0.953>$ vrai | cert $0.943<$ vrai | (`exact`) |
+| Dérive de canal | — | $\chi^2$ $27\to131$ ; blocs en m-qg | (`exact`) |
+| CHSH et extraction Toeplitz | §41–42 (DI et Trevisan hors de portée) | `bell_chsh`, `toeplitz_extract` | `exact` arithmétique ; DI et Trevisan `non vérifié` |
+
+## 21.4 Bloc (`qang/qrng.py`)
+
+```python
+def posterior_qz_quantiles(k0, N, q=0.999):   # quantiles [1−q, q] = [0.001, 0.999] : queue de 0.1% de chaque côté
+def certified_min_entropy(k0, N, q=0.999):    # −log2((1 + max|qg_Z| dans l'intervalle central 99.8%)/2)
+def shots_for_certified_hmin(h, z=3.09):      # q_max = 2·2^−h − 1 ; N = (z/q_max)²
+def block_drift_chi2(bits, block):            # χ² d'homogénéité ; renvoie qg_Z par bloc en m-qg
+def toeplitz_matrix(n_input, n_output, seed): # T[i,j] = t[i-j+n_input-1], T de forme (n_output, n_input)
+def toeplitz_extract(bits, n_output, seed):   # y = T x mod 2 ; linéaire et avec graine
+def bell_chsh(correlators):                   # S = E00+E01+E10−E11; |S|≤2 local, 2√2 Tsirelson
+```
+
+## 21.5 Vérification — `tools/verify_cap21.py`
+
+```
+[1] N=    10000, k0=N/2 : H_min point = 1.0000 | intervalle central 99.8% qg_Z = [-30.9, +30.9] m-qg | H_min cert = 0.9561 bit
+[2] H_min ≥ 0.99 certifié : |qg_Z| ≤ 7.0 m-qg ⇒ N ≈ 197358 tirs
+[3] biais réel 30 m-qg, N=2e5 : H_min point=0.9528, cert=0.9431, vrai=0.9574
+[4] χ²(19 d.d.l.) : stationnaire 27.1 | dérive 130.7
+[5] Toeplitz : y=T x mod 2 avec T 128×512 ; linéaire et reproductible avec seed=7 ; sortie [1, 0, 1, 1, 1, 1, 0, 1]... (exact)
+[6] CHSH : S=E00+E01+E10−E11 ; local |S|≤2, quantique |S|=2.8284=2√2 (exact arithmétique) ; DI et Trevisan hors de portée
+verify_cap21: OK
+```
+La validation reproductible de cette révision est `verify_cap21: OK` : cert$(10^6)>0.99$, cert$(10^3)<0.9$ ; certificat $\le$ valeur vraie avec un biais de $30$ m-qg ; $\chi^2_{\text{dérive}}>3\chi^2_{\text{stat}}$ ; Toeplitz linéaire et reproductible ; CHSH respecte la borne locale et atteint $2\sqrt2$ ; `tests/test_qrng.py` passe avec `4 passed`.
+
+Assertions : cert$(10^6)>0.99$, cert$(10^3)<0.9$ ; cert $\le$ vrai avec biais ; $\chi^2_{\text{dérive}}>3\chi^2_{\text{stat}}$ ; $T[1:,1:]=T[:-1,:-1]$ et $T(x\oplus y)=Tx\oplus Ty$ ; $|S|>2$ seulement si les corrélations d'entrée le permettent.
+
+### `tests/test_qrng.py`
+```python
+import pytest; jax = pytest.importorskip("jax")
+from qang.qrng import certified_min_entropy, point_min_entropy, toeplitz_matrix, toeplitz_extract, bell_chsh
+def test_cert_below_point(): assert certified_min_entropy(5000, 10000) < point_min_entropy(5000, 10000)
+def test_cert_grows_with_N(): assert certified_min_entropy(500000, 1000000) > certified_min_entropy(5000, 10000)
+def test_toeplitz_extract_is_seeded_and_linear(): ...
+def test_bell_chsh_bounds(): ...
+```
+
+## 21.6 Annexe H
+
+| id | famille | formule | fonction | statut |
+| :--- | :--- | :--- | :--- | :--- |
+| `hmin_certified_haar` | cryptographie | intervalle crédible Beta → $H_{\min}$ | `certified_min_entropy` | `exact` (i.i.d.) |
+| `hmin_shots` | statistique | $N=(z/q_{\max})^2$, $q_{\max}=2\cdot2^{-h}-1$ | `shots_for_certified_hmin` | `exact` |
+| `channel_drift_chi2` | audit | $\chi^2$ par blocs en m-qg | `block_drift_chi2` | `exact` |
+| `toeplitz_hash` | cryptographie | $y=Tx \bmod 2$, $T[i,j]=t_{i-j+n-1}$ | `toeplitz_matrix`, `toeplitz_extract` | `exact` (i.i.d. ; n'atteste pas la source) |
+| `bell_chsh_arithmetic` | cryptographie | $S=E_{00}+E_{01}+E_{10}-E_{11}$, $\|S\|\le2$ | `bell_chsh` | `exact` arithmétique ; DI `non vérifié` |
+| `trevisan_extractor` | cryptographie | référence §41–42, non implémenté | — | `non vérifié` (référencé) |
+
+`CHANGELOG.md [Unreleased]`: `qang.qrng`; `tools/verify_cap21.py`; `tests/test_qrng.py`.
+Commit : `docs(cap21): QRNG certifié et audit de canal réécrits sur chap. 1–20 + qang.qrng + verify_cap21`.

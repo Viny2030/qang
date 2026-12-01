@@ -1,16 +1,89 @@
-# Chapitre 22
+# Chapitre 22 — Batteries quantiques et réseaux : ergotropie comme (r-qgZ)/2 et chaînes de paires avec visibilité V^k {#sec-qjax22 .unnumbered}
 
-::: {.callout-note}
-Chapitre en préparation. Les numéros de section sont alignés avec l'édition de référence ; la traduction est en cours.
-:::
-## 22.1
+> **Date d'analyse et de mise à jour :** 23 novembre 2026
 
-## 22.2
+> Réécriture de l'ancien chap. 19 sur la base des chap. 1–21 (§56, §57). Module : `qang.qbattery` (JAX, `jax<0.9` ; utilise `qang.qtele`). Vérification : `tools/verify_cap22.py`.
 
-## 22.3
+---
 
-## 22.4
+## 22.1 Énergie et ergotropie d'une cellule en qg
 
-## 22.5
+Avec $H=\omega|1\rangle\langle1|$ : $E/\omega=(1-qg_Z)/2$ et, avec $r$ le rayon local de Bloch (chap. 5),
+$$\frac{W}{\omega}=\frac{r-qg_Z}{2},\qquad \text{fraction passive}=\frac{1-r}{1-qg_Z}.$$
+Charge complète $qg_Z=-1$ ($-1000$ m-qg) : $W=\omega$. **Constat** : la lecture $Z$ seule ne détermine pas la charge extractible : $|+\rangle$ ($0$ m-qg, $r=1$) a $W=\omega/2$ ; $I/2$ ($0$ m-qg, $r=0$) a $W=0$. L'ergotropie exige $r$ (3 bases ou carrés non biaisés, THEORY_CORE §1), comme $qg_\tau$ (`exact`). Puissance de charge collective vs parallèle : `non vérifié` ici (aucun avantage n'est affirmé). L'ergotropie vaut $(r-qg_Z)/2$ en unités de $\omega$ ; la lecture $Z$ seule ne peut pas distinguer une cellule à demi-charge cohérente d'une cellule passive (`exact`).
 
-## 22.6
+Le chapitre applique deux résultats standard avec la lecture qang : l'ergotropie d'un qubit comme différence entre son énergie et celle de son état passif, et la composition de canaux dépolarisants dans une chaîne de liens de Werner. Précisions qui délimitent le modèle :
+
+L'ergotropie $W=\operatorname{tr}(\rho H)-\operatorname{tr}(\sigma_\rho H)$ se définit par rapport à un hamiltonien et à des opérations unitaires cycliques ; la forme $(r-qg_Z)/2$ suppose $H=\omega|1\rangle\langle1|$ avec le niveau fondamental à énergie nulle. Un décalage constant de $H$ ajoute la même constante à $E$ et à $W$, mais change la fraction passive : celle-ci n'est pas invariante sous le choix du zéro d'énergie.
+
+$r$ est la longueur du vecteur de Bloch, pas une lecture $Z$ : $r^2=qg_X^2+qg_Y^2+qg_Z^2$. Avec seulement $qg_Z=0$, $|+\rangle$ ($r=1$) et $I/2$ ($r=0$) sont indistinguables et donnent $W=\omega/2$ et $W=0$. L'inégalité $r\ge|qg_Z|$ garantit $W\ge0$.
+
+Pour les états diagonaux $r=|qg_Z|$, $W=\omega\max(0,-qg_Z)$ ; la fraction passive $(1-r)/(1-qg_Z)$ est définie pour $qg_Z<1$ et mesure l'énergie non extractible / l'énergie stockée, non l'efficacité d'un protocole concret. Aucun avantage de charge collective n'est affirmé : cette comparaison dépend du hamiltonien d'interaction, du temps et de la charge initiale, et reste `non vérifié` ici.
+
+**Sources de la section.** Allahverdyan, Balian et Nieuwenhuizen 2004 (*Europhys. Lett.* 67, 565, DOI `10.1209/epl/i2004-10101-2` ; `https://arxiv.org/abs/cond-mat/0401574`) : définition de l'ergotropie et de l'état passif ; Campaioli, Pollock et Vinjanampathy 2018 (*Quantum Batteries — Review Chapter*, DOI `10.48550/arXiv.1805.05507` ; `https://arxiv.org/abs/1805.05507`) : cadre d'énergie, d'ergotropie et de puissance de charge.
+
+## 22.2 Réseaux : le swapping multiplie les visibilités
+
+Chaîne de $k$ liens de Werner $V$ avec des mesures de Bell idéales : le canal composite est dépolarisant avec $V_{\text{end}}=V^k$ (vérifié numériquement $0.9\times0.8=0.720$ : $qg_{ZZ}=720$ m-qg). Utilité (chap. 15) : $V^k>1/3$ ⇒ $k_{\max}=\lfloor\ln(1/3)/\ln V\rfloor$ : $V=0.99\to109$ liens ($334$ m-qg), $0.95\to21$, $0.9\to10$ ($349$ m-qg ; le 11e tombe à $314$), $0.8\to4$. Planification de réseau : mesurer $qg_{ZZ}$ par lien (1 base), multiplier, comparer à $333$ m-qg (`exact` pour Werner ; états non Werner : borne supérieure, chap. 15 §4). Perte par lien : taux $\times\eta^k$ (chap. 16), pas la fidélité.
+
+$V_{\mathrm{end}}=V^k$ est la composition de $k$ canaux dépolarisants idéaux (téléportation ou *entanglement swapping* avec mesures de Bell parfaites), non la récurrence d'un schéma de purification. Dans les répéteurs réels avec purification, mémoires et perte, la fidélité suit d'autres règles. Ici $0<V<1$ : pour $V=1$ il n'existe pas de $k_{\max}$ fini, et l'inégalité stricte $V^k>1/3$ est gérée avec une tolérance numérique dans `max_links`.
+
+Le seuil $V>1/3$ équivaut à $\bar F=(1+V)/2>2/3$ dans le modèle de Werner et à $qg_{ZZ}>333$ m-qg. La valeur $2/3$ est la fidélité classique optimale pour téléporter un qubit inconnu, non un seuil de violation de Bell ($V>1/\sqrt2$) ni d'intrication pour des ressources arbitraires. Pour les états non Werner, il faut $qg_{XX}$, $qg_{YY}$ et $qg_{ZZ}$ : la lecture d'une base est un outil de planification dont le biais est quantifié au chap. 15 §4, non une certification générale.
+
+Le taux $\eta^k$ (chap. 16) et la visibilité $V^k$ affectent des quantités différentes : la perte réduit la probabilité d'annonce, le bruit dépolarisant réduit la corrélation. Le produit de $qg_{ZZ}$ par lien est exact sous Werner ; avec un bruit non isotrope, il doit être remplacé par la fraction de singulet de Horodecki $F_s=(1+qg_{XX}-qg_{YY}+qg_{ZZ})/4$ et $\bar F=(2F_s+1)/3$.
+
+**Sources de la section.** Bennett et al. 1993 (DOI `10.1103/PhysRevLett.70.1895`) et Horodecki et al. 1999 (DOI `10.1103/PhysRevA.60.1888`) : téléportation et fidélité maximale avec des ressources mixtes ; Massar et Popescu 1995 (DOI `10.1103/PhysRevLett.74.1259`) : limite classique $\bar F=2/3$ ; Bennett et al. 1996 (DOI `10.1103/PhysRevA.54.3824`) et Bennett et al. 1998 (DOI `10.1103/PhysRevA.59.169`) : Werner, intrication mélangée et répéteurs avec purification.
+
+## 22.3 Contraste opérationnel : sans qang vs. avec qang
+
+| Métrique / critère | Sans qang | Avec qang (`qang.qbattery` + JAX) | Statut |
+| :--- | :--- | :--- | :--- |
+| Charge extractible | diagonaliser $\rho$ | $(r-qg_Z)/2$ | (`exact`) |
+| Lecture $0$ m-qg | ambiguë | $r$ discrimine $W=\omega/2$ vs $0$ | (`exact`) |
+| Liens maximaux à $V=0.9$ | simuler la chaîne | $k_{\max}=10$ ; $V^{10}=349$ m-qg | (`exact`, Werner) |
+| Conception de répéteurs | — | $qg_{ZZ}$ par lien (1 base) + produit | (`exact`) ; non Werner `mixed` |
+| Avantage collectif de charge | — | — | `non vérifié` |
+
+## 22.4 Bloc JAX (`qang/qbattery.py`)
+
+```python
+@jax.jit
+def ergotropy_qg(r, qz):            # (r − qg_Z)/2
+    return (r - qz) / 2.0
+def swap_visibility(V, k):          # V**k
+def max_links(V):                   # floor(ln(1/3)/ln V)
+def chain_two_links_numeric(V1, V2) # (id ⊗ Λ_{V2})(ρ_{V1}) → corrélateurs = V1·V2
+```
+
+## 22.5 Vérification — `tools/verify_cap22.py`
+
+```
+[1] qg_Z= -600 m-qg : E/ω=0.80 | W/ω pur=0.80 | W/ω diagonal=0.60 | fraction passive=0.25
+[2] même lecture 0 m-qg : |+> W=0.5ω vs I/2 W=0
+[3] V=0.9 : k_max=10 liens ; V^k_max=0.349 ⇒ 349 m-qg ; k_max+1 → 314 m-qg
+[4] deux liens 0.9 et 0.8 : qg_ZZ extrême = 0.720 = V1·V2 (720 m-qg)
+verify_cap22: OK
+```
+La validation reproductible de cette révision est `verify_cap22: OK` : $W_{\text{pur}}=E$ et $W_{\text{diag}}=\max(0,-qg_Z)$ à $10^{-15}$, $k_{\max}(0.9)=10$, $k_{\max}(0.95)=21$ et des corrélateurs $0.72$ à $10^{-13}$ ; `tests/test_qbattery.py` passe avec `3 passed`.
+
+Assertions : $W_{\text{pur}}=E$ et $W_{\text{diag}}=\max(0,-qg_Z)$ à $10^{-15}$ ; $k_{\max}(0.9)=10$, $k_{\max}(0.95)=21$ ; corrélateurs $0.72$ à $10^{-13}$.
+
+### `tests/test_qbattery.py`
+```python
+import pytest; jax = pytest.importorskip("jax")
+from qang.qbattery import ergotropy_qg, max_links, chain_two_links_numeric
+def test_plus_state_half(): assert abs(float(ergotropy_qg(1.0, 0.0)) - 0.5) < 1e-15
+def test_links(): assert max_links(0.9) == 10
+def test_chain(): assert abs(float(chain_two_links_numeric(0.9, 0.8)[2]) - 0.72) < 1e-13
+```
+
+## 22.6 Annexe H
+
+| id | famille | formule | fonction | statut |
+| :--- | :--- | :--- | :--- | :--- |
+| `ergotropy_qg` | énergie | $(r-qg_Z)/2$ | `ergotropy_qg` | `exact` |
+| `passive_fraction_qg` | énergie | $(1-r)/(1-qg_Z)$ | `passive_fraction` | `exact` |
+| `repeater_visibility` | réseaux | $V^k>1/3$, $k_{\max}$ | `swap_visibility`, `max_links` | `exact` (Werner) |
+
+`CHANGELOG.md [Unreleased]` : `qang.qbattery` ; `tools/verify_cap22.py` ; `tests/test_qbattery.py`.
+Commit : `docs(cap22): batteries et réseaux réécrits sur les chap. 1–21 + qang.qbattery + verify_cap22`.

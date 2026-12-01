@@ -1,16 +1,103 @@
-# Chapitre 17
+# Chapitre 17 — Courbes temporelles fermées par post-sélection (P-CTC) face à D-CTC : deux cartes, deux lectures en m-qg et le prix en tirs {#sec-qjax17 .unnumbered}
+*Chapter 17 — Postselected Closed Timelike Curves (P-CTC) versus D-CTC: Two Maps, Two m-qg Readouts and the Shot Price*
 
-::: {.callout-note}
-Chapitre en préparation. Les numéros de section sont alignés avec l'édition de référence ; la traduction est en cours.
-:::
-## 17.1
 
-## 17.2
+> **Jour d'analyse et de mise à jour :** 23 novembre 2026
 
-## 17.3
+> Réécriture de l'ancien chap. 14 sur la base des chap. 1–16. Module : `qang.qctc` (JAX, `jax<0.9` ; aligné avec `qang.postselection`, §164). Vérification : `tools/verify_cap17.py`. On simule les **cartes** ; l'existence physique des CTC est `unverified` et n'est pas affirmée.
 
-## 17.4
+---
 
-## 17.5
+## 17.1 Les deux cartes
 
-## 17.6
+Soit $U$ l'interaction entre le qubit chronologique CR et le qubit CTC.
+$$\text{P-CTC (Lloyd) :}\quad \rho\mapsto\frac{C\rho C^\dagger}{\mathrm{Tr}(C\rho C^\dagger)},\ \ C=\mathrm{Tr}_{\text{CTC}}U,\ \ p_{\text{post}}=\tfrac14\mathrm{Tr}(C\rho C^\dagger);\qquad \text{D-CTC (Deutsch) :}\quad \rho_{\text{CTC}}=\mathrm{Tr}_{\text{CR}}\big[U(\rho\otimes\rho_{\text{CTC}})U^\dagger\big].$$
+P-CTC est la téléportation du chap. 15 avec la mesure de Bell **post-sélectionnée** : elle coûte une paire de Bell (2 qubits) et $\times1/p_{\text{post}}$ tirs. D-CTC est un point fixe non linéaire (itération depuis $I/2$, sélection de l'entropie maximale) sans analogue en circuit unique.
+
+La formulation de P-CTC comme téléportation post-sélectionnée suit Lloyd et al. : on remplace l'état de la courbe par une paire maximalement intriquée, on prescrit et on post-sélectionne le même résultat de Bell, et la carte effective devient $C\rho C^\dagger/\mathrm{Tr}(C\rho C^\dagger)$ avec $C=\mathrm{Tr}_{\text{CTC}}U$. En qubits, $U=I$ donne $C=2I$, donc $\mathrm{Tr}(C\rho C^\dagger)=4$ et $p_{\text{post}}=\tfrac14\mathrm{Tr}(C\rho C^\dagger)=1$ : le facteur $1/4$ n'atténue pas l'identité.
+
+La formulation de D-CTC est la condition d'autocohérence de Deutsch, $\tau=\mathrm{Tr}_{\text{CR}}[U(\rho\otimes\tau)U^\dagger]$, avec sortie $\mathrm{Tr}_{\text{CTC}}[U(\rho\otimes\tau)U^\dagger]$. Cette condition peut admettre plus d'un point fixe ; la règle historique d'entropie maximale n'est pas une conséquence de l'unitarité. L'itération depuis $I/2$ implémentée ici est une convention numérique qui sélectionne un point fixe et converge en $\le2$ itérations dans les trois cas vérifiés, pas une preuve d'unicité pour un $U$ arbitraire.
+
+**Sources de la section.** Deutsch 1991, *Phys. Rev. D* 44, 3197, DOI `10.1103/PhysRevD.44.3197`, <https://link.aps.org/doi/10.1103/PhysRevD.44.3197> : condition d'autocohérence et règle d'entropie maximale ; Bennett et al. 1993, *Phys. Rev. Lett.* 70, 1895, DOI `10.1103/PhysRevLett.70.1895` : téléportation avec paire de Bell et corrections ; Lloyd et al. 2011, *Phys. Rev. Lett.* 106, 040403, DOI `10.1103/PhysRevLett.106.040403`, <https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.106.040403> : P-CTC par post-sélection et preuve expérimentale de cohérence ; Brun et Wilde, *Simulations of closed timelike curves*, <https://arxiv.org/abs/1504.05911> : $B=\mathrm{Tr}_C U$, normalisation $\mathrm{Tr}(B^\dagger B\rho)$ et discussion de l'événement de projection nulle ; Bishop, Costa et Ralph, *Quantum state tomography on closed timelike curves using weak measurements*, <https://arxiv.org/abs/2407.14577v2> : D-CTC assigne un état défini à la courbe, P-CTC non, et alternatives à la règle d'entropie maximale.
+
+## 17.2 Trois interactions, lues en m-qg
+
+| $U$ | $C=\mathrm{Tr}_{\text{CTC}}U$ | P-CTC | $p_{\text{post}}$ | D-CTC |
+| :--- | :--- | :--- | :--- | :--- |
+| $I$ | $2I$ | identité | $1$ | identité |
+| CNOT (CR contrôle CTC) | $2|0\rangle\langle0|$ | **projette** vers $+1000$ m-qg, toute entrée | $(1+qg_Z)/2$ | conserve $qg_Z$, **efface** $qg_X,qg_Y$ (1 itération) |
+| SWAP | $I$ | identité | $1/4$ | identité ($\rho_{\text{CTC}}=\rho$) |
+| $(X\otimes I)\,$SWAP | $X$ | $\rho\mapsto X\rho X$ ($qg_Y,qg_Z\to-$) | $1/4$ | — |
+
+Instance CNOT : entrée $-980$ m-qg → P-CTC $+1000$ m-qg avec $p_{\text{post}}=0.010$ ($\times100$ tirs) ; D-CTC $-980$ m-qg avec $qg_X\to0$. La non-linéarité de P-CTC se paie dans le budget : $N\propto1/p_{\text{post}}=2/(1+qg_Z)$, divergente au pôle $|1\rangle$ (`exact` pour la carte).
+
+P-CTC et D-CTC ne sont pas deux lectures d'une même règle : pour CNOT, P-CTC projette CR sur $|0\rangle$ et déplace $qg_Z\to+1000$ m-qg pour toute entrée, tandis que D-CTC conserve $qg_Z$ et annule $qg_X,qg_Y$. Le tableau doit se lire comme une comparaison de cartes, non comme deux implémentations d'un même dispositif. Le prix $N\propto1/p_{\text{post}}=2/(1+qg_Z)$ est le surcroît **moyen** d'une post-sélection idéale : il suppose un résultat de Bell correct, un détecteur parfait et des tentatives indépendantes. À $-980$ m-qg, $p_{\text{post}}=0.010$ et la moyenne est $\times100$ ; près du pôle $|1\rangle$, il diverge. On ne modélise ni efficacité, ni obscurité, ni dérive. Dans SWAP, P-CTC coûte $\times4$ tirs bien que la carte soit l'identité : ce coût est comptable, pas un gain ni une perte de fidélité ; D-CTC n'a pas ce multiplicateur car il ne post-sélectionne pas, mais son point fixe se calcule itérativement. La ligne $(X\otimes I)\,\mathrm{SWAP}$ n'affirme que la carte P-CTC $X\rho X$ avec $p_{\text{post}}=1/4$ ; la valeur D-CTC reste marquée comme `—` car le vérificateur ne la calcule pas. « 1 paire de Bell (2 qubits) » est le coût de **simulation de la carte** P-CTC avec téléportation post-sélectionnée, pas une CTC physique ; le statut `unverified` est maintenu aussi pour les expériences optiques qui testent la cohérence des cartes. L'étiquette `exact` couvre l'identité algébrique des cartes, les points fixes trouvés et les comptes de ressources sous les hypothèses idéales ; le matériel avec bruit, post-sélection finie ou résolution limitée reste hors de cette portée.
+
+## 17.3 Contraste opérationnel : Sans qang vs. Avec qang
+
+| Métrique / Metric | Sans qang (référence standard) | Avec qang (`qang.qctc` + JAX) | Statut |
+| :--- | :--- | :--- | :--- |
+| Ressources P-CTC | — | 1 paire de Bell + post-sélection $\times1/p_{\text{post}}$ | `exact` (compte) |
+| Ressources D-CTC | — | itération de point fixe (a convergé en $\le2$ it. dans les 3 cas) | `exact` sim. |
+| Lecture discriminante | tomographie | $qg_Z$ et $qg_X$ de CR : P-CTC déplace $qg_Z$, D-CTC annule $qg_X$ | `exact` |
+| CTC physiques | — | — | `unverified` |
+
+## 17.4 Bloc JAX (`qang/qctc.py`)
+
+```python
+def pctc_operator(U):                            # C = Tr_CTC(U)
+    return U.reshape(2, 2, 2, 2).trace(axis1=1, axis2=3)
+
+def pctc_map(rho, U):                            # (ρ_out, p_post)
+    C = pctc_operator(U); M = C @ rho @ jnp.conj(C).T
+    return M / jnp.trace(M), jnp.real(jnp.trace(M)) / 4.0
+
+def dctc_map(rho, U, iters=200):                 # point fixe depuis I/2
+    rho_ctc = I2 / 2
+    for k in range(iters):
+        new = ptrace_first(U @ jnp.kron(rho, rho_ctc) @ jnp.conj(U).T)
+        if float(jnp.max(jnp.abs(new - rho_ctc))) < 1e-14: rho_ctc = new; break
+        rho_ctc = new
+    return ptrace_second(U @ jnp.kron(rho, rho_ctc) @ jnp.conj(U).T), rho_ctc, k + 1
+```
+
+## 17.5 Vérification — `tools/verify_cap17.py`
+
+```
+[1] U=I: P-CTC et D-CTC = identité; p_post = 1
+[2] entrée  -980 m-qg: P-CTC → +1000 m-qg, p_post=0.010 (tirs ×100.0) | D-CTC → -980 m-qg, qg_X→0, point fixe en 1 it.
+[3] U=SWAP: P-CTC identité avec p_post=0.25 (×4 tirs) | D-CTC identité, ρ_CTC=ρ en 2 it.
+[4] U=(X⊗I)SWAP: C = X → ρ → XρX, p_post=0.25
+verify_cap17: OK
+```
+La validation reproductible de cette révision est `verify_cap17: OK` : $C_{\text{CNOT}}=2|0\rangle\langle0|$ ; P-CTC $qg_Z\to1$ à $10^{-13}$ et $p_{\text{post}}=(1+qg_Z)/2$ à $10^{-14}$ ; D-CTC conserve $qg_Z$ et annule $qg_X$ à $10^{-13}$ ; SWAP : les deux identité avec $p_{\text{post}}=1/4$ ; `tests/test_qctc.py` passe avec `2 passed`.
+
+Assertions : $C_{\text{CNOT}}=2|0\rangle\langle0|$ ; P-CTC $qg_Z\to1$ à $10^{-13}$ et $p_{\text{post}}=(1+qg_Z)/2$ à $10^{-14}$ ; D-CTC conserve $qg_Z$ et annule $qg_X$ à $10^{-13}$ ; SWAP : les deux identité, $p_{\text{post}}=1/4$.
+
+### `tests/test_qctc.py`
+```python
+import pytest; jax = pytest.importorskip("jax")
+import numpy as np, jax.numpy as jnp
+from qang.qctc import pctc_map, dctc_map, bloch, state_from_bloch, CNOT, SWAP
+
+def test_cnot_pctc_projects_dctc_decoheres():
+    rho = state_from_bloch(jnp.array([0.4, 0.0, -0.6]))
+    op, p = pctc_map(rho, CNOT); od, _, _ = dctc_map(rho, CNOT)
+    assert abs(float(bloch(op)[2]) - 1) < 1e-13 and abs(float(p) - 0.2) < 1e-14
+    assert abs(float(bloch(od)[2]) + 0.6) < 1e-13 and abs(float(bloch(od)[0])) < 1e-13
+
+def test_swap_identity():
+    rho = state_from_bloch(jnp.array([0.3, -0.4, 0.5])); op, p = pctc_map(rho, SWAP)
+    assert np.allclose(np.asarray(bloch(op)), [0.3, -0.4, 0.5], atol=1e-14) and abs(float(p) - 0.25) < 1e-14
+```
+
+## 17.6 Annexe H
+
+| id | famille | formule | fonction | statut |
+| :--- | :--- | :--- | :--- | :--- |
+| `pctc_map_mqg` | post-sélection | $C\rho C^\dagger/\mathrm{Tr}$, $p_{\text{post}}=\mathrm{Tr}(C\rho C^\dagger)/4$ | `pctc_map` | `exact` (carte) ; physique `unverified` |
+| `dctc_fixed_point` | post-sélection | point fixe de Deutsch depuis $I/2$ | `dctc_map` | `exact` sim. |
+| `pctc_shot_price` | statistique | $N\times1/p_{\text{post}}$ | `shots_multiplier_pctc` | `exact` |
+
+`CHANGELOG.md [Unreleased]` : `qang.qctc` (`pctc_operator`, `pctc_map`, `dctc_map`, `bloch`, `state_from_bloch`, `shots_multiplier_pctc`) ; `tools/verify_cap17.py` ; `tests/test_qctc.py`.
+Commit : `docs(cap17): P-CTC vs D-CTC réécrits sur la base des chap. 1–16 + qang.qctc + verify_cap17`.
