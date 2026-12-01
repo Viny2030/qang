@@ -15,12 +15,12 @@ de preferencia pre-registrada (capítulo 28).
 | estado | significado | submedidas |
 |---|---|---|
 | exacta | identidad exacta: nombra o re-escala algo; no se atribuye ganancia | 18 |
-| ganancia medida | probada en simulación o análisis, con ganancia medida frente a la práctica usual | 11 |
+| ganancia medida | probada en simulación o análisis, con ganancia medida frente a la práctica usual | 13 |
 | probada en hardware | probada en un dispositivo real | 3 |
 | mixta | ganancia en algunos regímenes, ninguna o pérdida en otros | 10 |
 | sin ganancia | probada: equivalente a la práctica usual | 4 |
-| en contra | probada: peor que la práctica usual | 2 |
-| sin verificar | propuesta sin prueba: candidata a un experimento pre-registrado | 3 |
+| en contra | probada: peor que la práctica usual | 3 |
+| sin verificar | propuesta sin prueba: candidata a un experimento pre-registrado | 4 |
 | no adoptada | propuesta descartada por errónea o sin respaldo | 1 |
 
 : Estados del catálogo. {#tbl-h-estados}
@@ -65,6 +65,8 @@ de preferencia pre-registrada (capítulo 28).
 | $\gamma$ | $1+2\sqrt{1-qg^2}$ | sobrecosto de cortar una compuerta | elegir qué compuertas cortar | **mixta** | hasta 2,9 veces frente a reglas ciegas al ángulo; ninguna frente a qiskit-addon-cutting | cap. 26 |
 | $qg_Z$ en estados de grafo | $qg_Z=0,\ qg_S=1$ | la lectura local en $Z$ | detectar entrelazamiento con lecturas locales en $Z$ | **sin ganancia** | no distingue un estado de grafo de un producto: el límite es de la base $Z$ | cap. 30 |
 | $qg$ de paridad | $(dqg)^2/(1-qg^2)=N^2$ | información de Fisher cuántica de un GHZ | alcanzar la cota de Heisenberg con una lectura de paridad | **exacta** | la fórmula de un disparo del capítulo 1 alcanza la cota | cap. 34 |
+| máscara espectral $M_K$ | proyección Walsh antes de Born | filtro de frecuencias de Walsh | comprimir sin perder la lectura $qg_Z$ | **ganancia medida** | TV 0.133980 frente a 0.208468 con 4 qubits y $k=1$ | cap. 70 |
+| codificación $\theta=\arccos x$ | base de Chebyshev en $x$ | base coseno de Fourier | elegir la base antes de entrenar en frecuencia alta | **en contra** | MSE 0.456257 frente a 0.000000 para $\cos(8\pi x)$; la ventaja es de Fourier | cap. 71 |
 
 : Estados y registros. {#tbl-h-estado}
 
@@ -94,6 +96,7 @@ vert/\lvert grad_{global}
 vert \ge 3$ con 100 shots | P3-SHOT-GRAD-QG-LOCAL, `tools/verify_p3_shot_gradient_qg_local.py` | **exacta** sim.; `unverified` hw | $n=6,L=2$, seed 7, theta 8.42x, qg recortado 11.44x | cap. 9 |
 | ZNE de la lectura filtrada | extrapolación a ruido cero sobre $qg_Z$ filtrado | post-selección y ZNE por separado (mitiq) | mitigar T1 y desfase juntos | **mixta** | 55,9 → 1,1 m-qg con T1 y desfase; con pocos disparos la ZNE no paga | caps. 21 y 35 |
 | par $(qg_S,\overline{qg_Z})$ | entropía y lectura media del registro | XEB o HOP con simulación ideal | distinguir T1 de ruido unital sólo con conteos | **mixta** | 0,88–0,91 frente a 0,70–0,76 con ruido fuerte; azar con ruido realista | caps. 27, 29 y 30 |
+| inversión afín y momentos $k$ | $M^{-1}$ sobre conteos antes de reconstruir | truncación directa del histograma observado | separar el sesgo de lectura del sesgo de truncación | **ganancia medida** | MSE 184.276104 frente a 2104.667969 m-qg²; error asimétrico 0.03/0.01 | cap. 72 |
 
 : Ruido y lectura. {#tbl-h-ruido}
 
@@ -144,9 +147,9 @@ vert \ge 3$ con 100 shots | P3-SHOT-GRAD-QG-LOCAL, `tools/verify_p3_shot_gradien
 
 ## Balance {#sec-h-balance}
 
-De 52 submedidas, 18 son identidades exactas, 11 tienen una ganancia medida en simulación o
-análisis, 3 se probaron en un dispositivo real (con un resultado mixto en el caso del mili-qang), 10 son mixtas, 4 resultaron equivalentes a la práctica usual, 2 quedaron por debajo de
-ella, 3 están sin verificar y 1 no se adoptó. Las ganancias no vienen de la unidad sino de las decisiones que
+De 56 submedidas, 18 son identidades exactas, 13 tienen una ganancia medida en simulación o
+análisis, 3 se probaron en un dispositivo real (con un resultado mixto en el caso del mili-qang), 10 son mixtas, 4 resultaron equivalentes a la práctica usual, 3 quedaron por debajo de
+ella, 4 están sin verificar y 1 no se adoptó. Las ganancias no vienen de la unidad sino de las decisiones que
 la lectura permite tomar antes de gastar recursos: elegir el representante de menor área, la compilación de menor
 exposición, el código según dos lecturas, o leer sólo el sector de peso que el T1 no contamina. Las submedidas sin
 verificar son la lista de experimentos pendientes; el catálogo las mantiene a la vista para que no se citen como
@@ -412,3 +415,4 @@ Submedidas de las tablas «Apéndice H» de los capítulos reescritos (`qang.qle
 : Submedidas de la reescritura, por capítulo.
 <!-- /qang-update-39 -->
 | v021 | T01-T12 | readout/QKD/QRNG: affine/sector/drag-free, QBER/clave/cobertura, entropía/deriva/extractor | `tools/verify_v021.py`, `tools/verify_cap63.py`, `tools/verify_cap64.py`, `tools/verify_cap65.py` | `exact/simulado` | `examples/data/v021.prereg` | `examples/data/v021.manifest` |
+| v023 | F01-F03 | máscara espectral antes de Born, Fourier frente a qg en frecuencia alta, inversión de lectura frente a truncación | `tools/verify_v023.py`, `tools/verify_cap70.py`, `tools/verify_cap71.py`, `tools/verify_cap72.py` | `exact/simulado` | `examples/data/v023.prereg` | `examples/data/v023.manifest` |

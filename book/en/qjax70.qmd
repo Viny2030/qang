@@ -1,0 +1,44 @@
+# Chapter 70 — Spectral mask before Born against Walsh truncation (v023, F01)
+
+> **Status:** preregistered v023 program. Evidence: controlled 4-qubit simulation with fixed seeds; no hardware gain is reported.
+
+## 70.0 Preregistered contrast
+
+Hypothesis F01 separates two moments of compression. The **with qang** arm masks frequencies in the amplitudes before the Born square and measures total variation distance to the target distribution. The **without qang** arm truncates the Walsh moments of the already measured distribution, the classical `k`-local compression. The preregistered metric is `tv_gain_mask_vs_walsh = TV_without - TV_with`, with null `0` and threshold `0.01`.
+
+| Arm | Mean TV | Role |
+|---|---:|---|
+| with qang | 0.133980 | spectral mask before Born |
+| without qang | 0.208468 | post-Born Walsh truncation |
+| delta | 0.074489 | excess over the null |
+| n=2 control | 0.037072 | same comparison on a smaller register |
+| decision | confirmed | five seeds, standard error 0.036869 |
+
+## 70.1 Preparation and retention
+
+The target distribution is generated from four low-frequency amplitudes with decay and random phases, followed by an inverse quantum Fourier transform. With `n=4` and `k=1`, `retained_count(4,1)=5` coefficients are kept: weight 0 and the four weight-1 coefficients. The mask keeps the same number of frequencies, so both arms compress to equal dimension.
+
+```python
+import numpy as np
+from qang import qspectral
+
+p = qspectral.bandlimited_distribution(4, 176001)
+keep = qspectral.retained_count(4, 1)
+truncated = qspectral.truncate_k_local(p, 4, 1)
+amplitudes = qspectral.mask_spectrum(p**0.5, 4, keep)
+masked = np.abs(amplitudes) ** 2
+masked /= masked.sum()
+print(qspectral.tv_distance(truncated, p), qspectral.tv_distance(masked, p))
+```
+
+## 70.2 Result
+
+The pre-Born mask preserves the distribution better: `TV_with=0.133980` versus `TV_without=0.208468`. The gain `0.074489` exceeds the threshold `0.01` fixed before the front was run. The per-seed standard error is `0.036869`; the decision is `confirmed` and the status remains `simulated`.
+
+## 70.3 Ablation
+
+The coordinate ablation is the Walsh truncation alone, `0.208468`. The cost ablation is the TV gain, `0.074489`. The model ablation reduces the register to `n=2` and gives `0.037072`, below the main gain, so the effect is not only a consequence of register size.
+
+## 70.4 Verification
+
+The register and hashes are in `examples/data/v023.prereg` and `examples/data/v023.manifest`. `tools/verify_v023.py` checks the preregistration and all fronts; `tools/verify_cap70.py` checks this chapter. Definitions live in `qang/qprereg_v023.py` and `qang/qv023_fronts.py`.

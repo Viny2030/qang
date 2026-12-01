@@ -1,0 +1,44 @@
+# Capítulo 71 — Codificación Fourier frente a qg en frecuencia alta (v023, F02)
+
+> **Estado:** programa v023, preregistrado. Evidencia: ajuste lineal determinista sobre una malla de 257 puntos; no reporta ganancia medida en hardware.
+
+## 71.0 Contraste preregistrado
+
+La hipótesis F02 prueba el límite de la codificación qg `theta=arccos(x)`, que equivale a una base de Chebyshev en `x`. El brazo **con qang** usa esa base; el brazo **sin qang** usa una base coseno de Fourier clásica. Ambas tienen 9 funciones, incluido el término constante. El objetivo es `cos(8 pi x)`, una frecuencia alta deliberadamente fuera del alcance eficiente de un grado polinómico bajo. La métrica es `mse_gain_fourier_over_qg = MSE_qg - MSE_Fourier`, con nulo `0` y umbral `0.05`.
+
+| Brazo | MSE | Papel |
+|---|---:|---|
+| con qang | 0.456257 | base de Chebyshev desde `arccos(x)` |
+| sin qang | 0.000000 | base coseno de Fourier |
+| delta | 0.456257 | ventaja de Fourier, preregistrada |
+| control `cos(2 pi x)` | 0.000184 | ventaja en frecuencia baja |
+| decisión | confirmada | ganancia de Fourier confirmada |
+
+## 71.1 Bases y objetivo
+
+La malla es `x` en `[-1,1]` con 257 puntos. La base qang es `chebyshev_features(x,8)`; la base clásica es `fourier_cosine_features(x,8)`. Los coeficientes se ajustan por mínimos cuadrados con `fit_linear`, sin optimización variacional ni supuestos de hardware.
+
+```python
+import numpy as np
+from qang import qspectral
+
+x = np.linspace(-1.0, 1.0, 257)
+target = np.cos(8 * np.pi * x)
+_, mse_fourier = qspectral.fit_linear(
+    qspectral.fourier_cosine_features(x, 8), target
+)
+_, mse_qg = qspectral.fit_linear(qspectral.chebyshev_features(x, 8), target)
+print(mse_qg, mse_fourier)
+```
+
+## 71.2 Resultado
+
+En frecuencia alta, la codificación qg obtiene `MSE=0.456257` mientras que Fourier ajusta el objetivo hasta `MSE≈1.19e-31`. La diferencia `0.456257` supera el umbral `0.05`. Este frente no muestra una ventaja de qang: muestra el límite de la codificación qg y fija una condición de cruce por debajo de la cual la comparación no puede invertirse. El error estándar por bootstrap es `0.025220`.
+
+## 71.3 Ablación y proxies
+
+La ablación de coordenada es el control en `cos(2 pi x)`, donde la ventaja de Fourier cae a `0.000184`. Los proxies de concentración sobre los coeficientes qang son `moment_ratio=2.176058` y `tail_exponent=9.822513`, calculados con `qang.qconcentration`. Son diagnósticos de la distribución de coeficientes, no una prueba de meseta asintótica.
+
+## 71.4 Verificación
+
+`tools/verify_cap71.py` y `tools/verify_v023.py` ejecutan el frente contra el registro de `examples/data/v023.prereg`. El código de la hipótesis está en `qang/qprereg_v023.py` y el frente en `qang/qv023_fronts.py`.

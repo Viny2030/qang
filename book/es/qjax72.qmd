@@ -1,0 +1,42 @@
+# Capítulo 72 — Sesgo de lectura frente a sesgo de truncación (v023, F03)
+
+> **Estado:** programa v023, preregistrado. Evidencia: simulación analítica de un canal de lectura asimétrico con muestreo finito; no reporta ganancia medida en hardware.
+
+## 72.0 Contraste preregistrado
+
+La hipótesis F03 separa el sesgo introducido por truncar momentos del introducido por la lectura. El brazo **con qang** invierte el canal afín con `qang.qecho.invert_readout` y luego reconstruye con momentos `k`-locales. El brazo **sin qang** trunca directamente el histograma observado, sin inversión. La métrica preregistrada es `mse_gain_inverted_vs_raw = MSE_raw - MSE_invertida`, con nulo `0` y umbral `20.0` en m-qg².
+
+| Brazo | MSE (m-qg²) | Papel |
+|---|---:|---|
+| con qang | 184.276104 | inversión de lectura más truncación qg |
+| sin qang | 2104.667969 | truncación sobre conteos crudos |
+| delta | 1920.391865 | exceso sobre el nulo |
+| control simétrico | 1272.702026 | misma inversión con `e01=e10=0.03` |
+| decisión | confirmada | error estándar 13.574833 |
+
+## 72.1 Canal y calibración
+
+El canal de un qubit usa `e01=0.03` y `e10=0.01`, con `N=4096` disparos y `N_cal=65536` calibraciones. La distribución objetivo es de producto con marginal `[0.2,0.55,0.5,0.5]` para cuatro qubits, de modo que el qubit 0 tiene `qg_Z=600` m-qg y `bias=-44` m-qg bajo el canal asimétrico. La inversión amplifica la varianza por `(1-e01-e10)^-2`, pero aquí el término de sesgo domina.
+
+```python
+from qang import qspectral
+from qang.qecho import mse_raw_vs_inverted
+
+matrix = qspectral.tensor_readout_matrix(4, 0.03, 0.01)
+raw, inverted, bias, sigma = mse_raw_vs_inverted(
+    600.0, 0.03, 0.01, 4096, 65536
+)
+print(raw, inverted, bias, sigma)
+```
+
+## 72.2 Resultado
+
+La lectura cruda da `MSE=2104.667969` m-qg²; la inversión calibrada da `184.276104` m-qg². La ganancia `1920.391865` supera ampliamente el umbral `20.0`. La reconstrucción Walsh tras invertir mejora la TV en `0.003000` respecto de la reconstrucción sobre conteos crudos. El estatus es `simulado`: la cifra no proviene de un dispositivo cuántico.
+
+## 72.3 Ablación
+
+La ablación de coordenada es `qg_Z=600` m-qg. La ablación de costo es la mejora de TV, `0.003000`. La ablación de modelo repite el cálculo con errores simétricos y produce `1272.702026` m-qg²: la inversión sigue siendo útil, pero la asimetría refuerza el efecto. Por eso la conclusión se limita a la separación de sesgos, no a una superioridad universal de la inversión.
+
+## 72.4 Verificación
+
+`tools/verify_cap72.py` comprueba el frente F03 contra `examples/data/v023.prereg`; `tools/verify_v023.py` verifica los tres frentes y el manifiesto `examples/data/v023.manifest`. Las declaraciones están en `qang/qprereg_v023.py` y la ejecución en `qang/qv023_fronts.py`.

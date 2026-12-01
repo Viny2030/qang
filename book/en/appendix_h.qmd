@@ -17,12 +17,12 @@ preferably pre-registered (Chapter 28).
 | status | meaning | sub-measures |
 |---|---|---|
 | exact | exact identity: it names or re-scales something; no gain is claimed | 18 |
-| measured gain | tested in simulation or analysis, with a measured gain over the usual practice | 11 |
+| measured gain | tested in simulation or analysis, with a measured gain over the usual practice | 13 |
 | tested on hardware | tested on a real device | 3 |
 | mixed | a gain in some regimes, none or a loss in others | 10 |
 | no gain | tested: equivalent to the usual practice | 4 |
-| against | tested: worse than the usual practice | 2 |
-| unverified | untested proposal: a candidate for a pre-registered experiment | 3 |
+| against | tested: worse than the usual practice | 3 |
+| unverified | untested proposal: a candidate for a pre-registered experiment | 4 |
 | not adopted | proposal rejected as wrong or unsupported | 1 |
 
 : Statuses of the catalogue. {#tbl-h-statuses}
@@ -67,6 +67,8 @@ preferably pre-registered (Chapter 28).
 | $\gamma$ | $1+2\sqrt{1-qg^2}$ | overhead of cutting a gate | choose which gates to cut | **mixed** | up to 2.9 times against angle-blind rules; none against qiskit-addon-cutting | ch. 26 |
 | $qg_Z$ on graph states | $qg_Z=0,\ qg_S=1$ | the local $Z$ reading | detect entanglement with local $Z$ readings | **no gain** | cannot tell a graph state from a product: the limit belongs to the $Z$ basis | ch. 30 |
 | parity $qg$ | $(dqg)^2/(1-qg^2)=N^2$ | quantum Fisher information of a GHZ state | reach the Heisenberg bound with a parity reading | **exact** | the one-shot formula of Chapter 1 reaches the bound | ch. 34 |
+| spectral mask $M_K$ | Walsh projection before Born | Walsh frequency filter | compress without losing the $qg_Z$ reading | **measured gain** | TV 0.133980 against 0.208468 with 4 qubits and $k=1$ | ch. 70 |
+| encoding $\theta=\arccos x$ | Chebyshev basis in $x$ | Fourier cosine basis | choose the basis before training at high frequency | **against** | MSE 0.456257 against 0.000000 for $\cos(8\pi x)$; the gain is Fourier's | ch. 71 |
 
 : States and registers. {#tbl-h-estado}
 
@@ -96,6 +98,7 @@ vert/\lvert grad_{global}
 vert \ge 3$ at 100 shots | P3-SHOT-GRAD-QG-LOCAL, `tools/verify_p3_shot_gradient_qg_local.py` | **exact** sim.; `unverified` hw | $n=6,L=2$, seed 7, theta 8.42x, clipped qg 11.44x | ch. 9 |
 | ZNE of the filtered reading | zero-noise extrapolation on the filtered $qg_Z$ | post-selection and ZNE separately (mitiq) | mitigate T1 and dephasing together | **mixed** | 55.9 → 1.1 m-qg with T1 and dephasing; with few shots ZNE does not pay | chs. 21 and 35 |
 | pair $(qg_S,\overline{qg_Z})$ | entropy and mean reading of the register | XEB or HOP with an ideal simulation | tell T1 from unital noise from counts alone | **mixed** | 0.88–0.91 against 0.70–0.76 with strong noise; chance with realistic noise | chs. 27, 29 and 30 |
+| affine inversion and $k$ moments | $M^{-1}$ on counts before reconstruction | direct truncation of the observed histogram | separate readout bias from truncation bias | **measured gain** | MSE 184.276104 against 2104.667969 m-qg²; asymmetric error 0.03/0.01 | ch. 72 |
 
 : Noise and readout. {#tbl-h-ruido}
 
@@ -146,8 +149,8 @@ vert \ge 3$ at 100 shots | P3-SHOT-GRAD-QG-LOCAL, `tools/verify_p3_shot_gradient
 
 ## Balance {#sec-h-balance}
 
-Of 52 sub-measures, 18 are exact identities, 11 have a measured gain in simulation or
-analysis, 3 were tested on a real device (with a mixed result for the milli-qang), 10 are mixed, 4 turned out equivalent to the usual practice, 2 lost to it, 3
+Of 56 sub-measures, 18 are exact identities, 13 have a measured gain in simulation or
+analysis, 3 were tested on a real device (with a mixed result for the milli-qang), 10 are mixed, 4 turned out equivalent to the usual practice, 3 lost to it, 4
 are unverified and 1 was not adopted. The gains do not come from the unit but from the decisions the reading
 allows before spending resources: choosing the minimum-area representative, the compilation of least exposure, the
 code from two readings, or reading only the weight sector that T1 does not contaminate. The unverified sub-measures
@@ -413,3 +416,4 @@ Sub-measures from the “Appendix H” tables of the rewritten chapters (`qang.q
 
 <!-- /qang-update-39 -->
 | v021 | T01-T12 | readout/QKD/QRNG: affine/sector/drag-free, QBER/key/coverage, entropy/drift/extractor | `tools/verify_v021.py`, `tools/verify_cap63.py`, `tools/verify_cap64.py`, `tools/verify_cap65.py` | `exact/simulated` | `examples/data/v021.prereg` | `examples/data/v021.manifest` |
+| v023 | F01-F03 | spectral mask before Born, Fourier against qg encoding at high frequency, readout inversion against truncation | `tools/verify_v023.py`, `tools/verify_cap70.py`, `tools/verify_cap71.py`, `tools/verify_cap72.py` | `exact/simulated` | `examples/data/v023.prereg` | `examples/data/v023.manifest` |

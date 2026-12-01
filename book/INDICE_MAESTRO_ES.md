@@ -515,6 +515,27 @@ hasta que exista una corrida real (Parte X).
 ### Capítulo 69. Meseta estéril: razón de varianza qg frente a global (v022)
 69.0 escrito: n=8, L=2, razón 40.917, control n=4; `book/es/qjax69.qmd`, `tools/verify_cap69.py`
 
+### Capítulo 70. Máscara espectral antes de Born frente a truncación Walsh (v023, F01)
+70.0 escrito: contraste preregistrado con qang y sin qang; `book/es/qjax70.qmd`, `tools/verify_cap70.py`
+70.1 escrito: distribución de banda limitada en 4 qubits y 5 coeficientes retenidos; `qang.qspectral`
+70.2 escrito: TV 0.133980 con qang frente a 0.208468 sin qang, ganancia 0.074489
+70.3 escrito: ablación con n=2 y ganancia de control 0.037072
+70.4 escrito: evidencia simulada, sin medición en hardware
+
+### Capítulo 71. Codificación Fourier frente a qg en frecuencia alta (v023, F02)
+71.0 escrito: contraste preregistrado entre Fourier clásico y codificación qg; `book/es/qjax71.qmd`, `tools/verify_cap71.py`
+71.1 escrito: objetivo cos(8 pi x), base coseno y base de Chebyshev con 9 funciones; `qang.qspectral`
+71.2 escrito: MSE 0.456257 con qang frente a 0.000000 sin qang; ganancia de Fourier 0.456257
+71.3 escrito: control en cos(2 pi x) con ganancia 0.000184; proxies `moment_ratio` y `tail_exponent`
+71.4 escrito: evidencia simulada; la codificación qg pierde en frecuencia alta
+
+### Capítulo 72. Sesgo de lectura frente a sesgo de truncación (v023, F03)
+72.0 escrito: contraste preregistrado entre inversión de lectura y truncación Walsh; `book/es/qjax72.qmd`, `tools/verify_cap72.py`
+72.1 escrito: canal afín asimétrico e01=0.03, e10=0.01, N=4096 y N_cal=65536; `qang.qecho`
+72.2 escrito: MSE 184.276104 con qang frente a 2104.667969 sin qang, ganancia 1920.391865
+72.3 escrito: TV 0.003000 tras inversión; control simétrico con ganancia 1272.702026
+72.4 escrito: evidencia simulada; no se reporta ganancia en hardware
+
 ---
 
 ## Apéndices

@@ -134,7 +134,7 @@ from .sectors import (
     stabilizer_shot_budget,
     unmix_sector,
 )
-from . import qfalsify, qledger, qprereg_v018, qprereg_v019
+from . import qfalsify, qledger, qprereg_v018, qprereg_v019, qprereg_v023
 from . import (
     qaudit,
     qbayes_noniid,
@@ -146,8 +146,10 @@ from . import (
     qleakage_hetero,
     qmitigation_alloc,
     qneutrino_uhe,
+    qspectral,
     qtwostream,
     qv019_fronts,
+    qv023_fronts,
 )
 
 __all__ = [
@@ -207,6 +209,7 @@ __all__ = [
     "qledger",
     "qprereg_v018",
     "qprereg_v019",
+    "qprereg_v023",
     "qaudit",
     "qbayes_noniid",
     "qconcentration",
@@ -217,7 +220,9 @@ __all__ = [
     "qleakage_hetero",
     "qmitigation_alloc",
     "qneutrino_uhe",
+    "qspectral",
     "qtwostream",
     "qv019_fronts",
+    "qv023_fronts",
 ]
-__version__ = "0.22.0"
+__version__ = "0.23.0"

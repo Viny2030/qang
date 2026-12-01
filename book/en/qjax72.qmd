@@ -1,0 +1,42 @@
+# Chapter 72 — Readout bias against truncation bias (v023, F03)
+
+> **Status:** preregistered v023 program. Evidence: analytic simulation of an asymmetric readout channel with finite sampling; no hardware gain is reported.
+
+## 72.0 Preregistered contrast
+
+Hypothesis F03 separates the bias introduced by truncating moments from the bias introduced by readout. The **with qang** arm inverts the affine channel with `qang.qecho.invert_readout` and then reconstructs with `k`-local moments. The **without qang** arm truncates the observed histogram directly, without inversion. The preregistered metric is `mse_gain_inverted_vs_raw = MSE_raw - MSE_inverted`, with null `0` and threshold `20.0` in m-qg².
+
+| Arm | MSE (m-qg²) | Role |
+|---|---:|---|
+| with qang | 184.276104 | readout inversion plus qg truncation |
+| without qang | 2104.667969 | truncation on raw counts |
+| delta | 1920.391865 | excess over the null |
+| symmetric control | 1272.702026 | same inversion with `e01=e10=0.03` |
+| decision | confirmed | standard error 13.574833 |
+
+## 72.1 Channel and calibration
+
+The single-qubit channel uses `e01=0.03` and `e10=0.01`, with `N=4096` shots and `N_cal=65536` calibrations. The target is a product distribution with marginals `[0.2,0.55,0.5,0.5]` for four qubits, so qubit 0 has `qg_Z=600` m-qg and `bias=-44` m-qg under the asymmetric channel. Inversion amplifies variance by `(1-e01-e10)^-2`, but here the bias term dominates.
+
+```python
+from qang import qspectral
+from qang.qecho import mse_raw_vs_inverted
+
+matrix = qspectral.tensor_readout_matrix(4, 0.03, 0.01)
+raw, inverted, bias, sigma = mse_raw_vs_inverted(
+    600.0, 0.03, 0.01, 4096, 65536
+)
+print(raw, inverted, bias, sigma)
+```
+
+## 72.2 Result
+
+Raw readout gives `MSE=2104.667969` m-qg²; calibrated inversion gives `184.276104` m-qg². The gain `1920.391865` comfortably exceeds the threshold `20.0`. Walsh reconstruction after inversion improves TV by `0.003000` over reconstruction on raw counts. The status is `simulated`: the number does not come from a quantum device.
+
+## 72.3 Ablation
+
+The coordinate ablation is `qg_Z=600` m-qg. The cost ablation is the TV improvement, `0.003000`. The model ablation repeats the calculation with symmetric errors and gives `1272.702026` m-qg²: inversion remains useful, but asymmetry strengthens the effect. The conclusion is therefore limited to separating biases, not to universal superiority of inversion.
+
+## 72.4 Verification
+
+`tools/verify_cap72.py` checks front F03 against `examples/data/v023.prereg`; `tools/verify_v023.py` verifies all three fronts and `examples/data/v023.manifest`. Declarations are in `qang/qprereg_v023.py` and execution in `qang/qv023_fronts.py`.

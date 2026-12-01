@@ -518,6 +518,27 @@ de dispositifs IBM ou IonQ tant qu'une exécution réelle n'existe pas (partie X
 ### Chapitre 69. Plateau stérile : qg contre rapport de variance global (v022)
 69.0 écrit : n=8, L=2, rapport 40,917, contrôle n=4 ; `book/fr/qjax69.qmd`, `tools/verify_cap69.py`
 
+### Chapitre 70. Masque spectral avant Born contre troncature Walsh (v023, F01)
+70.0 écrit : contraste pré-enregistré avec qang et sans qang ; `book/fr/qjax70.qmd`, `tools/verify_cap70.py`
+70.1 écrit : distribution à bande limitée sur 4 qubits et 5 coefficients conservés ; `qang.qspectral`
+70.2 écrit : TV 0,133980 avec qang contre 0,208468 sans qang, gain 0,074489
+70.3 écrit : ablation n=2 et gain de contrôle 0,037072
+70.4 écrit : preuve simulée, aucune mesure matérielle
+
+### Chapitre 71. Codage Fourier contre qg à haute fréquence (v023, F02)
+71.0 écrit : contraste pré-enregistré entre Fourier classique et codage qg ; `book/fr/qjax71.qmd`, `tools/verify_cap71.py`
+71.1 écrit : cible cos(8 pi x), base cosinus et base Chebyshev à 9 fonctions ; `qang.qspectral`
+71.2 écrit : MSE 0,456257 avec qang contre 0,000000 sans qang ; gain Fourier 0,456257
+71.3 écrit : contrôle cos(2 pi x) avec gain 0,000184 ; proxies `moment_ratio` et `tail_exponent`
+71.4 écrit : preuve simulée ; le codage qg perd en haute fréquence
+
+### Chapitre 72. Biais de lecture contre biais de troncature (v023, F03)
+72.0 écrit : contraste pré-enregistré entre inversion de lecture et troncature Walsh ; `book/fr/qjax72.qmd`, `tools/verify_cap72.py`
+72.1 écrit : canal affine asymétrique e01=0,03, e10=0,01, N=4096 et N_cal=65536 ; `qang.qecho`
+72.2 écrit : MSE 184,276104 avec qang contre 2104,667969 sans qang, gain 1920,391865
+72.3 écrit : TV 0,003000 après inversion ; contrôle symétrique gain 1272,702026
+72.4 écrit : preuve simulée ; aucun gain matériel rapporté
+
 ---
 
 ## Appendices

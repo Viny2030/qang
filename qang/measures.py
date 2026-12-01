@@ -376,9 +376,18 @@ CATALOG: Tuple[Measure, ...] = (
        ("cortar las iteraciones de Grover", "stop Grover iterations"),
        "sin_ganancia", ("no distinguen si la bandera pasó el polo; cuestan una corrida por $k$",
                         "they cannot tell whether the flag passed the pole; they cost one run per $k$"), "cap. 3"),
-    _m("qg_cycles", "propuestas", (r"ciclos qg", r"qg cycles"), (r"traducción de ángulo a lectura en Wigner, Kitaev y OTOC", r"angle-to-reading translation in Wigner, Kitaev and OTOC"),
-       ("—", "—"), ("proteger estados o medir caos", "protect states or measure chaos"),
-       "sin_ganancia", ("no protegen ni miden caos", "they neither protect nor measure chaos"), "cap. 34"),
+     _m("qg_cycles", "propuestas", (r"ciclos qg", r"qg cycles"), (r"traducción de ángulo a lectura en Wigner, Kitaev y OTOC", r"angle-to-reading translation in Wigner, Kitaev and OTOC"),
+        ("—", "—"), ("proteger estados o medir caos", "protect states or measure chaos"),
+        "sin_ganancia", ("no protegen ni miden caos", "they neither protect nor measure chaos"), "cap. 34"),
+     _m("spectral_pre_born_mask", "estado", (r"máscara espectral $M_K$", r"spectral mask $M_K$"), (r"proyección Walsh antes de Born", r"Walsh projection before Born"),
+        ("filtro de frecuencias de Walsh", "Walsh frequency filter"), ("comprimir sin perder la lectura $qg_Z$", "compress without losing the $qg_Z$ reading"),
+        "ganancia", ("TV 0.133980 frente a 0.208468 con 4 qubits y $k=1$", "TV 0.133980 against 0.208468 with 4 qubits and $k=1$"), "cap. 70", "qang.qspectral.spectral_mask"),
+     _m("qg_encoding_high_freq", "estado", (r"codificación $\theta=\arccos x$", r"encoding $\theta=\arccos x$"), (r"base de Chebyshev en $x$", r"Chebyshev basis in $x$"),
+        ("base coseno de Fourier", "Fourier cosine basis"), ("elegir la base antes de entrenar en frecuencia alta", "choose the basis before training at high frequency"),
+        "en_contra", (r"MSE 0.456257 frente a 0.000000 para $\cos(8\pi x)$; la ventaja es de Fourier", r"MSE 0.456257 against 0.000000 for $\cos(8\pi x)$; the gain is Fourier's"), "cap. 71", "qang.qspectral.chebyshev_features"),
+     _m("readout_inversion_k_local", "ruido", (r"inversión afín y momentos $k$", r"affine inversion and $k$ moments"), (r"$M^{-1}$ sobre conteos antes de reconstruir", r"$M^{-1}$ on counts before reconstruction"),
+        ("truncación directa del histograma observado", "direct truncation of the observed histogram"), ("separar el sesgo de lectura del sesgo de truncación", "separate readout bias from truncation bias"),
+        "ganancia", ("MSE 184.276104 frente a 2104.667969 m-qg²; error asimétrico 0.03/0.01", "MSE 184.276104 against 2104.667969 m-qg²; asymmetric error 0.03/0.01"), "cap. 72", "qang.qecho.invert_readout"),
 )
 
 

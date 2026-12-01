@@ -1,0 +1,44 @@
+# Capítulo 70 — Máscara espectral antes de Born frente a truncación Walsh (v023, F01)
+
+> **Estado:** programa v023, preregistrado. Evidencia: simulación controlada de 4 qubits con semillas fijas; no reporta ganancia medida en hardware.
+
+## 70.0 Contraste preregistrado
+
+La hipótesis F01 separa dos momentos de la compresión. El brazo **con qang** aplica una máscara de frecuencias a las amplitudes antes del cuadrado de Born y mide la distancia total de variación respecto de la distribución objetivo. El brazo **sin qang** trunca los momentos de Walsh de la distribución ya medida, que es el procedimiento clásico de compresión `k`-local. La métrica preregistrada es `tv_gain_mask_vs_walsh = TV_sin - TV_con`, con nulo `0` y umbral `0.01`.
+
+| Brazo | TV medio | Papel |
+|---|---:|---|
+| con qang | 0.133980 | máscara espectral previa a Born |
+| sin qang | 0.208468 | truncación Walsh posterior |
+| delta | 0.074489 | exceso sobre el nulo |
+| control n=2 | 0.037072 | misma comparación con menos qubits |
+| decisión | confirmada | cinco semillas, error estándar 0.036869 |
+
+## 70.1 Preparación y retención
+
+La distribución objetivo se genera con un espectro de cuatro frecuencias bajas, amplitudes decayentes y fases aleatorias, seguido de una transformada de Fourier cuántica inversa. Con `n=4` y `k=1` se retienen `retained_count(4,1)=5` coeficientes: el coeficiente de peso 0 y los cuatro de peso 1. La misma cuenta fija el número de frecuencias conservadas por la máscara, de modo que ambos brazos comprimen a igual dimensión.
+
+```python
+import numpy as np
+from qang import qspectral
+
+p = qspectral.bandlimited_distribution(4, 176001)
+keep = qspectral.retained_count(4, 1)
+truncated = qspectral.truncate_k_local(p, 4, 1)
+amplitudes = qspectral.mask_spectrum(p**0.5, 4, keep)
+masked = np.abs(amplitudes) ** 2
+masked /= masked.sum()
+print(qspectral.tv_distance(truncated, p), qspectral.tv_distance(masked, p))
+```
+
+## 70.2 Resultado
+
+La máscara previa a Born conserva mejor la forma de la distribución: `TV_con=0.133980` frente a `TV_sin=0.208468`. La ganancia `0.074489` supera el umbral `0.01` fijado antes de ejecutar el frente. El error estándar por semilla es `0.036869`; la decisión es `confirmada` y el estatus permanece `simulado`.
+
+## 70.3 Ablación
+
+La ablación de coordenada es la propia truncación Walsh sin invertir: `0.208468`. La ablación de costo es la ganancia de TV, `0.074489`. La ablación de modelo reduce el sistema a `n=2` y da `0.037072`, menos que la ganancia principal, por lo que el efecto no se atribuye solo al tamaño del registro.
+
+## 70.4 Verificación
+
+El registro y los hashes están en `examples/data/v023.prereg` y `examples/data/v023.manifest`. `tools/verify_v023.py` comprueba el pre-registro y todos los frentes; `tools/verify_cap70.py` verifica este capítulo en particular. Las definiciones están en `qang/qprereg_v023.py` y `qang/qv023_fronts.py`.

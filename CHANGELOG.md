@@ -5,6 +5,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-01
+
+### Added (package/API)
+- `qang.qspectral`: Walsh matrices and moments, `k`-local truncation, spectral masks before Born, Fourier/Chebyshev features, least-squares fitting and readout matrices.
+- v023 preregistered validation program (F01-F03, chapters 70-72): spectral mask before Born against Walsh truncation after Born, Fourier against qg encoding at high frequency, and readout inversion against truncation bias.
+- Artifacts: `qang/qprereg_v023.py`, `qang/qv023_fronts.py`, `examples/data/v023.prereg`, `examples/data/v023.manifest`, `tools/verify_v023.py`, `tools/verify_cap70-72.py`, tests and ES/EN chapters. Payloads freeze thresholds, seeds 176001-176003 and SHA-256 digests; all three decisions use measured ablations and negative controls.
+
+### Changed (package/API)
+- `qang.__version__`, `pyproject.toml`, `.zenodo.json` and `CITATION.cff` move to 0.23.0.
+- Appendix H catalogues the new readings with explicit status: two measured gains and one `en_contra` result for qg encoding at high frequency.
+
+### Book/docs summary
+- Chapters 70-72 report contrast, delta, decision and three-level ablations with only `exact/simulado` evidence; no hardware gain is claimed.
+
 ## [0.22.0] - 2026-11-30
 
 ### Added (package/API)

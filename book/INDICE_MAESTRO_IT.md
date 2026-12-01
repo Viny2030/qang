@@ -518,6 +518,27 @@ devices until a real run exists (Part X).
 ### Capitolo 69. Barren plateau: qg against global variance ratio (v022)
 69.0 written: n=8, L=2, ratio 40.917, n=4 control; `book/it/qjax69.qmd`, `tools/verify_cap69.py`
 
+### Capitolo 70. Spectral mask before Born against Walsh truncation (v023, F01)
+70.0 written: preregistered contrast with qang and without qang; `book/it/qjax70.qmd`, `tools/verify_cap70.py`
+70.1 written: bandlimited 4-qubit distribution and 5 retained coefficients; `qang.qspectral`
+70.2 written: TV 0.133980 with qang versus 0.208468 without qang, gain 0.074489
+70.3 written: n=2 ablation with control gain 0.037072
+70.4 written: simulated evidence, no hardware measurement
+
+### Capitolo 71. Fourier against qg encoding at high frequency (v023, F02)
+71.0 written: preregistered contrast between classical Fourier and qg encoding; `book/it/qjax71.qmd`, `tools/verify_cap71.py`
+71.1 written: cos(8 pi x) target, cosine basis and Chebyshev basis with 9 functions; `qang.qspectral`
+71.2 written: MSE 0.456257 with qang versus 0.000000 without qang; Fourier gain 0.456257
+71.3 written: cos(2 pi x) control with gain 0.000184; proxies `moment_ratio` and `tail_exponent`
+71.4 written: simulated evidence; qg encoding loses at high frequency
+
+### Capitolo 72. Readout bias against truncation bias (v023, F03)
+72.0 written: preregistered contrast between readout inversion and Walsh truncation; `book/it/qjax72.qmd`, `tools/verify_cap72.py`
+72.1 written: asymmetric affine channel e01=0.03, e10=0.01, N=4096 and N_cal=65536; `qang.qecho`
+72.2 written: MSE 184.276104 with qang versus 2104.667969 without qang, gain 1920.391865
+72.3 written: TV 0.003000 after inversion; symmetric control gain 1272.702026
+72.4 written: simulated evidence; no hardware gain reported
+
 ---
 
 ## Appendici

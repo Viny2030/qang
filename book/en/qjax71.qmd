@@ -1,0 +1,44 @@
+# Chapter 71 — Fourier against qg encoding at high frequency (v023, F02)
+
+> **Status:** preregistered v023 program. Evidence: deterministic linear fit on a 257-point grid; no hardware gain is reported.
+
+## 71.0 Preregistered contrast
+
+Hypothesis F02 tests the limit of qg encoding `theta=arccos(x)`, which is a Chebyshev basis in `x`. The **with qang** arm uses that basis; the **without qang** arm uses a classical Fourier cosine basis. Both have 9 functions, including the constant. The target is `cos(8 pi x)`, a high frequency deliberately outside the efficient range of a low-degree polynomial. The metric is `mse_gain_fourier_over_qg = MSE_qg - MSE_Fourier`, with null `0` and threshold `0.05`.
+
+| Arm | MSE | Role |
+|---|---:|---|
+| with qang | 0.456257 | Chebyshev basis from `arccos(x)` |
+| without qang | 0.000000 | Fourier cosine basis |
+| delta | 0.456257 | preregistered Fourier advantage |
+| `cos(2 pi x)` control | 0.000184 | advantage at low frequency |
+| decision | confirmed | Fourier advantage confirmed |
+
+## 71.1 Bases and target
+
+The grid has 257 points in `[-1,1]`. The qang basis is `chebyshev_features(x,8)`; the classical basis is `fourier_cosine_features(x,8)`. Coefficients are fitted by least squares with `fit_linear`, with no variational optimisation and no hardware assumption.
+
+```python
+import numpy as np
+from qang import qspectral
+
+x = np.linspace(-1.0, 1.0, 257)
+target = np.cos(8 * np.pi * x)
+_, mse_fourier = qspectral.fit_linear(
+    qspectral.fourier_cosine_features(x, 8), target
+)
+_, mse_qg = qspectral.fit_linear(qspectral.chebyshev_features(x, 8), target)
+print(mse_qg, mse_fourier)
+```
+
+## 71.2 Result
+
+At high frequency, qg encoding gives `MSE=0.456257` while Fourier fits the target to `MSE≈1.19e-31`. The difference `0.456257` exceeds the threshold `0.05`. This front does not show a qang advantage: it locates the qg encoding limit and fixes a crossover condition below which the comparison cannot be reversed. The bootstrap standard error is `0.025220`.
+
+## 71.3 Ablation and proxies
+
+The coordinate ablation is the `cos(2 pi x)` control, where the Fourier advantage drops to `0.000184`. Concentration proxies on the qang coefficients are `moment_ratio=2.176058` and `tail_exponent=9.822513`, computed with `qang.qconcentration`. They diagnose coefficient distribution, not asymptotic plateaus.
+
+## 71.4 Verification
+
+`tools/verify_cap71.py` and `tools/verify_v023.py` run the front against `examples/data/v023.prereg`. The hypothesis is declared in `qang/qprereg_v023.py` and executed in `qang/qv023_fronts.py`.
