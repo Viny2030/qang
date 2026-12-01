@@ -539,6 +539,13 @@ devices until a real run exists (Part X).
 72.3 written: TV 0.003000 after inversion; symmetric control gain 1272.702026
 72.4 written: simulated evidence; no hardware gain reported
 
+### Capítulo 73. Compilação consciente de ruído: decaimento, crosstalk e leitura em Rydberg e íons aprisionados
+73.0 written: "without qang vs with qang" contrast for decay, always-on ZZ, Rydberg blockade and trapped-ion readout; `book/pt/qjax73.qmd`, `tools/verify_cap73.py`
+73.1 written: affine readout $m_{raw}=k m+1000(e10-e01)$, inversion, decay/dephasing and ZZ penalty $2\pi\nu t$; `qang.qcompile`
+73.2 written: Rydberg with hard blockade $r<R_b$, $e_{gr},e_{rg},p_{loss}$; trapped ions with $e_{bd},e_{db}$, $\chi_{ij}$ and optional heating
+73.3 written: verification table with $qg_Z$, $m\text{-}qg$, $qga$ and naive vs qang selection
+73.4 written: simulated/deterministic evidence; no measured hardware gain
+
 ---
 
 ## Apêndices

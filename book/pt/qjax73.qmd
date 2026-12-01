@@ -1,0 +1,52 @@
+# Capítulo 73 - Compilação consciente de ruído: decaimento, crosstalk e leitura em Rydberg e íons aprisionados
+
+> **Status:** módulo de simulação determinística (`qang.qcompile`) com verificador `tools/verify_cap73.py`. Evidência: proxies analíticos/numéricos em m-qg; **nenhum** ganho medido em hardware é reportado.
+
+## 73.0 “Without qang vs with qang” contrast
+
+The naive selector minimizes duration and a simple readout-error sum. The qang-aware selector minimizes a composite cost over physical readouts: decay/dephasing, affine readout bias, inversion instability, always-on ZZ penalty, Rydberg loss/blockade, and trapped-ion crosstalk/heating. Readouts are reported as $qg_Z$, $m\text{-}qg=1000\,qg_Z$, and $qga=\operatorname{qga\_from\_p0}((1+qg_Z)/2)$.
+
+| Case | Without qang | With qang | qang reason |
+|---|---|---|---|
+| T1 decay | `fast_bad_t1` | `slow_good_t1` | lower decay/inversion cost |
+| ZZ crosstalk | `short_high_zz` | `long_low_zz` | penalty $\sum |\theta_{ZZ}|$, $\theta_{ZZ}=2\pi\nu t$ |
+| Rydberg | `blocked_fast` | `safe_slow` | hard blockade $r<R_b\Rightarrow$ forbidden |
+| Trapped ions | `ion_fast_asym` | `ion_slow_balanced` | lower asymmetry $e_{bd}\neq e_{db}$ and crosstalk bias |
+
+## 73.1 Readout and noise equations
+
+Asymmetric readout (aligned with `qang.qecho`):
+$$
+k = 1-e_{01}-e_{10},\qquad m_{\mathrm{raw}} = k\,m + 1000\,(e_{10}-e_{01}),\qquad m_{\mathrm{inv}}=\frac{m_{\mathrm{raw}}-1000(e_{10}-e_{01})}{k}.
+$$
+
+Decay/dephasing with ground floor $qg_{Z,\mathrm{ground}}$:
+$$
+\gamma_1=1-e^{-t/T_1},\quad \gamma_\phi=\frac{1-e^{-t/T_\phi}}{2},\quad qg_Z'=(1-2\gamma_\phi)\left((1-\gamma_1)qg_Z+\gamma_1 qg_{Z,\mathrm{ground}}\right).
+$$
+
+Always-on ZZ crosstalk (layer/idle proxy, `qang.ibm.add_static_zz` style):
+$$
+\theta_{ZZ}^{(i,j)}=2\pi \nu_{ij}t,\qquad C_{ZZ}=w\sum_{i<j}|\theta_{ZZ}^{(i,j)}|.
+$$
+ZZ does not directly change $qg_Z$; it enters as a routing/coherence penalty.
+
+## 73.2 Rydberg and trapped ions
+
+Rydberg (neutral atoms): hard blockade $r<R_b$ gives infinite/forbidden cost. Readout uses $e_{gr}=P(r|g)$, $e_{rg}=P(g|r)$ and loss $p_{\mathrm{loss}}=1-e^{-p_{\mathrm{loss/s}}t}$. Detected occupancy is mapped to raw/inverted $qg_Z$; $\Omega,\Delta$ are optional and do not enable a soft formula by default.
+
+Trapped ions: asymmetric bright/dark readout $e_{bd},e_{db}$; effective crosstalk by a supplied $\chi_{ij}$ matrix; optional heating $C_{\mathrm{heat}}=w_{\mathrm{heat}}\,\dot n\,t$.
+
+## 73.3 Verification table
+
+`tools/verify_cap73.py` prints the decay-case table:
+
+```text
+name | qg_Z_raw | mqg_raw | qga_raw | qg_Z_inv | mqg_inv | cost_total | sel_without | sel_with | delta_selection
+fast_bad_t1 | +0.624712 | +624.712 | 142.608 | +0.637462 | +637.462 | 181.282 | yes | no | without=fast_bad_t1 -> with=slow_good_t1
+slow_good_t1 | +0.979216 | +979.216 | 32.505 | +0.999200 | +999.200 | 0.419904 | no | yes | without=fast_bad_t1 -> with=slow_good_t1
+```
+
+## 73.4 Limits
+
+Evidence is simulated/deterministic. No measured hardware gain is claimed, and full Rydberg/ion dynamics are not modeled; parameters $\chi_{ij}$, $\nu_{ij}$, $T_1$, $T_\phi$, $e_{01},e_{10}$ must come from device calibration.

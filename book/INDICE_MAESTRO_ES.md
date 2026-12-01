@@ -536,6 +536,13 @@ hasta que exista una corrida real (Parte X).
 72.3 escrito: TV 0.003000 tras inversión; control simétrico con ganancia 1272.702026
 72.4 escrito: evidencia simulada; no se reporta ganancia en hardware
 
+### Capítulo 73. Compilación consciente de ruido: decaimiento, crosstalk y lectura en Rydberg e iones atrapados
+73.0 escrito: contraste "sin qang vs con qang" para decaimiento, ZZ always-on, bloqueo Rydberg y lectura en iones; `book/es/qjax73.qmd`, `tools/verify_cap73.py`
+73.1 escrito: lectura afín $m_{raw}=k m+1000(e10-e01)$, inversión, decaimiento/dephasing y penalidad ZZ $2\pi\nu t$; `qang.qcompile`
+73.2 escrito: Rydberg con bloqueo duro $r<R_b$, $e_{gr},e_{rg},p_{loss}$; iones con $e_{bd},e_{db}$, $\chi_{ij}$ y heating opcional
+73.3 escrito: tabla de verificación con $qg_Z$, $m\text{-}qg$, $qga$ y selección naive vs qang
+73.4 escrito: evidencia simulada/determinista; sin ganancia medida en hardware
+
 ---
 
 ## Apéndices

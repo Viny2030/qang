@@ -1,0 +1,52 @@
+# Capítulo 73 - Compilación consciente de ruido: decaimiento, crosstalk y lectura en Rydberg e iones atrapados
+
+> **Estado:** módulo de simulación determinista (`qang.qcompile`) con verificador `tools/verify_cap73.py`. Evidencia: proxies analíticos/numéricos en m-qg; **no** reporta ganancia medida en hardware.
+
+## 73.0 Contraste “sin qang vs con qang”
+
+La selección naive minimiza duración y suma simple de error de lectura. La selección con qang minimiza un costo compuesto sobre lecturas físicas: decaimiento/dephasing, sesgo de lectura afín, inestabilidad de inversión, penalidad ZZ always-on, pérdida/bloqueo Rydberg y crosstalk/heating en iones atrapados. Las lecturas se reportan como $qg_Z$, $m\text{-}qg=1000\,qg_Z$ y $qga=\operatorname{qga\_from\_p0}((1+qg_Z)/2)$.
+
+| Caso | Sin qang | Con qang | Motivo qang |
+|---|---|---|---|
+| Decaimiento T1 | `fast_bad_t1` | `slow_good_t1` | menor costo por decaimiento/inversión estable |
+| Crosstalk ZZ | `short_high_zz` | `long_low_zz` | penalidad $\sum |\theta_{ZZ}|$, $\theta_{ZZ}=2\pi\nu t$ |
+| Rydberg | `blocked_fast` | `safe_slow` | bloqueo duro $r<R_b\Rightarrow$ prohibido |
+| Iones atrapados | `ion_fast_asym` | `ion_slow_balanced` | menor sesgo por asimetría $e_{bd}\neq e_{db}$ y crosstalk |
+
+## 73.1 Ecuaciones de lectura y ruido
+
+Lectura asimétrica (alineada con `qang.qecho`):
+$$
+k = 1-e_{01}-e_{10},\qquad m_{\mathrm{raw}} = k\,m + 1000\,(e_{10}-e_{01}),\qquad m_{\mathrm{inv}}=\frac{m_{\mathrm{raw}}-1000(e_{10}-e_{01})}{k}.
+$$
+
+Decaimiento/dephasing con suelo $qg_{Z,\mathrm{ground}}$:
+$$
+\gamma_1=1-e^{-t/T_1},\quad \gamma_\phi=\frac{1-e^{-t/T_\phi}}{2},\quad qg_Z'=(1-2\gamma_\phi)\left((1-\gamma_1)qg_Z+\gamma_1 qg_{Z,\mathrm{ground}}\right).
+$$
+
+Crosstalk ZZ always-on (proxy de capa/idle, estilo `qang.ibm.add_static_zz`):
+$$
+\theta_{ZZ}^{(i,j)}=2\pi \nu_{ij}t,\qquad C_{ZZ}=w\sum_{i<j}|\theta_{ZZ}^{(i,j)}|.
+$$
+ZZ no cambia $qg_Z$ directamente; entra como penalidad de ruteo/coherencia.
+
+## 73.2 Rydberg y iones atrapados
+
+Rydberg (átomos neutros): bloqueo duro $r<R_b$ produce costo infinito/prohibido. La lectura usa $e_{gr}=P(r|g)$, $e_{rg}=P(g|r)$ y pérdida $p_{\mathrm{loss}}=1-e^{-p_{\mathrm{loss/s}}t}$. La población detectada se mapea a $qg_Z$ crudo/invertido; $\Omega,\Delta$ son opcionales y no activan fórmula suave por defecto.
+
+Iones atrapados: lectura brillante/oscuro asimétrica $e_{bd},e_{db}$; crosstalk efectivo por matriz $\chi_{ij}$ dada; heating opcional $C_{\mathrm{heat}}=w_{\mathrm{heat}}\,\dot n\,t$.
+
+## 73.3 Tabla de verificación
+
+`tools/verify_cap73.py` imprime la tabla del caso de decaimiento:
+
+```text
+name | qg_Z_raw | mqg_raw | qga_raw | qg_Z_inv | mqg_inv | cost_total | sel_without | sel_with | delta_selection
+fast_bad_t1 | +0.624712 | +624.712 | 142.608 | +0.637462 | +637.462 | 181.282 | yes | no | without=fast_bad_t1 -> with=slow_good_t1
+slow_good_t1 | +0.979216 | +979.216 | 32.505 | +0.999200 | +999.200 | 0.419904 | no | yes | without=fast_bad_t1 -> with=slow_good_t1
+```
+
+## 73.4 Límites
+
+La evidencia es simulada/determinista. No se afirma ganancia en hardware real ni se modela dinámica completa de Rydberg/iones; los parámetros $\chi_{ij}$, $\nu_{ij}$, $T_1$, $T_\phi$, $e_{01},e_{10}$ deben provenir de calibración del dispositivo.

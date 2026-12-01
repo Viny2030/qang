@@ -539,6 +539,13 @@ de dispositifs IBM ou IonQ tant qu'une exécution réelle n'existe pas (partie X
 72.3 écrit : TV 0,003000 après inversion ; contrôle symétrique gain 1272,702026
 72.4 écrit : preuve simulée ; aucun gain matériel rapporté
 
+### Chapitre 73. Compilation consciente du bruit : décroissance, diaphonie et lecture en Rydberg et ions piégés
+73.0 écrit : contraste « sans qang vs avec qang » pour décroissance, ZZ always-on, blocage Rydberg et lecture ions piégés ; `book/fr/qjax73.qmd`, `tools/verify_cap73.py`
+73.1 écrit : lecture affine $m_{raw}=k m+1000(e10-e01)$, inversion, décroissance/déphasage et pénalité ZZ $2\pi\nu t$ ; `qang.qcompile`
+73.2 écrit : Rydberg avec blocage dur $r<R_b$, $e_{gr},e_{rg},p_{loss}$ ; ions avec $e_{bd},e_{db}$, $\chi_{ij}$ et chauffage optionnel
+73.3 écrit : table de vérification avec $qg_Z$, $m\text{-}qg$, $qga$ et sélection naive vs qang
+73.4 écrit : preuve simulée/déterministe ; aucun gain matériel mesuré
+
 ---
 
 ## Appendices
