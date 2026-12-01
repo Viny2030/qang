@@ -122,6 +122,14 @@ print("qg_S:", round(qg_s_from_qg_z(q.value), 6))
 - Known environment constraints: qiskit-dynamics 0.6 needs `qiskit<=1.3`; PennyLane 0.45 needs `jax<0.9`; CUDA-Q has no
   native Windows wheels (use WSL).
 
+### Optional NVIDIA GPU backends (experimental)
+
+- **CUDA-Q** (`pip install "qang[cudaq]"`): keeps `rqang`/`canonical_counts`/`qg_readout` and adds additive helpers
+  `available_targets()`, `has_target()`, `set_target_safe()`, `run_qg(...)` returning qg readout + metadata.
+- **cuQuantum (planned, optional)**: `cuquantum-python-cu12` extras (`cuquantum`/`custatevec`/`cutensornet`/`gpu`) are
+  declared as Linux/Python>=3.11 experimental extras, outside `all`/`integrations`; runtime modules are planned, not yet
+  implemented. Validate CUDA/cuQuantum package names against your CUDA version before install.
+
 ### What's new in 0.12 — compiling, kernels, dynamics, postselection and what neutrino circuits cannot see
 
 - **Minimal pulse area** (`qang.pulse_area`, §160): every fractional gate moved to its shortest equivalent (RX period 2π,

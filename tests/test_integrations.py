@@ -175,6 +175,18 @@ def test_cudaq_kernel():
     assert abs(r["qg_z"][0] + 0.5) < 0.03 and r["qg_z"][1] == 1.0
 
 
+def test_cudaq_additive_helpers_contract():
+    pytest.importorskip("cudaq")
+    from qang.integrations import cudaq as qc
+
+    assert qc.canonical_counts is not None
+    targets = qc.available_targets(include_unavailable=True)
+    assert isinstance(targets, list)
+    assert all(isinstance(t, str) for t in targets)
+    with pytest.raises(ValueError):
+        qc.set_target_safe("__qang_missing_target__")
+
+
 # --------------------------------------------------------------------------- PyTorch
 def test_torch_layer_filter_under_t1():
     torch = pytest.importorskip("torch")
