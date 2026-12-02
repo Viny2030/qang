@@ -72,7 +72,7 @@ LANGS = {
         "read_label": "Read online",
     },
     "fr": {
-        "enabled": True,
+        "enabled": False,
         "index": "INDICE_MAESTRO_FR.md",
         "chapter_word": "Chapitre",
         "part_xiv": "PARTIE XIV",
@@ -104,7 +104,7 @@ LANGS = {
         "read_label": "Lire en ligne",
     },
     "it": {
-        "enabled": True,
+        "enabled": False,
         "index": "INDICE_MAESTRO_IT.md",
         "chapter_word": "Capitolo",
         "part_xiv": "PARTE XIV",
@@ -136,7 +136,7 @@ LANGS = {
         "read_label": "Leggi online",
     },
     "pt": {
-        "enabled": True,
+        "enabled": False,
         "index": "INDICE_MAESTRO_PT.md",
         "chapter_word": "Capítulo",
         "part_xiv": "PARTE XIV",

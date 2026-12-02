@@ -1,11 +1,13 @@
 # The qang book (Quarto)
 
-Quarto books share one chapter numbering. The active editions are declared in `tools/langs.py`; French is a structural
-pilot with aligned section numbers and draft prose, while Italian and Portuguese remain planned:
+Quarto books share one chapter numbering. The active editions are declared in `tools/langs.py`; only Spanish and
+English are currently maintained:
 
-- `book/es/` — *Computación, información y física cuántica en el espacio qang* (Spanish)
-- `book/en/` — *Quantum Computing, Information and Physics in qang Space* (English)
-- `book/fr/` — *Calcul, information et physique quantique dans l'espace qang* (French pilot)
+- `book/es/` - *Computación, información y física cuántica en el espacio qang* (Spanish)
+- `book/en/` - *Quantum Computing, Information and Physics in qang Space* (English)
+
+The French, Italian and Portuguese editions remain archived on disk but are disabled in the registry, so they are not
+rendered or published.
 
 Each active edition has a master index (`INDICE_MAESTRO_<LANG>.md`). `tools/make_book_skeleton.py` rebuilds each
 `_quarto.yml` from it and creates any missing chapter as a draft; it never overwrites a chapter that exists.
@@ -15,9 +17,8 @@ Each active edition has a master index (`INDICE_MAESTRO_<LANG>.md`). `tools/make
 
 `.github/workflows/book.yml` runs on every push to `main` that touches `book/`: it renders every enabled book as HTML,
 PDF and Word with Quarto and TinyTeX, adds the landing page `book/index.html`, and replaces the `gh-pages` branch with
-that site only (`force_orphan`). The site is https://viny2030.github.io/qang/ (Spanish at `es/`, English at `en/`,
-French at `fr/`); each book has a download button for PDF and Word (`qang-libro-es.pdf/.docx`,
-`qang-book-en.pdf/.docx`, `qang-livre-fr.pdf/.docx`).
+that site only (`force_orphan`). The site is https://viny2030.github.io/qang/ (Spanish at `es/`, English at `en/`);
+each book has a download button for PDF and Word (`qang-libro-es.pdf/.docx`, `qang-book-en.pdf/.docx`).
 
 Write the chapters in `main` only. Never commit to `gh-pages` by hand: the workflow overwrites it, and a manual commit
 can publish files that must stay private.

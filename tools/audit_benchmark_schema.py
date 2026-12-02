@@ -44,7 +44,7 @@ SEVERITIES = ("critical", "major", "minor", "info")
 INVARIANT_STATUSES = ("planned", "active", "retired")
 BOOK_STATUSES = ("ok", "partial", "missing")
 TOLERANCE_KINDS = ("exact", "stochastic", "optional")
-BOOK_LANGS = ("es", "en", "fr", "it", "pt")
+BOOK_LANGS = ("es", "en")
 
 
 def _canonical_fallback(prediction: Dict[str, Any]) -> str:
@@ -335,60 +335,37 @@ def _result(invariant_id: str, passed: bool, observed: Any, expected: Any, notes
 
 
 def book_audit(root: Path = ROOT) -> Dict[str, Any]:
-    """A schema-valid audit record carrying the current book and translation status."""
+    """A schema-valid audit record carrying the current book status."""
     payload = template()
     payload["experiment"].update(
         {
             "id": "qang-book-audit",
-            "title": "qang book and translation audit",
-            "description": "Audit record for multilingual book structure and translation invariants.",
+            "title": "qang book audit",
+            "description": "Audit record for the active Spanish and English book editions.",
         }
     )
     prediction = {
         "experiment_id": "qang-book-audit",
-        "claim": "book editions report status and translated chapters preserve Python tokens and section numbers",
+        "claim": "the Spanish and English book editions report complete chapter and bibliography status",
         "master_seed": MASTER_SEED,
     }
     payload["preregistration"]["prediction"] = prediction
     payload["preregistration"]["canonical_sha256"] = register(prediction)
     status = book_status(root)
     payload["book"] = status
-    manifest_path = root / "book" / "translation_manifest.json"
-    manifest: Dict[str, Any] = {}
-    if manifest_path.is_file():
-        manifest = load(manifest_path)
-    languages = manifest.get("languages", {}) if isinstance(manifest, dict) else {}
-    translations_ok = bool(languages) and all(
-        entry.get("mismatch") == 0 and entry.get("missing_source") == 0 for entry in languages.values()
-    )
-    book_ok = all(entry["status"] != "missing" for entry in status.values())
+    book_ok = all(entry["status"] == "ok" for entry in status.values())
     results = [
         _result(
             "book-status",
             book_ok,
             {lang: entry["status"] for lang, entry in status.items()},
-            {lang: "ok|partial" for lang in BOOK_LANGS},
-            "ES/EN are complete; FR/IT/PT record their remaining translation stubs.",
-        ),
-        _result(
-            "translation-invariants",
-            translations_ok,
-            {lang: {key: entry[key] for key in ("translated", "stub", "mismatch", "missing_source")} for lang, entry in languages.items()},
-            {"mismatch": 0, "missing_source": 0},
-            "Localized appendix and bibliography names are mapped to the canonical edition.",
+            {lang: "ok" for lang in BOOK_LANGS},
+            "Only Spanish and English editions are active.",
         ),
     ]
     payload["results"] = results
     payload["summary"] = summary_for(results)
     payload["artifacts"] = []
-    if manifest_path.is_file():
-        payload["artifacts"].append(
-            {
-                "name": "translation-manifest",
-                "path": "book/translation_manifest.json",
-                "sha256": file_sha256(manifest_path),
-            }
-        )
     return payload
 
 
