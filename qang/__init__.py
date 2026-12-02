@@ -37,6 +37,10 @@ This package covers, in order:
                        ellipse of their qg pairs (§126).
   - qang.complementarity  duality as the Bloch radius and entropic
                        uncertainty with qg_S (§127).
+  - qang.qthermo     work/heat fluctuations, entropy production and
+                       ergotropy in qg/qga, NumPy only.
+  - qang.qthermo_geom  thermodynamic length and stability radii in qga,
+                       NumPy only.
   - qang.ibm          IBM devices: transpiler pass, readout correction, Runtime
                        read-outs, qubit selection, the QNN in one job.
   - qang.iqm          IQM devices: readout from the poles or the error profile,
@@ -147,6 +151,8 @@ from . import (
     qmitigation_alloc,
     qneutrino_uhe,
     qspectral,
+    qthermo,
+    qthermo_geom,
     qtwostream,
     qv019_fronts,
     qv023_fronts,
@@ -221,6 +227,8 @@ __all__ = [
     "qmitigation_alloc",
     "qneutrino_uhe",
     "qspectral",
+    "qthermo",
+    "qthermo_geom",
     "qtwostream",
     "qv019_fronts",
     "qv023_fronts",
