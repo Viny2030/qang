@@ -18,11 +18,13 @@ verifica ``check_book_parity.py``, y las llamadas a la API ``check_book_api.py``
 
     python tools/check_translation.py --source es --target fr
     python tools/check_translation.py --source es --target fr --only cap01 qjax07
+    python tools/check_translation.py --source es --targets fr it pt --manifest book/translation_manifest.json
 """
 from __future__ import annotations
 
 import argparse
 import io
+import json
 import re
 import sys
 import tokenize
@@ -31,13 +33,28 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
-from langs import LANGS  # noqa: E402
+from langs import ENABLED, LANGS, SKELETON  # noqa: E402
 
 BOOK = ROOT / "book"
 _CHAPTER = re.compile(r"^(?:cap|qjax)\d+\.qmd$")
 _APPENDIX = re.compile(r"^(?:apendice|appendice|appendix)_[a-z]\.qmd$")
+_BIBLIOGRAPHY = re.compile(r"^(?:bibliografia|bibliographie|bibliography|references)\.qmd$")
 _SECTION = re.compile(r"^#{2,3}\s+(\d+\.\d+)", re.MULTILINE)
 _PY_FENCE = re.compile(r"```python[^\n]*\n(.*?)```", re.DOTALL)
+
+_STUB_MARKERS = (
+    "en preparaci",
+    "em prepara",
+    "in preparazione",
+    "en préparation",
+    "traduire",
+    "traducir",
+    "traducción",
+    "tradução",
+    "traduzione",
+    "in preparation",
+    "to be translated",
+)
 
 
 _SKIP_TOKENS = {
@@ -73,16 +90,27 @@ def python_logic(text: str) -> list[list[str]]:
 
 
 def sections(text: str) -> list[str]:
-    """Números §N.M en orden."""
+    """N�meros �N.M en orden."""
     return _SECTION.findall(text)
 
 
+def is_stub(path: Path) -> bool:
+    """Placeholder de traducci�n: archivo corto con marca expl�cita de borrador."""
+    try:
+        if path.stat().st_size >= 3000:
+            return False
+        text = path.read_text(encoding="utf-8", errors="ignore").casefold()
+    except OSError:
+        return False
+    return any(marker in text for marker in _STUB_MARKERS)
+
+
 def iter_files(target: str, only: list[str] | None) -> list[str]:
-    """Archivos de la edición destino que tienen pareja en la fuente."""
+    """Archivos de la edici�n destino que tienen pareja en la fuente."""
     names = [
         p.name
         for p in (BOOK / target).iterdir()
-        if p.is_file() and (_CHAPTER.match(p.name) or _APPENDIX.match(p.name))
+        if p.is_file() and (_CHAPTER.match(p.name) or _APPENDIX.match(p.name) or _BIBLIOGRAPHY.match(p.name))
     ]
     names.sort()
     if only:
@@ -90,54 +118,136 @@ def iter_files(target: str, only: list[str] | None) -> list[str]:
     return names
 
 
+def source_name(name: str, source: str, target: str) -> str:
+    """Nombre equivalente en la fuente para ap�ndices y bibliograf�a localizados."""
+    if _CHAPTER.match(name):
+        return name
+    if _APPENDIX.match(name):
+        source_prefix = SKELETON[source]["appendix_prefix"]
+        target_prefix = SKELETON[target]["appendix_prefix"]
+        if name.startswith(target_prefix):
+            return source_prefix + name[len(target_prefix) :]
+        return name
+    if _BIBLIOGRAPHY.match(name):
+        for candidate in ("bibliografia.qmd", "references.qmd"):
+            if (BOOK / source / candidate).exists():
+                return candidate
+    return name
+
+
+def compare(name: str, source: str, target: str, include_stubs: bool) -> dict:
+    """Clasifica un archivo destino y, si procede, compara sus invariantes."""
+    src_name = source_name(name, source, target)
+    src = BOOK / source / src_name
+    dst = BOOK / target / name
+    entry = {"source": src_name, "status": "translated", "problems": []}
+    if not src.exists():
+        entry["status"] = "missing_source"
+        return entry
+    if is_stub(dst) and not include_stubs:
+        entry["status"] = "stub"
+        return entry
+
+    source_text = src.read_text(encoding="utf-8")
+    target_text = dst.read_text(encoding="utf-8")
+    if python_logic(source_text) != python_logic(target_text):
+        entry["problems"].append("bloques Python con c�digo ejecutable distinto")
+    if sections(source_text) != sections(target_text):
+        entry["problems"].append(
+            f"secciones desalineadas (fuente={len(sections(source_text))}, destino={len(sections(target_text))})"
+        )
+    if entry["problems"]:
+        entry["status"] = "mismatch"
+    return entry
+
+
+def build_manifest(source: str, targets: list[str]) -> dict:
+    """Cobertura estructural por edici�n; no afirma que el texto est� traducido."""
+    payload: dict = {
+        "schema_version": "1.0",
+        "source_language": source,
+        "description": "Cobertura de traducci�n: archivos traducidos, stubs y desajustes t�cnicos.",
+        "languages": {},
+    }
+    for target in targets:
+        files = {name: compare(name, source, target, include_stubs=False) for name in iter_files(target, None)}
+        counts = {status: 0 for status in ("translated", "stub", "missing_source", "mismatch")}
+        for entry in files.values():
+            counts[entry["status"]] += 1
+        payload["languages"][target] = {"total": len(files), **counts, "files": files}
+    return payload
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", default="es")
     parser.add_argument("--target", default="fr")
+    parser.add_argument("--targets", nargs="*", default=None, help="lista explícita de ediciones destino")
+    parser.add_argument("--all-targets", action="store_true", help="comprueba todas las ediciones habilitadas")
     parser.add_argument("--only", nargs="*", default=None, help="prefijos, p.ej. cap01 qjax07")
-    parser.add_argument("--verbose", action="store_true", help="muestra también los recuentos informativos")
+    parser.add_argument("--include-stubs", action="store_true", help="compara tambi�n los stubs de traducci�n")
+    parser.add_argument("--manifest", type=Path, default=None, help="escribe un manifiesto JSON de cobertura")
+    parser.add_argument("--verbose", action="store_true", help="muestra tambi�n los recuentos informativos")
     args = parser.parse_args()
 
-    for lang in (args.source, args.target):
+    if args.source not in LANGS:
+        print(f"ERROR: idioma desconocido {args.source!r}")
+        return 1
+    if args.targets:
+        targets = list(args.targets)
+    elif args.all_targets:
+        targets = [t for t in ENABLED if t != args.source]
+    else:
+        targets = [args.target]
+    for lang in targets:
         if lang not in LANGS:
             print(f"ERROR: idioma desconocido {lang!r}")
             return 1
 
-    failures = 0
-    checked = 0
-    without_source = 0
-    for name in iter_files(args.target, args.only):
-        src = BOOK / args.source / name
-        dst = BOOK / args.target / name
-        if not src.exists():
-            without_source += 1
-            print(f"SKIP {name}: no existe en {args.source}")
-            continue
-        checked += 1
-        source_text = src.read_text(encoding="utf-8")
-        target_text = dst.read_text(encoding="utf-8")
+    exit_code = 0
+    for target in targets:
+        failures = 0
+        translated = 0
+        stubs = 0
+        without_source = 0
+        for name in iter_files(target, args.only):
+            entry = compare(name, args.source, target, args.include_stubs)
+            status = entry["status"]
+            if status == "missing_source":
+                without_source += 1
+                print(f"SKIP {name}: no existe {entry['source']} en {args.source}")
+            elif status == "stub":
+                stubs += 1
+                if args.verbose:
+                    print(f"STUB {name}: pendiente de traducci�n")
+            elif status == "mismatch":
+                failures += 1
+                print(f"FAIL {name}: " + "; ".join(entry["problems"]))
+            else:
+                translated += 1
+                if args.verbose:
+                    src = BOOK / args.source / entry["source"]
+                    src_fences = len(_PY_FENCE.findall(src.read_text(encoding="utf-8")))
+                    print(f"INFO {name}: {src_fences} bloques python")
 
-        problems = []
-        if python_logic(source_text) != python_logic(target_text):
-            problems.append("bloques Python con código ejecutable distinto")
-        if sections(source_text) != sections(target_text):
-            problems.append(
-                f"secciones desalineadas (fuente={len(sections(source_text))}, destino={len(sections(target_text))})"
-            )
-        if args.verbose:
-            src_fences = len(_PY_FENCE.findall(source_text))
-            print(f"INFO {name}: {src_fences} bloques python")
-        if problems:
-            failures += 1
-            print(f"FAIL {name}: " + "; ".join(problems))
+        print()
+        print(
+            f"[{target}] archivos: {translated + failures + stubs + without_source}; "
+            f"traducidos: {translated}; stubs: {stubs}; con diferencias: {failures}; sin fuente: {without_source}"
+        )
+        if failures or without_source:
+            print(f"FAIL [{target}]: la traducci�n altera c�digo Python, la numeraci�n o carece de fuente")
+            exit_code = 1
+        else:
+            print(f"OK [{target}]: c�digo Python y numeraci�n de secciones se conservan")
 
-    print()
-    print(f"archivos comparados: {checked}; con diferencias: {failures}; sin fuente: {without_source}")
-    if failures:
-        print("FAIL: la traducción altera código Python o la numeración de secciones")
-        return 1
-    print("OK: código Python y numeración de secciones se conservan")
-    return 0
+    if args.manifest is not None:
+        payload = build_manifest(args.source, targets)
+        args.manifest.parent.mkdir(parents=True, exist_ok=True)
+        args.manifest.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"manifiesto: {args.manifest}")
+
+    return exit_code
 
 
 if __name__ == "__main__":
