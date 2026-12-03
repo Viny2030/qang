@@ -15,6 +15,7 @@ import numpy as np
 
 from .qecho import invert_readout, readout_affine
 from .qga import qga_from_radians, radians_from_qga
+from .qmitigation_alloc import zne_weights
 from .statistics import wilson_qg_estimate
 
 DEFAULT_SHOTS = 4096
@@ -193,3 +194,64 @@ def shot_angle_audit(
         ),
         "readout_shift_mqg": float(readout_affine(1000.0 * math.cos(radians_from_qga(theta_qga)), e01, e10) - 1000.0 * math.cos(radians_from_qga(theta_qga))),
     }
+
+
+def theta_qga_from_qg_z(qg_z: float) -> float:
+    """Polar angle in qga from a qg_Z value, clipped to [-1, 1]."""
+    return qga_from_radians(math.acos(float(np.clip(qg_z, -1.0, 1.0))))
+
+
+def zne_qg_z(memories, orders=(1.0, 2.0, 3.0)) -> float:
+    """Richardson extrapolation of qg_Z from one shot record per noise order."""
+    weights = zne_weights(orders)
+    if len(memories) != weights.size:
+        raise ValueError("memories and orders must have the same length.")
+    estimates = np.asarray([qg_z_from_bits(memory) for memory in memories], dtype=float)
+    return float(np.dot(weights, estimates))
+
+
+def bootstrap_qg_z(
+    memory: np.ndarray,
+    shots: int,
+    n_bootstrap: int,
+    seed: Optional[int] = None,
+) -> np.ndarray:
+    """Bootstrap qg_Z from one shot record at a fixed shot count."""
+    bits = np.asarray(memory, dtype=np.int8)
+    if shots < 1:
+        raise ValueError(f"shots must be positive, got {shots}.")
+    if n_bootstrap < 1:
+        raise ValueError(f"n_bootstrap must be positive, got {n_bootstrap}.")
+    rng = np.random.default_rng(seed)
+    out = np.empty(n_bootstrap, dtype=float)
+    for index in range(n_bootstrap):
+        out[index] = qg_z_from_bits(bits[rng.integers(0, bits.size, shots)])
+    return out
+
+
+def bootstrap_zne_qg_z(
+    memories,
+    allocation,
+    n_bootstrap: int,
+    seed: Optional[int] = None,
+    orders=(1.0, 2.0, 3.0),
+) -> np.ndarray:
+    """Bootstrap a Richardson-extrapolated qg_Z with a fixed shot allocation."""
+    weights = zne_weights(orders)
+    if len(memories) != weights.size or len(allocation) != weights.size:
+        raise ValueError("memories, allocation and orders must have the same length.")
+    if any(int(shots) < 1 for shots in allocation):
+        raise ValueError("every allocation entry must be positive.")
+    if n_bootstrap < 1:
+        raise ValueError(f"n_bootstrap must be positive, got {n_bootstrap}.")
+    rng = np.random.default_rng(seed)
+    bits = [np.asarray(memory, dtype=np.int8) for memory in memories]
+    out = np.empty(n_bootstrap, dtype=float)
+    for index in range(n_bootstrap):
+        estimates = np.empty(weights.size, dtype=float)
+        for position, (memory, shots) in enumerate(zip(bits, allocation)):
+            estimates[position] = qg_z_from_bits(
+                memory[rng.integers(0, memory.size, int(shots))]
+            )
+        out[index] = float(np.dot(weights, estimates))
+    return out

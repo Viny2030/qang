@@ -131,7 +131,7 @@
 - **Cap. 55**: Bioexcitones, radicales, atmósfera, dos corrientes, geofísica, gravitación, polarimetría, enlaces espaciales, scrambling y neutrinos de ultraalta energía (T17–T26; esquema sin filas en el libro de v0.18).
 - **Cap. 56**: Auditoría del libro v0.18 sobre capítulos 7–52 (`tools/verify_cap56.py`; 221 filas, referencia heredada `H39` sin resolver y matiz `simulado` en `H45` documentados; sin `measured gain`).
 
-### Cierre y frentes v0.19–v0.24 (capítulos 57–74)
+### Cierre y frentes v0.19–v0.24 (capítulos 57–75)
 - **Cap. 57**: Libro de v0.19: 26 payloads con dirección y verificación reproducible (`book/{en,es}/qjax57.qmd`).
 - **Cap. 58**: Veinte frentes analíticos con helpers auditables (`book/{en,es}/qjax58.qmd`).
 - **Cap. 59**: Frentes negativos, versión 0.19.0 y cierre de gates (`book/{en,es}/qjax59.qmd`).
@@ -141,6 +141,7 @@
 - **Caps. 70–72**: Máscara espectral antes de Born, codificación Fourier frente a qg y sesgo de lectura frente a truncación (v0.23; `book/{en,es}/qjax70.qmd`–`qjax72.qmd`).
 - **Cap. 73**: Compilación consciente de ruido: decaimiento, crosstalk y lectura en Rydberg e iones atrapados (`book/{en,es}/qjax73.qmd`).
 - **Cap. 74**: Metrología de lectura con disparos: qga, m-qg y corrección afín (`qang.qshots`, `tools/verify_cap74.py`, `book/{en,es}/qjax74.qmd`; 8192 disparos Aer, sin hardware).
+- **Cap. 75**: Mitigación ZNE con disparos y presupuesto óptimo (`qang.qshots`, `qang.qmitigation_alloc`, `tools/verify_cap75.py`, `book/{en,es}/qjax75.qmd`; 60000 disparos Aer por nivel, sin hardware).
 
 ### Apéndices (Generados por `tools/make_appendices.py` y `tools/make_apendice_h.py`)
 - **Apéndice A**: Catálogo de las 15 compuertas fundamentales en representación qg.

@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Added
 - `qang.qshots`: finite-shot audit helpers for Qiskit Aer memory, asymmetric readout confusion, qg_Z/m-qg/qga conversion, Wilson intervals and bootstrap.
 - v024 chapter 74 (ES/EN): shot-based readout metrology with affine correction, verifier `tools/verify_cap74.py` and tests `tests/test_qshots.py`. Evidence is 8192 simulated Aer shots; no hardware gain is claimed.
+- v024 chapter 75 (ES/EN): shot-based zero-noise extrapolation, bootstrap variance and optimal shot allocation, verifier `tools/verify_cap75.py` and tests in `tests/test_qshots.py`. Evidence is 60000 simulated Aer shots per noise level; no hardware gain is claimed.
 
 ## [0.23.0] - 2026-12-01
 

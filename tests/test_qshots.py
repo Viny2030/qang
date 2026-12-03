@@ -11,10 +11,12 @@ from qang.qshots import (
     aer_z_memory,
     apply_readout_confusion,
     bootstrap_theta_qga,
+    bootstrap_zne_qg_z,
     corrected_theta_qga_from_bits,
     qg_z_from_bits,
     shot_angle_audit,
     theta_qga_from_bits,
+    zne_qg_z,
 )
 
 
@@ -61,6 +63,23 @@ def test_bootstrap_has_requested_length_and_is_finite():
     bits = aer_z_memory(80.0, shots=2048, seed=174004)
     samples = bootstrap_theta_qga(bits, n_bootstrap=32, e01=0.02, e10=0.01, seed=174005)
     assert samples.shape == (32,)
+    assert np.all(np.isfinite(samples))
+
+
+def _memory_with_qg(qg_z, shots=1000):
+    ones = int(round((1.0 - qg_z) * shots / 2.0))
+    return np.concatenate([np.zeros(shots - ones, dtype=np.int8), np.ones(ones, dtype=np.int8)])
+
+
+def test_richardson_extrapolation_uses_the_three_noise_orders():
+    memories = [_memory_with_qg(0.8), _memory_with_qg(0.7), _memory_with_qg(0.6)]
+    assert zne_qg_z(memories) == pytest.approx(0.9, abs=1e-9)
+
+
+def test_bootstrap_zne_has_requested_length_and_finite_values():
+    memories = [_memory_with_qg(0.8), _memory_with_qg(0.7), _memory_with_qg(0.6)]
+    samples = bootstrap_zne_qg_z(memories, [400, 400, 200], n_bootstrap=16, seed=174007)
+    assert samples.shape == (16,)
     assert np.all(np.isfinite(samples))
 
 

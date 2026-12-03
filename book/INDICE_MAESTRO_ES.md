@@ -550,6 +550,13 @@ hasta que exista una corrida real (Parte X).
 74.3 escrito: sesgo angular `+30.306` qga crudo frente a `-1.115` qga corregido; varianza bootstrap `1.721` frente a `2.423` qga
 74.4 escrito: evidencia simulada con disparos; sin ganancia medida en hardware
 
+### Capítulo 75. Mitigación ZNE con disparos y presupuesto óptimo
+75.0 escrito: contraste naive vs ZNE óptimo para `RY(80 qga)` con ruido depolarizante; `book/es/qjax75.qmd`, `tools/verify_cap75.py`
+75.1 escrito: pesos de Richardson `(3,-3,1)`, varianza extrapolada y asignación de Neyman; `qang.qmitigation_alloc`
+75.2 escrito: 60000 disparos Aer por nivel de ruido con semillas fijas y bootstrap de 400 réplicas; `qang.qshots`
+75.3 escrito: sesgo angular `+13.130` qga naive frente a `+0.161` qga ZNE; desviación `0.675` frente a `5.432` qga; MSE `172.860` frente a `29.460`
+75.4 escrito: evidencia simulada con disparos; sin ganancia medida en hardware
+
 ---
 
 ## Apéndices

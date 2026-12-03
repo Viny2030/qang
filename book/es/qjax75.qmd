@@ -1,0 +1,87 @@
+# Capítulo 75 - Mitigación ZNE con disparos y presupuesto óptimo
+
+> **Estado:** módulo `qang.qshots` con verificador `tools/verify_cap75.py` y pruebas `tests/test_qshots.py`. Evidencia: 60000 disparos Aer por nivel de ruido depolarizante, extrapolación de Richardson y bootstrap de 400 réplicas. **No** reporta ganancia medida en hardware. Sin filas en el Apéndice H.
+
+## 75.0 Contraste “sin qang vs con qang”
+
+La línea base naive usa todos los disparos en el nivel de ruido base y no extrapola. La línea qang reparte el mismo presupuesto entre tres niveles de ruido y combina las lecturas con pesos de Richardson. El sesgo baja de `+13.13 qga` a `+0.16 qga`; el precio es una varianza mayor. La asignación óptima reduce esa varianza frente a la asignación uniforme.
+
+| Caso | Sin qang / naive | Con qang / ZNE óptimo | Motivo qang |
+|---|---|---|---|
+| Presupuesto | 60000 disparos en ruido base | 25291 + 25886 + 8823 disparos | tres nodos de ruido y extrapolación |
+| Sesgo angular | `+13.130 qga` | `+0.161 qga` | pesos `(3,-3,1)` cancelan el término lineal |
+| Desviación bootstrap | `0.675 qga` | `5.432 qga` | la extrapolación amplifica la varianza |
+| MSE angular | `172.860 qga²` | `29.460 qga²` | el sesgo domina la línea naive |
+
+## 75.1 Ecuaciones de ZNE y asignación
+
+Para tres factores de ruido $\lambda_i=1+\gamma\,o_i$, con $o=(1,2,3)$, los pesos de Richardson resuelven $A^Tw=e_0$, $A_{ij}=o_i^j$:
+
+$$
+w=(3,-3,1),\qquad \hat qg_Z^{\mathrm{ZNE}}=\sum_i w_i\,\hat qg_{Z,i}.
+$$
+
+La varianza de la combinación, para una varianza base por disparo, se aproxima por
+
+$$
+\operatorname{Var}(\hat qg_Z^{\mathrm{ZNE}})
+=\sigma^2\sum_i w_i^2(1+\gamma o_i).
+$$
+
+Con un presupuesto total $N$, la asignación de Neyman usa $N_i\propto\sqrt{v_i/c_i}$ con $v_i=w_i^2(1+\gamma o_i)$ y coste $c_i=1$. En el caso de verificación, $\gamma=0.05$ y $N=60000$ dan la asignación uniforme `(20000,20000,20000)` y la óptima `(25291,25886,8823)`.
+
+La lectura angular se obtiene con la misma conversión de `qang.qga`:
+
+$$
+\theta_{\mathrm{ZNE}}
+=\frac{1000}{2\pi}\arccos\!\left(\mathrm{clip}(\hat qg_Z^{\mathrm{ZNE}},-1,1)\right).
+$$
+
+## 75.2 Protocolo Aer con ruido depolarizante
+
+El verificador ejecuta un circuito de un qubit con `RY(80 qga)` y mide en `Z`. Después de la compuerta se aplica un canal depolarizante de un qubit con probabilidad
+
+$$
+p_i=\gamma o_i,\qquad \gamma=0.05,\quad o_i\in\{1,2,3\}.
+$$
+
+Cada nivel se muestrea con `shots=60000` y `memory=True`. Las semillas son fijas:
+
+| Parámetro | Valor |
+|---|---:|
+| `theta_qga` | 80 |
+| `gamma` | 0.05 |
+| `orders` | `(1,2,3)` |
+| `shots` por nivel | 60000 |
+| `n_bootstrap` | 400 |
+| `seed` | 176501 |
+
+La línea naive remuestrea `60000` bits del nivel base. Las líneas ZNE remuestrean cada nivel con la asignación uniforme u óptima y combinan los tres valores con `zne_weights`.
+
+## 75.3 Tabla de verificación
+
+`tools/verify_cap75.py` imprime la auditoría de disparos:
+
+```text
+cap75 finite-shot ZNE audit:
+noise_order | qg_Z
+1 | +0.833700
+2 | +0.789900
+3 | +0.743567
+weights = [ 3. -3.  1.]
+naive_point_qga = 93.109125
+zne_point_qga = 80.441581
+uniform_allocation = [20000, 20000, 20000]
+optimal_allocation = [25291, 25886, 8823]
+estimator | bias_qga | std_qga | mse_qga2
+naive | +13.130337 | 0.674825 | 172.860010
+zne_uniform | +0.536948 | 5.905963 | 35.081511
+zne_optimal | +0.160756 | 5.432100 | 29.459787
+variance_ratio_uniform_over_optimal = 1.191419
+```
+
+La asignación óptima reduce la desviación bootstrap de `5.906` a `5.432 qga`, un factor de varianza `1.191`. El MSE de ZNE óptimo es aproximadamente `5.9` veces menor que el de la línea naive en este modelo. Esa comparación es válida solo porque el sesgo naive es grande y el modelo de ruido es conocido.
+
+## 75.4 Límites
+
+La evidencia es **simulada con disparos**. El canal depolarizante hace que $qg_Z$ sea lineal en $p$ en este circuito, de modo que la extrapolación de Richardson elimina el sesgo casi por construcción; no es una demostración de que ZNE funcione igual en un dispositivo real. La varianza extrapolada es mucho mayor que la naive y puede dominar si el sesgo es pequeño. La asignación óptima depende de las varianzas y costes declarados; con un modelo de ruido distinto, la ganancia de asignación puede desaparecer. No se declara `measured gain` ni se reporta hardware.

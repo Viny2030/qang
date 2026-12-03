@@ -551,6 +551,13 @@ devices until a real run exists (Part X).
 74.3 written: angular bias `+30.306` qga raw vs `-1.115` qga corrected; bootstrap variance `1.721` vs `2.423` qga
 74.4 written: simulated shot evidence; no measured hardware gain
 
+### Chapter 75. Shot-based ZNE and optimal shot budgeting
+75.0 written: naive vs optimal-ZNE contrast for `RY(80 qga)` under depolarizing noise; `book/en/qjax75.qmd`, `tools/verify_cap75.py`
+75.1 written: Richardson weights `(3,-3,1)`, extrapolated variance and Neyman allocation; `qang.qmitigation_alloc`
+75.2 written: 60000 Aer shots per noise level with fixed seeds and a 400-replica bootstrap; `qang.qshots`
+75.3 written: angular bias `+13.130` qga naive vs `+0.161` qga ZNE; deviation `0.675` vs `5.432` qga; MSE `172.860` vs `29.460`
+75.4 written: simulated shot evidence; no measured hardware gain
+
 ---
 
 ## Appendices

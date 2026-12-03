@@ -1,0 +1,87 @@
+# Chapter 75 - Shot-based ZNE and optimal shot budgeting
+
+> **Status:** `qang.qshots` module with verifier `tools/verify_cap75.py` and tests `tests/test_qshots.py`. Evidence: 60000 Aer shots per depolarizing noise level, Richardson extrapolation and a 400-replica bootstrap. **No** measured hardware gain is reported. No Appendix H rows.
+
+## 75.0 "Without qang vs with qang" contrast
+
+The naive baseline uses all shots at the base noise level and does not extrapolate. The qang line splits the same budget across three noise levels and combines the readings with Richardson weights. Bias drops from `+13.13 qga` to `+0.16 qga`; the price is larger variance. Optimal allocation reduces that variance relative to uniform allocation.
+
+| Case | Without qang / naive | With qang / optimal ZNE | qang reason |
+|---|---|---|---|
+| Budget | 60000 shots at base noise | 25291 + 25886 + 8823 shots | three noise nodes and extrapolation |
+| Angular bias | `+13.130 qga` | `+0.161 qga` | weights `(3,-3,1)` cancel the linear term |
+| Bootstrap deviation | `0.675 qga` | `5.432 qga` | extrapolation amplifies variance |
+| Angular MSE | `172.860 qga²` | `29.460 qga²` | bias dominates the naive baseline |
+
+## 75.1 ZNE and allocation equations
+
+For three noise factors $\lambda_i=1+\gamma\,o_i$, with $o=(1,2,3)$, the Richardson weights solve $A^Tw=e_0$, $A_{ij}=o_i^j$:
+
+$$
+w=(3,-3,1),\qquad \hat qg_Z^{\mathrm{ZNE}}=\sum_i w_i\,\hat qg_{Z,i}.
+$$
+
+For a base per-shot variance, the variance of the combination is approximated by
+
+$$
+\operatorname{Var}(\hat qg_Z^{\mathrm{ZNE}})
+=\sigma^2\sum_i w_i^2(1+\gamma o_i).
+$$
+
+With total budget $N$, Neyman allocation uses $N_i\propto\sqrt{v_i/c_i}$ with $v_i=w_i^2(1+\gamma o_i)$ and costs $c_i=1$. In the verification case, $\gamma=0.05$ and $N=60000$ give uniform allocation `(20000,20000,20000)` and optimal allocation `(25291,25886,8823)`.
+
+The angular reading uses the same `qang.qga` conversion:
+
+$$
+\theta_{\mathrm{ZNE}}
+=\frac{1000}{2\pi}\arccos\!\left(\mathrm{clip}(\hat qg_Z^{\mathrm{ZNE}},-1,1)\right).
+$$
+
+## 75.2 Aer protocol with depolarizing noise
+
+The verifier runs a one-qubit circuit with `RY(80 qga)` and measures in `Z`. A one-qubit depolarizing channel is applied after the gate with probability
+
+$$
+p_i=\gamma o_i,\qquad \gamma=0.05,\quad o_i\in\{1,2,3\}.
+$$
+
+Each level is sampled with `shots=60000` and `memory=True`. The seeds are fixed:
+
+| Parameter | Value |
+|---|---:|
+| `theta_qga` | 80 |
+| `gamma` | 0.05 |
+| `orders` | `(1,2,3)` |
+| `shots` per level | 60000 |
+| `n_bootstrap` | 400 |
+| `seed` | 176501 |
+
+The naive line resamples `60000` bits from the base level. The ZNE lines resample each level with uniform or optimal allocation and combine the three values with `zne_weights`.
+
+## 75.3 Verification table
+
+`tools/verify_cap75.py` prints the shot audit:
+
+```text
+cap75 finite-shot ZNE audit:
+noise_order | qg_Z
+1 | +0.833700
+2 | +0.789900
+3 | +0.743567
+weights = [ 3. -3.  1.]
+naive_point_qga = 93.109125
+zne_point_qga = 80.441581
+uniform_allocation = [20000, 20000, 20000]
+optimal_allocation = [25291, 25886, 8823]
+estimator | bias_qga | std_qga | mse_qga2
+naive | +13.130337 | 0.674825 | 172.860010
+zne_uniform | +0.536948 | 5.905963 | 35.081511
+zne_optimal | +0.160756 | 5.432100 | 29.459787
+variance_ratio_uniform_over_optimal = 1.191419
+```
+
+Optimal allocation reduces the bootstrap deviation from `5.906` to `5.432 qga`, a variance factor of `1.191`. The optimal-ZNE MSE is about `5.9` times smaller than the naive baseline in this model. That comparison is valid only because the naive bias is large and the noise model is known.
+
+## 75.4 Limits
+
+The evidence is **simulated with shots**. The depolarizing channel makes $qg_Z$ linear in $p$ for this circuit, so Richardson extrapolation removes the bias almost by construction; this is not a demonstration that ZNE behaves the same way on a real device. Extrapolated variance is much larger than the naive variance and can dominate when the bias is small. Optimal allocation depends on the declared variances and costs; with a different noise model, the allocation gain can disappear. No `measured gain` is claimed and no hardware is reported.
