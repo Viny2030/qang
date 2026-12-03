@@ -544,6 +544,13 @@ devices until a real run exists (Part X).
 73.3 written: verification table with $qg_Z$, $m\text{-}qg$, $qga$ and naive vs qang selection
 73.4 written: simulated/deterministic evidence; no measured hardware gain
 
+### Chapter 74. Shot-based readout metrology: qga, m-qg, and affine correction
+74.0 written: raw vs corrected contrast for `RY(80 qga)` with affine readout; `book/en/qjax74.qmd`, `tools/verify_cap74.py`
+74.1 written: affine map `m_raw=(1-e01-e10)m+1000(e10-e01)`, inversion, Wilson interval and `sigma_theta(N)`; `qang.qecho`, `qang.statistics`
+74.2 written: 8192 Qiskit Aer shots with fixed seeds and bootstrap; `qang.qshots`
+74.3 written: angular bias `+30.306` qga raw vs `-1.115` qga corrected; bootstrap variance `1.721` vs `2.423` qga
+74.4 written: simulated shot evidence; no measured hardware gain
+
 ---
 
 ## Appendices

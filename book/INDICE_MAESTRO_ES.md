@@ -543,6 +543,13 @@ hasta que exista una corrida real (Parte X).
 73.3 escrito: tabla de verificación con $qg_Z$, $m\text{-}qg$, $qga$ y selección naive vs qang
 73.4 escrito: evidencia simulada/determinista; sin ganancia medida en hardware
 
+### Capítulo 74. Metrología de lectura con disparos: qga, m-qg y corrección afín
+74.0 escrito: contraste crudo vs corregido para `RY(80 qga)` con lectura afín; `book/es/qjax74.qmd`, `tools/verify_cap74.py`
+74.1 escrito: mapa afín `m_raw=(1-e01-e10)m+1000(e10-e01)`, inversión, intervalo Wilson y `sigma_theta(N)`; `qang.qecho`, `qang.statistics`
+74.2 escrito: 8192 disparos en Qiskit Aer con semillas fijas y bootstrap; `qang.qshots`
+74.3 escrito: sesgo angular `+30.306` qga crudo frente a `-1.115` qga corregido; varianza bootstrap `1.721` frente a `2.423` qga
+74.4 escrito: evidencia simulada con disparos; sin ganancia medida en hardware
+
 ---
 
 ## Apéndices

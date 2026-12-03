@@ -1,0 +1,85 @@
+# Chapter 74 - Shot-based readout metrology: qga, m-qg, and affine correction
+
+> **Status:** `qang.qshots` module with verifier `tools/verify_cap74.py` and tests `tests/test_qshots.py`. Evidence: 8192 simulated shots on Qiskit Aer, with injected affine readout noise and count bootstrap. **No** measured hardware gain is reported. No Appendix H rows.
+
+## 74.0 "Without qang vs with qang" contrast
+
+The raw reading treats the count of `0` as if there were no assignment error. The qang reading inverts the affine map from `qang.qecho` before converting `qg_Z` to `qga`. In the verification case, readout bias shifts the angular reading by more than 30 qga; inversion reduces it to a little over 1 qga, at the cost of amplifying shot variance.
+
+| Case | Without qang / raw | With qang / corrected | qang reason |
+|---|---|---|---|
+| Readout of `RY(80 qga)` | `qg_Z=0.769287`, `qga=110.306` | `qg_Z=0.879660`, `qga=78.885` | invert `e01=0.06`, `e10=0.02` before `acos` |
+| Angular bias | `+30.306 qga` | `-1.115 qga` | the affine map explains the drag |
+| Wilson coverage | misses the true value | covers the true value | the interval is corrected with the same inversion |
+| Bootstrap variance | `1.721 qga` | `2.423 qga` | inversion amplifies by `1/(1-e01-e10)` |
+
+## 74.1 Readout and estimation equations
+
+For a polar angle $\theta$ in qga, with $\theta_{\mathrm{rad}}=2\pi\theta/1000$:
+
+$$
+p_0=\cos^2(\theta_{\mathrm{rad}}/2),\qquad qg_Z=2p_0-1=\cos\theta_{\mathrm{rad}},\qquad m=1000\,qg_Z.
+$$
+
+The asymmetric affine readout map and its inverse are
+
+$$
+m_{\mathrm{raw}}=(1-e_{01}-e_{10})m+1000(e_{10}-e_{01}),\qquad
+m_{\mathrm{inv}}=\frac{m_{\mathrm{raw}}-1000(e_{10}-e_{01})}{1-e_{01}-e_{10}}.
+$$
+
+The corrected reading is clipped to $[-1,1]$ before inverting the cosine:
+
+$$
+\theta_{\mathrm{inv}}=\frac{1000}{2\pi}\arccos\!\left(\mathrm{clip}\left(\frac{m_{\mathrm{inv}}}{1000},-1,1\right)\right).
+$$
+
+Error budgeting uses the Wilson interval for $p_0$ and the asymptotic identity from `qang.qga`:
+
+$$
+\sigma_{\theta}(N)=\frac{1000}{2\pi\sqrt{N}}\ \text{qga}.
+$$
+
+Inversion does not remove shot noise: it multiplies it by $1/(1-e_{01}-e_{10})$. The comparison therefore reports bias and variance separately.
+
+## 74.2 Aer shot protocol
+
+The verifier runs a one-qubit circuit,
+
+```text
+RY(2*pi*theta_qga/1000) ; measure q0 -> c0
+```
+
+on `AerSimulator` with `shots=8192` and `memory=True`. The readout channel with `e01=0.06`, `e10=0.02` is applied to the bit memory, and the record is resampled by bootstrap. The seeds are fixed:
+
+| Parameter | Value |
+|---|---:|
+| `theta_qga` | 80 |
+| `shots` | 8192 |
+| `n_bootstrap` | 400 |
+| `e01` | 0.06 |
+| `e10` | 0.02 |
+| `seed` | 176401 |
+| `readout_seed` | 176402 |
+| `bootstrap_seed` | 176403 |
+
+The true value is $qg_Z=\cos(2\pi\cdot80/1000)=0.876307$. The raw reading is `0.769287`; the corrected reading is `0.879660`. The difference in `qg_Z` is approximately the expected affine shift, not a change of unit.
+
+## 74.3 Verification table
+
+`tools/verify_cap74.py` prints the Aer run table:
+
+```text
+cap74 finite-shot Aer audit:
+estimator | qg_Z | m-qg | qga | bias_qga | boot_std_qga | covers_truth
+raw | +0.769287 | +769.287 | 110.306 | +30.306 | 1.721 | False
+corrected | +0.879660 | +879.660 | 78.885 | -1.115 | 2.423 | True
+bias_reduction_qga = 29.190890
+angle_sigma_qga(N=8192) = 1.758430
+```
+
+The raw bootstrap deviation (`1.721 qga`) is compatible with $\sigma_\theta(8192)=1.758$ qga. The corrected one (`2.423 qga`) is larger because inversion amplifies variance; that cost is explicit and is not hidden in the bias metric.
+
+## 74.4 Limits
+
+The evidence is **simulated with shots**: the circuit is ideal and the readout error is injected as a classical affine channel, not as a full hardware model. No `measured gain` is claimed. The correction depends on knowing `e01` and `e10`; with miscalibrated parameters it can reverse the sign of the bias. The variance of the inverted reading grows as $e01+e10\to1$, and the corrected Wilson interval must be read with that amplification in mind. Extension to a real QPU is left as a separate preregistration.

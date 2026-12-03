@@ -1,0 +1,85 @@
+# Capítulo 74 - Metrología de lectura con disparos: qga, m-qg y corrección afín
+
+> **Estado:** módulo `qang.qshots` con verificador `tools/verify_cap74.py` y pruebas `tests/test_qshots.py`. Evidencia: 8192 disparos simulados en Qiskit Aer, con ruido de lectura afín inyectado y bootstrap de conteos. **No** reporta ganancia medida en hardware. Sin filas en el Apéndice H.
+
+## 74.0 Contraste “sin qang vs con qang”
+
+La lectura cruda trata el conteo de `0` como si no tuviera error de asignación. La lectura con qang invierte el mapa afín de `qang.qecho` antes de pasar de `qg_Z` a `qga`. En el caso de verificación, el sesgo de lectura desplaza la lectura angular más de 30 qga; la inversión lo reduce a poco más de 1 qga, a costa de amplificar la varianza de disparo.
+
+| Caso | Sin qang / crudo | Con qang / corregido | Motivo qang |
+|---|---|---|---|
+| Lectura de `RY(80 qga)` | `qg_Z=0.769287`, `qga=110.306` | `qg_Z=0.879660`, `qga=78.885` | invertir `e01=0.06`, `e10=0.02` antes de `acos` |
+| Sesgo angular | `+30.306 qga` | `-1.115 qga` | el mapa afín explica el arrastre |
+| Cobertura Wilson | no cubre el valor verdadero | cubre el valor verdadero | el intervalo se corrige con la misma inversión |
+| Varianza bootstrap | `1.721 qga` | `2.423 qga` | la inversión amplifica por `1/(1-e01-e10)` |
+
+## 74.1 Ecuaciones de lectura y estimación
+
+Para un ángulo polar $\theta$ en qga, con $\theta_{\mathrm{rad}}=2\pi\theta/1000$:
+
+$$
+p_0=\cos^2(\theta_{\mathrm{rad}}/2),\qquad qg_Z=2p_0-1=\cos\theta_{\mathrm{rad}},\qquad m=1000\,qg_Z.
+$$
+
+El mapa afín de lectura asimétrica y su inversa son
+
+$$
+m_{\mathrm{raw}}=(1-e_{01}-e_{10})m+1000(e_{10}-e_{01}),\qquad
+m_{\mathrm{inv}}=\frac{m_{\mathrm{raw}}-1000(e_{10}-e_{01})}{1-e_{01}-e_{10}}.
+$$
+
+La lectura corregida se clipa a $[-1,1]$ antes de invertir el coseno:
+
+$$
+\theta_{\mathrm{inv}}=\frac{1000}{2\pi}\arccos\!\left(\mathrm{clip}\left(\frac{m_{\mathrm{inv}}}{1000},-1,1\right)\right).
+$$
+
+Para presupuestar el error se usa el intervalo Wilson de $p_0$ y la identidad asintótica de `qang.qga`:
+
+$$
+\sigma_{\theta}(N)=\frac{1000}{2\pi\sqrt{N}}\ \text{qga}.
+$$
+
+La inversión no elimina el ruido de disparo: lo multiplica por $1/(1-e_{01}-e_{10})$. Por eso la comparación reporta sesgo y varianza por separado.
+
+## 74.2 Protocolo Aer con disparos
+
+El verificador ejecuta un circuito de un qubit,
+
+```text
+RY(2*pi*theta_qga/1000) ; measure q0 -> c0
+```
+
+en `AerSimulator` con `shots=8192` y `memory=True`. Sobre la memoria de bits se aplica el canal de lectura con `e01=0.06`, `e10=0.02` y se remuestrea el registro con bootstrap. Las semillas son fijas:
+
+| Parámetro | Valor |
+|---|---:|
+| `theta_qga` | 80 |
+| `shots` | 8192 |
+| `n_bootstrap` | 400 |
+| `e01` | 0.06 |
+| `e10` | 0.02 |
+| `seed` | 176401 |
+| `readout_seed` | 176402 |
+| `bootstrap_seed` | 176403 |
+
+El valor verdadero es $qg_Z=\cos(2\pi\cdot80/1000)=0.876307$. La lectura cruda cae en `0.769287`; la corregida en `0.879660`. La diferencia de `qg_Z` es aproximadamente el desplazamiento afín esperado, no un cambio de unidad.
+
+## 74.3 Tabla de verificación
+
+`tools/verify_cap74.py` imprime la tabla de la corrida Aer:
+
+```text
+cap74 finite-shot Aer audit:
+estimator | qg_Z | m-qg | qga | bias_qga | boot_std_qga | covers_truth
+raw | +0.769287 | +769.287 | 110.306 | +30.306 | 1.721 | False
+corrected | +0.879660 | +879.660 | 78.885 | -1.115 | 2.423 | True
+bias_reduction_qga = 29.190890
+angle_sigma_qga(N=8192) = 1.758430
+```
+
+La desviación bootstrap cruda (`1.721 qga`) es compatible con $\sigma_\theta(8192)=1.758$ qga. La corregida (`2.423 qga`) es mayor porque la inversión amplifica la varianza; ese coste es explícito y no se oculta en la métrica de sesgo.
+
+## 74.4 Límites
+
+La evidencia es **simulada con disparos**: el circuito es ideal y el error de lectura se inyecta como canal afín clásico, no como un modelo completo de hardware. No se afirma `measured gain`. La corrección depende de conocer `e01` y `e10`; con parámetros mal calibrados puede invertir el signo del sesgo. La varianza de la lectura invertida crece cerca de $e01+e10\to1$ y el intervalo Wilson corregido debe interpretarse con esa amplificación. La extensión a QPU real queda como pre-registro separado.
