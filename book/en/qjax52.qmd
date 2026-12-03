@@ -2,13 +2,13 @@
 
 > **Analysis and update date:** November 28, 2026
 
-> **Abstract.** Four P0 fronts are made executable at measurement level. **`exact`**: Richardson weights for noise orders `(1,2,3)` are `(3,-3,1)`, so a base variance of `1` with `gamma=0.01` extrapolates to `19.3`; a linear curvature from `(0,1,4)` is `2`; a uniform shot allocation of 10 into 3 groups is `(4,3,3)`; a residual sector-readout bias is bounded by `e01*e10`. **`simulated`**: the +50 qga control is registered but not executed. No hardware run and no `measured gain`. Verification: `tools/verify_cap52.py`, tests in `tests/test_qresearch_v018_ch52.py`.
+> **Abstract.** Four P0 fronts are made executable at measurement level. **`exact`**: Richardson weights for noise orders `(1,2,3)` are `(3,-3,1)`, so a base variance of `1` with `gamma=0.01` extrapolates to `19.3`; with rescaled nodes `lambda_i=1+gamma*order_i` the weights become `(5253,-10403,5151)`; a linear curvature from `(0,1,4)` is `2`; a uniform shot allocation of 10 into 3 groups is `(4,3,3)`; a residual sector-readout bias is bounded by `e01*e10`. **`simulated`**: the +50 qga control is registered but not executed. No hardware run and no `measured gain`. Verification: `tools/verify_cap52.py`, tests in `tests/test_qresearch_v018_ch52.py`.
 
 ---
 
 ## 52.1 Zero-noise allocation (T05, `exact`)
 
-Richardson extrapolation to zero noise chooses weights `w` satisfying `A^T w = e_0`, where `A_{ij}=lambda_i^j` and `lambda_i=1+gamma*order_i`. For orders `(1,2,3)` the unregularized weights are `(3,-3,1)`, so the extrapolated variance is `sigma^2 sum_i w_i^2 (1+gamma*lambda_i)`. The allocation of a finite shot budget uses Neyman weights `sqrt(v_i/c_i)` with largest-remainder rounding; uniform allocation is retained as the baseline.
+Richardson extrapolation to zero noise chooses weights `w` satisfying `A^T w = e_0`, where `A_{ij}=order_i^j`. For orders `(1,2,3)`, `zne_weights` returns `(3,-3,1)` and `zne_variance` uses factors `1+gamma*order_i`, so the extrapolated variance is `sigma^2 sum_i w_i^2 (1+gamma*order_i)`; with `sigma^2=1` and `gamma=0.01` it equals `19.3`. If the nodes are rescaled to `lambda_i=1+gamma*order_i`, the same design produces `(5253,-10403,5151)` and the variance with factors `1+gamma*lambda_i` is `164005074.913`; these are distinct conventions and must not be mixed. The allocation of a finite shot budget uses Neyman weights `sqrt(v_i/c_i)` with largest-remainder rounding; uniform allocation is retained as the baseline.
 
 ```python
 from qang.qmitigation_alloc import mse_mqg, optimal_allocation, uniform_allocation, zne_variance, zne_weights
@@ -76,7 +76,7 @@ The four payload digests are `46541b73…` (T05), `2fc979ac…` (T06), `bfec264f
 
 | ID | Measure | Formula | Function | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| `H52.1` | T05 extrapolation variance | `sigma^2 sum w_i^2 (1+gamma lambda_i)` | `zne_weights`, `zne_variance`, `verify_cap52.py` | `exact` |
+| `H52.1` | T05 extrapolation variance | `sigma^2 sum w_i^2 (1+gamma*order_i)` | `zne_weights`, `zne_variance`, `verify_cap52.py` | `exact` |
 | `H52.2` | T06 curvature | `2[(m3-m2)/d2 - (m2-m1)/d1]/(theta3-theta1)` | `pulse_curvature_mqg`, `branch_sign_step`, `verify_cap52.py` | `exact` |
 | `H52.3` | T07 residual sector bias | `max abs(p_f-p) <= e01 e10` | `hetero_filter_bias`, `zz_coherence_factor`, `verify_cap52.py` | `exact` |
 | `H52.4` | T08 audit | `z=(k/n-p0)/sqrt(p0(1-p0)/n)` | `batch_z`, `holm_mask`, `verify_cap52.py` | `exact` |

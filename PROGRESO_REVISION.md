@@ -1,7 +1,7 @@
 # Progreso de revisión teórica y validación — libro qang (ES)
 
-**Repositorio:** `C:\Users\ASUS\qang_repo` · **Rama:** `main` (sin crear ramas nuevas)
-**Alcance acordado:** capítulos `cap01`–`cap06` de `book/es` (los 56 archivos ES/EN restantes quedan fuera de este bloque).
+**Repositorio actual:** `C:\Users\ASUS\PycharmProjects\qang` · **Rama:** `main` (sin crear ramas nuevas)
+**Estado:** documento histórico del bloque `cap01`–`cap06`; el alcance vigente del libro es v0.23, capítulos 1–73 y apéndices A–M.
 **Límite de tiempo:** 3 horas (180 min). **Inicio:** 2026-11-21.
 
 ## Checklist por capítulo

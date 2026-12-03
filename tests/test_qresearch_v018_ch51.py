@@ -51,7 +51,7 @@ def test_sector_metric_and_fisher():
 
 
 def test_concentration_measures():
-    assert levy_tail(1.0, 1.0) == pytest.approx(0.6826894921370859)
+    assert levy_tail(1.0, 1.0) == pytest.approx(0.31731050786291415)
     assert levy_tail(0.0, 1.0) == 1.0
     assert haar_exceedance([0.1, 0.5, 0.9], 0.5) == pytest.approx(1.0 / 3.0)
     assert moment_ratio(np.ones(4), 2.0) == pytest.approx(1.0)

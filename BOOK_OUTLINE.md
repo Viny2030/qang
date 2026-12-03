@@ -1,8 +1,10 @@
-# BOOK_OUTLINE.md — Mapa Maestro del Tratado Bilingüe (56 Capítulos + Apéndices A–I)
+# BOOK_OUTLINE.md — Mapa Maestro del Tratado Bilingüe (73 Capítulos + Apéndices A–M)
 
 **Título ES**: *Computación, información y física cuántica en el espacio qang* (`qang-libro-es.pdf` / `book/es/`)
 **Título EN**: *Quantum Computing, Information and Physics in qang Space* (`qang-book-en.pdf` / `book/en/`)
 **Web**: `https://viny2030.github.io/qang/` ([`/es/`](https://viny2030.github.io/qang/es/) · [`/en/`](https://viny2030.github.io/qang/en/))
+
+**Nota de alcance:** este mapa conserva el detalle histórico hasta el cap. 56; los capítulos 57–73 y los apéndices J–M se listan al final, y `CHANGELOG.md` fija la versión vigente.
 
 ## Estructura por Partes, Capítulos, Módulos y Scripts de Verificación
 
@@ -129,6 +131,16 @@
 - **Cap. 55**: Bioexcitones, radicales, atmósfera, dos corrientes, geofísica, gravitación, polarimetría, enlaces espaciales, scrambling y neutrinos de ultraalta energía (T17–T26; esquema sin filas en el libro de v0.18).
 - **Cap. 56**: Auditoría del libro v0.18 sobre capítulos 7–52 (`tools/verify_cap56.py`; 221 filas, referencia heredada `H39` sin resolver y matiz `simulado` en `H45` documentados; sin `measured gain`).
 
+### Cierre y frentes v0.19–v0.23 (capítulos 57–73)
+- **Cap. 57**: Libro de v0.19: 26 payloads con dirección y verificación reproducible (`book/{en,es}/qjax57.qmd`).
+- **Cap. 58**: Veinte frentes analíticos con helpers auditables (`book/{en,es}/qjax58.qmd`).
+- **Cap. 59**: Frentes negativos, versión 0.19.0 y cierre de gates (`book/{en,es}/qjax59.qmd`).
+- **Caps. 60–62**: Metrología Ramsey/NISQ con contraste polar, auditoría binaria preregistrada y polarimetría dual-rail (`book/{en,es}/qjax60.qmd`–`qjax62.qmd`).
+- **Caps. 63–65**: Readout afín, sector y punto drag-free; QKD QBER y clave conservadora; QRNG, deriva y extractor (v0.21; `book/{en,es}/qjax63.qmd`–`qjax65.qmd`).
+- **Caps. 66–69**: Fisher química, VQE con T1, calibración de kernels y meseta estéril (v0.22; `book/{en,es}/qjax66.qmd`–`qjax69.qmd`).
+- **Caps. 70–72**: Máscara espectral antes de Born, codificación Fourier frente a qg y sesgo de lectura frente a truncación (v0.23; `book/{en,es}/qjax70.qmd`–`qjax72.qmd`).
+- **Cap. 73**: Compilación consciente de ruido: decaimiento, crosstalk y lectura en Rydberg e iones atrapados (`book/{en,es}/qjax73.qmd`).
+
 ### Apéndices (Generados por `tools/make_appendices.py` y `tools/make_apendice_h.py`)
 - **Apéndice A**: Catálogo de las 15 compuertas fundamentales en representación qg.
 - **Apéndice B**: Fórmulas de transición, matrices de Gell-Mann y polinomios de Chebyshev.
@@ -139,3 +151,7 @@
 - **Apéndice G**: Energía relativista y antimateria como lecturas qg (propuesta sin verificar + test §170).
 - **Apéndice H**: Catálogo de submedidas qang (52 entradas en 7 familias desde `qang.measures`, generado por `tools/make_apendice_h.py`).
 - **Apéndice I**: Registro de prerregistro v0.18 (`book/en/appendix_i.qmd`, `book/es/apendice_i.qmd`): 26 cargas T01–T26 con SHA-256, hash de código y control +50 qga (`tools/verify_prereg_v018.py`).
+- **Apéndice J**: Registro de prerregistro v0.19 (`book/en/appendix_j.qmd`, `book/es/apendice_j.qmd`; capítulos 57–59).
+- **Apéndice K**: Registro de prerregistro v0.20 (`book/en/appendix_k.qmd`, `book/es/apendice_k.qmd`).
+- **Apéndice L**: Prerregistro v021 (`book/en/appendix_l.qmd`, `book/es/apendice_l.qmd`; capítulos 63–65).
+- **Apéndice M**: Prerregistro v022 (`book/en/appendix_m.qmd`, `book/es/apendice_m.qmd`; capítulos 66–69).

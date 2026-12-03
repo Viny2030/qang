@@ -1,4 +1,9 @@
+import sys
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from qang.qaudit import batch_z, holm_mask, lag1_autocorr, prereg_with_code, q_statistic
 from qang.qcurvature import branch_sign_step, condition_number, pulse_curvature_mqg
@@ -6,9 +11,6 @@ from qang.qfalsify import verify_registration_with_code
 from qang.qleakage_hetero import acceptance_fraction, hetero_filter_bias, t1_ratio_bias, zz_coherence_factor
 from qang.qmitigation_alloc import mse_mqg, optimal_allocation, uniform_allocation, zne_variance, zne_weights
 from qang.qprereg_v018 import prediction
-
-
-ROOT = Path(__file__).resolve().parents[1]
 
 
 def check_prereg(topics) -> None:

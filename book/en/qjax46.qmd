@@ -7,7 +7,7 @@
 | Ecosystem | Status | Bridge in `qang` | Bit order | Scope verified |
 |---|---|---|---|---|
 | Qiskit | `exact` | `Qang.from_statevector`, `canonical_counts(sdk="qiskit")`, `qg_z_from_state` | little-endian (`q_0` last) | statevector and canonical counts |
-| PennyLane | `exact` | `qnode_qg_z`, `Qang.from_statevector` | little-endian (QubitDevice) | statevector and `qg_Z` |
+| PennyLane | `exact` | `qnode_qg_z`, `Qang.from_statevector` | big-endian (`q_0` first) | statevector and `qg_Z` |
 | Cirq | `exact` | `qg_z_from_result`, `canonical_counts(sdk="cirq")` | big-endian (`q_0` first) | statevector and canonical counts |
 | QuTiP | `unverified` | `mesolve_qg`, `qg_readings`, `qg_z_from_state` | ket/ρ big-endian | absent from the verification environment |
 | Braket | `unverified` | `run_qg`, SDK normalization | big-endian | absent from the verification environment |
@@ -21,12 +21,14 @@ Check `A_qiskit_canonical` returns `{(1, 0): 3, (0, 1): 1}` and `A_cirq_canonica
 | Metric | Definition | Value at $N=65\,536$ | Status |
 |---|---|---|---|
 | Polar angle $\theta$ | $\sigma_\theta(N)=159{,}1549/\sqrt N$ qga | $\sigma=0{,}622$ qga; $5\sigma=3{,}108$ qga | `exact` |
-| Azimuth $\varphi$ | $\sigma_\varphi=\sigma_\theta/|\sin\theta|$ | $\sigma=0{,}879$ qga at $\theta=250$ qga ($45^\circ$); $5\sigma=4{,}396$ qga | `exact`; undefined at poles |
+| Azimuth $\varphi$ | $\sigma_\varphi=\sigma_\theta/|\sin\theta|$ | $\sigma=0{,}879$ qga at $\theta=125$ qga ($45^\circ$); $5\sigma=4{,}396$ qga | `exact`; undefined at poles |
 | Cone phase $\gamma$ | $\sigma_\gamma=500\sqrt{1-qg_Z^2}/\sqrt N$ qga | $\sigma=1{,}953$ qga; $5\sigma=9{,}766$ qga at $qg_Z=0$ | `exact` |
 | Physical phase | $\varphi=\arg(\beta/\alpha)$, $|\beta/\alpha|=1$ | global phase removed by `Qang.from_statevector` | `exact` |
 | Readout inversion | `qecho.invert_readout` | $k=0{,}92$; variance $\times 1{,}1815$ | `exact` |
 | Binomial decision | `qfalsify.decide` | $\alpha_{1\text{-sided}}=2{,}8665\times10^{-7}$; $\alpha_{2\text{-sided}}=5{,}7330\times10^{-7}$ | `exact` |
 | Optical analogue $E_\parallel/E_\perp$ | polarization state | not implemented | `unverified` |
+
+At $\theta=250$ qga ($90^\circ$), $\sigma_\varphi=\sigma_\theta=0{,}622$ qga; the value $0{,}879$ qga corresponds to $45^\circ=125$ qga.
 
 `QangPhi.from_complex` requires unit modulus (`atol=1e-6`) and raises `ValueError` for $z=2$; `Qang.from_statevector` instead accepts normalized amplitudes and removes the global phase by rotating $\alpha$ to a non-negative real. There is no `angular fidelity` function in `qecho`: the inverse recovers the value in expectation but does not reduce the variance.
 
@@ -73,4 +75,4 @@ Domains B4–B9, including B9(a) (fractional anyonic braiding), remain `unverifi
 |---|---|---|
 | `exact` compatibility (Qiskit, PennyLane, Cirq) | not quantified (see compatibility table) | `Qang.from_statevector`, `qnode_qg_z`, `qg_z_from_result`, `canonical_counts`; statevector and canonical counts, `exact` |
 | `unverified` compatibility (QuTiP, Braket, IonQ, PyQuil) | not quantified (see compatibility table) | `mesolve_qg`, `qg_readings`, `qg_z_from_state`, `run_qg`, SDK normalization, extra `ionq` / `qiskit-ionq`, no native adapter; `unverified` |
-| Bit order | not quantified (see compatibility table) | little-endian (Qiskit, PennyLane), big-endian (Cirq, Braket, QuTiP), via Qiskit (IonQ), unset (PyQuil) |
+| Bit order | not quantified (see compatibility table) | little-endian (Qiskit), big-endian (Cirq, PennyLane, Braket, QuTiP), via Qiskit (IonQ), unset (PyQuil) |

@@ -1,6 +1,11 @@
+import sys
 from pathlib import Path
 
 import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from qang.qbayes_noniid import ar1_effective_n, drift_bias_mqg, drift_interval_mqg
 from qang.qconcentration import haar_exceedance, levy_tail, tail_exponent
@@ -8,9 +13,6 @@ from qang.qestim_nonlinear import acceptance_fisher, delta_bias, delta_method_va
 from qang.qfalsify import verify_registration_with_code
 from qang.qgeom_sector import azimuth_fisher_z, induced_metric_rbs, transverse_fisher_qga, z_fisher_polar
 from qang.qprereg_v018 import prediction
-
-
-ROOT = Path(__file__).resolve().parents[1]
 
 
 def check_prereg(topics) -> None:
@@ -47,7 +49,7 @@ def main() -> None:
     assert transverse_fisher_qga(250.0, 1000) > transverse_fisher_qga(0.0, 1000)
 
     print("[4] concentration")
-    assert abs(levy_tail(1.0, 1.0) - 0.6826894921370859) < 1e-12
+    assert abs(levy_tail(1.0, 1.0) - 0.31731050786291415) < 1e-12
     assert haar_exceedance([0.1, 0.5, 0.9], 0.5) == 1.0 / 3.0
     rng = np.random.default_rng(7)
     uniform = rng.uniform(1e-6, 1.0 - 1e-6, 20000)

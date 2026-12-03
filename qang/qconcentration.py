@@ -11,7 +11,7 @@ def levy_tail(x: float, scale: float, location: float = 0.0) -> float:
         return 1.0
     if scale <= 0.0:
         raise ValueError("scale must be positive")
-    return math.erf(math.sqrt(scale / (2.0 * distance)))
+    return math.erfc(math.sqrt(scale / (2.0 * distance)))
 
 
 def haar_exceedance(values, threshold: float) -> float:

@@ -1,4 +1,4 @@
-# THEORY_CORE.md — Núcleo Matemático, Evidencia y Límites (`qang` v0.16.0+)
+# THEORY_CORE.md — Núcleo Matemático, Evidencia y Límites (`qang` v0.23.0+)
 
 ## 1. Definiciones Canónicas y Escalas
 - **Sesgo Polar (`qg_Z`)**: $qg_Z(\theta) = \langle\sigma_z\rangle = p_0 - p_1 = 2p_0 - 1 = \cos\theta \in [-1, 1]$, con $p_0 = \cos^2(\theta/2) = (1 + qg_Z)/2$.

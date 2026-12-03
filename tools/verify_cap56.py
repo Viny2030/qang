@@ -1,11 +1,15 @@
+import sys
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from qang.qfalsify import verify_registration_with_code
 from qang.qledger import STATUSES, load_ledger, primary_status, unresolved
 from qang.qprereg_v018 import prediction, topics
 
 
-ROOT = Path(__file__).resolve().parents[1]
 BOOK = ROOT / "book"
 
 
@@ -45,8 +49,12 @@ def main() -> None:
     print("[6] outline chapters contribute no rows")
     outline_rows = load_ledger(str(BOOK), 53, 55)
     assert outline_rows == []
+    assert not any((ROOT / "tools" / f"verify_cap{n:02d}.py").exists() for n in (53, 54, 55))
 
-    print("[7] preregistration register")
+    print("[7] v023 simulation fronts contribute no ledger rows")
+    assert load_ledger(str(BOOK), 70, 73) == []
+
+    print("[8] preregistration register")
     lines = {}
     for line in (ROOT / "examples" / "data" / "v018.prereg").read_text(encoding="utf-8").splitlines():
         parts = line.split()

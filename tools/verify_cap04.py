@@ -2,19 +2,31 @@
 
 Covers only the new azimuthal-phase subsection: the delta-method variance of atan2(qg_Y, qg_X), the bound used by
 the author's working version, and the variance of qg_X. Sympy for the formula; sampling on states prepared in QuTiP
-and Qiskit. qang is not used. Prints PASA/FALLA per claim and exits with 1 if any fails.
+(when installed) and Qiskit. qang is used only for the final comparison. Prints PASA/FALLA per claim and exits with 1 if any fails.
 
     .venv-int/Scripts/python tools/verify_cap04.py
 """
 
 import math
 import sys
+from pathlib import Path
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 import numpy as np
-import qutip
 import sympy as sp
 from qiskit import QuantumCircuit
 from qiskit.quantum_info import Pauli, Statevector
+
+try:
+    import qutip
+except ImportError:
+    qutip = None
 
 RESULTS = []
 
@@ -48,6 +60,7 @@ check("la cota es exacta sobre los ejes (φ = 0, 90°)",
 
 # 2. sampling: N shots in each transverse basis, probabilities from two libraries
 def probs_qutip(th, ph):
+    assert qutip is not None
     st = (math.cos(th / 2) * qutip.basis(2, 0) + np.exp(1j * ph) * math.sin(th / 2) * qutip.basis(2, 1)).unit()
     return qutip.expect(qutip.sigmax(), st), qutip.expect(qutip.sigmay(), st)
 
@@ -62,7 +75,12 @@ def probs_qiskit(th, ph):
 
 rng = np.random.default_rng(11)
 N, R = 2000, 100000
-for name, src in (("QuTiP", probs_qutip), ("Qiskit", probs_qiskit)):
+sources = [("Qiskit", probs_qiskit)]
+if qutip is not None:
+    sources.insert(0, ("QuTiP", probs_qutip))
+else:
+    print("[OMITIDO] QuTiP no está instalado; se omite esa preparación y se conserva Qiskit")
+for name, src in sources:
     worst = 0.0
     for th, ph in ((math.pi / 2, math.pi / 4), (math.pi / 2, 0.0), (0.6, 1.0), (0.3, 0.3)):
         qx, qy = src(th, ph)
@@ -74,7 +92,7 @@ for name, src in (("QuTiP", probs_qutip), ("Qiskit", probs_qiskit)):
           f"desvío relativo máx {worst:.3f}")
 
 # 3. qg_X has variance (1 − qg_X²)/N ≤ 1/N
-qx, _ = probs_qutip(1.1, 0.4)
+qx, _ = (probs_qutip if qutip is not None else probs_qiskit)(1.1, 0.4)
 kx = rng.binomial(N, (1 + qx) / 2, R)
 v = np.var(2 * kx / N - 1)
 check("Var(q̂g_X) = (1 − qg_X²)/N ≤ 1/N", abs(v * N / (1 - qx ** 2) - 1) < 0.02 and (1 - qx ** 2) <= 1)

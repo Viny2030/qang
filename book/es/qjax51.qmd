@@ -4,7 +4,7 @@
 
 > **Día de análisis y actualización:** 28 de noviembre de 2026
 
-> **Resumen.** Cuatro frentes de bajo riesgo se convierten en objetos de nivel de medición: el tamaño efectivo de muestra de un flujo AR(1) en qang, el sesgo de segundo orden del método delta para una función no lineal de qg, la métrica inducida por un sector de peso fijo y el exponente de cola de una muestra de Haar. **`exact`**: con `rho=0.5` y `n=1000`, `n_eff=333.778371`; una deriva de `2 m-qg` por lote durante cinco lotes añade `4 m-qg` de sesgo; una escala de Lévy 1 da `P(X>1)=erf(1/sqrt(2))=0.682689`; `Z` solo aporta información de Fisher azimutal nula. **`simulado`**: el control de v0.18 es siempre la misma trayectoria desplazada **+50 qga**; sin corrida en hardware y sin `measured gain`. Verificación: `tools/verify_cap51.py`, pruebas en `tests/test_qresearch_v018_ch51.py`.
+> **Resumen.** Cuatro frentes de bajo riesgo se convierten en objetos de nivel de medición: el tamaño efectivo de muestra de un flujo AR(1) en qang, el sesgo de segundo orden del método delta para una función no lineal de qg, la métrica inducida por un sector de peso fijo y el exponente de cola de una muestra de Haar. **`exact`**: con `rho=0.5` y `n=1000`, `n_eff=333.778371`; una deriva de `2 m-qg` por lote durante cinco lotes añade `4 m-qg` de sesgo; una escala de Lévy 1 da `P(X>1)=erfc(1/sqrt(2))=0.3173105`; `Z` solo aporta información de Fisher azimutal nula. **`simulado`**: el control de v0.18 es siempre la misma trayectoria desplazada **+50 qga**; sin corrida en hardware y sin `measured gain`. Verificación: `tools/verify_cap51.py`, pruebas en `tests/test_qresearch_v018_ch51.py`.
 
 ---
 
@@ -56,7 +56,7 @@ transverse_fisher_qga(250.0, 1000)
 
 ## 51.4 Concentración de medida (T04, `exact` a nivel de fórmula)
 
-Para una variable de Lévy con escala `sigma` y localización `mu`, `P(X>x)=erf(sqrt(sigma/(2(x-mu))))`; la cola `x^{-3/2}` se recupera asintóticamente. Para una muestra de Haar, `haar_exceedance` es la fracción empírica por encima de un umbral y `tail_exponent` ajusta `P(X>x) ~ x^{-alpha}` en el decil más alto. Estos son diagnósticos de concentración, no evidencia de ventaja cuántica.
+Para una variable de Lévy con escala `sigma` y localización `mu`, `P(X>x)=erfc(sqrt(sigma/(2(x-mu))))`; la densidad decae como `x^{-3/2}` y la supervivencia como `x^{-1/2}`. Para una muestra de Haar, `haar_exceedance` es la fracción empírica por encima de un umbral y `tail_exponent` ajusta `P(X>x) ~ x^{-alpha}` en el decil más alto. Estos son diagnósticos de concentración, no evidencia de ventaja cuántica.
 
 ```python
 from qang.qconcentration import haar_exceedance, levy_tail, tail_exponent
