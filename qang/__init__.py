@@ -138,7 +138,7 @@ from .sectors import (
     stabilizer_shot_budget,
     unmix_sector,
 )
-from . import qfalsify, qledger, qprereg_v018, qprereg_v019, qprereg_v023
+from . import qfalsify, qledger, qprereg_v018, qprereg_v019, qprereg_v023, qprereg_v024
 from . import (
     qaudit,
     qbayes_noniid,
@@ -217,6 +217,7 @@ __all__ = [
     "qprereg_v018",
     "qprereg_v019",
     "qprereg_v023",
+    "qprereg_v024",
     "qaudit",
     "qbayes_noniid",
     "qconcentration",

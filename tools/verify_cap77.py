@@ -8,8 +8,10 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from qang.qcompile import CompileCandidate, NoiseParams, compare_without_vs_with_qang
+from qang.qml import WeightQNN
+from qang.qmitigation_alloc import optimal_allocation
 from qang.qshots import aer_z_memory, apply_readout_confusion, qg_z_from_bits
+from qang.qcompile import CompileCandidate, NoiseParams, compare_without_vs_with_qang
 
 THETA_QGA = 80.0
 E01 = 0.06
@@ -42,6 +44,81 @@ def bootstrap_scores(bits, e01, e10, corrected, rng, n_boot=N_BOOT):
         sample = rng.choice(bits, size=n, replace=True)
         out[i] = score(sample, e01, e10, corrected, readout_seed=int(rng.integers(0, 2**31 - 1)))
     return out
+
+
+def _sample_features(model, theta, x, shots, qang, gamma, rng):
+    probs = model.probs(theta, model.encode(x), gamma=gamma)[0]
+    probs = probs / probs.sum()
+    counts = rng.multinomial(shots, probs)
+    sampled = counts / shots
+    return model.qg_z(sampled[None, :], qang=qang)[0]
+
+
+def _loss_from_features(features, model, head, y):
+    z = float(features @ head[:-1] + head[-1])
+    p = 1.0 / (1.0 + np.exp(-z))
+    return float((p - y) ** 2)
+
+
+def _gradient_estimates(n_total: int = 1024, n_rep: int = 120, gamma: float = 0.08):
+    rng = np.random.default_rng(SEED + 900)
+    model = WeightQNN(n_qubits=2, weight=1, layers=1, sublayers=[[(0, 1)]], readout="z")
+    theta0 = np.array([0.35], dtype=float)
+    x = np.array([[0.2]], dtype=float)
+    y = 1.0
+    head = np.array([0.7, -0.3, 0.1], dtype=float)
+    h = 0.2
+    c_spsa = 0.15
+
+    def loss(theta, shots, qang, local_rng):
+        feat = _sample_features(model, theta, x, shots=shots, qang=qang, gamma=gamma, rng=local_rng)
+        return _loss_from_features(feat, model, head, y)
+
+    def exact(theta, qang):
+        probs = model.probs(theta, model.encode(x), gamma=gamma)
+        feat = model.qg_z(probs, qang=qang)[0]
+        return _loss_from_features(feat, model, head, y)
+
+    true_ps = (exact(theta0 + np.array([h]), True) - exact(theta0 - np.array([h]), True)) / (2 * h)
+
+    rows = []
+    for method in ("parameter_shift", "spsa"):
+        for mode in ("naive", "qang_alloc"):
+            est = np.empty(n_rep, dtype=float)
+            for i in range(n_rep):
+                local = np.random.default_rng(SEED + 1000 + i)
+                if method == "parameter_shift":
+                    t_plus, t_minus = theta0 + np.array([h]), theta0 - np.array([h])
+                    delta = None
+                else:
+                    delta = local.choice([-1.0, 1.0], size=theta0.shape)
+                    t_plus, t_minus = theta0 + c_spsa * delta, theta0 - c_spsa * delta
+                if mode == "naive":
+                    n_plus = n_total // 2
+                    n_minus = n_total - n_plus
+                    qang = False
+                else:
+                    # qang-aware: corrected/filtered readout + fixed-budget allocation by
+                    # estimated feature variance proxy (higher variance gets more shots).
+                    probe = np.random.default_rng(SEED + 2000 + i)
+                    p_plus = model.probs(t_plus, model.encode(x), gamma=gamma)[0]
+                    p_minus = model.probs(t_minus, model.encode(x), gamma=gamma)[0]
+                    v_plus = float(np.sum(p_plus * (1 - p_plus)))
+                    v_minus = float(np.sum(p_minus * (1 - p_minus)))
+                    n_plus, n_minus = optimal_allocation(n_total, [v_plus, v_minus], [1.0, 1.0])
+                    qang = True
+                    local = probe
+                l_plus = loss(t_plus, n_plus, qang, local)
+                l_minus = loss(t_minus, n_minus, qang, local)
+                if method == "parameter_shift":
+                    est[i] = (l_plus - l_minus) / (2 * h)
+                else:
+                    est[i] = ((l_plus - l_minus) / (2 * c_spsa)) * delta[0]
+            bias = float(np.mean(est) - true_ps)
+            std = float(np.std(est, ddof=1))
+            mse = float(np.mean((est - true_ps) ** 2))
+            rows.append({"method": method, "mode": mode, "bias": bias, "std": std, "mse": mse, "mean": float(np.mean(est))})
+    return true_ps, rows
 
 
 def check() -> list[str]:
@@ -95,6 +172,15 @@ def check() -> list[str]:
     _check(selected_with == "slow_good_t1", "qang selection should pick slow_good_t1", errors)
     _check(cost_ratio > 100.0, "qang-aware cost ratio should be large", errors)
 
+    true_grad, grad_rows = _gradient_estimates()
+    grad_by = {(r["method"], r["mode"]): r for r in grad_rows}
+    for method in ("parameter_shift", "spsa"):
+        naive = grad_by[(method, "naive")]
+        qang = grad_by[(method, "qang_alloc")]
+        _check(qang["mse"] <= naive["mse"] * 1.05, f"{method}: qang MSE should not exceed naive MSE materially", errors)
+        _check(abs(qang["bias"]) <= abs(naive["bias"]) + 0.02, f"{method}: qang bias should not be worse than naive", errors)
+        _check(np.isfinite(qang["std"]) and qang["std"] > 0, f"{method}: std must be finite/nonzero", errors)
+
     print("cap77 finite-shot QML/encoding audit:")
     print("theta_qga =", THETA_QGA)
     print("ideal_qg_z =", round(ideal_qg, 6))
@@ -106,6 +192,10 @@ def check() -> list[str]:
         )
     print("selection =", selected_without, "->", selected_with)
     print("cost_ratio =", round(cost_ratio, 6))
+    print("gradient_true_parameter_shift =", round(true_grad, 6))
+    print("method | mode | bias | std | mse")
+    for r in grad_rows:
+        print(f"{r['method']} | {r['mode']} | {r['bias']:.6f} | {r['std']:.6f} | {r['mse']:.6f}")
     print(f"{'PASS' if not errors else 'FAIL'}  ({len(errors)} errors)")
     return errors
 

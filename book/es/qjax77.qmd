@@ -66,4 +66,17 @@ El sesgo corregido queda por debajo de `0.006` en `N=8192`, mientras el sesgo cr
 
 ## 77.4 Límites
 
-Evidencia simulada con Aer y ruido inyectado; no es ganancia medida en hardware. La corrección supone `(e01,e10)` conocidos y estables; si la calibración falla, puede empeorar la decisión. No se reclama ventaja de QML sobre modelos clásicos: el capítulo mide la capa de lectura/presupuesto/compilación, no la expresividad del ansatz. El barrido de gradientes SPSA/parameter-shift queda como extensión preregistrada.
+Evidencia simulada con Aer y ruido inyectado; no es ganancia medida en hardware. La corrección supone `(e01,e10)` conocidos y estables; si la calibración falla, puede empeorar la decisión. No se reclama ventaja de QML sobre modelos clásicos: el capítulo mide la capa de lectura/presupuesto/compilación, no la expresividad del ansatz.
+
+## 77.5 Barrido de gradiente con presupuesto fijo
+
+El verificador añade un barrido de gradientes sobre un `WeightQNN` pequeño (2 qubits, 1 capa) con `N_total=1024` disparos por estimación, `seed=177701` y `120` réplicas. Se comparan `parameter_shift` y `SPSA` con reparto naive (mitad y mitad) frente a reparto qang-aware (`optimal_allocation` sobre un proxy de varianza de las features) con el mismo presupuesto total. El sesgo se mide contra el gradiente exacto por diferencias centrales de la pérdida ideal.
+
+| Método | Reparto | Bias | Std | MSE |
+|---|---|---:|---:|---:|
+| parameter-shift | naive | -0.003396 | 0.009321 | 0.000098 |
+| parameter-shift | qang-aware | 0.000908 | 0.008916 | 0.000080 |
+| SPSA | naive | -0.003649 | 0.010119 | 0.000115 |
+| SPSA | qang-aware | -0.002151 | 0.010363 | 0.000111 |
+
+El reparto qang-aware reduce el MSE de parameter-shift y el sesgo de ambos métodos sin aumentar el presupuesto; SPSA mantiene una varianza algo mayor porque promedia dos direcciones aleatorias. La mejora es de asignación de disparos, no de una ventaja de hardware.

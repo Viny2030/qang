@@ -39,11 +39,12 @@ Fake (CI/local): `python tools/verify_cap78.py`.
 Real (only with verified credentials/parameters):
 
 ```text
-python tools/verify_cap78.py --real
-# requires IQM_URL, IQM_TOKEN, calibration_set_id, layout/physical_qubits [PARAMETER TO VERIFY ON BACKEND]
+python tools/verify_cap78.py --real --yes-i-accept-qpu-cost
+# requires IQM_URL, IQM_TOKEN, IQM_QC, IQM_CALIBRATION_SET_ID, IQM_QUBIT
+# layout/physical_qubits and calibration set: [PARAMETER TO VERIFY ON BACKEND]
 ```
 
-The real hook must: (1) build pole circuits (`qang.iqm.pole_circuits`), (2) measure readout errors (`readout_from_poles`), (3) run the task circuit, (4) report `iqm_qg` raw/corrected/filtered, (5) apply the preregistered rule. `check_weight` is applied to the logical circuit before transpilation.
+The real hook must: (1) build pole circuits (`qang.iqm.pole_circuits`), (2) measure readout errors (`readout_from_poles`), (3) run the task circuit, (4) report `iqm_qg` raw/corrected/filtered, (5) apply the preregistered rule and record `job_id`/metadata. `check_weight` is applied to the logical circuit before transpilation. Without `--yes-i-accept-qpu-cost` the command stops before spending credits.
 
 ## 78.3 Fake verification
 
@@ -53,15 +54,22 @@ digest = <sha256>
 ideal_qg_z = 0.876307
 raw_qg_z = 0.776367
 corrected_qg_z = 0.887356
-raw_bias = 0.1224
-corrected_bias = 0.002496
-delta_observed = 0.119905
+raw_bias = 0.099939
+corrected_bias = 0.011049
+delta_observed = 0.088891
 decision = confirmada
+holm_applied = False holm_reject = None
 backend mode = fake (IQM real requires [PARAMETER TO VERIFY ON BACKEND])
 ```
 
-The fake run confirms the preregistered bias-reduction threshold. It does not substitute an IQM Garnet run.
+The fake run confirms the bias reduction (`0.088891 >= 0.05`) under the preregistered threshold. It does not substitute an IQM Garnet run.
 
 ## 78.4 Limits
 
 The fake path does not model queueing, calibration drift, crosstalk, or IQM Garnet availability. Real parameters (URL, token, calibration set, qubits, backend T1/T2/readout) are `[PARAMETER TO VERIFY ON BACKEND]`. A real run counts only with the preregistered digest and recorded exclusions.
+
+## 78.5 Formal v024 preregistration
+
+`qang.qprereg_v024` freezes two predictions (C01: gradient MSE under shot allocation; C02: IQM readout bias reduction) with `alpha=0.05`, a declared `n_total`, and a binomial power reference (`min_shots=654` for `p0=0.5`, `p1=0.55`, power `0.8`). Payloads and hashes live in `examples/data/v024.prereg`; the `examples/data/v024.manifest` file pins code and test hashes.
+
+Command: `python tools/verify_v024.py`. For a two-hypothesis family the rule is Holm: the smallest p-value must cross `alpha/2=0.025` before any rejection. C01 and C02 are preregistered simulations; neither is presented as measured hardware gain.

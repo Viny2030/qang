@@ -66,4 +66,17 @@ The corrected bias stays below `0.006` at `N=8192`, while raw bias remains near 
 
 ## 77.4 Limits
 
-Simulated Aer evidence with injected noise; not measured hardware gain. Correction assumes known stable `(e01,e10)`; bad calibration can worsen decisions. No QML advantage over classical models is claimed: the chapter measures the readout/budget/compilation layer, not ansatz expressivity. SPSA/parameter-shift gradient sweeps are left as a preregistered extension.
+Simulated Aer evidence with injected noise; not measured hardware gain. Correction assumes known stable `(e01,e10)`; bad calibration can worsen decisions. No QML advantage over classical models is claimed: the chapter measures the readout/budget/compilation layer, not ansatz expressivity.
+
+## 77.5 Fixed-budget gradient sweep
+
+The verifier adds a gradient sweep on a small `WeightQNN` (2 qubits, 1 layer) with `N_total=1024` shots per estimate, `seed=177701`, and `120` replicas. It compares `parameter_shift` and `SPSA` under naive half/half allocation versus qang-aware allocation (`optimal_allocation` over a feature-variance proxy) at the same total budget. Bias is measured against the exact central-difference gradient of the ideal loss.
+
+| Method | Allocation | Bias | Std | MSE |
+|---|---|---:|---:|---:|
+| parameter-shift | naive | -0.003396 | 0.009321 | 0.000098 |
+| parameter-shift | qang-aware | 0.000908 | 0.008916 | 0.000080 |
+| SPSA | naive | -0.003649 | 0.010119 | 0.000115 |
+| SPSA | qang-aware | -0.002151 | 0.010363 | 0.000111 |
+
+qang-aware allocation lowers the parameter-shift MSE and the bias of both methods without raising the budget; SPSA keeps somewhat higher variance because it averages two random directions. The gain comes from shot allocation, not from a hardware advantage.
