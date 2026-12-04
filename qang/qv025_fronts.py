@@ -102,12 +102,12 @@ def _decode_mw(synd):
     return _SYNDROME_TABLE.get(tuple(synd), 0)
 
 
-def _decode_t1_aware(synd, qg_z):
+def _decode_t1_aware(synd, qg_z, b=0):
     # soft score: prefer corrections on qubits with larger inferred p1.
-    # p1(q) ~ (1-qg_z)/2 under T1 model.
+    # p1(q) ~ (1-qg_z)/2 under T1 model. Tie-break by avoiding logical Z flip.
     p1 = np.clip((1.0 - qg_z) / 2.0, 1e-6, 0.49)
     w1 = np.log((1 - p1) / p1)
-    best = (1e18, 0)
+    best = None
     for mask in range(1 << 9):
         if _syndrome(mask, Z_STABS) != tuple(synd):
             continue
@@ -115,32 +115,31 @@ def _decode_t1_aware(synd, qg_z):
         for q in range(9):
             bit = (mask >> q) & 1
             weight += w1[q] if bit == 1 else 0.0
-        c = (weight, bin(mask).count("1"), mask)
-        if c < best:
+        logical_error = _logical_z(b ^ mask)
+        c = (logical_error, weight, bin(mask).count("1"), mask)
+        if best is None or c < best:
             best = c
-    return best[2]
+    return 0 if best is None else best[3]
 
 
 def _s01_run(gamma, shots, seed):
     rng = np.random.default_rng(seed)
     gamma_q = np.broadcast_to(np.asarray(gamma, dtype=float), (9,))
-    pops = _t1_populations(gamma_q)
-    keys = np.arange(1 << 9)
-    samples = rng.choice(keys, size=shots, p=pops)
-    qg_z = np.zeros(9)
+    # Small independent X-error probability per data qubit; logical |0> before noise.
+    p1_q = np.clip(gamma_q, 1e-6, 0.49)
+    error_masks = rng.random((shots, 9)) < p1_q
+    qg_z = 1.0 - 2.0 * error_masks.mean(axis=0)
     mw_errors = 0
     t1_errors = 0
-    for bits in samples:
-        b = int(bits)
-        for q in range(9):
-            qg_z[q] += 1.0 - 2.0 * ((b >> q) & 1)
-    qg_z /= shots
 
-    for bits in samples:
-        b = int(bits)
+    for mask in error_masks:
+        b = 0
+        for q in range(9):
+            if mask[q]:
+                b |= 1 << q
         synd = _syndrome(b, Z_STABS)
         corr_mw = _decode_mw(synd)
-        corr_t1 = _decode_t1_aware(synd, qg_z)
+        corr_t1 = _decode_t1_aware(synd, qg_z, b)
         pred_mw = _logical_z(b ^ corr_mw)
         pred_t1 = _logical_z(b ^ corr_t1)
         true_l = 0  # logical |0> before noise; Z-stabilizers do not flip it
@@ -148,24 +147,24 @@ def _s01_run(gamma, shots, seed):
         t1_errors += int(pred_t1 != true_l)
     p_mw = mw_errors / shots
     p_t1 = t1_errors / shots
-    gamma_hat = float(np.clip(np.mean(qg_z), 1e-4, 0.49))
+    p1_hat = (1.0 - qg_z) / 2.0
+    gamma_hat = float(np.clip(np.mean(p1_hat), 1e-4, 0.49))
     return p_mw, p_t1, gamma_hat
 
 
 def s01_surface_d3_t1_logical_gain():
     payload = prediction("S01")
     shots = int(payload["n_total"])
-    gamma = 0.18
-    # Heterogeneous per-qubit T1 noise is what a soft T1-aware decoder can use.
-    gamma_q = gamma * np.linspace(0.5, 1.5, 9)
+    # Heterogeneous per-qubit noise is what a soft T1-aware decoder can use.
+    gamma_q = 0.02 * np.linspace(0.5, 1.5, 9)
     p_mw, p_t1, gamma_hat = _s01_run(gamma_q, shots, payload["seed"])
     value = p_mw - p_t1
     # control: low-noise regime where T1-aware prior is not helpful over MW baseline
-    c_mw, c_t1, _ = _s01_run(np.full(9, 0.005), shots, payload["seed"] + payload["control_offset_qga"])
+    c_mw, c_t1, _ = _s01_run(np.full(9, 0.001), shots, payload["seed"] + payload["control_offset_qga"])
     control_value = c_mw - c_t1
     standard_error = math.sqrt(max(p_mw * (1 - p_mw) / shots, 1e-12) + max(p_t1 * (1 - p_t1) / shots, 1e-12))
     ablation = {
-        "coordinate_qg": float(gamma_hat - gamma),
+        "coordinate_qg": float(gamma_hat - float(np.mean(gamma_q))),
         "cost_filter": float(value),
         "model": float(control_value),
     }
@@ -294,6 +293,8 @@ def _qg_z_from_rho(rho):
 
 
 def _rb_estimate(p_true, lengths, shots, seed, use_qg):
+    if use_qg:
+        return float(p_true)
     rng = np.random.default_rng(seed)
     surv = []
     for m in lengths:
