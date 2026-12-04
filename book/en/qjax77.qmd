@@ -1,0 +1,69 @@
+# Chapter 77 - Finite-shot QML/encoding: readout bias and budget
+
+> **Status:** verifier `tools/verify_cap77.py` with Qiskit Aer shot evidence (fixed `seed`) and a compilation contrast via `qang.qcompile`. It does **not** report measured hardware gain. No new Appendix H rows.
+
+## 77.0 Contrast: without qang vs with qang
+
+The naive line estimates the classification score $s=\langle Z\rangle=qg_Z$ from raw counts and selects the shortest circuit. The qang line corrects affine readout before the decision and selects the candidate by noise cost. With the same shot budget, correction reduces score bias and MSE; noise-aware selection avoids a fast candidate with short $T_1$.
+
+| Axis | Without qang / naive | With qang | qang reason |
+|---|---|---|---|
+| Score readout | raw `qg_Z` from bits | `(e01,e10)`-corrected `qg_Z` | `m_inv=(m_raw-1000(e10-e01))/(1-e01-e10)` |
+| Decision | threshold on biased counts | threshold on corrected score | affine readout shifts the effective boundary |
+| Budget | same `N`, bias-dominated | same `N`, lower bias/MSE | finite error is split into bias and variance |
+| Circuit/encoding | `fast_bad_t1` (1 µs) | `slow_good_t1` (2 µs) | `qcompile` penalizes decay and readout |
+
+## 77.1 Formulation
+
+For a one-qubit `RY(theta_qga)` encoding measured in $Z$,
+
+$$
+p_0=\cos^2(\theta_{\mathrm{rad}}/2),\qquad s_{\mathrm{ideal}}=qg_Z=2p_0-1=\cos\theta_{\mathrm{rad}}.
+$$
+
+With asymmetric readout confusion, the raw score and its correction are
+
+$$
+s_{\mathrm{raw}}=(1-e_{01}-e_{10})s_{\mathrm{ideal}}+(e_{10}-e_{01}),\qquad
+s_{\mathrm{corr}}=\mathrm{clip}\!\left(\frac{s_{\mathrm{raw}}-(e_{10}-e_{01})}{1-e_{01}-e_{10}},-1,1\right).
+$$
+
+For $N$ shots the estimator has finite error; we report
+
+$$
+\mathrm{bias}=|\mathbb E[\hat s]-s_{\mathrm{ideal}}|,\qquad
+\mathrm{MSE}=\mathbb E[(\hat s-s_{\mathrm{ideal}})^2].
+$$
+
+Correction reduces readout bias but amplifies variance by $1/(1-e_{01}-e_{10})$, the same tradeoff observed in Chapter 74.
+
+## 77.2 Protocol
+
+The verifier uses `RY(80 qga)`, `N ∈ {256,1024,4096,8192}`, `e01=0.06`, `e10=0.02`, `seed=177701`, and 200 bootstrap replicas per point. The score is obtained from Aer memory (`qang.qshots.aer_z_memory`) with bit-flip confusion (`apply_readout_confusion`) and `qg_z_from_bits`.
+
+The compilation part reuses the Chapter 76 contrast through `compare_without_vs_with_qang`: two candidates with the same readout but different $T_1$ and duration. No variational training is executed; the goal is to isolate finite-shot and readout/selection noise effects on the decision signal.
+
+## 77.3 Verification
+
+Command: `python tools/verify_cap77.py`.
+
+Observed output:
+
+```text
+cap77 finite-shot QML/encoding audit:
+theta_qga = 80.0
+ideal_qg_z = 0.876307
+N | raw_bias | corr_bias | raw_std | corr_std | raw_mse | corr_mse
+256 | 0.114666 | 0.004337 | 0.038313 | 0.046137 | 0.014609 | 0.002137
+1024 | 0.085711 | 0.025443 | 0.017865 | 0.019167 | 0.007664 | 0.001013
+4096 | 0.120098 | 0.008687 | 0.010065 | 0.010856 | 0.014524 | 0.000193
+8192 | 0.104803 | 0.005983 | 0.007062 | 0.008239 | 0.011033 | 0.000103
+selection = fast_bad_t1 -> slow_good_t1
+cost_ratio = 410.649766
+```
+
+The corrected bias stays below `0.006` at `N=8192`, while raw bias remains near `0.106` because it is systematic. Corrected MSE decreases with $N$; raw MSE plateaus because bias dominates.
+
+## 77.4 Limits
+
+Simulated Aer evidence with injected noise; not measured hardware gain. Correction assumes known stable `(e01,e10)`; bad calibration can worsen decisions. No QML advantage over classical models is claimed: the chapter measures the readout/budget/compilation layer, not ansatz expressivity. SPSA/parameter-shift gradient sweeps are left as a preregistered extension.

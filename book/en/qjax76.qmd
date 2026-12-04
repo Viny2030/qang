@@ -1,0 +1,83 @@
+# Chapter 76 - qang-aware compilation validated with shots
+
+> **Status:** `qang.qcompile` and `qang.qshots` modules, verifier `tools/verify_cap76.py` and tests in `tests/test_qshots.py`. Evidence: 40000 Aer shots per candidate with thermal relaxation and readout confusion, plus a 400-replica bootstrap. **No** measured hardware gain is reported. No Appendix H rows.
+
+## 76.0 "Without qang vs with qang" contrast
+
+Naive compilation picks the shortest candidate (`fast_bad_t1`, 1 µs) and ignores its relaxation time. qang compilation picks `slow_good_t1` (2 µs) because the composite cost penalizes decay and readout bias. Aer shots confirm the decision: angular bias drops from `-58.046 qga` to `-1.472 qga`, with bootstrap deviations of `0.777` and `0.840 qga` respectively.
+
+| Case | Without qang / naive | With qang | qang reason |
+|---|---|---|---|
+| Candidate | `fast_bad_t1`, 1 µs, T1 = 5 µs | `slow_good_t1`, 2 µs, T1 = 5 ms | decay cost, not just duration |
+| Measured angular bias | `-58.046 qga` | `-1.472 qga` | the slow candidate loses much less population |
+| Bootstrap deviation | `0.777 qga` | `0.840 qga` | finite precision of 40000 shots |
+| Deterministic cost | `154.087` | `0.354` | naive cost is `435.37` times larger |
+
+## 76.1 Compilation and readout equations
+
+`qang.qcompile` scores each candidate with a composite cost:
+
+$$
+C=\sum_k w_k C_k,
+$$
+
+where $C_k$ includes decay, dephasing, affine readout bias, inversion instability, ZZ crosstalk, ion crosstalk, heating, Rydberg loss and blockade. The decay part uses
+
+$$
+\gamma_1=1-e^{-t/T_1},\qquad
+qg_Z^{\mathrm{physical}}=(1-\gamma_1)qg_Z^{\mathrm{ideal}}+\gamma_1 qg_{Z,\mathrm{ground}}.
+$$
+
+This chapter uses the Aer-aligned convention: $qg_Z^{\mathrm{ideal}}=-0.7$ and $qg_{Z,\mathrm{ground}}=+1$. Qiskit thermal relaxation with $T_2=2T_1$ therefore pushes the reading toward $+1$, matching the `qcompile` model.
+
+Asymmetric readout is applied afterwards:
+
+$$
+m_{\mathrm{raw}}=k\,m+1000(e_{10}-e_{01}),\qquad
+m_{\mathrm{inv}}=\frac{m_{\mathrm{raw}}-1000(e_{10}-e_{01})}{k},\qquad
+k=1-e_{01}-e_{10}.
+$$
+
+The angular reading is the standard `qang.qga` conversion:
+
+$$
+\theta=\frac{1000}{2\pi}\arccos(\mathrm{clip}(qg_Z,-1,1)).
+$$
+
+## 76.2 Aer protocol
+
+Each candidate runs on a one-qubit circuit with `RY(theta)` and a Z-basis measurement. The initial angle is fixed by $qg_Z^{\mathrm{ideal}}=-0.7$, that is, `theta = 373.408 qga`. A `thermal_relaxation_error(T1, 2*T1, duration)` channel is applied after the gate. Readout uses asymmetric confusion with `e01=e10=0.01`.
+
+| Parameter | Value |
+|---|---:|
+| `qg_z_ideal` | -0.7 |
+| `theta_qga` | 373.408344 |
+| `duration_s` | 1 µs / 2 µs |
+| `T1` | 5 µs / 5 ms |
+| `T2` | 2 T1 |
+| `e01`, `e10` | 0.01, 0.01 |
+| `shots` per candidate | 40000 |
+| `n_bootstrap` | 400 |
+| `seed` | 176601 |
+
+The naive candidate is selected by duration and simple readout error. The qang candidate is selected by minimizing the composite cost from `compare_without_vs_with_qang`.
+
+## 76.3 Verification table
+
+`tools/verify_cap76.py` prints the shot audit:
+
+```text
+cap76 shot-based compilation audit:
+candidate | pred_qg_Z | meas_qg_Z_raw | meas_qg_Z_corr | pred_qga | meas_qga | bias_qga | boot_std | sel_without | sel_with
+fast_bad_t1 | -0.391842 | -0.391250 | -0.399235 | 314.081 | 315.362 | -58.046 | 0.777 | yes | no
+slow_good_t1 | -0.699320 | -0.679500 | -0.693367 | 373.257 | 371.937 | -1.472 | 0.840 | no | yes
+ideal_qga = 373.408344
+selection = fast_bad_t1 -> slow_good_t1
+cost_ratio_fast_over_slow = 435.373497
+```
+
+Raw and corrected readings reproduce the `qcompile` prediction within `0.03` in $qg_Z$. The corrected qang candidate stays within `1.5 qga` of the ideal, while the naive candidate drifts by almost `58 qga`. qang selection does not remove bias: it chooses the candidate with much smaller residual bias for the same target.
+
+## 76.4 Limits
+
+The evidence is **simulated with shots**. The Aer model uses thermal relaxation with $T_2=2T_1$ and readout confusion; it does not include ZZ crosstalk, Rydberg blockade, atom loss or ion heating in the shot stage. Selection depends on the `qcompile` weights and parameters; with another device or calibration, the ranking can change. Deterministic cost is not a measured gain and no hardware is reported.

@@ -1,0 +1,69 @@
+# Capítulo 77 - QML/encoding con disparos finitos: sesgo de lectura y presupuesto
+
+> **Estado:** verificador `tools/verify_cap77.py` con evidencia por disparos en Qiskit Aer (`seed` fija) y contraste de compilación por `qang.qcompile`. **No** reporta ganancia medida en hardware. Sin filas nuevas en el Apéndice H.
+
+## 77.0 Contraste “sin qang vs con qang”
+
+La línea naive estima el score de clasificación $s=\langle Z\rangle=qg_Z$ con conteos crudos y selecciona el circuito más corto. La línea qang corrige la lectura afín antes de decidir y selecciona el candidato por coste de ruido. Con el mismo presupuesto de disparos, la corrección reduce el sesgo y el MSE del score; la selección consciente de ruido evita una candidata rápida pero con T1 corto.
+
+| Eje | Sin qang / naive | Con qang | Motivo qang |
+|---|---|---|---|
+| Lectura del score | `qg_Z` crudo desde bits | `qg_Z` corregido por `(e01,e10)` | `m_inv=(m_raw-1000(e10-e01))/(1-e01-e10)` |
+| Decisión | umbral sobre conteo sesgado | umbral sobre score corregido | la lectura afín desplaza el límite efectivo |
+| Presupuesto | mismo `N` pero sesgo dominante | mismo `N`, menor sesgo/MSE | el error finito se separa en sesgo y varianza |
+| Circuito/encoding | `fast_bad_t1` (1 µs) | `slow_good_t1` (2 µs) | `qcompile` penaliza decaimiento y lectura |
+
+## 77.1 Formulación
+
+Para un encoding de un qubit `RY(theta_qga)` y lectura en $Z$,
+
+$$
+p_0=\cos^2(\theta_{\mathrm{rad}}/2),\qquad s_{\mathrm{ideal}}=qg_Z=2p_0-1=\cos\theta_{\mathrm{rad}}.
+$$
+
+Con confusión de lectura asimétrica, el score crudo y su corrección son
+
+$$
+s_{\mathrm{raw}}=(1-e_{01}-e_{10})s_{\mathrm{ideal}}+(e_{10}-e_{01}),\qquad
+s_{\mathrm{corr}}=\mathrm{clip}\!\left(\frac{s_{\mathrm{raw}}-(e_{10}-e_{01})}{1-e_{01}-e_{10}},-1,1\right).
+$$
+
+Para $N$ disparos, el estimador tiene error finito; en la práctica se reporta
+
+$$
+\mathrm{bias}=|\mathbb E[\hat s]-s_{\mathrm{ideal}}|,\qquad
+\mathrm{MSE}=\mathbb E[(\hat s-s_{\mathrm{ideal}})^2].
+$$
+
+La corrección reduce el sesgo de lectura pero amplifica la varianza por $1/(1-e_{01}-e_{10})$, el mismo compromiso observado en Cap. 74.
+
+## 77.2 Protocolo
+
+El verificador usa `RY(80 qga)`, `N ∈ {256,1024,4096,8192}`, `e01=0.06`, `e10=0.02`, `seed=177701` y bootstrap de 200 réplicas por punto. El score se obtiene de memoria Aer (`qang.qshots.aer_z_memory`) con confusión aplicada a bits (`apply_readout_confusion`) y agregación por `qg_z_from_bits`.
+
+La parte de compilación reutiliza el contraste de Cap. 76 con `compare_without_vs_with_qang`: dos candidatos con la misma lectura pero distinto $T_1$ y duración. No se ejecuta entrenamiento variacional; el objetivo es aislar el efecto de muestreo finito y ruido de lectura/selección sobre la señal de decisión.
+
+## 77.3 Verificación
+
+Comando: `python tools/verify_cap77.py`.
+
+Salida observada:
+
+```text
+cap77 finite-shot QML/encoding audit:
+theta_qga = 80.0
+ideal_qg_z = 0.876307
+N | raw_bias | corr_bias | raw_std | corr_std | raw_mse | corr_mse
+256 | 0.114666 | 0.004337 | 0.038313 | 0.046137 | 0.014609 | 0.002137
+1024 | 0.085711 | 0.025443 | 0.017865 | 0.019167 | 0.007664 | 0.001013
+4096 | 0.120098 | 0.008687 | 0.010065 | 0.010856 | 0.014524 | 0.000193
+8192 | 0.104803 | 0.005983 | 0.007062 | 0.008239 | 0.011033 | 0.000103
+selection = fast_bad_t1 -> slow_good_t1
+cost_ratio = 410.649766
+```
+
+El sesgo corregido queda por debajo de `0.006` en `N=8192`, mientras el sesgo crudo permanece cerca de `0.106` porque es sistemático. El MSE corregido cae con $N$; el MSE crudo se estanca por el sesgo.
+
+## 77.4 Límites
+
+Evidencia simulada con Aer y ruido inyectado; no es ganancia medida en hardware. La corrección supone `(e01,e10)` conocidos y estables; si la calibración falla, puede empeorar la decisión. No se reclama ventaja de QML sobre modelos clásicos: el capítulo mide la capa de lectura/presupuesto/compilación, no la expresividad del ansatz. El barrido de gradientes SPSA/parameter-shift queda como extensión preregistrada.

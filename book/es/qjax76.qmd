@@ -1,0 +1,83 @@
+# Capítulo 76 - Compilación qang-aware validada con disparos
+
+> **Estado:** módulos `qang.qcompile` y `qang.qshots`, verificador `tools/verify_cap76.py` y pruebas en `tests/test_qshots.py`. Evidencia: 40000 disparos Aer por candidato con relajación térmica y confusión de lectura, más bootstrap de 400 réplicas. **No** reporta ganancia medida en hardware. Sin filas en el Apéndice H.
+
+## 76.0 Contraste “sin qang vs con qang”
+
+La compilación naive elige la candidata más corta (`fast_bad_t1`, 1 µs) y no mira su tiempo de relajación. La compilación qang elige `slow_good_t1` (2 µs) porque el coste compuesto penaliza el decaimiento y el sesgo de lectura. Los disparos Aer confirman la decisión: el sesgo angular cae de `-58.046 qga` a `-1.472 qga`, con una desviación bootstrap de `0.777` y `0.840 qga` respectivamente.
+
+| Caso | Sin qang / naive | Con qang | Motivo qang |
+|---|---|---|---|
+| Candidata | `fast_bad_t1`, 1 µs, T1 = 5 µs | `slow_good_t1`, 2 µs, T1 = 5 ms | coste por decaimiento, no solo duración |
+| Sesgo angular medido | `-58.046 qga` | `-1.472 qga` | la candidata lenta pierde mucha menos población |
+| Desviación bootstrap | `0.777 qga` | `0.840 qga` | precisión finita de 40000 disparos |
+| Coste determinista | `154.087` | `0.354` | el coste naive es `435.37` veces mayor |
+
+## 76.1 Ecuaciones de compilación y lectura
+
+`qang.qcompile` puntúa cada candidata con un coste compuesto:
+
+$$
+C=\sum_k w_k C_k,
+$$
+
+donde $C_k$ incluye decaimiento, dephasing, sesgo de lectura afín, inestabilidad de inversión, crosstalk ZZ, crosstalk iónico, heating, pérdida Rydberg y bloqueo. La parte de decaimiento usa
+
+$$
+\gamma_1=1-e^{-t/T_1},\qquad
+qg_Z^{\mathrm{físico}}=(1-\gamma_1)qg_Z^{\mathrm{ideal}}+\gamma_1 qg_{Z,\mathrm{ground}}.
+$$
+
+En este capítulo se usa la convención alineada con Aer: $qg_Z^{\mathrm{ideal}}=-0.7$ y $qg_{Z,\mathrm{ground}}=+1$. Así, la relajación térmica de Qiskit con $T_2=2T_1$ empuja la lectura hacia $+1$, igual que el modelo de `qcompile`.
+
+La lectura asimétrica se aplica después:
+
+$$
+m_{\mathrm{raw}}=k\,m+1000(e_{10}-e_{01}),\qquad
+m_{\mathrm{inv}}=\frac{m_{\mathrm{raw}}-1000(e_{10}-e_{01})}{k},\qquad
+k=1-e_{01}-e_{10}.
+$$
+
+La lectura angular es la conversión estándar de `qang.qga`:
+
+$$
+\theta=\frac{1000}{2\pi}\arccos(\mathrm{clip}(qg_Z,-1,1)).
+$$
+
+## 76.2 Protocolo Aer
+
+Cada candidata se ejecuta con un circuito de un qubit, `RY(theta)` y medida en `Z`. El ángulo inicial se fija con $qg_Z^{\mathrm{ideal}}=-0.7$, es decir, `theta = 373.408 qga`. Después de la compuerta se aplica un canal `thermal_relaxation_error(T1, 2*T1, duration)`. La lectura usa confusión asimétrica con `e01=e10=0.01`.
+
+| Parámetro | Valor |
+|---|---:|
+| `qg_z_ideal` | -0.7 |
+| `theta_qga` | 373.408344 |
+| `duration_s` | 1 µs / 2 µs |
+| `T1` | 5 µs / 5 ms |
+| `T2` | 2 T1 |
+| `e01`, `e10` | 0.01, 0.01 |
+| `shots` por candidata | 40000 |
+| `n_bootstrap` | 400 |
+| `seed` | 176601 |
+
+La candidata naive se elige por duración y error de lectura simple. La candidata qang se elige minimizando el coste compuesto de `compare_without_vs_with_qang`.
+
+## 76.3 Tabla de verificación
+
+`tools/verify_cap76.py` imprime la auditoría de disparos:
+
+```text
+cap76 shot-based compilation audit:
+candidate | pred_qg_Z | meas_qg_Z_raw | meas_qg_Z_corr | pred_qga | meas_qga | bias_qga | boot_std | sel_without | sel_with
+fast_bad_t1 | -0.391842 | -0.391250 | -0.399235 | 314.081 | 315.362 | -58.046 | 0.777 | yes | no
+slow_good_t1 | -0.699320 | -0.679500 | -0.693367 | 373.257 | 371.937 | -1.472 | 0.840 | no | yes
+ideal_qga = 373.408344
+selection = fast_bad_t1 -> slow_good_t1
+cost_ratio_fast_over_slow = 435.373497
+```
+
+Las lecturas crudas y corregidas reproducen la predicción de `qcompile` dentro de `0.03` en $qg_Z$. La lectura corregida de la candidata qang queda dentro de `1.5 qga` del ideal, mientras que la naive se aleja casi `58 qga`. La selección qang no elimina el sesgo: elige la candidata cuyo sesgo residual es mucho menor para el mismo objetivo.
+
+## 76.4 Límites
+
+La evidencia es **simulada con disparos**. El modelo Aer usa relajación térmica con $T_2=2T_1$ y confusión de lectura; no incluye crosstalk ZZ, bloqueo Rydberg, pérdida de átomos ni heating iónico en la parte de disparos. La selección depende de los pesos y parámetros de `qcompile`; con otro dispositivo o calibración, el ranking puede cambiar. El coste determinista no es una ganancia medida y no se reporta hardware.

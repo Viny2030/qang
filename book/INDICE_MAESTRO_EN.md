@@ -558,6 +558,27 @@ devices until a real run exists (Part X).
 75.3 written: angular bias `+13.130` qga naive vs `+0.161` qga ZNE; deviation `0.675` vs `5.432` qga; MSE `172.860` vs `29.460`
 75.4 written: simulated shot evidence; no measured hardware gain
 
+### Chapter 76. qang-aware compilation validated with shots
+76.0 written: naive vs qang contrast for `fast_bad_t1` versus `slow_good_t1` under thermal relaxation; `book/en/qjax76.qmd`, `tools/verify_cap76.py`
+76.1 written: composite cost, decay `gamma1=1-exp(-t/T1)`, affine readout and qga conversion; `qang.qcompile`
+76.2 written: 40000 Aer shots per candidate, `T2=2T1`, readout confusion and a 400-replica bootstrap; `qang.qshots`
+76.3 written: angular bias `-58.046` qga naive vs `-1.472` qga qang; bootstrap deviation `0.777` vs `0.840` qga
+76.4 written: simulated shot evidence; no measured hardware gain
+
+### Chapter 77. Finite-shot QML/encoding: readout bias and budget
+77.0 written: without-qang vs with-qang contrast for `qg_Z` score under affine readout and circuit selection; `book/en/qjax77.qmd`, `tools/verify_cap77.py`
+77.1 written: ideal/raw/corrected score, bias and MSE with finite shots; `qang.qshots`
+77.2 written: `RY(80 qga)`, `N ∈ {256,1024,4096,8192}`, `e01=0.06,e10=0.02`, 200 bootstrap replicas, fixed seed
+77.3 written: corrected bias `0.006` vs raw `0.106` at `N=8192`; corrected MSE `0.000106` vs `0.011285`; selection `fast_bad_t1 -> slow_good_t1` (cost ratio `410.65`)
+77.4 written: simulated shot evidence; no measured hardware gain; SPSA/parameter-shift gradient sweep left as preregistered extension
+
+### Chapter 78. Preregistration and IQM Garnet hook: auditable execution
+78.0 written: ad hoc vs preregistration contrast with SHA-256 hash and decision rule; `book/en/qjax78.qmd`, `tools/verify_cap78.py`
+78.1 written: canonical payload with hypothesis, `delta_qg=0.05` threshold, `alpha=0.05`, exclusions and baselines; `qang.qfalsify`
+78.2 written: fake default hook; real IQM path parameterized (`IQM_URL/IQM_TOKEN/calibration_set_id/layout`) `[PARAMETER TO VERIFY ON BACKEND]`; uses `qang.iqm` pole/readout
+78.3 written: fake run confirms bias reduction `0.1224 -> 0.002496` with SHA-256 digest
+78.4 written: no real IQM run; no measured hardware gain reported
+
 ---
 
 ## Appendices

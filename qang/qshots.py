@@ -68,6 +68,52 @@ def aer_z_memory(
     return np.asarray([1 if str(bit).strip() == "1" else 0 for bit in memory], dtype=np.int8)
 
 
+def aer_z_memory_thermal(
+    theta_qga: float,
+    shots: int = DEFAULT_SHOTS,
+    seed: Optional[int] = None,
+    t1_s: float = 1.0,
+    t2_s: Optional[float] = None,
+    duration_s: float = 0.0,
+) -> np.ndarray:
+    """Return the 0/1 memory of one RY(theta) plus thermal relaxation on Aer.
+
+    The relaxation channel is applied after the RY gate for ``duration_s``.
+    When ``t2_s`` is omitted, the pure-T1 limit ``t2_s = 2 t1_s`` is used.
+    """
+    if shots < 1:
+        raise ValueError(f"shots must be positive, got {shots}.")
+    if t1_s <= 0.0:
+        raise ValueError(f"t1_s must be positive, got {t1_s}.")
+    if t2_s is None:
+        t2_s = 2.0 * t1_s
+    if t2_s <= 0.0 or t2_s > 2.0 * t1_s:
+        raise ValueError(f"t2_s must lie in (0, 2 t1_s], got {t2_s}.")
+    if duration_s < 0.0:
+        raise ValueError(f"duration_s must be >= 0, got {duration_s}.")
+    try:
+        from qiskit import QuantumCircuit
+        from qiskit_aer import AerSimulator
+        from qiskit_aer.noise import NoiseModel, thermal_relaxation_error
+    except ImportError as exc:
+        raise ImportError(
+            "qang.qshots.aer_z_memory_thermal requires Qiskit + qiskit-aer. "
+            "Install with `pip install qiskit qiskit-aer`."
+        ) from exc
+
+    circuit = QuantumCircuit(1, 1)
+    circuit.ry(radians_from_qga(theta_qga), 0)
+    circuit.measure(0, 0)
+    noise_model = NoiseModel()
+    if duration_s > 0.0:
+        error = thermal_relaxation_error(float(t1_s), float(t2_s), float(duration_s))
+        noise_model.add_all_qubit_quantum_error(error, ["ry"])
+    simulator = AerSimulator(noise_model=noise_model, seed_simulator=seed)
+    result = simulator.run(circuit, shots=shots, memory=True).result()
+    memory = result.get_memory()
+    return np.asarray([1 if str(bit).strip() == "1" else 0 for bit in memory], dtype=np.int8)
+
+
 def apply_readout_confusion(
     bits: np.ndarray,
     e01: float = 0.0,

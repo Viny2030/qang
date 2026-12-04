@@ -557,6 +557,27 @@ hasta que exista una corrida real (Parte X).
 75.3 escrito: sesgo angular `+13.130` qga naive frente a `+0.161` qga ZNE; desviación `0.675` frente a `5.432` qga; MSE `172.860` frente a `29.460`
 75.4 escrito: evidencia simulada con disparos; sin ganancia medida en hardware
 
+### Capítulo 76. Compilación qang-aware validada con disparos
+76.0 escrito: contraste naive vs qang para `fast_bad_t1` frente a `slow_good_t1` con relajación térmica; `book/es/qjax76.qmd`, `tools/verify_cap76.py`
+76.1 escrito: coste compuesto, decaimiento `gamma1=1-exp(-t/T1)`, lectura afín y conversión qga; `qang.qcompile`
+76.2 escrito: 40000 disparos Aer por candidata, `T2=2T1`, confusión de lectura y bootstrap de 400 réplicas; `qang.qshots`
+76.3 escrito: sesgo angular `-58.046` qga naive frente a `-1.472` qga qang; desviación bootstrap `0.777` frente a `0.840` qga
+76.4 escrito: evidencia simulada con disparos; sin ganancia medida en hardware
+
+### Capítulo 77. QML/encoding con disparos finitos: sesgo de lectura y presupuesto
+77.0 escrito: contraste sin qang vs con qang para score `qg_Z` bajo readout afín y selección de circuito; `book/es/qjax77.qmd`, `tools/verify_cap77.py`
+77.1 escrito: score ideal/crudo/corregido, sesgo y MSE con disparos finitos; `qang.qshots`
+77.2 escrito: `RY(80 qga)`, `N ∈ {256,1024,4096,8192}`, `e01=0.06,e10=0.02`, bootstrap 200 réplicas, seed fija
+77.3 escrito: sesgo corregido `0.006` frente a `0.106` crudo en `N=8192`; MSE corregido `0.000106` frente a `0.011285`; selección `fast_bad_t1 -> slow_good_t1` (cost ratio `410.65`)
+77.4 escrito: evidencia simulada con disparos; sin ganancia medida en hardware; gradiente SPSA/parameter-shift queda como extensión preregistrada
+
+### Capítulo 78. Prerregistro y hook IQM Garnet: ejecución auditable
+78.0 escrito: contraste ad hoc vs prerregistro con hash SHA-256 y regla de decisión; `book/es/qjax78.qmd`, `tools/verify_cap78.py`
+78.1 escrito: payload canónico con hipótesis, umbral `delta_qg=0.05`, `alpha=0.05`, exclusiones y baselines; `qang.qfalsify`
+78.2 escrito: hook fake por defecto; ruta real IQM parametrizada (`IQM_URL/IQM_TOKEN/calibration_set_id/layout`) `[PARÁMETRO A VERIFICAR EN BACKEND]`; usa `qang.iqm` pole/readout
+78.3 escrito: corrida fake confirma reducción de sesgo `0.1224 -> 0.002496` con digest SHA-256
+78.4 escrito: sin corrida IQM real; no se reporta ganancia medida en hardware
+
 ---
 
 ## Apéndices

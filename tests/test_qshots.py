@@ -9,6 +9,7 @@ pytest.importorskip("qiskit_aer")
 from qang.qga import radians_from_qga
 from qang.qshots import (
     aer_z_memory,
+    aer_z_memory_thermal,
     apply_readout_confusion,
     bootstrap_theta_qga,
     bootstrap_zne_qg_z,
@@ -16,6 +17,7 @@ from qang.qshots import (
     qg_z_from_bits,
     shot_angle_audit,
     theta_qga_from_bits,
+    theta_qga_from_qg_z,
     zne_qg_z,
 )
 
@@ -81,6 +83,18 @@ def test_bootstrap_zne_has_requested_length_and_finite_values():
     samples = bootstrap_zne_qg_z(memories, [400, 400, 200], n_bootstrap=16, seed=174007)
     assert samples.shape == (16,)
     assert np.all(np.isfinite(samples))
+
+
+def test_thermal_relaxation_drives_qg_z_toward_the_ground_reading():
+    theta = theta_qga_from_qg_z(-0.7)
+    bits = aer_z_memory_thermal(
+        theta,
+        shots=20000,
+        seed=176600,
+        t1_s=5e-6,
+        duration_s=1e-6,
+    )
+    assert qg_z_from_bits(bits) == pytest.approx(-0.392, abs=0.03)
 
 
 def test_depolarizing_noise_shrinks_the_polar_reading():

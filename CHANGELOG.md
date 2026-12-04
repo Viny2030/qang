@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - `qang.qshots`: finite-shot audit helpers for Qiskit Aer memory, asymmetric readout confusion, qg_Z/m-qg/qga conversion, Wilson intervals and bootstrap.
 - v024 chapter 74 (ES/EN): shot-based readout metrology with affine correction, verifier `tools/verify_cap74.py` and tests `tests/test_qshots.py`. Evidence is 8192 simulated Aer shots; no hardware gain is claimed.
 - v024 chapter 75 (ES/EN): shot-based zero-noise extrapolation, bootstrap variance and optimal shot allocation, verifier `tools/verify_cap75.py` and tests in `tests/test_qshots.py`. Evidence is 60000 simulated Aer shots per noise level; no hardware gain is claimed.
+- v024 chapter 76 (ES/EN): qang-aware compilation validated with thermal-relaxation Aer shots, readout confusion and selection against a naive duration-only compiler, verifier `tools/verify_cap76.py` and tests in `tests/test_qshots.py`. Evidence is 40000 simulated shots per candidate; no hardware gain is claimed.
 
 ## [0.23.0] - 2026-12-01
 
@@ -1171,6 +1172,12 @@ qang (sections 8–12); the QML note (EN/ES, PDF and Word) covers §107–§113.
 - `RESEARCH_NOTES.md` Part II (§7–§14) and Appendix A (Riesz–Fréchet).
 - Fixed the active-space description in `examples/lih_vqe_ry_rx_ansatz.py`
   (2 electrons in 3 spatial orbitals, not 2).
+
+## [Unreleased]
+
+### Added
+- Cap. 77 (ES/EN): finite-shot QML/encoding audit with affine-readout bias/MSE sweep and qang-aware compilation contrast (`book/{es,en}/qjax77.qmd`, `tools/verify_cap77.py`).
+- Cap. 78 (ES/EN): SHA-256 preregistration and IQM hook verifier with fake default path and parameterized real backend route (`book/{es,en}/qjax78.qmd`, `tools/verify_cap78.py`, `qang.qfalsify`, `qang.iqm`).
 
 ## [0.2.2] - 2026-09-20
 

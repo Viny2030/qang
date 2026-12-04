@@ -131,7 +131,7 @@
 - **Cap. 55**: Bioexcitones, radicales, atmósfera, dos corrientes, geofísica, gravitación, polarimetría, enlaces espaciales, scrambling y neutrinos de ultraalta energía (T17–T26; esquema sin filas en el libro de v0.18).
 - **Cap. 56**: Auditoría del libro v0.18 sobre capítulos 7–52 (`tools/verify_cap56.py`; 221 filas, referencia heredada `H39` sin resolver y matiz `simulado` en `H45` documentados; sin `measured gain`).
 
-### Cierre y frentes v0.19–v0.24 (capítulos 57–75)
+### Cierre y frentes v0.19–v0.24 (capítulos 57–76)
 - **Cap. 57**: Libro de v0.19: 26 payloads con dirección y verificación reproducible (`book/{en,es}/qjax57.qmd`).
 - **Cap. 58**: Veinte frentes analíticos con helpers auditables (`book/{en,es}/qjax58.qmd`).
 - **Cap. 59**: Frentes negativos, versión 0.19.0 y cierre de gates (`book/{en,es}/qjax59.qmd`).
@@ -142,6 +142,9 @@
 - **Cap. 73**: Compilación consciente de ruido: decaimiento, crosstalk y lectura en Rydberg e iones atrapados (`book/{en,es}/qjax73.qmd`).
 - **Cap. 74**: Metrología de lectura con disparos: qga, m-qg y corrección afín (`qang.qshots`, `tools/verify_cap74.py`, `book/{en,es}/qjax74.qmd`; 8192 disparos Aer, sin hardware).
 - **Cap. 75**: Mitigación ZNE con disparos y presupuesto óptimo (`qang.qshots`, `qang.qmitigation_alloc`, `tools/verify_cap75.py`, `book/{en,es}/qjax75.qmd`; 60000 disparos Aer por nivel, sin hardware).
+- **Cap. 76**: Compilación qang-aware validada con disparos: T1, lectura y selección (`qang.qcompile`, `qang.qshots`, `tools/verify_cap76.py`, `book/{en,es}/qjax76.qmd`; 40000 disparos Aer por candidata, sin hardware).
+- **Cap. 77**: QML/encoding con disparos finitos: sesgo de lectura y presupuesto (`qang.qshots`, `qang.qcompile`, `tools/verify_cap77.py`, `book/{en,es}/qjax77.qmd`; barrido `N=256..8192` en Aer, sin hardware).
+- **Cap. 78**: Prerregistro y hook IQM Garnet: ejecución auditable (`qang.qfalsify`, `qang.iqm`, `tools/verify_cap78.py --fake`, `book/{en,es}/qjax78.qmd`; ruta real parametrizada, sin hardware).
 
 ### Apéndices (Generados por `tools/make_appendices.py` y `tools/make_apendice_h.py`)
 - **Apéndice A**: Catálogo de las 15 compuertas fundamentales en representación qg.

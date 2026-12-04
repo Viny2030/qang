@@ -1,0 +1,67 @@
+# Chapter 78 - Preregistration and IQM Garnet hook: auditable execution
+
+> **Status:** verifier `tools/verify_cap78.py` with SHA-256 preregistration (`qang.qfalsify`) and a local **fake** run (Aer stand-in, no credits). The real IQM path is a parameterized hook. It does **not** report measured hardware gain. No new Appendix H rows.
+
+## 78.0 Contrast: without qang vs with qang
+
+Without preregistration, metrics and corrections can be changed after seeing data. With qang, the protocol is frozen (canonical payload + hash), the same hook is run, and the decision uses a declared rule. Readout correction (Chapter 74) is applied to the same calibration circuit.
+
+| Axis | Without qang / ad hoc | With qang | qang reason |
+|---|---|---|---|
+| Protocol | post-hoc adjustable metrics | payload + SHA-256 `register()` | traceability |
+| Readout | raw counts | raw vs affine-corrected | separates readout bias |
+| Decision | narrative | `decide`/preregistered rule | auditable criterion |
+| Backend | "run and see" | fake default; real parameterized | no invented calibrations |
+
+## 78.1 Payload and rule
+
+Minimal payload (frozen before measurement):
+
+```json
+{
+  "cap": 78,
+  "id": "qang-cap78-iqm-garnet-readout-hook-v1",
+  "backend": {"name":"iqm-garnet","mode":"fake","url":"[PARAMETER TO VERIFY ON BACKEND]","calibration_set_id":"[PARAMETER TO VERIFY ON BACKEND]"},
+  "hypothesis": "Affine readout correction reduces |bias_qg_z| by >= 0.05 on the 80 qga calibration circuit.",
+  "theta_qga": 80.0, "shots_per_circuit": 4096, "alpha": 0.05, "delta_qg": 0.05,
+  "e01": 0.06, "e10": 0.02,
+  "baselines": ["raw_counts","readout_corrected","ideal_sim"],
+  "exclusions": ["job_failed","incomplete_counts","e01+e10>=1","calibration_missing","layout_mismatch"]
+}
+```
+
+Hash: `digest = qang.qfalsify.register(payload)`.
+
+## 78.2 Hook
+
+Fake (CI/local): `python tools/verify_cap78.py`.
+
+Real (only with verified credentials/parameters):
+
+```text
+python tools/verify_cap78.py --real
+# requires IQM_URL, IQM_TOKEN, calibration_set_id, layout/physical_qubits [PARAMETER TO VERIFY ON BACKEND]
+```
+
+The real hook must: (1) build pole circuits (`qang.iqm.pole_circuits`), (2) measure readout errors (`readout_from_poles`), (3) run the task circuit, (4) report `iqm_qg` raw/corrected/filtered, (5) apply the preregistered rule. `check_weight` is applied to the logical circuit before transpilation.
+
+## 78.3 Fake verification
+
+```text
+cap78 preregistration/IQM hook audit (fake):
+digest = <sha256>
+ideal_qg_z = 0.876307
+raw_qg_z = 0.776367
+corrected_qg_z = 0.887356
+raw_bias = 0.1224
+corrected_bias = 0.002496
+delta_observed = 0.119905
+decision = confirmada
+backend mode = fake (IQM real requires [PARAMETER TO VERIFY ON BACKEND])
+```
+
+The fake run confirms the preregistered bias-reduction threshold. It does not substitute an IQM Garnet run.
+
+## 78.4 Limits
+
+The fake path does not model queueing, calibration drift, crosstalk, or IQM Garnet availability. Real parameters (URL, token, calibration set, qubits, backend T1/T2/readout) are `[PARAMETER TO VERIFY ON BACKEND]`. A real run counts only with the preregistered digest and recorded exclusions.
