@@ -1,6 +1,10 @@
 import importlib.util
 from pathlib import Path
 
+import pytest
+
+pytest.importorskip("jax")  # qang.qgeom requiere JAX; CI corre jobs sin JAX
+
 
 def test_verify_cap84():
     path = Path(__file__).resolve().parents[1] / "tools" / "verify_cap84.py"
