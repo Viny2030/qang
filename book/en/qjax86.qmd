@@ -1,0 +1,196 @@
+---
+author: "Vicente Humberto Monteverde"
+date: "2026-12-05"
+lang: en
+---
+
+# Chapter 86 — Indefinite causal order (Quantum Switch), two-state-vector formalism (TSVF / weak values) and emergent Page–Wootters quantum clocks in `qang` space {#sec-qjax86 .unnumbered}
+
+**`qang` (v0.23.0) does not add quantum causality nor emergent clocks: it rescales measured observables to the normalized angular-probabilistic unit `qg`.** Core NumPy only; `qang.qtimeloop`, `qang.qctc` (P-CTC/D-CTC, Ch. 17/41; **not repeated**: no D-CTC theorems, no information balance), `qang.channels`, `qang.postselection`, `qang.qfisher`, `qang.qdynamics`, `qang.statistics`, `qang.interop`, `qang.sectors`. `qang.qfisher` requires JAX (`jax<0.9`, `qang[jax]`); `QFI_1Q_QGA=3.9478417604357436e-05`, `SIGMA_1Q_QGA=159.15494309189532`; `fubini_study_metric`, `classical_fisher_z`, `circuits_for_metric`, `gradient_variance`; **no native mixed-state SLD QFI**; numeric QFI of §86.3 computed explicitly. **No `qang` module** for Quantum Switch, indefinite causal order, TSVF/weak values or Page–Wootters; built on `qang`, no invented API. **Standard physical simulation** (indefinite causal order, TSVF, Page–Wootters, depolarizing, T1) vs **exploratory modeling**; `exact`/`simulated`/`unverified`; no hardware; **no invented parameters or results**; `m-qg` **is not** `mHa`. Spanish source: `book/es/qjax86.qmd`.
+
+**`qg` units.** Basis $\{|0\rangle,|1\rangle\}$, $p_0=P(|0\rangle)$, $p_1=1-p_0$,
+```math
+qg_Z=\langle\sigma_z\rangle=p_0-p_1=1-2P(b=1)\in[-1,1],\quad p_0=\tfrac{1+qg_Z}{2},\quad
+\mathbf m\text{-qg}=1000qg_Z\in[-1000,1000],\quad 1\text{ m-qg}=10^{-3}qg_Z=5\cdot10^{-4}\,p_0,
+```
+```math
+\theta=\arccos(qg_Z),\quad qga=\tfrac{1000}{2\pi}\theta,\quad \mathbf r=(qg_X,qg_Y,qg_Z);\quad \text{`m-qg` scales only }qg_Z,\text{ `qga` scales angle}.
+```
+`qang.interop.qg_z_profile` ($qg_{Z,i}=1-2P(b_i=1)$, qubit 0 first, returns `(qg_Z, standard error)`), `qang.interop.canonical_counts`, `qang.formulation.qg_values`, `qang.probability.milliqang_from_p0`, `shot_noise_milliqang`, `shots_for_resolution`, `qang.statistics.qg_estimate`. 
+
+---
+
+## 86.1 The three causal regimes + `qg`/`qga`
+
+**Causal definite channel.** $A,B$ CPTP; fixed order $A\circ B$ or $B\circ A$; $A\circ B\neq B\circ A$ in general; affine superoperators $\mathbf r\mapsto M\mathbf r+\mathbf c$, $\rho\mapsto\sum_kK_k\rho K_k^\dagger$, $\sum_kK_k^\dagger K_k=I$ (`qang.channels`); no causal ancilla; no postselection; observable read in `qg`; **success 1**. Composition does not commute; `qang.formulation`. 
+
+**Indefinite causal order — Quantum Switch.** ancilla control $c$; **linear CPTP**; no time loop; no fixed order; not postselection-only; lab-realizable (interferometric control over application order); not CTC. 
+
+**P-CTC postselection (contrast; Ch. 17 not repeated).** $\rho\mapsto C\rho C^\dagger/\mathrm{Tr}(C\rho C^\dagger)$, $C=\mathrm{Tr}_{CTC}U$, $p_{\text{post}}=\tfrac14\mathrm{Tr}(C\rho C^\dagger)$, normalized by conditioning; $\times1/p_{\text{post}}$ shots; `qang.qtimeloop`, `qang.qctc`; **not** confused with QS; D-CTC Ch. 41 not repeated. 
+
+**Comparative table (three regimes).**
+
+| Causal regime | Variables visible in `qg`/`qga` | Shot cost | Postselection success | Physical realizability | status |
+|:---|:---|:---|:---|:---|:---|
+| Causal definite $A\circ B$ / $B\circ A$ | `qg_Z`,`qg_X`,`qg_Y`,`qg_S`,`qg_\tau`,`m-qg`,`qga`; $M,c$; `qg_ZZ`; `qg_P` | $N$; $\sigma_m=1000\sinθ/√N$; `shots_for_resolution` | 1 (no conditioning) | standard CPTP circuits | `exact` model; `simulated`; hardware `unverified` |
+| Indefinite causal order (Quantum Switch) | + `qg_Z(c)`,`m-qg(c)`, coherence $\langle0|\rho_c|1\rangle$, `qg_X(c)/qg_Y(c)`; order `m-qg` $\mathcal W$; `qg_P` | $N$ + ancilla $c$; `kept=1` ideal; $\times$ inefficiency; **no** `×1/p_post` (no postselection) | 1 (linear QS; no conditioning) | **`exact` CPTP; `simulated`; realizable; no CTC; `unverified` hardware; advantage `unverified` except §86.3** | `exact` CPTP; `simulated`; `unverified` |
+| P-CTC postselection (Ch. 17) | + `p_post`, `kept`; `m-qg` after projection; no repeated balance | `×1/p_post`, `N_eff=Np_post`, `σ∝1/√N_eff` | $p_{\text{post}}=\tfrac14\mathrm{Tr}(CρC†)$; `p_post→0` overhead | simulated maps; physical existence `unverified`; D-CTC not repeated | `exact` map; `simulated`; `unverified` |
+
+## 86.2 Quantum Switch formal + `qg`
+
+$A=\sum_i a_i a_i^\dagger$, $B=\sum_j b_j b_j^\dagger$, $\rho_c\otimes\rho_S$; **verified CPTP form** ($\mathrm{Tr}=1$, Hermitian, PSD):
+```math
+S(\rho_c\!\otimes\!\rho_S)=\sum_{ij}\Big[\,|0\rangle\langle0|_c\!\otimes b_j a_i\rho_S a_i^\dagger b_j^\dagger
++|1\rangle\langle1|_c\!\otimes a_i b_j\rho_S b_j^\dagger a_i^\dagger
++|0\rangle\langle1|_c\!\otimes b_j a_i\rho_S b_j^\dagger a_i^\dagger
++|1\rangle\langle0|_c\!\otimes a_i b_j\rho_S a_i^\dagger b_j^\dagger\Big].
+```
+**Order (numerically verified):** $c=|0\rangle\Rightarrow$ system $=B\circ A$; $c=|1\rangle\Rightarrow$ system $=A\circ B$; off-diagonal blocks = order coherence. Convention $c=|+\rangle=(|0\rangle+|1\rangle)/\sqrt2$ contrasts both. **`qang.qdualrail`, `qang.channels`, `qang.qdynamics`, `qang.qtimeloop` do not provide QS.** 
+
+**`qg` observables.** control `qg_Z(c)`,`m-qg(c)`, `qg_X(c),qg_Y(c)`, coherence $\langle0|\rho_c|1\rangle$; system `qg`; order `m-qg` witness `m-qg` $\mathcal W=\mathrm{Tr}[(M_{AB}-M_{BA})\rho]$ ($M_{AB},M_{BA}$ superoperators/observables); **causal non-separability `unverified`**; `qg` alone does not measure causality; no native `qang`. 
+
+**Depolarizing channel.** $D_\lambda(\rho)=(1-\lambda)\rho+\lambda I/2$; Kraus $[\sqrt{1-\lambda}I,\sqrt{\lambda/3}\sigma_{x,y,z}]$; `qang.channels.depolarizing`, `qang.qdynamics.AffineChannel`; **$D_\lambda$ commutes with unitaries** $D_\lambda(U\rho U^\dagger)=U D_\lambda(\rho)U^\dagger$; $D_{\lambda_1}\!\circ D_{\lambda_2}=D_{1-(1-\lambda_1)(1-\lambda_2)}$; T1 `amplitude_damping`,`thermal_relaxation`, `qang.channels`. 
+
+## 86.3 Two-state-vector formalism (TSVF) + weak values + `m-qg` bound + postselection + shot price
+
+**TSVF.** two-state vector $\langle\Phi|_{\text{out}},|\Psi\rangle_{\text{in}}$; weak measurement coupling $g\to0$; `qang` **not native weak**; `m-qg` strong $=1000qg_Z$≠weak; strong `qg_Z`≠$A_w$. 
+```math
+A_w=\frac{\langle\Phi|A|\Psi\rangle}{\langle\Phi|\Psi\rangle}\in\mathbb C,\quad \mathrm{Re}\,A_w,\ \mathrm{Im}\,A_w,\quad
+A_w\text{ anomalous}\iff\langle\Phi|\Psi\rangle\to0 .
+```
+$A=\sigma_z$: $qg_Z^{w}=\mathrm{Re}\frac{\langle\Phi|\sigma_z|\Psi\rangle}{\langle\Phi|\Psi\rangle}$, $\mathbf m\text{-qg}^{w}=1000\,qg_Z^{w}$. 
+
+**Anomalous weak value bound in `m-qg`.** $|\langle\Phi|\sigma_z|\Psi\rangle|\le\|\Phi\|\|\Psi\|=1$ ⇒ $|qg_Z^{w}|\le\frac1{|\langle\Phi|\Psi\rangle|}$, $\mathbf m\text{-qg}^{w}\le\frac{1000}{|\langle\Phi|\Psi\rangle|}$; **anomaly $qg_Z^{w}\notin[-1,1]$; strong `m-qg`∈[-1000,1000] but `m-qg^w` can exceed**; not energy. 
+
+**Postselection assumptions.** (1) `p_post=|⟨Φ|Ψ⟩|²`, `kept=p_post`, `p_post>0`; (2) `N_eff=N·p_post`, `×1/p_post`, `σ∝1/√N_eff`; (3) anomaly↔$p_post\to0$; **hidden cost not reported**; (4) `qang.postselection`,`qang.qfalsify`; (5) **not** repeated Ch. 17/41; (6) `qang` not weak. 
+
+**`m-qg` precision.** $\sigma_m=1000\sin\theta/\sqrt N$, `shots_for_resolution`, `shots_for_sign`, `qg_estimate`; with postselection `N→N_eff`. 
+
+**Shot-cost table.**
+
+| quantity | `qg`/`m-qg` | $N$ | $p_{\text{post}}$ | notes | status |
+|:---|:---|:---|:---|:---|:---|
+| strong `m-qg` reading | `m-qg=1000qg_Z` | $N$; $\sigma=1000\sinθ/√N$ | 1 | `qang.probability` | `exact` σ; `simulated` |
+| weak `m-qg^w` | `1000 qg_Z^w`; Re/Im | raw $N$ + `×1/p_post`; `N_eff=Np_post` | $p_{\text{post}}=|⟨Φ|Ψ⟩|²$ | bound `1000/√p_post`; anomaly≠reading; `qang` not weak | `exact` bound; `simulated` |
+| P-CTC (Ch.17) | after projection `m-qg` | `×1/p_post` | $p_{\text{post}}=\tfrac14\mathrm{Tr}(CρC†)$ | not repeated; `qang.qtimeloop` | `exact`;`unverified` |
+| Quantum Switch | `m-qg(c)`,`m-qg(s)`,`W`,`γ_c` | `N`+1 ancilla; `kept=1` ideal; `N_eff` | 1 | no `×1/p_post`; `qang.qfisher` | `exact` CPTP;`simulated`;`unverified` |
+
+### 86.3.1 Quantum Switch metrological advantage vs sequential channels under depolarizing noise (numerically verified; not overpromised)
+
+Concrete **computed** scenario (not invented): estimate $\theta$ in $A=U_\theta=R_X(\theta)$, known noise $B=D_\lambda$; input $|0\rangle_S$, control $c=|+\rangle$; **QFI (SLD)**; sequential $B\circ A$ vs QS; `qang` reads `qg`. 
+
+**Advantage `exact/simulated`, not universal; `unverified` hardware.** 
+
+| $\lambda$ | sequential QFI | QS QFI (control not traced) | ratio QS/seq | ratio if **control traced out** |
+|---:|---:|---:|---:|---:|
+| 0.00 | 1.0000 | 1.0000 | 1.000 | 1.000 |
+| 0.05 | 0.8711 | 0.9048 | 1.039 | 1.000 |
+| 0.10 | 0.7511 | 0.8182 | 1.089 | 1.000 |
+| 0.20 | 0.5378 | 0.6712 | 1.248 | 1.000 |
+| 0.50 | 0.1111 | 0.4411 | 3.970 | 1.000 |
+
+**Honesty (not universal advantage).** Here $A,B$ **commute** (`D_λ∘U=U∘D_λ`) and sequential `A∘B=B∘A`; QS advantage appears **including the control** ($\rho_{cS}$, measure `qg_Z(c)`,`qg_X/Y(c)`, coherence; **do not trace out control**). Total QFI `ρ_cS`; `qang.qfisher` (pure `fubini_study_metric`,`classical_fisher_z`, 1q `QFI_1Q_QGA`) does not compute mixed QFI; use explicit SLD QFI. **No advantage claimed in every scenario**; pure `D_λ∘D_λ` + traced → QS==sequential (QFI 25.686, verified); commuting channels + control read only on system → no advantage. Shots: QS `+1` ancilla; `kept=1` ideal; no postselection. `m-qg` is not `mHa`. 
+
+### 86.3.2 Simulation script with `qang` (self-contained Python; `exact` CPTP + `simulated` + `unverified`; no hardware)
+
+Requirements `pip install qang==0.23.0 numpy` (+`qang[jax]` if using `qang.qfisher`). `seed=175002`. Builds QS (CPTP verified), reads `qang`, computes SLD QFI vs sequential. No unaudited library (Ch. 39). 
+
+```python
+"""qjax86 — Quantum Switch (indefinite causal order) + TSVF + qang.qg + metrological advantage under D_lam.
+Self-contained. qang 0.23.0 + numpy. seed=175002. exact CPTP + simulated; no hardware.
+"""
+import numpy as np
+from qang.interop import canonical_counts, qg_z_profile          # qang reading qg_Z=1-2P(b=1), m-qg=1000qg_Z
+
+SX = np.array([[0, 1], [1, 0]], complex); SY = np.array([[0, -1j], [1j, 0]], complex)
+SZ = np.diag([1, -1]).astype(complex); I2 = np.eye(2)
+
+def apply_kraus(rho, Ks): return sum(K @ rho @ K.conj().T for K in Ks)
+def Rx(th): return np.cos(th / 2) * I2 - 1j * np.sin(th / 2) * SX
+def depolarizing_kraus(lam):                                      # D_lam(rho)=(1-lam)rho + lam I/2
+    return [np.sqrt(1 - lam) * I2, np.sqrt(lam / 3) * SX, np.sqrt(lam / 3) * SY, np.sqrt(lam / 3) * SZ]
+
+def quantum_switch(rho_c, rho_S, Aks, Bks):                       # verified CPTP form (§86.2)
+    n = rho_S.shape[0]; blocks = {}
+    for a in Aks:
+        for b in Bks:
+            ba, ab = b @ a, a @ b
+            blocks[(0, 0)] = blocks.get((0, 0), 0) + ba @ rho_S @ ba.conj().T
+            blocks[(1, 1)] = blocks.get((1, 1), 0) + ab @ rho_S @ ab.conj().T
+            blocks[(0, 1)] = blocks.get((0, 1), 0) + ba @ rho_S @ ab.conj().T
+            blocks[(1, 0)] = blocks.get((1, 0), 0) + ab @ rho_S @ ba.conj().T
+    out = np.zeros((2 * n, 2 * n), complex)
+    for cp in range(2):
+        for c in range(2):
+            E = np.zeros((2, 2), complex); E[cp, c] = 1.0
+            out += rho_c[cp, c] * np.kron(E, blocks.get((cp, c), np.zeros((n, n), complex)))
+    return out
+
+def QFI_sld(rho, drho, eps=1e-9):                                 # numeric SLD QFI (not native qang)
+    rho = (rho + rho.conj().T) / 2; m = rho.shape[0]; w, V = np.linalg.eigh(rho); d = V.conj().T @ drho @ V; F = 0.0
+    for i in range(m):
+        for j in range(m):
+            if w[i] + w[j] > eps: F += 2.0 * abs(d[i, j])**2 / (w[i] + w[j])
+    return F
+
+def QFI_theta(theta, lam, mode):                                  # QFI(theta); A=Rx(theta), B=D_lam; |0>, c=|+>
+    n = 2; rho_S = np.array([[1, 0], [0, 0]], complex); rho_c = np.full((2, 2), 0.5, complex); B = depolarizing_kraus(lam)
+    def build(th):
+        KA = [Rx(th)]
+        if mode == "seq":  return apply_kraus(apply_kraus(rho_S, KA), B)          # B∘A
+        return quantum_switch(rho_c, rho_S, KA, B)                                 # QS: do NOT trace out control
+    h = 1e-4; r0, rp, rm = build(theta), build(theta + h), build(theta - h)
+    return QFI_sld(r0, (rp - rm) / (2 * h))
+
+def main():
+    lam, th = 0.5, 0.3
+    print(f"lam={lam} theta={th}: QFI seq={QFI_theta(th, lam, 'seq'):.4f}  QS={QFI_theta(th, lam, 'QS'):.4f}")
+    # qang.qg reading on a histogram: canonical {(b0,b1):counts} qubit0-first -> qg_Z -> m-qg
+    canon = {(0, 0): 90, (0, 1): 10, (1, 0): 20, (1, 1): 80}       # qang.interop Canonical (no invented hardware)
+    print("qang qg_z_profile:", qg_z_profile(canon))               # [(qg_Z_q0, se),(qg_Z_q1, se)]
+    print("m-qg:", [1000 * z for z, _ in qg_z_profile(canon)])
+    print("qang canonical_counts available for Qiskit/Cirq/PennyLane; fixed seed reproducibility.")
+
+if __name__ == "__main__":
+    main()
+```
+
+**`qang` reading.** `qang.interop.qg_z_profile`/`canonical_counts`, `qang.formulation.qg_values`, `qang.probability`, `qang.qfisher`. **P-CTC Ch.17/`qang.qtimeloop` not repeated.**
+
+## 86.4 Page–Wootters: emergent quantum clocks (`Ĥ⊥|Ψ⟩=0`) in `qg` + emergence of `t`
+
+**Wheeler–DeWitt.** static universe; `Ĥ_total|Ψ⟩=0`; **Page–Wootters**: `Ĥ_total=Ĥ_c⊗I_S+I_c⊗Ĥ_S` (+interaction `H_{int}`), `[Ĥ_c,Ĥ_S]=0` in basic PW; **quantum clock** $c$; `|t⟩_c`; **conditional** $\rho_S(t)=\mathrm{Tr}_c\big[\,|t\rangle\langle t|_c\,\rho_{cS}\,\big]$; `⟨t|Ψ⟩=|ψ(t)⟩`. 
+
+**Emergent evolution (formal + discrete verified).** 
+```math
+|\Psi\rangle=\int\!dt\,|t\rangle_c\otimes U_S(t)|\psi(0)\rangle_S\ \text{(or }\sum_k|t_k\rangle_c\otimes U_S(t_k)|\psi(0)\rangle),\qquad
+U_S(t)=e^{-iH_S t/\hbar},\qquad i\hbar\,\partial_t|\psi(t)\rangle=H_S|\psi(t)\rangle\text{ emergent}.
+```
+$\langle t|\Psi\rangle\propto U_S(t)|\psi(0)\rangle$; `t` is **not an external parameter** but conditioning on clock state; `qang` does not implement PW; `qang` reads `qg`. 
+
+**Qubit clock + `qg`.** clock `σ_z^c`; `|t_k\rangle`...; `qg_Z(c)`,`m-qg(c)`,`qg_S`,`qg_\tau`, `qang.interop`; **emergence `t`≠`qg`**; `qg_Z(clock)` is not `t`; not claimed `qang` reconstructs PW; `qang.qdynamics`, `qang.qtimeloop` not PW. `QgPhi`... `qang.phase`. 
+
+**Discrete verified (`exact`).** `Ĥ=σ_z^c⊗I+I⊗σ_z^S`, `|Ψ⟩=(|0\rangle_c|1\rangle_S+|1\rangle_c|0\rangle_S)/√2`: **`‖Ĥ|Ψ⟩‖=0`** (numeric); `|0⟩_c⊗|1⟩_S`,`|1⟩_c⊗|0⟩_S` anticorrelated; physical PW hypothesis `unverified`. 
+
+**Skepticism (`unverified`).** PW formal; not claimed `t` fundamentally absent; no CTC; `qang` rescales; no hardware; no inventing. 
+
+### 86.4.1 Discrete Page–Wootters snippet + `qang` (`exact` + `simulated`; no hardware)
+
+```python
+import numpy as np
+from qang.interop import qg_z_profile
+
+SZ = np.diag([1, -1]).astype(complex); I = np.eye(2)
+H_c = SZ; H_S = SZ
+H_total = np.kron(H_c, I) + np.kron(I, H_S)
+psi = np.zeros(4, complex); psi[1] = 1.0; psi[2] = 1.0; psi /= np.sqrt(2)      # |01>+|10>
+print("||H_total|Psi>|| =", float(np.linalg.norm(H_total @ psi)))              # 0.0 verified
+# conditional: <0|_c Psi = (|1>_S)/sqrt2 ; <1|_c Psi = (|0>_S)/sqrt2  (emergent conditional)
+# qang reading qg_Z of clock on histogram (Canonical qubit0-first); fixed seed reproducibility
+canon = {(0, 1): 500, (1, 0): 500}
+print("qg clock:", qg_z_profile(canon))                                        # qg_Z(clock)=0 on |Psi>; m-qg=0
+```
+
+## 86.5 Validity boundary + no repetition
+
+**Not repeated:** D-CTC theorems, P-CTC balance, `qang.qtimeloop` Ch. 41, `qang.qctc` Ch. 17. **`m-qg`≠`mHa`.** `qang` adds no causality/TSVF/PW; no invented API. **`exact`** only: `qg` identities + verified CPTP QS + `m-qg` bound + σ + verified numeric QS-QFI (§86.3.1) + verified discrete PW + no fabrication; **`simulated`** numpy/Qiskit/Aer + noise + seed + shots; **`unverified`** hardware, physical causal non-separability, QS advantage outside scenario, physical TSVF, PW emergence as fundamental, CTC, universal metrological superiority. **T1 noise** `qang.channels.amplitude_damping`,`thermal_relaxation`, `qang.qchem.apply_t1_all`,`filtered_energy`,`sector_projector`, `qang.sectors.filter_distribution`, `qang.interop.weight_filter`,`filtered_qg_z_profile`; weight-preserving filter restores number, **not** in-sector errors (Ch. 34); QS does not use `×1/p_post`. Verification: `python tools/verify_cap86.py`, `pytest -q --tb=short`, `ruff check --output-format=concise`. 

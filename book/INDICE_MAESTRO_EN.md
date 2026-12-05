@@ -615,6 +615,7 @@ devices until a real run exists (Part X).
 83.4 undeveloped extensions: Crooks, Szilard, Landauer, `η_C`, `COP`, `η_II`, `σ`, `Q_h`, `Q_c`, `W_out`, `power`, `ergotropy`, `capacity`, `dissipated work`, `correlated batteries`; no hardware; standard physical simulation vs exploratory modeling
 
 ### Chapter 84. Topological phases, Majorana anyons, non-conventional superconductivity and cQED in `qg` units
+### Chapter 86. Indefinite causal order (Quantum Switch), two-state-vector formalism (TSVF / weak values) and emergent Page–Wootters quantum clocks in qg units. Verification 	ools/verify_cap86.py; 	ests/test_qjax86.py.
 84.1 topological phases, braiding of solid-state Majorana anyons, Kitaev/SSH, non-conventional superconductivity, BCS–BEC transition, cQED; `book/en/qjax84.qmd`, full source `book/es/qjax84.qmd`
 84.2 `qg` transition: `qg_Z`, `m-qg`, `qga`, `qg_S`, `qg_P`, `qg_\tau`, `qg_\kappa`, `q_fisher`, affine channels, Fisher; no `qang.qtop`
 84.3 invariants not hidden by `qg`: `C`, `ν_Zak`, `iγ_Lγ_R`, `P_total`, `Δ`, `Δ_k`, `k_Fa_s`, `χ`, `g`, `κ`, `γ`; separation standard physical simulation vs exploratory modeling; `unverified`
