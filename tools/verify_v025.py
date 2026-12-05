@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from qang import qprereg_v025, qv025_fronts
-from qang.qfalsify import file_sha256, holm, power, verify_registration_with_code
+from qang.qfalsify import file_sha256_text, holm, power, verify_registration_with_code
 
 ROOT = Path(__file__).resolve().parents[1]
 PREREG = ROOT / "examples" / "data" / "v025.prereg"
@@ -39,7 +39,7 @@ def verify_preregistration():
     if [row[0] for row in rows] != list(qprereg_v025.topics()):
         raise ValueError("v025.prereg topics mismatch")
     code_path = ROOT / rows[0][3]
-    code_digest = file_sha256(str(code_path))
+    code_digest = file_sha256_text(str(code_path))
     for topic, digest, stored_cd, stored_path, ts in rows:
         payload = qprereg_v025.prediction(topic)
         if stored_path != rows[0][3] or stored_cd != code_digest or not ts:
@@ -62,7 +62,7 @@ def verify_manifest():
     for path, digest in rows:
         if path == "examples/data/v025.manifest":
             continue
-        if file_sha256(str(ROOT / path)) != digest:
+        if file_sha256_text(str(ROOT / path)) != digest:
             raise ValueError(path)
     return sorted(reported)
 

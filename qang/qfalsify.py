@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from math import comb, exp, lgamma, log
+from math import exp, lgamma, log
 from typing import Dict, Sequence, Tuple
 
 
@@ -32,12 +32,23 @@ def file_sha256(path: str) -> str:
     return digest.hexdigest()
 
 
+def file_sha256_text(path: str) -> str:
+    """SHA-256 of UTF-8 text with CRLF/CR normalized to LF (cross-checkout stable)."""
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        data = handle.read()
+    digest.update(data.replace(b"\r\n", b"\n").replace(b"\r", b"\n"))
+    return digest.hexdigest()
+
+
 def register_with_code(prediction: Dict, code_path: str) -> Tuple[str, str]:
     return register(prediction), file_sha256(code_path)
 
 
 def verify_registration_with_code(prediction: Dict, code_path: str, digest: str, code_digest: str) -> bool:
-    return verify_registration(prediction, digest) and file_sha256(code_path) == code_digest
+    return verify_registration(prediction, digest) and (
+        file_sha256(code_path) == code_digest or file_sha256_text(code_path) == code_digest
+    )
 
 
 # ------------------------------------------------------------------ pruebas exactas
