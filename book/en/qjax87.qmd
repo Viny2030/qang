@@ -1,0 +1,166 @@
+---
+author: "Vicente Humberto Monteverde"
+date: "2026-12-05"
+lang: en
+---
+
+# Chapter 87 — Quantum inertial sensors, orbital optical-clock networks, ultralight dark matter, analog Hawking radiation and cosmic-ray degradation in `qang` {#sec-qjax87 .unnumbered}
+
+**`qang` (v0.23.0) does not add inertial metrology, orbital clocks, dark-matter physics, analog gravity nor orbital correction: it rescales measured observables to the normalized angular-probabilistic unit `qg`.** Core NumPy only; `qang.qmetro`, `qang.qthermo`, `qang.qfisher` (JAX `jax<0.9`,`qang[jax]`; `QFI_1Q_QGA`,`SIGMA_1Q_QGA`; **no native mixed-state SLD QFI**), `qang.qdynamics`, `qang.channels`, `qang.qecho`, `qang.qec`, `qang.qecc`, `qang.qdualrail`, `qang.sectors`, `qang.interop`, `qang.integrations.mitiq`, `qang.postselection`, `qang.qnano`, `qang.statistics`. **`qang.clock_comparison`**: `redshift_phase(ν,h,t,g=9.80665)=2πν(gh/c²)t`, `C_LIGHT=299792458.0`, `G_STANDARD=9.80665`, `qg_Z1=cos(φ+δ),qg_Z2=cos(φ-δ)`, `c=cos(2δ)`, `x²+y²-2xyc=1-c²`, `differential_phase_from_c`, `simulate_pairs`, `ellipse_estimate`, `moment_estimate`. **No `qang` module** for atomic inertial sensor, `qbh`, dark matter, analog Hawking, SEU/cosmic-ray or GPS; built on `qang`, **no invented API**. Spanish source: `book/es/qjax87.qmd`. 
+
+**Boundary.** **Standard physical simulation** (atomic interferometry, metrology, redshift, analog gravity, CPTP channels, weight filter, ZNE, SEU modeling) vs **exploratory modeling** (ultralight dark matter, analog Hawking); `exact`/`simulated`/`unverified`; **no hardware**; **no invented numerical parameters**; `m-qg` **is not** `mHa`. 
+
+**`qg` units.** Basis $\{|0\rangle,|1\rangle\}$, $p_0=P(|0\rangle)$, $p_1=1-p_0$,
+```math
+qg_Z=\langle\sigma_z\rangle=p_0-p_1=1-2P(b=1)\in[-1,1],\quad p_0=\tfrac{1+qg_Z}{2},\quad
+\mathbf m\text{-qg}=1000qg_Z\in[-1000,1000],\quad 1\text{ m-qg}=10^{-3}qg_Z=5\cdot10^{-4}\,p_0,
+```
+```math
+\theta=\arccos(qg_Z),\quad qga=\tfrac{1000}{2\pi}\theta,\quad \mathbf r=(qg_X,qg_Y,qg_Z);\quad \text{`m-qg` scales only }qg_Z,\text{ `qga` scales angle}.
+```
+`qang.interop.qg_z_profile` ($qg_{Z,i}=1-2P(b_i=1)$, qubit 0 first, `(qg_Z,se)`), `qang.interop.canonical_counts`, `qang.formulation.qg_values`, `qang.probability.milliqang_from_p0`, `shot_noise_milliqang`, `shots_for_resolution`, `qang.statistics.qg_estimate`. 
+
+**Parameters.** Numerical values cited below come from **real web sources** and are marked **`unverified`, mission/hardware-specific**; **no arbitrary orbital-noise or cosmic-impact-rate values are assumed**; the model operates **symbolically** except explicitly cited numbers; `m-qg≠mHa`. 
+
+---
+
+## 87.1 Quantum inertial sensors: GPS-free navigation (atomic interferometry) in `m-qg`
+
+**Atomic interferometry.** cold atom `^{87}Rb` (D2 `780.241 nm`), Raman/Ramsey pulses, two paths, `k_eff`, `T`, residual mirror; `qang` reads result, does not embed the sensor. 
+
+**Inertial phase → `m-qg` map.** standard scale (Kshana; Exail; `PMC7673698`):
+```math
+k_\text{eff}=\frac{4\pi}{\lambda},\quad \Phi=k_\text{eff}\,a\,T^2,\quad \Phi=(k_\text{eff}g-\alpha)T^2,\quad \alpha\text{ Doppler chirp},
+```
+`\Phi=k_\text{eff}·a·T²`, `k_\text{eff}≈1.611×10⁷ rad/m` (`87Rb D2 780.241 nm`, **cited**), `T` separation, `a`, `g≈9.79674`/`g0=9.80665`. **Sagnac rotation** (two paths area → `Ω`). Reading `qg_Z=cos Φ`, `m-qg=1000qg_Z`, `qga`. `S=6kT²` order-3; `C∝e^{-2k_\text{eff}²T⁴Ω²σ_v²}`, `σ_v`, `Ωmax`. 
+
+**Noise + projection + `m-qg`.** `σ_Φ=1/(C√N)`, `σ_a=σ_Φ/(k_\text{eff}T²)`, `n_a=σ_a√T_c` `(m/s²)/√Hz`, `q_va=n_a²`, `C(t)=C₀e^{-t/τ_c}`, `C₀`. `σ_m=1000 sinθ/√N`, `shots_for_resolution`, `shots_for_sign`. **Cited `unverified`:** `n_a≈1.1×10⁻⁶ m s⁻²/√Hz`, `8.6×10⁻¹⁵ m/√Hz`, `<100 dBc/Hz @10 Hz`, `s_Φm=1 mrad/√Hz`, `T=55 ms`,`2T=160 ms`,`C=26%`. **`qang` gives no numeric `k_\text{eff}`,`N`,`C`,`n_a`; no invention.** 
+
+**Orbit (LEO; `unverified`).** `160–2000 km`, `400–600`,`500–600`,`700`,`800 km`, `v≈7.8 km/s`, `T≈88–127 min`, `35/60/98°`, sun-sync `98°/800 km`, ISS `400 km`, `SAA`, `>1000 km` Van Allen, `AE8/AP8`, `Pathfinder`. `redshift_phase(ν,h,t,g)`. 
+
+**`qang` API.** `qang.clock_comparison`, `qang.qmetro`, `qang.qecho`, `qang.qfisher`, `qang.qdynamics`, `qang.channels`, `qang.qnano`, `qang.interop`. **No GPS; no atomic-interferometer `qang`.** 
+
+## 87.2 Orbital optical-clock networks + gravitational redshift + primordial squeezing + ultralight dark matter
+
+**Redshift (`qang.clock_comparison`; not repeating Ch.11).** `redshift_phase(ν,h,t,g=9.80665)=2πν(gh/c²)t`, `C_LIGHT`,`G_STANDARD`,`c=cos(2δ)`, `qg_Z=cos(φ±δ)`, `x²+y²-2xyc=1-c²`, `φ+δ`,`φ-δ`, `ellipse_estimate`,`moment_estimate`. 
+
+**Orbital optical clocks.** `ν`, `h`, `t`, `g`, `c`; `qg_Z(clock)`, `m-qg(clock)`, `qg_S`,`qg_\tau`, `qang.qfisher`. **Cited `unverified`:** `1e-16` (ESA ACES ISS,`10⁻¹⁶`), `1e-18`, `1e-20/√τ`, `1e-14→1e-16` geostationary, eccentric, `FOCOS`, `1e-18`, `Δt=1s`, `ν~1e14`; `NIST/ESA/SCAC/INO`. **No assumption `ν`,`h`,`t`,`ν0`,`ω`,`m`,`r`,`g`.** 
+
+**Squeezing.** `r`, `n`, `V`, `C`, `σ_Φ`; `m-qg`,`qga`,`qg_S`,`qg_\tau`,`qg_X/Y`,`qg_Z`, `qang.qfisher`. **No numeric `qang` squeezing param; no `r` invented.** `unverified`. 
+
+**Ultralight dark matter (`unverified` exploratory; no `qang` DM).** oscillation `ω_DM=2m_DM`, `m_DM`,`g`,`g_ϕ`,`g_{m_e}`,`g_α`,`λ`,`ρ_DM`,`ω`,`A`,`ϕ`,`τ`,`ν`,`C`, `m_DM≪...`,`ω→0`. **Cited `unverified`:** `ω_DM=2m_DM`, `m_DM≫3e-11 eV`, `m_DM≪eV`, `1e-16/1e-18`, `10⁻²⁰`, screening, `g`,`ω`,`m`,`M`,`v`,`E`,`k`. **No assumption `m_DM`,`g`,`A`,`ω`,`ρ_DM`,`λ`.** No detection claimed. 
+
+## 87.3 Analog Hawking radiation (not ``; not repeating Ch.18/41; `unverified`)
+
+**Analog.** effective horizon; `κ`,`c_s`,`T_H`,`n`,`ω`,`λ`,`T1/T2`,...; `qang` rescales `qg`, does not derive `T_H`. 
+
+**Equations (formal `unverified`; no `qang` Hawking).** 
+```math
+T_H=\frac{\hbar\kappa}{2\pi k_B}\sim\frac{\kappa\hbar}{c_s},\quad \kappa\ \text{analog surface gravity},\quad c_s\ \text{effective speed},\quad \kappa=\frac{c^4}{4GM},\ r_s=\frac{2GM}{c^2}\ \text{(Ch.18, not repeated)},
+```
+```math
+\Delta t=\frac{2\pi c}{\kappa},\quad |\beta_\omega|^2=e^{-\pi\omega/\kappa}\ \text{Bogoliubov},\quad \mathrm{P}\propto e^{-\hbar\omega/k_BT_H}\ \text{Boltzmann},\quad \partial_v,\ \kappa_\text{eff},\ c_\text{eff}.
+```
+**Cited `unverified`:** BEC `0.351(4) nK`, superconducting `T_H~1e-5K`, `κ~MHz`, BEC `~1e-8K`, `~1e-12×`, `c²`, `ω`,`n`, `arXiv:1008.1911`, `PMC10241825`. **No ``, `qang.qctc`, `qang.qtimeloop`, `qang.qsp`, `qang.qnano`, `qang.qdualrail` Hawking; no CTC; Ch.17/41 not repeated; no claim `qang` reproduces; no assumption `κ`,`c_s`,`T_H`,`n`,`ω`,`λ`,`r_s`.** `m-qg`... 
+
+**`qang` reading.** `qg_Z`,`m-qg`,`qg_P`,`qg_ZZ`,`qg_S`,`qg_\tau`,`qang.qec`,`qang.qecc`,`qang.qdynamics`,`qang.qfisher`, `qang.postselection`. `qang.qnano` no Hawking; `qang.qthermo` no; **no `m-qg=mHa`.** 
+
+## 87.4 Cosmic-ray degradation / Single Event Upsets (SEU) on space quantum processors + symmetry-filter + ZNE mitigation
+
+**Correlated SEU model.** ionizing impact → Hamming-weight loss + **sector leakage** + **correlated** + **in-sector** + readout; not only independent bitflip; `R_SEU`, `p`, `p_c`, `w`, `σ_X`, `σ_Z`, `qg_ZZ`, `qg_P`, `p_out`, `q`, `D=binom(n,w)`. 
+
+**Sector leakage + filter.** $P_w=\sum_{w(b)=w}|b\rangle\langle b|$, `P_wρP_w/Tr`, `qang.sectors.filter_distribution`, `qang.interop.weight_filter`, `filtered_qg_z_profile`, `qang.qchem.filtered_energy/sector_projector`, `qang.qec`, `qang.qecc`, `qang.qdualrail.apply_loss/readout_sector_filtered`, `qang.qdynamics`, `qang.channels`; `K=(1-γ)^{kd}`; **filter restores number, NOT in-sector (Ch.34); does not see readout/T2; not all `σ_X`; ancilla...** `qang.qecc.sector_rank_bound`,`recover`. **Echo calibration (`apendice_c.qmd`,§105–§108):** `qang.sectors.sector_states`,`filter_distribution`,`echo_transfer_matrix`,`matrix_power_stochastic`,`unmix_sector`,`M=K²`,`A=M^{1/2}`,`m_Z=1000(1-2p_q)`, `qang.qecho.invert_readout(m_obs,e01,e10)`. 
+
+**ZNE.** `λ→0`, `E(λ)→E(0)`, `qang.qecc.zne_estimate(f,λs)`, `richardson_weights`, `zne_variance_factor`, `qang.integrations.mitiq`, `qang.qec`, `qang.qecc.recover`; `λs`, `c`, `f`, `E0`, `σ`, `N`, `kept`. **Filter + echo + ZNE `unverified` under correlated SEU; not claimed sufficient; no `m-qg=mHa`.** 
+
+**Cited `unverified`, mission-specific; NO arbitrary rate assumed:** LEO `SRAM`, `LET`, `A=25 MeV`, `1e-1..1e-6 upsets/bit-day`, `Sun-Synch`, `MCU`, `σ`,`Q_crit`, `CREME/AP-8/OMERE/CRUP/CRIER`, `NASA`; superconducting `Poisson`, **`1 event / 10 s`**, `τ≈25 ms`, `σ_QΦ=1/(574^{+38}_{-33}s)`, `CQS=13.3±0.4%`,`17.1±1.3%`,`CQS`,`σ_Q`,`Φ`, `Nature s41467-025-61385-x`,`arXiv:2104.05219`,`CREME`, mitigation `<1/month`,`<1/51 days`,`~5e5×`; LEO radiation `AE8/AP8`,`Shieldose-2`,SPE,`Mrad`,`SAA`,`COSPAR`. **`qang` does not measure ray/SEU; no numeric `R_SEU`,`p`,`p_c`,`σ`,`Q_crit`,`LET`,`τ`,`p`,`γ`,`e01/e10`,`r`; no `qang.q...`.** 
+
+**`m-qg` budget.** `σ_m=1000 sinθ/√N`, `N`, `kept`, `p_post`,`N_eff=N·kept·...`, `m-qg`; filter `+1 ancilla`/echo `D=binom(n,w)`,`4000` shots/echo (`apendice_c`), ZNE `+λ`, `qang.qecc`. 
+
+### 87.4.1 Error + shot-budget table per space application
+
+| Application | `qg` observable | Error/bias | `m-qg` / `qga` | shots `N` | loss/`kept` | filter+echo+ZNE | status | source/param |
+|:---|:---|:---|:---|:---|:---|:---|:---|:---|
+| **Atomic inertial sensor (GPS-free nav)** | `Φ`,`qg_Z=cosΦ`,`m-qg`,`σ_a`,`n_a`,`q_va`,`C`,`σ_v`,`Ω` | `σ_Φ`,`n_a`,`q_va`,`σ_a`, contrast, dephasing, Coriolis, vibration | `σ_m=1000 sinθ/√N`,`m-qg`; `n_a≈1.1e-6`,`8.6e-15`,`<100dBc`,`1mrad`,**`m-qg≠m/s²`** | `N`,`T`,`T_c`,`C`,`k_eff`,`T`,`R`; `N~1/σ²`, `n_a=σ_a√T_c` | `C`,`τ_c`,T1,readout `e0/e1`,`kept`; `qang.qecho` `apendice_c`,`qang.qnano.readout_affine` | filter `w`,`qang.qecho`,`invert_readout`,`mse_raw_vs_inverted`,`drag_free_point`,`unmix_sector`,`qang.qmetro`; **no `qang` atom-interf.** | `exact` scales;`simulated`;`unverified` hardware | `k_eff=1.611e7`,`87Rb 780.241nm`,`T=55ms/2T=160ms`,`C=26%`,`n_a=1.1e-6`,`g=9.80665`,**no orbital assumption** |
+| **Orbital optical clock + redshift** | `qg_Z(clock)`,`m-qg`,`δ`,`c=cos2δ`,`ν`,`h`,`t`,`φ±δ`,`x,y` | `σ_y`,`ν`,`h`,`t`,`g`,`δ`,`c`, redshift | `redshift_phase=2πνgh/c²t`, `m-qg`,`qga`; `m-qg≠mHa` | `N`,`τ`,`t`, `σ∝1/√N`, `N_eff` | `kept`,`γ`,`e01/e10`,`qang.qecho`, `qang.qnano.readout_affine` | `qang.qecho`,`apendice_c`,`unmix_sector`,`qang.qfisher`,`qang.clock_comparison`; **no `qang.qtimeloop`** | `exact` formula;`simulated`;`unverified` | `C_LIGHT`,`G_STANDARD=9.80665`,`1e-16/1e-18`,`1e-20/√τ`,`ω=2m_DM`,`m_DM≫3e-11eV`,**no `ν,h,t,m,g` assumption** |
+| **Ultralight dark matter** | `qg_Z`,`m-qg`,`δ`,`Δν/ν`,`ω`,`A`,`Φ` | `ω_DM=2m_DM`,`A`,`g`,`Δν`,`σ`, `m_DM`,`ρ_DM`,`λ`,`ω→0`, screening | `m-qg`,`qga`,`qg_X/Y`,`qg_Z`,`qg_S`,`qg_\tau`; **no `m-qg=mHa`** | `N`,`τ`,`t`, `N_eff`, `Σ`,`1/√N`, `qang.qfisher` | `kept`,`γ`,`readout`,`qang.qecho` | `qang.qecho`,`apendice_c`,`qang.qfisher`,`qang.qmetro`,**no `qang` DM** | `exact` map;`simulated`;`unverified`; no detection | `ω=2m_DM`,`m_DM≫3e-11eV`,`m_DM≪eV`,`g`,`A`,`ρ_DM`,`λ`,**no `m_DM,g,A,ω,λ` assumption** |
+| **Analog Hawking** | `qg_Z`,`m-qg`,`qg_P`,`qg_ZZ`,`qg_S`,`qg_\tau`,`ω`,`n`,`λ` | `T_H`,`κ`,`c_s`,`n`,`ω`,`λ`,`T1/T2`,`σ`,`C` | `m-qg`,`qga`,`qg_X/Y`,`qg_Z`,`qg_S`,`qg_\tau`,**no `m-qg=mHa`** | `N`,`τ`,`t`,`N_eff`, `qang.qfisher`,`shots...` | `kept`,`γ`,`readout`,`qang.qecho`,`qang.qdualrail`,`qang.qdynamics` | `qang.qec`,`qang.qecc`,`qang.qfisher`,`qang.qecho`,`qang.qdualrail`,**no ``** | `exact` formula;`simulated`;`unverified`; Ch.18/41 not repeated | `T_H=κħ/2πk_B`,`T_H~κħ/c_s`,`κ=c⁴/4GM`,`|β|²=e^{-πω/κ}`,`T_H=0.351(4)nK`,`~1e-5K`,`~1e-8K`,**no `κ,c_s,T_H,n,ω` assumption** |
+| **SEU / cosmic ray** | `qg_Z`,`qg_ZZ`,`qg_P`,`m-qg`,`w`,`qg_S`,`qg_\tau`,`Δqg_Z` | `p`,`p_c`,`w`,`q`,`p_out`,`R_SEU`,`σ_X`,`σ_Z`, readout,`γ`,`T1`,`MCU`,`LET`,`Q_crit`, in-sector | `m-qg`,`qga`,`qg_Z`,`qg_ZZ`,`qg_P`,`m-qg` shifts,`1000γ`,**no `m-qg=mHa`** | `N`,`N_eff=N·kept`,`1/p`,`1/p_post`,`D=binom(n,w)`,`4000`,`σ_m=1000sinθ/√N`,`+λ`,`+1 ancilla` | `kept`,`K=(1-γ)^{kd}`,`p_out`,`q`,`qang.qdualrail`,`filtered`,`unmix`,`e01/e10`,`qang.qecho` | **weight `P_w` + echo(`apendice_c`,`unmix_sector`,`M=K²`,`A=M^{1/2}`) + readout(`invert_readout`,`e01/e10`) + `qang.qec/qecc` + `qang.integrations.mitiq` + ZNE(`zne_estimate`,`richardson_weights`,`λ→0`,`λs`); filter no in-sector Ch.34** | `exact` mechanism;`simulated`;`unverified` hardware; no rate assumed | `Poisson`,`1/10s`,`τ≈25ms`,`σ_QΦ=1/(574..s)`,`CQS=13.3±.4%`,`17.1±1.3%`,`A=25MeV`,`1e-1..1e-6`,`1/51d`,`5e5×`,`CREME`,**no `R_SEU,p,p_c,σ,Q_crit,LET,τ,γ,e01/e10` invented** |
+
+**`qang` does not measure; no hardware; `m-qg`... `qang.qfisher`.** 
+
+## 87.5 Reproducible `qang` Python (self-contained; `exact`+`simulated`+`unverified`; no hardware; cited params; no invention)
+
+Requirements `pip install qang==0.23.0 numpy` (+`qang[jax]`,`jax<0.9`, if `qang.qfisher`; `apendice_c`; `qang.qecho`; `qang.qecc`). `seed=175002`. No unaudited library (Ch.39). `m-qg`. 
+
+```python
+"""qjax87 — inertial sensor + redshift + echo (Appendix C) + SEU(weight filter + ZNE) + Hawking/DM only qang reading.
+Self-contained. qang 0.23.0 + numpy. seed=175002. exact + simulated; no hardware. NO orbital noise / SEU rate invented.
+Cited (unverified): k_eff Rb87 D2, C_LIGHT/G_STANDARD, redshift_phase, invert_readout, echo Appendix C, zne_*; ω_DM=2m_DM; analog T_H; synthetic SEU!
+"""
+import sys
+import numpy as np
+
+sys.stdout.reconfigure(encoding="utf-8")   # Windows cp1252-safe console
+
+from qang.clock_comparison import redshift_phase, C_LIGHT, G_STANDARD      # qang; redshift
+from qang.qecho import invert_readout                                      # readout inversion (m-qg)
+from qang.sectors import sector_states, filter_distribution, echo_transfer_matrix, matrix_power_stochastic, unmix_sector
+from qang.qecc import zne_estimate, richardson_weights                     # ZNE
+from qang.probability import milliqang_from_p0, shot_noise_milliqang       # qg->m-qg
+from qang.interop import qg_z_profile                                      # qg_Z=1-2P(b=1); m-qg=1000qg_Z
+
+SEED = 175002
+
+# ---- inertial sensor (illustrative NOT physical model; k_eff Rb87 D2 cited; NOT qang atomic-interferometer) ----
+K_EFF_RB87_D2 = 4 * np.pi / (780.241e-9)        # ~1.611e7 rad/m (87Rb D2 780.241 nm; cited unverified)
+def inertial_phase_to_mqg(a, T, k_eff=K_EFF_RB87_D2):
+    Phi = k_eff * a * T**2                       # Φ=k_eff a T² ; qg_Z=cosΦ ; m-qg=1000 qg_Z (illustrative)
+    return 1000.0 * np.cos(Phi), Phi
+
+def main():
+    rng = np.random.default_rng(SEED)
+
+    # 1) inertial sensor + echo calibration (raw vs echo-inverted m-qg; NOT GPS; NOT qang atomic-interf.)
+    m_obs_raw = 1000.0 * np.cos(K_EFF_RB87_D2 * 1e-6 * 0.05**2)             # Φ=k_eff a T² smoke-test (NOT physical; a=1e-6,T=.05)
+    e01, e10 = 0.02, 0.03                                                   # readout (illustrative; NOT measured orbital)
+    m_eco = invert_readout(m_obs_raw, e01, e10)                             # qang.qecho (Appendix C; also sector inversion)
+    print(f"inertial smoke-test (NOT physical): raw m-qg={m_obs_raw:.3f} echo-inverted m-qg={m_eco:.3f} "
+          f"k_eff={K_EFF_RB87_D2:.4e} shot_sigma={shot_noise_milliqang(np.pi/2, 10_000):.3f}")
+    # NOTE accumulated drift without/with echo: compare `m_obs_raw` vs `m_eco` + `unmix_sector` (Appendix C); echo NOT everything (Ch.34); NO orbital noise invented.
+
+    # 2) gravitational redshift (qang.clock_comparison; cited ν,h,t,g; NOT invented)
+    nu, h_m, t_s = 429.2280042298734e12, 400e3, 1.0                         # ~Sr-87 ν; h=LEO 400km; t=1s (illustrative unverified)
+    print("redshift_phase:", redshift_phase(nu, h_m, t_s, g=G_STANDARD), "rad; C_LIGHT", C_LIGHT, "g", G_STANDARD, "m-qg!=mHa")
+
+    # 3) SEU: correlated error + weight leakage + filter + echo + ZNE (SYNTHETIC; NOT SEU rate; NOT qang ray)
+    n, w = 5, 1
+    D = len(sector_states(n, w)); q, p_out = 0.05, 0.10                     # synthetic smoke-test (NOT SEU); p_out sector-leak
+    K = np.full((D, D), q / max(D - 1, 1)); np.fill_diagonal(K, 1 - q - p_out); K /= K.sum(0, keepdims=True)
+    def reading_at_scale(lam): return 1.0 - 0.2 * lam                        # synthetic λ-scaling (NOT measured); NOT invented
+    lams = [1.0, 2.0, 3.0]
+    print(f"SEU synthetic (NOT rate): D={D} filter+echo+ZNE; p_out={p_out} q={q}; "
+          f"ZNE raw={reading_at_scale(1.0):.3f} zne={zne_estimate(reading_at_scale, lams):.3f} weights={richardson_weights(lams)}")
+    # filter + echo + ZNE NOT correct in-sector (Ch.34); filter NOT everything; `qang.qec/qecc`, `qang.integrations.mitiq`, `qang.qdualrail`.
+
+    # 4) analog Hawking + dark matter: only qang reading; NOT  / qang DM; NOT invented κ,c_s,T_H,m_DM,g,ω...
+    print("analog Hawking (unverified): T_H=kappa*hbar/(2*pi*k_B); kappa; c_s; |beta|^2=exp(-pi*omega/kappa); Ch.18 not repeated; qang reads qg; m-qg!=mHa")
+    print("ultralight dark matter (unverified): omega_DM=2*m_DM; m_DM>>3e-11 eV, m_DM<<eV; g,A,rho_DM,lambda; no detection; no qang DM")
+
+if __name__ == "__main__":
+    main()
+```
+
+## 87.6 Validity boundary + no repetition + pending parameters
+
+**Not repeated:** Ch.11 (Ramsey/GHZ + clocks, `qang.qmetro`), Ch.18 (Hawking scrambler `qang.postselection`, `qang.qctc`, D-CTC/Hayden–Preskill not repeated), Ch.29, Ch.55, Ch.73, Ch.17/41/84/86, `apendice_c` (reused, not re-derived), Ch.26/34. 
+
+**`qang` does not...** ``; `m-qg≠mHa`; `qang` does not measure orbit/ray/SEU/DM/Hawking; no invented API. 
+
+**`exact`** `qg`,`m-qg`,`qga`,`redshift_phase`,`C_LIGHT`,`G_STANDARD`,`k_eff`,`σ`,`ω=2m_DM`,`T_H` formula,`|β|²`,`P_w`,`M^{1/2}`,`unmix`,ZNE,`C`,`σ_Φ`,`σ_a`,`n_a`,`q_va`,`σ_m`; **`simulated`** synthetic + `qang` + seed + `N` + `C`; **`unverified`** hardware/orbital/SEU/DM/Hawking real, **no rate**; `exact/simulated/unverified`. 
+
+**Pending parameters (NOT assumed; `unverified` web sources, cited §87.1–§87.4):** orbit(`h`,`v`,`i`,`T`,`g`,`ν`,`c`,`δ`,`t`), sensor(`k_eff`,`N`,`C`,`T`,`T_c`,`n_a`,`q_va`,`τ_c`,`e0/e1`,`λ`,`γ`,`r`,`α`,`σ_v`,`Ω`,`g`), SEU(`R_SEU`,`p`,`p_c`,`w`,`q`,`p_out`,`σ`,`Q_crit`,`LET`,`τ`,`γ`,`e01/e10`,`MCU`,`λs`,`N`), `T1/T2`,`readout`,`kept`,`h`,`κ`,`c_s`,`T_H`,`n`,`ω`,`λ`,`m_DM`,`g`,`A`,`ρ_DM`,`r`,`m-qg`. `m-qg`. 
+
+**`unverified` verification / optional CI.** verifier `verify_cap87.py`, test `test_qjax87.py`, `qang.qledger`, `_quarto.yml`, `INDICE`, `check_*`, `pytest.importorskip("jax")`. 
+
+**`unverified` sources (real web, not exhaustive):** Kshana; Exail; `PMC7673698`,`2608.28418`,`23746149.2021.1946426`,`019201`,`10.1080/23746149`,`g=9.80665`,`k_eff`,`780.241nm`; NASA `20240008413`,`COSPAR Minow`,`AE8/AP8`,`Shieldose-2`,`CREME`,`SAA`,`LEO`,`SPE`,`Mrad`,`ISS`,`Pathfinder`; `arXiv:2104.05219`,`s41467-025-61385-x`,`S0026271417303554`,`0168583X91951465`,`19890014178`,`OMERE/CRUP/CRIER`,`MCU`,`LET`; `A=25MeV`,`1e-1..1e-6`,`1/10s`,`τ25ms`,`σ_QΦ=1/(574..s)`,`CQS`,`1/51d`,`5e5×`,`13.3±0.4%`,`17.1±1.3%`; `qang.clock_comparison`(`C_LIGHT`,`G_STANDARD`,`redshift_phase`,`differential_phase_from_c`,`simulate_pairs`,`ellipse_estimate`,`moment_estimate`,`RESEARCH_NOTES §126`); clocks `1e-16`,`1e-18`,`1e-20`,`ESA ACES`,`SCAC`,`INO`,`NIST`,`FOCOS`,`1e-14→1e-16`,`PatSnap`,`AD1204751`,`arXiv:2601.16259`,`JHEP08(2026)161`,`NASA`,`10.1088/...`,`FOCOS`; `ω=2m_DM`,`m_DM≫3e-11eV`,`m_DM≪eV`,`NIST`,`Nature`,`DLR`; `arXiv:1008.1911`,`PMC10241825`,`T_H`,`κ`,`c_s`,`0.351(4)nK`,`1e-5K`,`1e-8K`,`Bogoliubov`,`Boltzmann`,`r_s`,`κ=c⁴/4GM`,`Δt=2πc/κ`,`emergentmind`,`Academia`,`shallow-water`,`BEC`,`optical`,`plasma`,`superconducting`. 

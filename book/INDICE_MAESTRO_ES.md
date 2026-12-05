@@ -615,6 +615,7 @@ hasta que exista una corrida real (Parte X).
 
 ### Capítulo 84. Fases topológicas, anyones de Majorana, superconductividad no convencional y cQED en unidades `qg`
 ### Capítulo 86. Orden causal indefinido (Interruptor Cuántico / Quantum Switch), formalismo de dos vectores de estado (TSVF / valores débiles) y relojes cuánticos emergentes de Page–Wootters en unidades qg. Verificación 	ools/verify_cap86.py; 	ests/test_qjax86.py.
+### Capítulo 87. Sensores cuánticos inerciales, redes de relojes ópticos orbitales, materia oscura ultraligera, radiación de Hawking análoga y degradación por rayos cósmicos en unidades qg.
 84.1 fases topológicas, trenzado de anyones de Majorana en estado sólido, Kitaev/SSH, superconductividad no convencional, transición BCS–BEC, cQED; `book/es/qjax84.qmd`
 84.2 transición `qg`: `qg_Z`, `m-qg`, `qga`, `qg_S`, `qg_P`, `qg_\tau`, `qg_\kappa`, `q_fisher`, canales afines, Fisher; no `qang.qtop`
 84.3 invariantes no ocultos `qg`: `C`, `ν_Zak`, `iγ_Lγ_R`, `P_total`, `Δ`, `Δ_k`, `k_Fa_s`, `χ`, `g`, `κ`, `γ`; separación **simulación física estándar** vs **modelado teórico exploratorio**; `unverified`
