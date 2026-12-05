@@ -1,0 +1,45 @@
+# Chapter 81 - Formal benchmarking: RB/GST/shadows (payload v025)
+
+**Status:** chapter proposal; no hardware result is claimed.
+**Target evidence:** `exact/simulated`.
+**Payload v025:** `qang.qprereg_v025.prediction("S03")`.
+**Scope:** formal benchmarking; payload v025 covers 1-qubit RB + classical shadows vs direct readout, not full interleaved RB/GST/cycle benchmarking.
+
+## 81.0 Thesis
+Chapters on hardware can report `T1`, readout, XEB, HOP, preregistration; **not enough**. Separate hardware characterization from **observable estimation with finite shots**.
+Question: does qang reduce error, not whether backend is better than another.
+
+Without qang/ad hoc: `T1/readout/XEB/HOP` + direct `qg_Z`.
+With qang v025: RB `use_qg` vs `not use_qg`, shadows vs direct, frozen payload, control, ablation, Holm, SHA-256.
+
+## 81.1 Preregistered hypothesis (S03)
+- **Topic:** `S03`.
+- **Name:** `rb_shadow_estimation_gain`.
+- **Family:** `benchmarking+tomography`.
+- **Metric:** `error_estimation_gain_naive_minus_qg`.
+- **Null:** `0.0`.
+- **Threshold:** `1e-4`.
+- **Direction:** `gain`.
+- **`n_total`:** `2048`.
+- **`n_control`:** `2048`.
+- **`control_offset_qga`:** `50`.
+- **`alpha`:** `0.05`.
+- **Seed:** fixed.
+- **Expected status:** `simulation`.
+- **Evidence:** `exact/simulated`.
+
+## 81.2 Verifier
+`qang.qprereg_v025`, `qang.qv025_fronts.s03_rb_shadow_estimation_gain`, `qang.qfalsify`, `qang.qshots`, `qang.mixed`.
+Command: `python tools/verify_v025.py`.
+Tests: `tests/test_qv025_fronts.py`, `tests/test_verify_v025.py`.
+Payload/manifest: `examples/data/v025.prereg`, `examples/data/v025.manifest`.
+1-qubit RB `use_qg`, classical shadows vs direct, control, ablation, Holm, SHA-256.
+
+## 81.3 Simulable experiment
+1-qubit RB + classical shadows vs direct `qg_Z`, `n_total`, `n_control`, `control_offset_qga=50`, `alpha=0.05`, `seed`, `numpy`.
+Exact vs finite shots; no Qiskit/SDK requirement for minimal front.
+Output summary: `mean`, `std`, `variance`, `qg`, `backend`, `seed`.
+
+## 81.4 Honest scope
+Interleaved RB, GST, cycle benchmarking are not implemented in minimal front.
+No hardware result; no claim beyond `exact/simulated`.

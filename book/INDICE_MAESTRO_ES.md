@@ -578,6 +578,41 @@ hasta que exista una corrida real (Parte X).
 78.3 escrito: corrida fake confirma reducción de sesgo `0.1224 -> 0.002496` con digest SHA-256
 78.4 escrito: sin corrida IQM real; no se reporta ganancia medida en hardware
 
+### Capítulo 79. QEC estabilizador + surface code (payload v025)
+79.0 propuesta: QEC avanzada, `qg_Z` por qubit + decodificador T1-aware vs MW; `book/es/qjax79.qmd`
+79.1 propuesta: `S01`, `surface_d3_t1_logical_gain`, `logical_error_gain_mw_minus_t1aware`, `n_total=4096`, `n_control=4096`, `control_offset_qga=50`, `alpha=0.05`; `qang.qprereg_v025`
+79.2 propuesta: `qang.qv025_fronts.s01_surface_d3_t1_logical_gain`, `qang.qfalsify`, `tools/verify_v025.py`, `tests/test_qv025_fronts.py`, `tests/test_verify_v025.py`, `examples/data/v025.prereg`, `examples/data/v025.manifest`
+79.3 propuesta: `d=3`, `3x3`, Z-stabilizers, MW vs T1-aware, control, ablación, Holm, SHA-256, `exact/simulado`
+79.4 límite: sin hardware; surface/toric/color, MWPM, umbral, lattice surgery, magic state distillation no implementados en frente mínimo
+
+### Capítulo 80. QFT/QPE/Shor y lectura qang (payload v025)
+80.0 propuesta: QFT estándar + lectura qang; histograma naive vs marginal `qg`; `book/es/qjax80.qmd`
+80.1 propuesta: `S02`, `qpe_phase_qg_readout_gain`, `phase_mse_gain_naive_minus_qg`, `n_total=4096`, `n_control=4096`, `control_offset_qga=50`, `alpha=0.05`; `qang.qprereg_v025`
+80.2 propuesta: `qang.qv025_fronts.s02_qpe_phase_qg_readout_gain`, `qang.qfalsify`, `tools/verify_v025.py`, `tests/test_qv025_fronts.py`, `tests/test_verify_v025.py`, `examples/data/v025.prereg`, `examples/data/v025.manifest`
+80.3 propuesta: QPE 3 bits, `argmax` vs `qg`, control, ablación, Holm, SHA-256, `exact/simulado`
+80.4 límite: sin factorización, sin hardware; Shor completo no reclamado
+
+### Capítulo 81. Benchmarking formal: RB/GST/sombras (payload v025)
+81.0 propuesta: caracterización vs estimación de observables con disparos finitos; `book/es/qjax81.qmd`
+81.1 propuesta: `S03`, `rb_shadow_estimation_gain`, `error_estimation_gain_naive_minus_qg`, `n_total=2048`, `n_control=2048`, `control_offset_qga=50`, `alpha=0.05`; `qang.qprereg_v025`
+81.2 propuesta: `qang.qv025_fronts.s03_rb_shadow_estimation_gain`, `qang.qfalsify`, `tools/verify_v025.py`, `tests/test_qv025_fronts.py`, `tests/test_verify_v025.py`, `examples/data/v025.prereg`, `examples/data/v025.manifest`
+81.3 propuesta: RB 1-qubit `use_qg`, sombras vs directa, control, ablación, Holm, SHA-256, `exact/simulado`
+81.4 límite: sin hardware; RB interleaved/GST/cycle benchmarking completos no implementados en frente mínimo
+
+### Capítulo 82. Quantum internet: redes y repetidores (payload v026)
+82.0 propuesta: entanglement swapping, heralding, memoria, distillation, transductores, routing, sincronización; `book/es/qjax82.qmd`
+82.1 propuesta: `R01`, `repeater_entanglement_swapping_fidelity`, `swapped_bell_fidelity`, `n_total=654`, `n_control=654`, `control_offset_qga=50`, `alpha=0.05`; `qang.qprereg_v026`
+82.2 propuesta: `qang.qv026_fronts.r01_repeater_entanglement_swapping_fidelity`, `qang.qfalsify`, `tools/verify_v026.py`, `tests/test_qprereg_v026.py`, `tests/test_qv026_fronts.py`, `tests/test_verify_v026.py`, `examples/data/v026.prereg`, `examples/data/v026.manifest`
+82.3 propuesta: swapping ideal sobre dos pares Bell, control, ablación, Holm, SHA-256, `exact/simulado`
+82.4 límite: sin ventaja de repetidor, memoria, distillation, transducción, routing, sincronización física ni hardware
+
+### Capítulo 83. Termodinámica cuántica (payload v027)
+83.0 propuesta: Jarzynski/Crooks, Szilard, demonio de Maxwell, máquinas térmicas/refrigeradores, baterías más allá de Cap. 22; `book/es/qjax83.qmd`
+83.1 propuesta: `T01`, `jarzynski_two_point_measurement`, `jarzynski_residual`, `n_total=654`, `n_control=654`, `control_offset_qga=50`, `alpha=0.05`, `ε=1e-3` exacto, `1e-2` ruido declarado; no `gain` sin `W`
+83.2 propuesta: `qang.qthermo`, `qang.qthermo_geom`, `qang.qbattery`, `qang.qmetro`, `qang.qfalsify`, `tests/test_qthermo.py`, `tests/test_qbattery.py`, `tests/test_battery_ergotropy_qg.py`, `docs/propuestas/cap83_termodinamica_cuantica_v027.md`; no `qang.qv027_fronts`, no tools.verify_v027
+83.3 propuesta: dos medidas puntuales, estado térmico inicial, `ΔF`, `W`, `β`, `qg_Z`, control, ablación, Holm, SHA-256, `exact/simulado`
+83.4 extensiones no desarrolladas: Crooks, Szilard, Landauer, `η_C`, `COP`, `η_II`, `σ`, `Q_h`, `Q_c`, `W_out`, `power`, `ergotropy`, `capacity`, `dissipated work`, `correlated batteries`; sin hardware; **simulación física estándar** vs **modelado teórico exploratorio**
+
 ---
 
 ## Apéndices

@@ -1,0 +1,45 @@
+# Chapter 79 - QEC stabilizer + surface code (payload v025)
+
+**Status:** chapter proposal; no hardware result is claimed.
+**Target evidence:** `exact/simulated`.
+**Payload v025:** `qang.qprereg_v025.prediction("S01")`.
+**Scope:** advanced QEC, starting with a minimal verifiable front; stabilizer formalism, surface/toric/color codes, MWPM, threshold, lattice surgery, and magic-state distillation are extensions, not measured results.
+
+## 79.0 Thesis
+Separate **error correction** from verifying that correction reduces logical error. `qang` does not replace a decoder; it supplies per-qubit soft information for a T1-aware decoder, with minimum-weight baseline under the same noise and shot budget.
+
+Without qang/ad hoc: raw syndrome -> MW naive -> post-hoc metric.
+With qang v025: `qg_Z` per qubit + frozen payload + SHA-256 + Holm + ablation.
+
+## 79.1 Preregistered hypothesis (S01)
+- **Topic:** `S01`.
+- **Name:** `surface_d3_t1_logical_gain`.
+- **Family:** `qec+stabilizer`.
+- **Metric:** `logical_error_gain_mw_minus_t1aware`.
+- **Null:** `0.0`.
+- **Threshold:** `1e-4`.
+- **Direction:** `gain`.
+- **`n_total`:** `4096`.
+- **`n_control`:** `4096`.
+- **`control_offset_qga`:** `50`.
+- **`alpha`:** `0.05`.
+- **Seed:** fixed.
+- **Expected status:** `simulation`.
+- **Evidence:** `exact/simulated`.
+- **Multiplicity:** Holm; no hardware claim.
+
+## 79.2 Verifier
+`qang.qprereg_v025`, `qang.qv025_fronts.s01_surface_d3_t1_logical_gain`, `qang.qfalsify`, `qang.qecc`, `qang.qec`, `qang.qgarnet`.
+Command: `python tools/verify_v025.py`.
+Tests: `tests/test_qv025_fronts.py`, `tests/test_verify_v025.py`.
+Payload/manifest: `examples/data/v025.prereg`, `examples/data/v025.manifest`.
+Frozen payload + code digest + control + ablation + Holm; no measured hardware gain.
+
+## 79.3 Simulable experiment
+`d=3` Z-memory, `3x3` data qubits, Z-stabilizers, MW naive vs T1-aware soft `qg_Z`, same noise and `n_total`, control in low-noise regime, `seed`, `numpy`.
+Output summary only: `mean`, `std`, `variance`, `qg`, `backend`, `seed`.
+No `pymatching`, `Qiskit`, `IQM`, or `IonQ` required for the minimal front.
+
+## 79.4 Honest scope
+Surface/toric/color codes, MWPM, threshold, lattice surgery, magic-state distillation are not implemented in this minimal front.
+No hardware result, no `T1` measured on device, no claim beyond `exact/simulated`.

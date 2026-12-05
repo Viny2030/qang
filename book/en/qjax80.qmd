@@ -1,0 +1,46 @@
+# Chapter 80 - QFT/QPE/Shor and qang readout (payload v025)
+
+**Status:** chapter proposal; no factorization or hardware claim.
+**Target evidence:** `exact/simulated`.
+**Payload v025:** `qang.qprereg_v025.prediction("S02")`.
+**Scope:** QFT, phase estimation, Shor/factorization; payload v025 covers minimal QPE/QFT core, not complete Shor.
+
+## 80.0 Thesis
+QFT is not outside the filter. Separate standard QFT/QPE from **qang post-readout**: naive histogram vs marginal `qg` estimator over counting-register bits.
+Shor is a higher layer requiring order finding, modular exponentiation, QPE, and classical post-processing; it is not confused with measured qang advantage.
+
+Without qang/ad hoc: `argmax` histogram -> phase.
+With qang v025: per-bit marginals `qg_Z`, frozen payload, control, ablation, Holm, SHA-256 verifier.
+
+## 80.1 Preregistered hypothesis (S02)
+- **Topic:** `S02`.
+- **Name:** `qpe_phase_qg_readout_gain`.
+- **Family:** `algorithms+qft`.
+- **Metric:** `phase_mse_gain_naive_minus_qg`.
+- **Null:** `0.0`.
+- **Threshold:** `1e-5`.
+- **Direction:** `gain`.
+- **`n_total`:** `4096`.
+- **`n_control`:** `4096`.
+- **`control_offset_qga`:** `50`.
+- **`alpha`:** `0.05`.
+- **Seed:** fixed.
+- **Expected status:** `simulation`.
+- **Evidence:** `exact/simulated`.
+
+## 80.2 Verifier
+`qang.qprereg_v025`, `qang.qv025_fronts.s02_qpe_phase_qg_readout_gain`, `qang.qfalsify`, `qang.qsp`, `qang.algorithms`, `qang.formulation`, `qang.algebra`.
+Command: `python tools/verify_v025.py`.
+Tests: `tests/test_qv025_fronts.py`, `tests/test_verify_v025.py`.
+Payload/manifest: `examples/data/v025.prereg`, `examples/data/v025.manifest`.
+`qang.qv025_fronts` supplies `qg_Z`, per-bit `p1`, phase estimate, naive `argmax`, control, ablation.
+
+## 80.3 Simulable experiment
+3-bit QPE, known phase, exact `Aer/statevector` or NumPy propagation, `n_total`, `n_control`, `control_offset_qga=50`, `alpha=0.05`, `seed`.
+Compare `phase_mse_gain_naive_minus_qg`, naive histogram `argmax` vs marginal `qg` estimator; exact vs finite shots; no Qiskit requirement for minimal front.
+Output summary: `mean`, `std`, `variance`, `qg`, `backend`, `seed`.
+
+## 80.4 Honest scope
+Complete Shor/factorization is not claimed.
+No hardware, no `factorization`, no measured advantage beyond `exact/simulated`.
+Shor requires order finding, modular exponentiation, QPE, classical post-processing.

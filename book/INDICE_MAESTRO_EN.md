@@ -579,6 +579,41 @@ devices until a real run exists (Part X).
 78.3 written: fake run confirms bias reduction `0.1224 -> 0.002496` with SHA-256 digest
 78.4 written: no real IQM run; no measured hardware gain reported
 
+### Chapter 79. QEC stabilizer + surface code (payload v025)
+79.0 proposal: advanced QEC, per-qubit `qg_Z` + T1-aware decoder vs MW; `book/en/qjax79.qmd`
+79.1 proposal: `S01`, `surface_d3_t1_logical_gain`, `logical_error_gain_mw_minus_t1aware`, `n_total=4096`, `n_control=4096`, `control_offset_qga=50`, `alpha=0.05`; `qang.qprereg_v025`
+79.2 proposal: `qang.qv025_fronts.s01_surface_d3_t1_logical_gain`, `qang.qfalsify`, `tools/verify_v025.py`, `tests/test_qv025_fronts.py`, `tests/test_verify_v025.py`, `examples/data/v025.prereg`, `examples/data/v025.manifest`
+79.3 proposal: `d=3`, `3x3`, Z-stabilizers, MW vs T1-aware, control, ablation, Holm, SHA-256, `exact/simulated`
+79.4 scope: no hardware; surface/toric/color, MWPM, threshold, lattice surgery, magic-state distillation not in minimal front
+
+### Chapter 80. QFT/QPE/Shor and qang readout (payload v025)
+80.0 proposal: standard QFT + qang readout; naive histogram vs marginal `qg`; `book/en/qjax80.qmd`
+80.1 proposal: `S02`, `qpe_phase_qg_readout_gain`, `phase_mse_gain_naive_minus_qg`, `n_total=4096`, `n_control=4096`, `control_offset_qga=50`, `alpha=0.05`; `qang.qprereg_v025`
+80.2 proposal: `qang.qv025_fronts.s02_qpe_phase_qg_readout_gain`, `qang.qfalsify`, `tools/verify_v025.py`, `tests/test_qv025_fronts.py`, `tests/test_verify_v025.py`, `examples/data/v025.prereg`, `examples/data/v025.manifest`
+80.3 proposal: 3-bit QPE, `argmax` vs `qg`, control, ablation, Holm, SHA-256, `exact/simulated`
+80.4 scope: no factorization, no hardware; complete Shor not claimed
+
+### Chapter 81. Formal benchmarking: RB/GST/shadows (payload v025)
+81.0 proposal: characterization vs finite-shot observable estimation; `book/en/qjax81.qmd`
+81.1 proposal: `S03`, `rb_shadow_estimation_gain`, `error_estimation_gain_naive_minus_qg`, `n_total=2048`, `n_control=2048`, `control_offset_qga=50`, `alpha=0.05`; `qang.qprereg_v025`
+81.2 proposal: `qang.qv025_fronts.s03_rb_shadow_estimation_gain`, `qang.qfalsify`, `tools/verify_v025.py`, `tests/test_qv025_fronts.py`, `tests/test_verify_v025.py`, `examples/data/v025.prereg`, `examples/data/v025.manifest`
+81.3 proposal: 1-qubit RB `use_qg`, shadows vs direct, control, ablation, Holm, SHA-256, `exact/simulated`
+81.4 scope: no hardware; interleaved RB/GST/cycle benchmarking not in minimal front
+
+### Chapter 82. Quantum internet: networks and repeaters (payload v026)
+82.0 proposal: entanglement swapping, heralding, memory, distillation, transductors, routing, synchronization; `book/en/qjax82.qmd`
+82.1 proposal: `R01`, `repeater_entanglement_swapping_fidelity`, `swapped_bell_fidelity`, `n_total=654`, `n_control=654`, `control_offset_qga=50`, `alpha=0.05`; `qang.qprereg_v026`
+82.2 proposal: `qang.qv026_fronts.r01_repeater_entanglement_swapping_fidelity`, `qang.qfalsify`, `tools/verify_v026.py`, `tests/test_qprereg_v026.py`, `tests/test_qv026_fronts.py`, `tests/test_verify_v026.py`, `examples/data/v026.prereg`, `examples/data/v026.manifest`
+82.3 proposal: ideal swapping over two Bell pairs, control, ablation, Holm, SHA-256, `exact/simulated`
+82.4 scope: no repeater/memory/distillation/transduction/routing/synchronization advantage, no hardware
+
+### Chapter 83. Quantum thermodynamics (payload v027)
+83.0 proposal: Jarzynski/Crooks, Szilard, Maxwell demon, thermal machines/refrigerators, batteries beyond Chapter 22; `book/en/qjax83.qmd`
+83.1 proposal: `T01`, `jarzynski_two_point_measurement`, `jarzynski_residual`, `n_total=654`, `n_control=654`, `control_offset_qga=50`, `alpha=0.05`, `ε=1e-3` exact, `1e-2` declared noise; no `gain` without `W`
+83.2 proposal: `qang.qthermo`, `qang.qthermo_geom`, `qang.qbattery`, `qang.qmetro`, `qang.qfalsify`, `tests/test_qthermo.py`, `tests/test_qbattery.py`, `tests/test_battery_ergotropy_qg.py`, `docs/propuestas/cap83_termodinamica_cuantica_v027.md`; no `qang.qv027_fronts`, no tools.verify_v027
+83.3 proposal: two point measurements, thermal initial state, `ΔF`, `W`, `β`, `qg_Z`, control, ablation, Holm, SHA-256, `exact/simulated`
+83.4 undeveloped extensions: Crooks, Szilard, Landauer, `η_C`, `COP`, `η_II`, `σ`, `Q_h`, `Q_c`, `W_out`, `power`, `ergotropy`, `capacity`, `dissipated work`, `correlated batteries`; no hardware; standard physical simulation vs exploratory modeling
+
 ---
 
 ## Appendices
