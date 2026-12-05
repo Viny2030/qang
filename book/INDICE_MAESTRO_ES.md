@@ -613,6 +613,12 @@ hasta que exista una corrida real (Parte X).
 83.3 propuesta: dos medidas puntuales, estado térmico inicial, `ΔF`, `W`, `β`, `qg_Z`, control, ablación, Holm, SHA-256, `exact/simulado`
 83.4 extensiones no desarrolladas: Crooks, Szilard, Landauer, `η_C`, `COP`, `η_II`, `σ`, `Q_h`, `Q_c`, `W_out`, `power`, `ergotropy`, `capacity`, `dissipated work`, `correlated batteries`; sin hardware; **simulación física estándar** vs **modelado teórico exploratorio**
 
+### Capítulo 84. Fases topológicas, anyones de Majorana, superconductividad no convencional y cQED en unidades `qg`
+84.1 fases topológicas, trenzado de anyones de Majorana en estado sólido, Kitaev/SSH, superconductividad no convencional, transición BCS–BEC, cQED; `book/es/qjax84.qmd`
+84.2 transición `qg`: `qg_Z`, `m-qg`, `qga`, `qg_S`, `qg_P`, `qg_\tau`, `qg_\kappa`, `q_fisher`, canales afines, Fisher; no `qang.qtop`
+84.3 invariantes no ocultos `qg`: `C`, `ν_Zak`, `iγ_Lγ_R`, `P_total`, `Δ`, `Δ_k`, `k_Fa_s`, `χ`, `g`, `κ`, `γ`; separación **simulación física estándar** vs **modelado teórico exploratorio**; `unverified`
+84.4 verificación reproducible: `tools/verify_cap84.py`, `tests/test_qjax84.py`, `python tools/check_book_api.py`, `pytest -q --tb=short`, `ruff check --output-format=concise`; `quarto render book/es --to html`
+
 ---
 
 ## Apéndices

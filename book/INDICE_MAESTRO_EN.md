@@ -614,6 +614,12 @@ devices until a real run exists (Part X).
 83.3 proposal: two point measurements, thermal initial state, `ΔF`, `W`, `β`, `qg_Z`, control, ablation, Holm, SHA-256, `exact/simulated`
 83.4 undeveloped extensions: Crooks, Szilard, Landauer, `η_C`, `COP`, `η_II`, `σ`, `Q_h`, `Q_c`, `W_out`, `power`, `ergotropy`, `capacity`, `dissipated work`, `correlated batteries`; no hardware; standard physical simulation vs exploratory modeling
 
+### Chapter 84. Topological phases, Majorana anyons, non-conventional superconductivity and cQED in `qg` units
+84.1 topological phases, braiding of solid-state Majorana anyons, Kitaev/SSH, non-conventional superconductivity, BCS–BEC transition, cQED; `book/en/qjax84.qmd`, full source `book/es/qjax84.qmd`
+84.2 `qg` transition: `qg_Z`, `m-qg`, `qga`, `qg_S`, `qg_P`, `qg_\tau`, `qg_\kappa`, `q_fisher`, affine channels, Fisher; no `qang.qtop`
+84.3 invariants not hidden by `qg`: `C`, `ν_Zak`, `iγ_Lγ_R`, `P_total`, `Δ`, `Δ_k`, `k_Fa_s`, `χ`, `g`, `κ`, `γ`; separation standard physical simulation vs exploratory modeling; `unverified`
+84.4 reproducible verification: `tools/verify_cap84.py`, `tests/test_qjax84.py`, `python tools/check_book_api.py`, `pytest -q --tb=short`, `ruff check --output-format=concise`; `quarto render book/es --to html`
+
 ---
 
 ## Appendices
