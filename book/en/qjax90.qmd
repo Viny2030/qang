@@ -1,0 +1,39 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-06"
+lang: en
+---
+
+# Chapter 90 — Tested `qang` + PyTorch integration: `WeightQNNTorch`, `QangFewShotTorch`, `QangPrototypeTorch` {#sec-qjax90 .unnumbered}
+
+`qang` does not replace PyTorch nor prove quantum advantage. It contributes `qg`, `qga`, `m-qg`, weight filter, `qang.qfisher/qgeom`, `qang.qfalsify`. `m-qg=1000qg_Z`; not Tesla/mHa/`$`; `qang.qsp` no QAE; `qang.qagent` no Nash/meta-learner. Requires `qang[torch]`, `torch>=2.0`, PennyLane; CUDA not tested; `unverified hardware`. Spanish source: `book/es/qjax90.qmd`.
+
+## 90.1 Existing base
+
+`qang.integrations.torch.WeightQNNTorch`: `torch.nn.Module`; PennyLane `TorchLayer`; `qml.SingleExcitation` weight-1 RBS; `unary_state`; `qml.probs`; `filtered_qg_z` vs `qg_z_from_probs`; `t1` amplitude damping; `torch.autograd`; head `torch.nn.Linear(n,1)`.
+
+```python
+from qang.integrations.torch import WeightQNNTorch, unary_state
+```
+No invented API.
+
+## 90.2 `qang.integrations.torch_hybrid`
+
+`QangFewShotTorch`: `WeightQNNTorch.readout` + `torch.nn.Linear(n_features+1, output_dim)`. `forward`, `readout`, `milliqang`.
+```python
+from qang.integrations.torch_hybrid import QangFewShotTorch, QangPrototypeTorch
+m = QangFewShotTorch(n_features=3, output_dim=1, layers=1, qang=True, t1=0.0)
+x = torch.randn(4, 3, dtype=torch.float64)
+m(x).sum().backward()  # no seed here; use torch.manual_seed(175002)
+```
+`QangPrototypeTorch`: classical prototypes; `prototypes(support_x, support_y)`, `forward(x[,support_x,support_y]) -> -dist`. No native metric-learning; no few-shot meta-learning; external split/support/query.
+
+## 90.3 Tested
+
+`tests/test_torch_hybrid.py`; `pytest.importorskip("torch")`, `pytest.importorskip("pennylane")`; `torch.manual_seed(175002)`. `n_features=3`, `N=4`, `layers=1`, `qang=True`, `t1=0`. `readout(4,4)`, `milliqang=1000*readout`, `forward(4,1)`, `backward`, `prototypes(2,4)`, `scores(4,2)`. **2 passed**. `ruff`. No `measured gain`.
+
+## 90.4 Pipeline + audit
+
+Frozen classical backbone → `qang` `qg/qga/m-qg` → `QangFewShotTorch`/`QangPrototypeTorch` → classifier/prototype → `qang.qfalsify`. Random/classical/no-`qang` baselines. `N`, `N_eff`, `kept`, `σ_m`, `P(X≥k)`, Holm, `shots_for_power`. No leakage; no seed cherry-picking.
+
+`pytest -q --tb=short tests/test_torch_hybrid.py`, `ruff check --output-format=concise qang/integrations/torch_hybrid.py tests/test_torch_hybrid.py`, `python tools/check_book_api.py`, `python tools/check_baselines.py`. 
