@@ -622,6 +622,8 @@ devices until a real run exists (Part X).
 85.4 shot cost; `m-qg` is not `mHa`; chemical accuracy 1.6 mHa separate; Qiskit + `qang` code; `tools/verify_cap85.py`
 ### Chapter 86. Indefinite causal order (Quantum Switch), two-state-vector formalism (TSVF / weak values) and emergent Page–Wootters quantum clocks in qg units. Verification 	ools/verify_cap86.py; 	ests/test_qjax86.py.
 ### Chapter 87. Quantum inertial sensors, orbital optical-clock networks, ultralight dark matter, analog Hawking radiation and cosmic-ray degradation in qg units.
+### Chapter 88. Deep quantum geophysics: gravimetry, dense matter, neutrino tomography and NV paleomagnetism in `qg` units. `book/en/qjax88.qmd`
+### Chapter 89. `qang` transversality: quantitative finance, quantum game theory and avian magnetoreception. `book/en/qjax89.qmd`
 84.1 topological phases, braiding of solid-state Majorana anyons, Kitaev/SSH, non-conventional superconductivity, BCS–BEC transition, cQED; `book/en/qjax84.qmd`, full source `book/es/qjax84.qmd`
 84.2 `qg` transition: `qg_Z`, `m-qg`, `qga`, `qg_S`, `qg_P`, `qg_\tau`, `qg_\kappa`, `q_fisher`, affine channels, Fisher; no `qang.qtop`
 84.3 invariants not hidden by `qg`: `C`, `ν_Zak`, `iγ_Lγ_R`, `P_total`, `Δ`, `Δ_k`, `k_Fa_s`, `χ`, `g`, `κ`, `γ`; separation standard physical simulation vs exploratory modeling; `unverified`
