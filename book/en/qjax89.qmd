@@ -1,0 +1,277 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-06"
+lang: en
+---
+
+# Chapter 89 — `qang` transversality: quantitative finance, quantum game theory and avian magnetoreception {#sec-qjax89 .unnumbered}
+
+`qang` adds no markets, Nash equilibria, cryptochromes or radical pairs: it **rescales measured observables** to `qg`. `m-qg` is not `mHa`, Tesla, nT, utility, price, singlet-yield probability or economic advantage. **Standard physical simulation** vs **exploratory theoretical modeling**; `exact/simulated/unverified`; no invented data, parameters, `μ`, `J`, `k_S/k_T`, `B~50 μT`, payoffs or hardware. No emojis. Spanish source: `book/es/qjax89.qmd`.
+
+Units (Ch. 1, `qang.probability`, `qang.formulation`, `qang.interop`):
+```math
+qg_Z=\langle\sigma_z\rangle=1-2P(b=1)=p_0-p_1\in[-1,1],\quad m\text{-qg}=1000qg_Z,\quad p_0=\tfrac{1+qg_Z}{2},
+```
+```math
+\theta=\arccos(qg_Z),\quad qga=\tfrac{1000}{2\pi}\theta,\quad \mathbf r=(qg_X,qg_Y,qg_Z),\quad \sigma_m=1000|\sin\theta|/\sqrt N,\quad N_{\rm eff}=\mathrm{kept}\cdot N.
+```
+`qang.formulation.qg_values`, `qang.interop.qg_z_profile`, `canonical_counts`, `filtered_qg_z_profile`, `qang.qlimits.rbs`, `qang.probability.shot_noise_milliqang`, `shots_for_resolution`, `qang.statistics.qg_estimate`.
+
+Falsification Ch. 31 `qang.qfalsify` (`register`, `verify_registration`, `binom_upper`, `binom_lower`, `decide`, `holm`, `shots_for_power`). Pre-register `claim`, `metric`, `threshold`, `direction`, `α`, `seed`, `date`, `script`, `SHA-256`; verify `decide(k,n,p0,α)`, `holm`. `exact` = pre-registration + exact test; does not prove remote commit precedes data; hardware `unverified`.
+
+## Block A. Quantitative finance: cardinality-$K$ portfolio, Hamming weight, RBS, T1, QAE
+
+### A.1 Budget/cardinality $K$
+
+Binary portfolio `x∈{0,1}^n`; `x_i=1` invests; `w(x)=\sum_i x_i`; budget/cardinality `w(x)=K`. Subspace:
+```math
+\mathcal H_K=\mathrm{span}\{|x\rangle: w(x)=K\},\quad P_K=\sum_{w(x)=K}|x\rangle\langle x|,\quad \rho\to P_K\rho P_K/\mathrm{Tr}(P_K\rho P_K).
+```
+QUBO cost (`c_i`, `c_{ij}` inputs; no invented market data):
+```math
+C(x)=\sum_i c_i x_i+\sum_{i<j}c_{ij}x_ix_j,\quad \mathcal R_K=\lambda(w(x)-K)^2,\quad \tilde C=C+\mathcal R_K.
+```
+`exact` = penalty + `XY` mixer preserves `K` if `H_C` commutes with `w`; `exact` does not imply `C=0`.
+
+### A.2 Weight-preserving RBS
+
+`RBS(θ)` (Ch. 23, `qang.qlimits.rbs`; `qang.qchem.givens_decomposition`, `apply_givens`; `qang.qweightqnn.weight_qnn`; `qang.formulation.conserves_weight`): on `{|01>,|10>}`:
+```math
+RBS(\theta)=\begin{pmatrix}1&0&0&0\\0&\cos\theta&\sin\theta&0\\0&-\sin\theta&\cos\theta&0\\0&0&0&1\end{pmatrix},\quad [RBS(\theta),w]=0,
+```
+```math
+RBS(\theta)|01\rangle=\cos\theta|01\rangle-\sin\theta|10\rangle,\quad RBS(\theta)|10\rangle=\sin\theta|01\rangle+\cos\theta|10\rangle.
+```
+`|00>,|11>` fixed; `w` conserved; `θ` rad / `qga=1000θ/2π`; `qang.qchem.qaoa_optimize(c,n,K,p,mixer="xy",...)` `qang` QAOA exactly `K` (`qang.qchem.dicke_state`, `qaoa_state`, `sector_projector`; `qang[jax]`, `scipy`; no `m-qg`).
+
+### A.3 T1 and weight filter
+
+T1 amplitude damping `p_1→(1-γ)p_1`, toward `|0\rangle`, reduces `w`, breaks `K`, `W`, `qg_Z`, `qang.qchem.apply_t1_all`, `qang.channels`. Post-selection `P_K`; `kept=Tr(P_Kρ)`, `N_eff=kept N`, `K≈(1-γ)^{kd}` approx (Ch. 24). `exact` does not see in-sector errors (Ch. 34); does not correct T2/readout/ansatz; `W=+1000γ` m-qg model Ch. 28 not valuation.
+
+### A.4 Option valuation QAE
+
+No `qang` native QAE. **QAE** quantum amplitude estimation (`qang.qsp` QSP is not QAE):
+```math
+a=\Pr[\text{good}],\quad |\psi\rangle=\sqrt{1-a}|\psi_0\rangle+\sqrt a|\psi_1\rangle,\quad
+a=\sin^2\theta_a,\quad qg_Z=1-2a\ \text{(if `good`≡qubit 1 in model)},
+```
+```math
+V_0=e^{-rT}\mathbb E_{\mathbb Q}[\max(S_T-K,0)],\quad V_0\approx \mathbb E[\text{payoff}]_{\rm QAE}\ (e^{-rT}\ \text{if applies}).
+```
+`a`, `S_0`, `K`, `r`, `T`, `σ`, `Q`, `S_T`, payoff, discretization, oracle **inputs**. `qang` reads `qg_Z`; no `qang` option valuation; `unverified`. `m-qg` not `$`. `qang.qfalsify` audits `P(X≥k)`.
+
+### A.5 `qang` vs classical parametrization + falsification
+
+| Finance domain | Without `qang` | With `qang` | Cap.31 falsification / limit | Status |
+|:---|:---|:---|:---|:---|
+| `K`-cardinality | classical penalty | `XY` mixer, RBS, `P_K`, `W`, `kept` | `w=K` before/after shots; `P_KρP_K`; no automatic gain | `exact` constraint; `simulated`; `unverified` market |
+| QUBO/portfolio | classical QUBO/QAOA | `qang.qchem.qaoa_optimize`, `qg` | `C(x)` vs `C=0`; `W=0` not `C=0`; Holm | `exact` model; no `measured gain` |
+| QAE options | classical Monte Carlo | `a=sin²θ`; `qg_Z=1-2a` model; no `qang` QAE | `V_0` vs MC; `N∝1/Δ²`; `α`, Holm | `unverified`; no native `qang` QAE |
+| T1 | classical noise | `P_K`, `kept`, `N_eff`, `W` | `kept>0`; `W→+1000γ`; no in-sector | `exact` model; `simulated`; `unverified` hardware |
+
+## Block B. Quantum game theory and mechanism auditing
+
+### B.1 Quantum game
+
+No `qang` native quantum game. Game `G_Q=(n,H,|ψ_in\rangle,U_i,M,u_i)`; `U_i` local/entangling; `|ψ_f\rangle=(\otimes U_i)U_{\rm ent}|ψ_in\rangle`; measurement `M`; probabilities `p_\lambda`; payoff:
+```math
+u_i(\mathbf s)=\sum_\lambda u_i(\lambda)p_\lambda(\mathbf s),\quad
+p_\lambda(\mathbf s)=|\langle\lambda|\psi_f(\mathbf s)\rangle|^2,\quad \mathbf s=(s_1,\dots,s_n).
+```
+Entanglement does not imply advantage; payoff/mechanism decides. `qang` does not solve `Nash`; it rescales `qg`, `m-qg`, `qga`, `qg_ZZ`, `qg_P`, `qg_X/Y`, coherence.
+
+### B.2 Quantum Nash
+
+Strategies `ρ_i`; `ρ=ρ_1\otimes\cdots\otimesρ_n`; `ρ_i\mapsto U_iρ_iU_i^\dagger`; initial entanglement `ρ_{ent}`. `ρ=(\otimes U_i)\rho_{ent}(\otimes U_i)^\dagger`. Quantum class `σ`. Nash:
+```math
+u_i(s_i,s_{-i})\le u_i(s_i^*,s_{-i}^*),\quad \forall s_i,i,
+```
+```math
+u_i^q(\rho_i,\rho_{-i})\le u_i^q(\rho_i^*,\rho_{-i}^*),\quad \forall\rho_i,i\ \text{(class `σ`; no `qang` Nash)}.
+```
+`qg` reading is not utility. No repeat `qang.qagent` Ch. 44 `born_policy`, `score`, `expected_gradient`.
+
+### B.3 Quantum Prisoner's Dilemma + `qga`
+
+Eisert–Wilkens–Lewenstein `PD`: `C/X/C/X`; `J=U_{\rm ent}`; `U_i∈SU(2)`. `|\psi_0\rangle=J|00\rangle`, `|\psi_f\rangle=J^\dagger(U_1\otimes U_2)J|00\rangle`; `J=I` classical, `J=exp(iγX⊗X/2)`, `γ=π/2` max `unverified`. Matrix `c_{ab}=u_i(a,b)`. `PD` `u(C,C)>u(D,C)...`; `qang` not `PD`.
+
+`qga` reading: `qg_Z=1-2P(D)`, `m-qg=1000qg_Z`, `θ=arccos(qg_Z)`, `qga=1000θ/2π`, `qg_X,qg_Y`, `qg_ZZ`, `qg_P`. Model `P(C)=qg_C` etc no `qang` payoff.
+
+### B.4 Quantum Vickrey auction + auditing
+
+Vickrey second-price; private `v_i`; bid `b_i`; `i^*=\arg\max b_i`; price `p_{i^*}=\max_{j\neq i^*}b_j`. Classical `b_i=v_i` dominant. Quantum not `qang`.
+
+Quantum `QVickrey=(n,\{v_i\},\rho_b,U_b,M,\text{price})`; `\rho_b`, `U_b`, `M`; entanglement not truthful. `qang` not implemented; reads `qg`. Audit Ch.31: pre-register `b`, `v` if legal, `i^*`, `p`, `α`, `N`, `seed`, `oracle`, `U_b`, `M`, `σ`; `kept`, `qg_Z`, `qga`, `m-qg`, `N_eff`, `P(X≥k)`, `holm`. Do not reveal private `v`.
+
+### B.5 Voting + `qang.qfalsify`
+
+Quantum voting not `qang`. Pre-register `n`, `K`, `v`, `P`, `S`, `α`, `seed`. `W_K`, `P_K`, `kept`, `qg`; `W=0` not `correct vote`. `qang.qfalsify.decide`, `holm`.
+
+### B.6 `qang` vs classical parametrization + falsification
+
+| Domain | Without `qang` | With `qang` | Cap.31 falsification / limit | Status |
+|:---|:---|:---|:---|:---|
+| `PD`/Nash | classical payoff | `qg` `qga`, `qg_ZZ`, `qg_P`, `m-qg`, `qang.qagent` no Nash | `u_i` vs `u_i^*`, `N`, `α`, `holm`, `kept`; `qg` not utility | `exact` model; `unverified` `J`, hardware |
+| Vickrey/quantum | classical audit | `qg`, `qga`, `m-qg`, `P(X≥k)`, `holm`, `N_eff` | pre-register `b`, `p`, `i^*`, `α`, `N`, `seed`, `M`; no privacy by `qg` | `unverified`; no `qang` QVickrey |
+| Voting | classical tally | `P_K`, `W_K`, `kept`, `qang.qfalsify` | `W=0` not `correct vote`, `P(X≤k)`, `holm` | `simulated`; `unverified` hardware |
+
+## Block C. Avian magnetoreception: radical pairs in cryptochromes, `m-qg`, geomagnetic field
+
+### C.1 Radical pairs + no `qang` native
+
+Avian radical-pair `RP` (cryptochrome; no `qang` native; no hardware): two radicals; singlet `|S\rangle`, triplet `|T_0,T_+,T_-\rangle`. Geomagnetic field **declared** `B~50 μT` (not invented local measurement); `ω_0=\gamma B`, `μ`, `g`, `J`, `a_k`, `k_S`, `k_T` inputs.
+```math
+H_{\rm RP}=H_1+H_2+J\mathbf S_1\!\cdot\!\mathbf S_2+\sum_k a_k\mathbf S_1\!\cdot\!\mathbf I_k+\sum_l b_l\mathbf S_2\!\cdot\!\mathbf I_l+H_B,
+\quad H_B=\gamma_1\mathbf B\cdot\mathbf S_1+\gamma_2\mathbf B\cdot\mathbf S_2.
+```
+`H_{ZZ}`/`σ_zσ_z` insufficient; `S/T` requires `P_S`, `P_T` operators.
+
+### C.2 Singlet/triplet → yield → `qg`/`m-qg`
+
+`P_S`, `P_T`; `|S\rangle`, `|T\rangle`. Yield (model; `k_S,k_T` not invented):
+```math
+P_S(t)=|\langle S|\psi(t)\rangle|^2,\quad P_T(t)=1-P_S(t)\ \text{(2x2 model)},\quad
+\Phi_S=\int_0^\infty k_SP_S(t)e^{-\int_0^t(k_SP_S+k_TP_T)dt'}\,dt,
+```
+```math
+\Phi_T=1-\Phi_S\ \text{(if no extra loss)},\quad Y=Y_S+Y_T,\quad \Delta\Phi=\Phi_S(B)-\Phi_S(B_0).
+```
+`qang` does not compute `k_S,k_T`, `Φ_S`; `qang.qmajorana` no; `qang.qecho.invert_readout` no `RP`. Read `qg` externally over `P_S/P_T`.
+
+**`m-qg` not Tesla.** `m-qg=1000qg_Z`. `B~50μT` not `m-qg`. `qg_X/Y/Z`; `qga`. If `P_S→qg_Z` model `qg_Z=1-2P_S`, `m-qg=1000(1-2P_S)`, `m-qg=2000(P_T-P_S)`. `exact` identity if `P_S+P_T=1`, `unverified` biological mapping.
+
+### C.3 `qang.qchem` spin + T1
+
+Spin-1/2 `σ`; `qang.qchem` JAX `apply_t1_all`, `qang.channels`, `qang.qmajorana`, `qang.qchem.jw_annihilation`. T1 not `RP`: `qang` T1 reduces `qg_Z`, not `k_S/k_T`. `P_S/P_T` singlet/triplet not `N` filter. No hardware. `qang.qchem.apply_t1_all` no `RP`.
+
+### C.4 `qang` vs classical parametrization + falsification
+
+| Avian domain | Without `qang` | With `qang` | Cap.31 falsification / limit | Status |
+|:---|:---|:---|:---|:---|
+| `RP` spin | `S/T`, `k_S,k_T` | `qg_X/Y/Z`, `qga`, `m-qg`, `qang.qchem` | `P_S+P_T`, `Φ`, `ΔΦ(B)`, `N`, `α`, `seed`, `holm`; `m-qg` not Tesla | `exact` `qg`; `unverified` `RP`, biology |
+| Field `~50 μT` | `B`, orientation | `m-qg` not `B`; `qg` not `qang` sensor NV `qjax37`; `B` `unverified` | `B` calibrated, `B_0`, `ΔΦ`, `α`, `N` | `unverified`; no `qang` magnetoreception |
+| T1/noise | classical noise | `apply_t1_all`, `qang.channels`, `kept` | T1 not `k_S/k_T`, no `S/T` filter; `kept` | `simulated`; `unverified` hardware |
+
+## Block D. Metrological synthesis
+
+### D.1 `qg` contract
+
+```math
+qg_Z=1-2P(b=1),\quad m\text{-qg}=1000qg_Z,\quad qga=\tfrac{1000}{2\pi}\arccos(qg_Z),\quad
+\mathbf r=(qg_X,qg_Y,qg_Z),\quad p_0=\tfrac{1+qg_Z}{2}.
+```
+`qang.interop.canonical_counts`, `qg_z_profile`, `filtered_qg_z_profile`, `qang.formulation.qg_values`. `qang` creates no physical advantage. `m-qg` not `mHa`, `$`, Tesla, nT, `a`, `Φ`, `C`, `V`, `B`.
+
+### D.2 Noise, kept, shots
+
+```math
+\sigma_m=\frac{1000|\sin\theta|}{\sqrt N},\quad N_\delta=\max(1,\lceil(1000\sin\theta/\delta)^2\rceil),\quad N_{\rm eff}=\mathrm{kept}\cdot N,
+```
+```math
+P_N=\sum_{w=K}|x\rangle\langle x|,\quad \rho\to P_N\rho P_N/\mathrm{Tr}(P_N\rho P_N),\quad W=1000(\overline{qg_Z}-(1-2K/n)).
+```
+No `qang` advantage if exact classical is cheaper.
+
+### D.3 Uniform Cap.31 falsification
+
+```math
+\text{PREREG}=\{\text{claim},\text{metric},\text{threshold},\text{direction},\alpha,\text{seed},\text{date},\text{script},\text{SHA-256}\},
+```
+```math
+\text{confirmed if }P(X\ge k)\le\alpha,\quad \text{refuted if }P(X\le k)\le\alpha,\quad \text{no conclusion},\quad \text{Holm},\quad N\propto\Delta^{-2}.
+```
+`qang.qfalsify.register`, `verify_registration`, `decide`, `holm`, `shots_for_power`.
+
+| Cross-domain field | Finance | Games | Magnetoreception | `qang` vs classical | Status |
+|:---|:---|:---|:---|:---|:---|
+| `qg` reading | `qg_Z`,`m-qg`,`W`,`kept` | `qg`,`qga`,`qg_ZZ`,`qg_P` | `P_S/P_T`,`qg`,`m-qg` not Tesla | classical exact if cheaper | `exact` `qg`; `unverified` physics |
+| Constraint | `w=K`, RBS, `P_K` | class `σ`, `J`, payoff | `P_S+P_T`, noise | mixer no automatic gain | `exact`; `simulated`; `unverified` |
+| Falsification | `C`, `V`, `W`, `kept`, `N` | `u_i`, `p`, `i^*`, `Nash`, `holm` | `P_S`, `Φ`, `ΔΦ`, `B`, `α` | no `qang` domain | `qang.qfalsify` `exact`; hardware `unverified` |
+
+### D.4 `exact/simulated/unverified`
+
+`exact`: `qg` identities, RBS conserves weight, `P_K`, `qang.qfalsify`, MSW Ch.13 not repeated, `W=0⇔N`, `qg_Z=1-2P_S` model, Nash if hypotheses, classical Vickrey if supuestos. `simulated`: QAOA, external QAE, game, RP, T1, shots, seed. `unverified`: market data, `S_T`, `μ/J/k`, `J`, `σ`, `ρ`, `Φ`, `k_S/k_T`, `B`, cryptochrome, aviar hardware, `measured gain`.
+
+## Block E. Three minimal executable examples with `qang`
+
+### E.1 Finance: `K`-cardinality + RBS + `qg` + pre-registration
+
+No real data; synthetic declared `c`. `qang.qchem.qaoa_optimize` optional (`qang[jax]`, `scipy`); minimal example without QAOA uses `qang.qlimits.rbs` + `qang.formulation.qg_values`.
+
+```python
+import numpy as np
+from qang.formulation import conserves_weight, qg_values
+from qang.qfalsify import register
+from qang.qlimits import rbs
+
+seed = 175002
+n, K, theta = 2, 1, 0.3
+psi0 = np.array([0, 1, 0, 0], dtype=complex)  # |01>, w=1=K; no market data
+U = rbs(theta)
+assert conserves_weight(U, n)
+psi = U @ psi0
+qg = qg_values(psi, n=n)  # Pauli reading; not utility
+z0 = qg.get("ZI", 0.0)
+z1 = qg.get("IZ", 0.0)
+mean_qg_z = 0.5 * (z0 + z1)
+mqg_q0 = 1000.0 * z0
+mqg_q1 = 1000.0 * z1
+W = 1000.0 * (mean_qg_z - (1.0 - 2.0 * K / n))  # w=K witness, not utility
+pred = {"claim": "w=K preserved", "metric": "hamming_weight", "threshold": K, "direction": "==", "alpha": 0.05, "seed": seed, "date": "2026-12-06", "script": "qjax89_E1"}
+digest = register(pred)
+print({"qg": qg, "m-qg_q0": mqg_q0, "m-qg_q1": mqg_q1, "W": W, "sha256": digest, "K": K, "exact_restriction": True})
+```
+
+QAOA exactly `K` optional:
+```python
+from qang.qchem import qaoa_optimize  # qang[jax] + scipy
+c = np.array([1.0, -1.0, 0.5, -0.25])  # synthetic declared cost; no market data
+params, psiK = qaoa_optimize(c, n=4, K=2, p=1, mixer="xy", seed=175002)
+print({"K": 2, "params": params.tolist(), "p_K": float(np.sum(np.abs(psiK) ** 2 * (np.bitwise_count(np.arange(16)) == 2)))})
+```
+`np.bitwise_count` requires NumPy≥2.0; `unverified`; no `m-qg`.
+
+### E.2 Quantum games: entangled `PD` + `qga` + `qang.qfalsify`
+
+No `qang` Nash; `PD`/`J` model. `P(D)` measured; `qg_Z=1-2P(D)`, `qga`.
+
+```python
+import math
+import numpy as np
+from qang.formulation import qg_values
+from qang.qfalsify import decide
+
+seed = 175002
+n = 1
+psi = np.array([math.sqrt(0.55), math.sqrt(0.45)], dtype=complex)  # P(C)=0.55,P(D)=0.45; not Nash proof
+qg = qg_values(psi, n=n)
+qg_z = qg.get("Z", 0.0)
+qga = 1000.0 * math.acos(max(-1.0, min(1.0, qg_z))) / (2.0 * math.pi)
+# Toy claim k=55,n=100,p0=.5 not Nash; no utility inference.
+falsify = decide(55, 100, 0.5, alpha=0.05)
+print({"qg_Z": qg_z, "m-qg": 1000.0 * qg_z, "qga": qga, "decide_p0=.5": falsify, "seed": seed, "nash": "unverified"})
+```
+
+### E.3 Magnetoreception: radical pair singlet/triplet + `m-qg` + `P_S`
+
+No `qang` `RP`; no `k_S/k_T`; `B~50μT` not `m-qg`.
+
+```python
+import numpy as np
+from qang.formulation import qg_values
+
+seed = 175002
+# Toy two-level singlet/triplet reading model; not a radical-pair dynamics solver.
+P_S = 0.52  # declared toy; not measured; no kS/kT
+P_T = 1.0 - P_S
+qg_z = 1.0 - 2.0 * P_S  # model only if P_S maps to qubit=1; P_S+P_T=1
+# qang reading from a toy two-qubit product state is illustrative, not a cryptochrome model.
+psi = np.array([0.0, 1.0, 0.0, 0.0], dtype=complex)  # toy |01>, not singlet
+qg = qg_values(psi, n=2)
+mqg_model = 1000.0 * qg_z  # model P_S->qubit1 reading; not Tesla
+print({"P_S": P_S, "P_T": P_T, "P_S+P_T": P_S + P_T, "m-qg_model": mqg_model, "qg_keys": sorted(qg), "B_uT": 50.0, "m-qg_is_not_tesla": True, "seed": seed, "unverified": True})
+```
+
+**Cap.31 falsification for E.1–E.3.** `P(X≥k)`/`P(X≤k)`, `holm`, `shots_for_power`, `N_eff`, `kept`, `W`, `P_S+P_T`, `Φ`, `u_i` vs `u_i^*`, `V_0`, `w=K`; `seed`.
+
+**Boundary.** No invented `qang.qchem.qaoa_optimize` if `qang[jax]` not installed; no `qang` QAE, `qang` Nash, `qang` QVickrey, `qang` radical-pair.
