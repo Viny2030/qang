@@ -1,0 +1,247 @@
+---
+author: "Vicente Humberto Monteverde"
+date: "2026-12-06"
+lang: es
+---
+
+# Capítulo 88 — Geofísica cuántica profunda: gravimetría, materia densa, tomografía de neutrinos y paleomagnetismo NV en unidades `qg` {#sec-qjax88 .unnumbered}
+
+`qang` **no añade** gravimetría, hidrodinámica geofísica, simulación de materia densa, tomografía de neutrinos terrestres ni magnetometría NV. Rescala **observables medidos** a `qg`. Core NumPy; `qang.qchem`, `qang.qgeom`, `qang.qfisher` requieren JAX (`jax[cpu]>=0.4.30,<0.9`, `qang[jax]`); `qang.qiskit_gate`/`qang.interop` no añaden física. **Simulación física estándar** (interior terrestre, presión extrema, MSW, NV) separada de **modelado teórico exploratorio**. No se inventan parámetros numéricos, perfiles `PREM`, presiones, campos, densidades ni resultados de hardware; todo no verificado queda `unverified`. `m-qg` **no es** densidad, gravedad, Tesla, `mHa`, `Ha`, ni `qga`. Referencias no repetidas: Cap. 13 `qjax13.qmd` (MSW básico), Cap. 28 `qjax28.qmd`, Cap. 37 `qjax37.qmd`, Cap. 38 `qjax38.qmd`, Cap. 55 `qjax55.qmd`.
+
+Unidades (Cap. 1, `qang.probability`, `qang.interop`):
+```math
+qg_Z=\langle\sigma_z\rangle=p_0-p_1=1-2P(b=1)\in[-1,1],\quad p_0=\tfrac{1+qg_Z}{2},
+```
+```math
+m\text{-qg}=1000\,qg_Z\in[-1000,1000],\quad \theta=\arccos(qg_Z),\quad qga=\tfrac{1000}{2\pi}\theta,\quad \mathbf r=(qg_X,qg_Y,qg_Z).
+```
+`qang.interop.qg_z_profile`, `canonical_counts`, `filtered_qg_z_profile`, `weight_filter`; `qang.probability.shot_noise_milliqang`, `shots_for_resolution`. 
+
+## 88.1 Demarcación `qang`
+
+Tierra = **problema inverso** sobre observables; `qang` no sustituye gravimetría clásica, `PREM`, `PREM` no se reproduce sin datos, `Y_e`, `ρ`, `P`, `T`, fase, `M_S`, estructura elástica. `exact` sólo identidades `qg`/MSW de Cap. 13 + simulación numérica verificada; `simulado` circuitos/shots/ruido/seed; `unverified` hardware, tomografía real, `ε`-Fe, hidrógeno metálico, NV paleomagnético. 
+
+## 88.2 Gravimetría y gradiometría de átomos frío para cartografía del manto
+
+Interferometría atómica fría mide fase $\phi=k_gT^2g$ (+ rotación/campo/etc.); `qang` no implementa interferómetro atómico. Gravedad local/gradiómetro:
+```math
+\Phi(r)\ \text{potencial},\quad \mathbf g(r)=-\nabla\Phi(r),\quad \nabla^2\Phi=4\pi G\rho(r),
+```
+```math
+\Gamma_{ij}(r)=\partial_i\partial_j\Phi(r),\quad \Gamma_{zz}=\partial_z g_z,\quad \nabla\!\cdot\!\mathbf g=-4\pi G\rho(r).
+```
+Inversión densidad (modelo; `unverified` geofísica real):
+```math
+\rho(r)=-\frac{1}{4\pi G}\nabla\!\cdot\!\mathbf g(r),\quad \rho(r)=\frac{1}{4\pi G}\nabla^2\Phi(r).
+```
+Problema inverso `qang`-readable: datos $\mathbf d_g$; modelo $\mathbf m=(\rho,\text{interfaces})$; operador $\mathcal G$ gravitacional:
+```math
+\mathbf d_g=\mathcal G\mathbf m+\varepsilon,\quad \mathbf d_q=\mathcal L_q(\mathbf d_g),\quad
+\hat{\mathbf m}=\arg\min_{\mathbf m}\left\{\|\mathbf d_q-\mathcal L_q(\mathcal G\mathbf m)\|_2^2+\lambda\|L\mathbf m\|_2^2\right\}.
+```
+`qg` no mide kg m⁻³; sólo reescala canales digitales de una sonda externa. 
+
+## 88.3 Tomografía de neutrinos terrestres: oscilografía MSW del núcleo
+
+**No repetir** derivación MSW de Cap. 13. Sólo referencia + problema inverso. `qang.neutrino` (`matter_potential`, `solar_matter_angle`, `two_flavour_qg_z`, `two_flavour_qang_angle`, `solar_slab_edges`, `solar_slab_unitaries`, `solar_p2`, `solar_p2_exact`, `solar_pee_from_p2`, `NUFIT_NO`, `SOLAR_RHO_YE`; `qang.neutrino` NumPy; no tomografía `qang` nativa). 
+
+Parámetros declarados; no inventados: $\theta_{12}$, $\theta_{13}$, $\theta_{23}$, $\delta_{CP}$, $\Delta m^2_{21}$, $\Delta m^2_{31}$, `params` (`qang.neutrino.NUFIT_NO` si se elige; verificar versión); `E`, `L`, `ρ`, `Y_e`, perfil `ρY_e(s)`, orden normal/invertido, antineutrino. `qang.neutrino.matter_potential`: 
+```math
+A(s)=2\sqrt2G_FN_e(s)E=1.52\times10^{-4}\,Y_e(s)\rho(s)[{\rm g\,cm^{-3}}]\,E[{\rm GeV}]\ {\rm eV^2},
+\quad N_e=\rho Y_e/m_N,
+```
+`A` eV². `a=A/\Delta m^2`. Ángulo en materia (Cap. 13 `qang.neutrino.solar_matter_angle`, `a` efectivo):
+```math
+\sin^22\theta_m=\frac{\sin^22\theta}{\cos^22\theta+a^2},\quad
+\theta_m=\tfrac12\arctan\!\left(\frac{\sin2\theta}{\cos2\theta-a}\right),
+```
+resonancia MSW (`exact` modelo): $a=\cos2\theta$; $P_c$/adiabaticidad modelo, no repetir. `qang.neutrino.two_flavour_qg_z` (2 sabores; lectura `qg_Z`, no `m-qg` físico):
+```math
+qg_Z^{(2)}=\cos^2(2\theta)+\sin^2(2\theta)\cos\Delta,\quad
+\Delta=\int\frac{\Delta m^2_{\rm eff}(s)}{4\hbar cE(s)}\,ds,
+```
+```math
+\theta_m\ \text{entra en }\theta\to\theta_m(s),\quad P_{\nu_e\to\nu_\mu}\ \text{del circuito/slab; }qg_Z=1-2P(\nu_\mu).
+```
+Tomografía terrestre inversa (modelo `unverified`; no repetir Cap. 13):
+```math
+P_{\alpha\beta}^{\rm obs}(E,L;\text{ruta})=P_{\alpha\beta}(E,L;\rho(s)Y_e(s),\text{orden},\text{parámetros}),
+```
+```math
+\widehat{\rho Y_e}(s)=\arg\min_{\rho Y_e}\sum_{\alpha\beta,E,L}\left\|P_{\alpha\beta}^{\rm obs}-P_{\alpha\beta}\right\|^2+\mathcal R_\rho+\mathcal R_{Y_e},
+```
+o en lectura `qg`:
+```math
+\widehat{\rho Y_e}(s)=\arg\min_{\rho Y_e}\sum_i\left\|qg_i^{\rm obs}-qg_i(\rho Y_e,\theta_m,\Delta)\right\|^2+\mathcal R.
+```
+**Manto externo/interno + núcleo externo/interno:** capas `s`, `R_{\rm mantle}`, `R_{\rm core}`, `R_{\rm ic}`; núcleo externo líquido `R_{\rm core}\le s<R_{\rm ic}`; núcleo interno sólido `s<R_{\rm ic}`; saltos `ρ`, `Y_e`, resonancia MSW `a=\cos2\theta`. `R_{\rm core}`, `R_{\rm ic}`, `ρ_{\rm oc}`, `ρ_{\rm ic}` **no son salida `qang`**; vienen de geofísica/PREM/cita. 
+
+## 88.4 Materia a presión extrema: hierro `ε`-Fe hcp y hidrógeno metálico
+
+**Simulación física estándar** vs **modelado exploratorio**. `qang` no calcula `P`, `T`, estructura de fase, `ρ`, `ε`-Fe, hidrógeno metálico; rescala observables. 
+
+`ε`-Fe hcp a alta presión (núcleo terrestre interno; no inventar `P`, `ρ`, `a`, `c`, magnetismo, fase; citar modelo `unverified`): estructura hcp; parámetros `a,c`, `c/a`, `B`, `V`, `ρ`, `P`, `T`, `Y_e`, `M_S`; transición de fase `ε`-Fe; no afirmar `exact`. 
+
+Hidrógeno metálico (`unverified`; no inventar transición; sólido/metálico/no-metálico, `P_c`, `T_c`, superconductividad no afirmada): celda `H`; `ρ`, `P`, `T`, `a`, estructura; metalización; `qang` no prueba metalización. 
+
+Hamiltoniano fermiónico (Cap. 28; JAX `qang.qchem`; `qang.qchem.jw_annihilation`, `qang.formulation`, `qang.qchem.filtered_energy`, `qang.qchem.sector_projector`, `qang.sectors.filter_distribution`, `qang.interop.weight_filter`, `qang.interop.filtered_qg_z_profile`):
+```math
+H=\sum_{pq}h_{pq}a_p^\dagger a_q+\frac12\sum_{pqrs}h_{pqrs}a_p^\dagger a_q^\dagger a_s a_r.
+```
+Jordan–Wigner `q↔qubit`; `n_q=(1-qg_{Z,q})/2`; `h_{pq}`, `h_{pqrs}` **inputs**; no se inventan integrales de dos cuerpos. Circuito variacional:
+```math
+|\psi(\boldsymbol\vartheta)\rangle=U(\boldsymbol\vartheta)|\psi_0\rangle,\quad
+E(\boldsymbol\vartheta)=\langle\psi(\boldsymbol\vartheta)|H|\psi(\boldsymbol\vartheta)\rangle+\mathcal R_P,
+```
+```math
+\boldsymbol\vartheta^*=\arg\min_{\boldsymbol\vartheta}E(\boldsymbol\vartheta),\quad \mathcal R_P=\lambda_P(N-\bar N)^2.
+```
+**Testigo de sector** (Cap. 28; `W=0` conservación `N`; no energía; `m-qg` no `mHa`):
+```math
+\overline{qg_Z}=1-2N/n,\quad W=1000\big(\overline{qg_Z}-(1-2N/n)\big)\ {\rm m\text{-qg}},\quad W=0\iff N\ {\rm conservado}.
+```
+Filtro peso conservado:
+```math
+P_N=\sum_{w(b)=N}|b\rangle\langle b|,\quad \rho\to P_N\rho P_N/\mathrm{Tr}(P_N\rho P_N),\quad N_{\rm eff}=\mathrm{kept}\cdot N.
+```
+No filtro `N` no corrige errores dentro del sector (Cap. 34); no `measured gain`. 
+
+**Celdas de yunque diamante / presión extrema** (`unverified` hardware): `P`, `T`, `ρ`, `ε`, `σ`, `R`, `B`, `M`, `ε`-Fe, hidrógeno metálico; `qang` no implementa celda; lectura externa `qg`. 
+
+## 88.5 Magnetometría vectorial NV y paleomagnetismo
+
+Centros NV (Cap. 37; `qang` no implementa NV; no hardware `unverified`): 
+```math
+H_{\rm NV}=DS_z^2+\gamma_e\mathbf B\cdot\mathbf S+\mathcal H_{\rm strain}+\mathcal H_{\rm nuclear},
+```
+```math
+\mathbf B=(B_x,B_y,B_z),\quad \mathbf B=\mathbf B_{\rm bias}+\mathbf B_{\rm sample}+\mathbf B_{\rm noise}.
+```
+`qang` `m-qg` **no es** Tesla/nT; no `qang.qmajorana` como NV; no `qang.qecho` nativo NV salvo `qang.qecho.invert_readout`. Lectura `qg`: `qg_X,qg_Y,qg_Z`; `m-qg=1000qg`. Reconstrucción vectorial (modelo; `unverified`):
+```math
+(qg_X,qg_Y,qg_Z)=\mathcal B_{\rm NV}^{-1}(B_x,B_y,B_z)+\varepsilon,\quad \mathbf B=\mathcal B_{\rm NV}(qg_X,qg_Y,qg_Z).
+```
+**Paleomagnetismo**: remanencia fósil; `M`, `M_r`, `M_s`, `B_r`, dirección/inclinación/intensidad; no se inventa historia geomagnética; `qang` no determina edad ni paleointensidad; `unverified`. 
+
+## 88.6 Sondas cuánticas terrestres (resumen)
+
+`qg`/`m-qg` son escala de salida digital, no unidad física del interior. `exact` sólo identidades; `simulado` modelos/seeds/shots; `unverified` hardware + física terrestre real. 
+
+| Sonda | Profundidad/alcance | Observable físico | Lectura `qg` | Sensibilidad `m-qg` | Ruido / kept | Estatus |
+|:---|:---|:---|:---|:---|:---|:---|
+| Gravímetro atómico frío | manto/núcleo; `g`, `Γ`, `ρ` inversa | `g`, `Γ_{ij}`, `Φ`, `ρ` | canal digital → `qg_Z`; `m-qg` no `g` | `σ_m=1000|sinθ|/√N`; `N` shots | T1/T2, vibración, `kept` | `unverified` hardware; `exact` inversión declarada |
+| Gradiómetro atómico | interfaces/núcleo | `Γ_{zz}`, `ρ` | `qg` canal; no densidad | idem | ruido gravitacional `unverified` | `unverified` |
+| Neutrino MSW terrestre | manto, núcleo externo/interno | `P_{αβ}`, `ρY_e`, `θ_m`, `A` | `qg_Z=1-2P`; `m-qg=1000qg_Z` | `σ_m`; `N_eff` | `kept`, incertidumbre `ρY_e`, `E`, orden | `exact` MSW Cap.13; tomografía `unverified` |
+| Simulación `ε`-Fe hcp / hidrógeno metálico | celda `P,T`, núcleo | `P`, `ρ`, `ε`, `M_S`, `E_0`, `h`, `h_{pqrs}` | testigo `W`, `qg_Z`, `m-qg`; no `mHa` | `σ_m`; `W±1000/√N` modelo Cap.28; `kept` | T1 + `N`; no filtro in-sector | `simulado`; `unverified` fase |
+| NV vectorial / paleomagnético | roca; `B`, remanencia | `B_x,B_y,B_z`, `M`, `B_r` | `qg_X/Y/Z`, `m-qg`; no Tesla | `σ_m`; calibración externa | `B_bias`, `B_noise`, `kept` | `unverified` hardware |
+
+Coste:
+```math
+\sigma_m=\frac{1000\,|\sin\theta|}{\sqrt N},\quad N_{\rm eff}=\mathrm{kept}\cdot N,\quad
+N_\delta=\max\!\left(1,\left\lceil\left(\frac{1000\sin\theta}{\delta}\right)^2\right\rceil\right)
+```
+`qang.probability.shots_for_resolution`, `qang.statistics.qg_estimate`. 
+
+## 88.7 Script reproducible con `qang`
+
+No hardware. `seed=175002`. `qang` lee `qg`; física externa calcula `ρ`, `Y_e`, `P`, `h_{pq}`, `h_{pqrs}`, `B`, `PREM`. `qang.neutrino.NUFIT_NO` opcional; verificar versión; no inventar. `PREM` no se inventa; CSV `s_km,rho_g_cm3,Ye`. 
+
+```python
+"""qjax88 — geofísica cuántica profunda + qang.qg.
+simulado; no hardware; no inventar; seed=175002.
+Requiere qang + numpy. qang.neutrino no implementa tomografía terrestre.
+"""
+from __future__ import annotations
+
+import csv
+import math
+import sys
+
+import numpy as np
+
+from qang.interop import canonical_counts, filtered_qg_z_profile, qg_z_profile
+from qang.neutrino import NUFIT_NO, matter_potential, two_flavour_qg_z
+
+SEED = 175002
+HBARC_EV_KM = 1.973269804e-8  # hbar*c in eV*km; verify version/source
+
+def read_profile(path: str) -> np.ndarray:
+    """CSV s_km,rho_g_cm3,Ye. No PREM invented."""
+    with open(path, encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    if not rows:
+        raise ValueError("empty profile; no tomography without data")
+    data = np.array([[float(r["s_km"]), float(r["rho_g_cm3"]), float(r["Ye"])] for r in rows], float)
+    return data[np.argsort(data[:, 0])]
+
+def msw_profile(profile: np.ndarray, E_GeV: float, params: dict | None = None) -> list[dict]:
+    """Two-flavour MSW reading per slab; Cap.13 derivation not repeated.
+    NOT a full three-flavour Earth tomographer; unverified against data.
+    """
+    p = params or NUFIT_NO
+    t12 = float(p["theta12"])
+    dm21 = float(p["dm21"])
+    sin2 = math.sin(2 * t12)
+    cos2 = math.cos(2 * t12)
+    out = []
+    for i, (s, rho, ye) in enumerate(profile):
+        A = matter_potential(float(rho), E_GeV, float(ye))  # A eV^2 = 1.52e-4 ye rho E
+        a = A / dm21
+        theta_m = 0.5 * math.atan2(sin2 * dm21, cos2 * dm21 - A)
+        qg_z = math.cos(2 * theta_m)
+        out.append({
+            "s_km": float(s), "rho_g_cm3": float(rho), "Ye": float(ye),
+            "A_eV2": A, "a=A/dm21": a, "theta_m_rad": theta_m,
+            "qg_Z": qg_z, "m-qg": 1000.0 * qg_z,
+            "resonant": abs(a - cos2) < 1e-6,
+        })
+    # Two-flavour phase accumulation; conservative model, unverified against Earth data.
+    E_eV = E_GeV * 1e9
+    for j in range(1, len(out)):
+        ds = out[j]["s_km"] - out[j - 1]["s_km"]
+        prev = profile[j - 1]
+        cur = profile[j]
+        A_prev = matter_potential(float(prev[1]), E_GeV, float(prev[2]))
+        A_cur = matter_potential(float(cur[1]), E_GeV, float(cur[2]))
+        A_mid = 0.5 * (A_prev + A_cur)
+        dm_eff = math.sqrt((dm21 * cos2 - A_mid) ** 2 + (dm21 * sin2) ** 2)
+        delta = dm_eff * ds / (4.0 * E_eV * HBARC_EV_KM)
+        theta = out[j]["theta_m_rad"]
+        qg = two_flavour_qg_z(theta, delta)
+        out[j]["dm_eff_eV2"] = dm_eff
+        out[j]["Delta_slab"] = delta
+        out[j]["qg_Z_osc"] = qg
+        out[j]["m-qg_osc"] = 1000.0 * qg
+    return out
+
+def qang_counts_reading(counts, n_qubits: int, weight: int | None = None) -> list[tuple[float, float]]:
+    """Canonical qang reading. `m-qg` = 1000 qg_Z. Not energy."""
+    canon = canonical_counts(counts, sdk="qiskit", n_qubits=n_qubits)
+    if weight is None:
+        return qg_z_profile(canon)
+    return filtered_qg_z_profile(canon, weight)
+
+def main() -> None:
+    if len(sys.argv) < 3:
+        raise SystemExit("usage: python qjax88_msw.py profile.csv E_GeV [params.json]")
+    profile = read_profile(sys.argv[1])
+    E_GeV = float(sys.argv[2])
+    params = NUFIT_NO
+    if len(sys.argv) > 3:
+        import json
+        with open(sys.argv[3], encoding="utf-8") as f:
+            params = json.load(f)
+    rng = np.random.default_rng(SEED)
+    _ = rng  # fixed seed; no synthetic Earth results claimed
+    for row in msw_profile(profile, E_GeV, params):
+        print({k: row[k] for k in ("s_km", "A_eV2", "a=A/dm21", "theta_m_rad", "qg_Z", "m-qg", "resonant")})
+
+if __name__ == "__main__":
+    main()
+```
+
+**Honestidad del script.** El perfil CSV es entrada; no se incluye `PREM`; `dm_eff` no se inventa; la fase `Δ` completa requiere Hamiltoniano capa por capa; `qg_Z_osc` es lectura modelo `unverified`. `qang` no reemplaza `qang.neutrino` 3 sabores ni simulación densa. 
+
+## 88.8 Frontera `exact/simulado/unverified`
+
+`exact`: `qg` identidades; `qang.neutrino.two_flavour_qg_z`; MSW Cap.13; `W=+1000γ` modelo Cap.28; inversión si operador/linealidad y datos declarados; no resultado real. `simulado`: circuitos variacionales, slabs, seed/shots, T1; `qang` lectura. `unverified`: interior `PREM`, `ρ`, `Y_e`, `R_core`, `R_ic`, `P`, `T`, `ε`-Fe, hidrógeno metálico, `P_c/T_c`, tomografía neutrinos terrestres, `ρY_e` real, paleomagnetismo, hardware, sensibilidad real. No emojis. No inventar. 
