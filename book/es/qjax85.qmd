@@ -1,0 +1,158 @@
+---
+author: "Vicente Humberto Monteverde"
+date: "2026-12-06"
+lang: es
+---
+
+# Capítulo 85 — Dinámica fotoquímica no adiabática, catálisis multireferencia, sólidos periódicos y espectroscopía en unidades `qg` {#sec-qjax85 .unnumbered}
+
+`qang` (**v0.23.0**, este checkout) no añade física no adiabática ni química cuántica: **rescala observables medidos** a la unidad angular-probabilística normalizada `qg`. Núcleo sólo NumPy; `qang.qchem`, `qang.qgeom`, `qang.qdynamics`, `qang.qfisher` requieren JAX (`jax[cpu]>=0.4.30,<0.9; python_version >= "3.10"`, extra `qang[jax]`). El ejemplo reproducible usa **Qiskit 2.6 + qiskit-aer 0.18** (`qang[qiskit]`, `qiskit>=2.6,<3`, `qiskit-aer>=0.18`, incluido en `all`); no se menciona ni se usa ninguna librería no auditada (Cap. 39, `qjax39.qmd`). **Simulación física estándar** (dinámica no adiabática, intersecciones cónicas, multireferencia, sólidos periódicos, RMN/2D-ES, T1) se separa de **modelado teórico exploratorio**. No se inventan parámetros numéricos ni resultados de hardware; todo lo no verificado numéricamente queda `unverified`. `m-qg` **no es** `mHa` ni `Ha`; precisión química de energía = **1.6 mHa** (≈1 kcal mol⁻¹), separada.
+
+Notación base (Cap. 1, `qang.core`, `qang.probability`, `qang.formulation`, ver Cap. 84 §84.2): base computacional $\{|0\rangle,|1\rangle\}$, $p_0=P(|0\rangle)$, $p_1=P(|1\rangle)=1-p_0$,
+```math
+qg_Z=\langle\sigma_z\rangle=p_0-p_1=\mathbf 1[b=0]-\mathbf 1[b=1]=1-2P(b=1)\in[-1,1],\quad p_0=\tfrac{1+qg_Z}{2},
+```
+```math
+\mathbf m\text{-qg}=1000\,qg_Z\in[-1000,1000],\quad 1\text{ m-qg}=10^{-3}qg_Z=5\cdot10^{-4}\,p_0,\quad
+\theta=\arccos(qg_Z),\quad \mathrm{qga}=\tfrac{1000}{2\pi}\theta,
+```
+`qang.interop.qg_z_profile`: $qg_{Z,i}=1-2P(b_i=1)$, qubit 0 primero, devuelve `(qg_Z, error_estándar)`; `qang.interop.canonical_counts(..., sdk="qiskit", n_qubits=n)` normaliza bit-order. `qang.probability.milliqang_from_p0`, `p0_from_milliqang`, `milliqang_from_theta`, `shot_noise_milliqang`, `shots_for_resolution`. Por qubit local $\mathbf r_i=(qg_{X,i},qg_{Y,i},qg_{Z,i})$; en peso de Hamming definido $qg_{X,i}=qg_{Y,i}=0$ (Cap. 5, `qang.formulation.weight_sector_radius`).
+
+## 85.1 Mapeo fermiónico/vibrónico a coordenadas `qg`
+
+**Dinámica fotoquímica no adiabática (intersecciones cónicas).** Fuera de Born–Oppenheimer, electrónico y nuclear no separan. Modelo vibrónico lineal mínimo de **dos superficies acopladas** en base diabática de orbitales, un electrón, sin espín, modos reales $Q_t$ (sintonía) y $Q_c$ (acoplamiento):
+```math
+h(Q_t,Q_c)=\begin{pmatrix}\kappa Q_t & \lambda Q_c\\ \lambda Q_c & -\kappa Q_t\end{pmatrix},\qquad
+E_\pm=\pm R,\ R=\sqrt{(\kappa Q_t)^2+(\lambda Q_c)^2},\qquad \Delta E=2R .
+```
+Hay **intersección cónica (CI) mínima** en $Q_t=Q_c=0$: hueco $\Delta E\to0$, `gap=0`; requiere dos coordenadas (sintonía + acoplamiento); pendiente cónica $d\Delta E=2\,dR$; fase geométrica de Berry $\pi$ al rodear la seam (Cap. 10, `qang.qgeom`; `unverified` aquí como afirmación de sistema real). Superficie adiabática fundamental exacta por `numpy.linalg.eigh`; estado $|\psi(Q)\rangle=v_0|10\rangle+v_1|01\rangle$ (Jordan–Wigner, peso de Hamming 1).
+
+**Mapeo fermiónico.** Jordan–Wigner (`qang.qchem.jw_annihilation`, `qang.formulation.pauli`, `apply_gate`, `is_clifford`, `conserves_weight`): spin-orbital $q\leftrightarrow$ qubit $q$; ocupación $n_q=(1-qg_{Z,q})/2$; `qang.qchem.mean_qz_ideal`, `electron_count_from_qz`. $N$ electrones en $n$ spin-orbitales: $\overline{qg_Z}=1-2N/n$; **testigo** (Cap. 28, `qang.qchem.witness_mqg`)
+```math
+W=1000\big(\overline{qg_Z}-(1-2N/n)\big)\ \mathbf m\text{-qg},\qquad W=0\iff N\text{ conservado}.
+```
+Mapeo **vibrónico**: ocupación diabática orbital $n_0-n_1\leftrightarrow$ lectura angular; aquí observable CI
+```math
+\Delta qg_Z=qg_{Z}(q_0)-qg_{Z}(q_1)=2(n_1-n_0)\in\{-2000,0,+2000\}\ \mathbf m\text{-qg},
+```
+$\Delta qg_Z=0$ (seam, mezcla 50/50 peso-1); $\pm2000$ m-qg orbital puro. **En la seam exacta la lectura adiabática es dependiente de la trayectoria** (hueco nulo; `eigh` elige vector arbitrario); muestrear infinitesimalmente fuera ($Q_c\to0^+$, $Q_t\to0^\pm$) o leer `gap=0` + mezcla 50/50. Estado vibrónico no adiabático general $\rho\neq\rho_\text{ad}$; sólo `qg_Z` diagonal se rescata con filtro (§85.3).
+
+**Catálisis heterogénea multireferencia (p. ej. FeMoco).** Cluster Fe–S nitrogenasa (FeMoco, Fe$_7$MoS$_9$C): estado fundamental multireferencia fuerte (varios determinantes casi degenerados, $S=3/2$ vs $1/2$, hierros Fe(II)/Fe(III) no enteros, enlace N$_2$ roto); superficie de reacción con CI/seam y efectos espín–órbita. `qang` no calcula energías ni propiedades de FeMoco; sólo **lee** poblaciones medidas de un ansatz multireferencia. Mapeo: spin-orbitales de Fe–S activos $\to$ qubits JW ($n$, $N$ conservados en sector sin pérdida); multireferencia $\Leftrightarrow$ superposición en peso $N$ conservado; rotación angular entre determinantes/configuraciones $\to$ `qg`. **Patrón sugerido (`unverified`):** ansatz multireferencia + $\Delta qg_Z$/testigo $W$ + filtro $N$ + `qang.qgeom` para geometría; sector de peso conservado protege número, **no** energía ni espín total $S$. No hay ganancia de exactitud `measured gain`; no se reproduce ninguna energía de FeMoco. Frontera honesta Cap. 34: filtro no ve errores **dentro** del sector.
+
+**Simulación de materiales cristalinos periódicos (bandas y fonones).** Sólido periódico (Bravais, celda, Brillouin); $k\to-k$, traslación cristalina, paridad. Bandas $\varepsilon_n(k)$; ocupación por banda $n_{nk}$; gap directo/indirecto; metal vs aislante; **band inversion** (Cap. 84; `unverified` para afirmaciones de material real). Fonones: modos normales cristalinos; ocupación bosónica; no es peso fermiónico $N$. Mapeo `qg` (`unverified` exploratorio): ocupación/proyectores de banda $\to qg_Z$; transferencia interbanda vs intrabanda; rotación angular entre bandas acopladas en cruce/anticrossing $\to$ `qg`; **simetría conservada** (número, $k$, paridad, peso) como **filtro de sector**; `qang.formulation.is_clifford/conserves_weight`, `qang.sectors`. **No se afirma `qg` como invariante topológico ni como reemplazo de índices de banda** (Cap. 84); no se inventa resultado `exact`. Circuitos periódicos reales exigen construcción no incluida; aquí sólo se enuncia el contrato de lectura.
+
+**Espectroscopía RMN y 2D-ES.** RMN: espines-1/2; $\omega_0=\gamma B_0$; Rabi $\Omega$; ecos; T1 (relajación longitudinal $|1\rangle\to|0\rangle$); T2 (desfase); refocalización; JW espín→qubit. **RMN qg:** $qg_Z=\langle\sigma_z\rangle$; rotación $\theta\leftrightarrow$ `qg`; T1 bias + filtro §85.3; `qang.qfalsify`, `qang.qecho.invert_readout` (Cap. 25). `qang.qmajorana` no es RMN. **2D-ES (espectroscopía 2D electrónica):** secuencias de pulsos $(\tau,T,t)$; excitación–detección; señales rephasing/non-rephasing; picos diagonal/cruzados; energía $\omega_\tau,\omega_t$; población durante $T$; coherencias $e^{i\omega T}$; acoplamiento/transferencia energía; fases de pulso; **Liouville**; no es sólo $qg_Z$. Mapeo `qg` (`unverified`): proyección angular de coherencia/población $\to qg$; fase 2D $\to$ `qga`/fase Berry; conservación de peso en sectores; **no se afirma extracción completa de Liouville** ni `exact`; `qang` no implementa pulsos 2D-ES. Ver Cap. 10 `qang.qgeom`, Cap. 16 `qang.postselection`, Cap. 25 `qang.qecho`.
+
+## 85.2 Dinámica no adiabática y geometría en `qg`
+
+**Adiabático vs diabático.** Adiabático: sigue $|n(Q)\rangle$; válido lejos de seam (gap $\gg$ velocidad). Diabático: base local fija; acoplamiento no adiabático $d_{mn}=\langle m|\nabla_Q n\rangle$; en CI $d_{mn}$ diverge en seam (gap→0); `qang` no calcula $d_{mn}$; sólo lee resultado. **Landau–Zener** dos niveles: $P_\text{LZ}=\exp(-2\pi\Gamma^2/\hbar v|\Delta F|)$; cruce diabático vs adiabático; mapeo angular `qg` (`unverified` en sistema real; sólo el modelo de §85.4 es `exact`/`simulado`). No se inventan tasas.
+
+**Geometría.** Métrica de Fubini–Study; curvatura de Berry; Cap. 10 `qang.qgeom` (`qang.qgeom.berry_phase_latitude`, `solid_angle_triangle`, `solid_angle_polygon`, `bargmann_phase`, `qang.qga.fubini_study_metric_qga`, `cone_phase_qga`; JAX); CI como fuente monopolo de Berry; **no se mezcla `qg` con invariante topológico** (Cap. 84). Fisher cuántica Cap. 66 `qang.qfisher`; `qang.qgeom_sector`.
+
+**Filtro de simetría.** En sector de peso/simetría conservado, proyección $P$ (`qang.qchem.sector_projector`, `qang.sectors.filter_distribution`, `qang.interop.weight_filter`, `qang.interop.filtered_qg_z_profile`, `qang.qchem.filtered_energy`, `qang.qgeom_sector.sector_dimension`); reduce disparos y error de número; no corrige errores dentro del sector.
+
+## 85.3 Sesgo por ruido T1 y rescate mediante filtro de sector de peso conservado
+
+**Canal T1.** Amplitude damping $\mathcal E_\gamma$ tasa $\gamma$; $p_1\to(1-\gamma)p_1$; hacia $|0\rangle$; reduce peso de Hamming $w$; rompe $N$, $\overline{qg_Z}$, $W$. Ideal $w=N$; con T1, $w$ sale del sector $N$. `qang.qchem.apply_t1_all`, `_kraus_t1_all`; `qang.channels`; Qiskit `qiskit_aer.noise.amplitude_damping_error`.
+
+**Sesgo.** Ideal $\Delta qg_Z=0$ en seam (o $\pm2000$ m-qg orbital); T1 reduce $|qg_Z|$ y $|W|$→ sesgo; testigo $W=+1000\gamma$ m-qg exacto en modelo (Cap. 28, `exact`); aquí $\gamma$ reduce `kept`.
+
+**Rescate por filtro de sector de peso conservado.** Proyección post-selección sobre $w=N$:
+```math
+\rho\to P_N\rho P_N/\mathrm{Tr}(P_N\rho P_N),\quad P_N=\!\!\sum_{w(b)=N}\!|b\rangle\langle b|,\qquad
+\text{`qang.qchem.filtered_energy`, `sector_projector`, `qang.sectors.filter_distribution`, `qang.interop.weight_filter`, `filtered_qg_z_profile`.}
+```
+**kept fraction** $\mathrm{Tr}(P_N\rho)$; bajo T1 $K=(1-\gamma)^{kd}$ aprox (Cap. 24, `qang.sectors.filter_distribution`, `qang.ibm`, `qang.sectors`); disparos crudos vs conservados. Restaura **número/conservación de peso** y reduce sesgo del observable cuando ideal vive en sector; **no ve** errores dentro del sector (Cap. 34) ni corrige desfase/T2, lectura, ni error de ansatz; no recupera CI destruida; filtered `kept` reduce $N_\text{eff}$. CI: filtro $w=1$. FeMoco: $w=N$. Sólido: $w=$ número/banda si conservado.
+
+**Simulación física estándar vs exploratoria.** `exact` sólo modelo §85.4; `simulado` Qiskit/Aer ruido T1; hardware `unverified`; `qang` no añade física.
+
+## 85.4 Costes de disparos, precisión química en `m-qg`, código reproducible
+
+**Coste de disparos.** Single-qubit `qang.probability.shot_noise_milliqang(θ,N)=1000 |sinθ|/√N`; `shots_for_resolution(δ,θ)=max(1,⌈(1000 sinθ/δ)²⌉)`. Observable $\Delta qg_Z$ peso-1 varianza ≤2; escala $1/√N$; post-selección $N_\text{eff}=\mathrm{kept}\cdot N$; `qang.statistics.qg_estimate`, `delta_method_variance`. Semilla `seed_simulator`; réplicas.
+
+**Precisión química.** Energía **1.6 mHa** (Cap. 67 `0.0016 Ha`; módulos `qang.qv022_fronts`, `qang.qprereg_v022` existen pero no se usan aquí); **no es `m-qg`.** `m-qg` mide $qg_Z$/`qga`, no Hartree. Tabla combina coste de disparos + precisión del observable en **m-qg** + nota `mHa`. Precisión `m-qg` ↔ energía **sólo** con pendiente local $dE/dqg$ del modelo, declarada. `exact`=referencia exacta simulación; `simulado`=Qiskit shots+T1; hardware `unverified`.
+
+| Observable | Seam/gap | shots N=1024 σ (m-qg) | N para δ=1 m-qg | N para δ=0.1 m-qg | precisión química (energía) | estatus |
+|:---|:---|---:|---:|---:|:---|:---|
+| qg_Z single-qubit, θ=π/2 (seam efectivo) | $qg_Z=0$, $0$ m-qg | 31.250 | 1 000 000 | 100 000 000 | `m-qg`≠`mHa`; 1.6 mHa separado | `exact` σ; `simulado` shots |
+| qg_Z single-qubit, θ=π/4 | $\pm1/\sqrt2$, $\pm707.107$ m-qg | 22.097 | 500 000 | 50 000 000 | idem | `exact` σ; `simulado` shots |
+| qg_Z single-qubit, polo θ→0 | $+1000$ m-qg | ~0.031 | 1 | 1 | idem | `exact` σ |
+| Δqg_Z peso-1 (CI minimal N=1) | seam→0; ±2000 m-qg | ∝1/√N; var≤2 | ∝Var/δ² (no es `shots_for_resolution` single-qubit) | idem | gap→0; 1.6 mHa energía `unverified` en sistema real | `exact` modelo; `simulado` T1; hardware `unverified` |
+| Testigo W número (Cap. 28) | W=0; T1→+1000γ m-qg | ~2 (ref.) | — | — | `exact` modelo; hardware `unverified` | `exact`; `simulado` |
+
+Costes de filtro: kept $K$; sin filtro vs conservados; repetir hasta error objetivo; no se oculta sobrecoste.
+
+**Código autocontenido (Qiskit + qang; `exact` modelo + `simulado` T1; no hardware).** Requisitos: `pip install "qang[qiskit]"`; `qang==0.23.0`; `qiskit>=2.6,<3`; `qiskit-aer>=0.18`; `numpy`. `seed_simulator=175002`, `shots=8192`. Modelo CI §85.1; lectura `qang.interop`; T1 `amplitude_damping_error`; filtro `qang.interop.filtered_qg_z_profile`. (Si se usa `qang.qchem`, añadir `qang[jax]`, `jax[cpu]>=0.4.30,<0.9`.) No se menciona librería no auditada en Cap. 39.
+
+```python
+"""qjax85 — CI mínima (2 superficies, N=1, 2 orbitales JW) + T1 + filtro de peso + lectura qg de qang.
+Autocontenido. qang 0.23.0 + qiskit 2.6 + qiskit-aer 0.18 + numpy. seed=175002. shots=8192.
+"""
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit_aer import AerSimulator
+from qiskit_aer.noise import NoiseModel, amplitude_damping_error
+
+from qang.interop import canonical_counts, qg_z_profile, filtered_qg_z_profile
+
+KAPPA, LAMBDA = 1.0, 1.0          # modos Q_t (sintonía) / Q_c (acoplamiento); modelo lineal vibrónico
+NQ, W_SECTOR = 2, 1               # 2 qubits JW; peso de Hamming conservado N=1
+SHOTS, SEED = 8192, 175002
+
+def one_electron_hamiltonian(Q_t, Q_c):                 # h en base diabática; CI en Q_t=Q_c=0
+    return np.array([[KAPPA * Q_t, LAMBDA * Q_c], [LAMBDA * Q_c, -KAPPA * Q_t]], float)
+
+def adiabatic_gap(Q_t, Q_c):                            # hueco ΔE=2R; gap->0 en seam
+    return 2.0 * np.hypot(KAPPA * Q_t, LAMBDA * Q_c)
+
+def adiabatic_ket(Q_t, Q_c):                            # N=1 puro adiabático exacto, orden little-endian Qiskit
+    _, vecs = np.linalg.eigh(one_electron_hamiltonian(Q_t, Q_c))
+    v = vecs[:, 0]; ket = np.zeros(4); ket[1] = v[0]; ket[2] = v[1]
+    return ket                                          # v0|10>+v1|01>; orden Qiskit ket[1]=q0,ket[2]=q1
+
+def run_point(Q_t, Q_c, backend):
+    qc = QuantumCircuit(NQ, NQ)
+    qc.initialize(adiabatic_ket(Q_t, Q_c), [0, 1])
+    qc.id(0); qc.id(1)                                  # sitio ocioso para T1
+    qc.measure([0, 1], [0, 1])
+    counts = backend.run(qc, shots=SHOTS, seed_simulator=SEED).result().get_counts()
+    return canonical_counts(counts, sdk="qiskit", n_qubits=NQ)
+
+def dqg_milli(profile):                                 # (qg_Z(q0)-qg_Z(q1)) m-qg; qg_Z=1-2P(b=1); N=1->2(n1-n0); CI->0
+    (z0, _), (z1, _) = profile
+    return 1000.0 * (z0 - z1)
+
+def kept_fraction(canon):
+    tot = sum(canon.values()); kept = sum(c for b, c in canon.items() if sum(b) == W_SECTOR)
+    return kept / tot if tot else 0.0
+
+def noisy_backend(gamma):                               # T1 amplitude damping sobre sitio ocioso
+    nm = NoiseModel()
+    if gamma > 0:
+        nm.add_all_qubit_quantum_error(amplitude_damping_error(gamma), ["id"])
+    return AerSimulator(noise_model=nm)
+
+def main():
+    print(f"shots={SHOTS} seed={SEED}; CI mínima Q_t=Q_c=0; N=1 peso-1; gap=2*sqrt(Q_t^2+Q_c^2); dqg_Z m-qg")
+    print(f"{'gamma':>6} {'Qt':>5} {'Qc':>5} | {'dqg raw':>9} {'dqg filt':>9} | {'kept':>6} | {'gap':>6}")
+    for gamma in (0.0, 0.05, 0.10):
+        backend = noisy_backend(gamma)
+        for (Qt, Qc) in [(0.0, 1e-9), (0.3, 0.0), (0.0, 0.3), (1.0, 0.0), (-1.0, 0.0)]:  # CI: Qc->0+ => seam->0 m-qg
+            canon = run_point(Qt, Qc, backend)
+            raw = dqg_milli(qg_z_profile(canon))
+            try:
+                filt = dqg_milli(filtered_qg_z_profile(canon, W_SECTOR))
+            except ValueError:                          # ningún disparo conservado -> kept=0
+                filt = float("nan")
+            print(f"{gamma:6.2f} {Qt:5.2f} {Qc:5.2f} | {raw:+9.2f} {filt:+9.2f} | "
+                  f"{kept_fraction(canon):6.3f} | {adiabatic_gap(Qt, Qc):6.3f}")
+
+if __name__ == "__main__":
+    main()
+```
+
+**Nota CI de versión opcional.** Si se añade `verify_cap85.py` en `tools/` + `test_qjax85.py` en `tests/`, envolver imports JAX con `pytest.importorskip("jax")` y Qiskit con `pytest.importorskip("qiskit")`/`("qiskit_aer")`; los jobs CI sin esos extras deben *skip*, no fallar. (Cap. 39 `qang.qintegr.guard_report`; `qang[jax]`/`qang[qiskit]`.)
+
+**Frontera de validez.** `exact` sólo modelo §85.4 + σ `shot_noise_milliqang` + testigo Cap. 28 modelo; `simulado` Qiskit Aer + T1 + shots + seed; `unverified`: fase Berry en sistema real, Landau–Zener, FeMoco/Fe–S multireferencia + espín–órbita + hardware, sólidos periódicos/bandas/fonones, RMN/2D-ES reales, ganancia de precisión, hardware. `m-qg` no es `mHa`; precisión química 1.6 mHa energía separada.
+
+Verificación: `python tools/verify_cap85.py`, `pytest -q --tb=short`, `ruff check --output-format=concise`. 

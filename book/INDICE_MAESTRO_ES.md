@@ -614,6 +614,11 @@ hasta que exista una corrida real (Parte X).
 83.4 extensiones no desarrolladas: Crooks, Szilard, Landauer, `η_C`, `COP`, `η_II`, `σ`, `Q_h`, `Q_c`, `W_out`, `power`, `ergotropy`, `capacity`, `dissipated work`, `correlated batteries`; sin hardware; **simulación física estándar** vs **modelado teórico exploratorio**
 
 ### Capítulo 84. Fases topológicas, anyones de Majorana, superconductividad no convencional y cQED en unidades `qg`
+### Capítulo 85. Dinámica fotoquímica no adiabática, catálisis multireferencia, sólidos periódicos y espectroscopía en unidades `qg`
+85.1 mapeo fermiónico/vibrónico a `qg`; intersecciones cónicas; Jordan–Wigner; FeMoco multireferencia; sólidos periódicos; RMN/2D-ES; `book/es/qjax85.qmd`
+85.2 dinámica no adiabática; Landau–Zener; Fubini–Study; Berry; `qang.qgeom`, `qang.qfisher`, `qang.qgeom_sector`
+85.3 sesgo T1 y rescate por filtro de peso conservado; `qang.qchem.apply_t1_all`, `qang.interop.filtered_qg_z_profile`, `qang.qchem.filtered_energy`
+85.4 costes de disparos; `m-qg` no es `mHa`; precisión química 1.6 mHa separada; código Qiskit + `qang`; `tools/verify_cap85.py`
 ### Capítulo 86. Orden causal indefinido (Interruptor Cuántico / Quantum Switch), formalismo de dos vectores de estado (TSVF / valores débiles) y relojes cuánticos emergentes de Page–Wootters en unidades qg. Verificación 	ools/verify_cap86.py; 	ests/test_qjax86.py.
 ### Capítulo 87. Sensores cuánticos inerciales, redes de relojes ópticos orbitales, materia oscura ultraligera, radiación de Hawking análoga y degradación por rayos cósmicos en unidades qg.
 84.1 fases topológicas, trenzado de anyones de Majorana en estado sólido, Kitaev/SSH, superconductividad no convencional, transición BCS–BEC, cQED; `book/es/qjax84.qmd`

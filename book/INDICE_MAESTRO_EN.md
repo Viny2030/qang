@@ -615,6 +615,11 @@ devices until a real run exists (Part X).
 83.4 undeveloped extensions: Crooks, Szilard, Landauer, `η_C`, `COP`, `η_II`, `σ`, `Q_h`, `Q_c`, `W_out`, `power`, `ergotropy`, `capacity`, `dissipated work`, `correlated batteries`; no hardware; standard physical simulation vs exploratory modeling
 
 ### Chapter 84. Topological phases, Majorana anyons, non-conventional superconductivity and cQED in `qg` units
+### Chapter 85. Non-adiabatic photochemistry, multireference catalysis, periodic solids and spectroscopy in `qg` units
+85.1 fermionic/vibronic mapping to `qg`; conical intersections; Jordan–Wigner; multireference FeMoco; periodic solids; NMR/2D-ES; `book/en/qjax85.qmd`, full source `book/es/qjax85.qmd`
+85.2 non-adiabatic dynamics; Landau–Zener; Fubini–Study; Berry; `qang.qgeom`, `qang.qfisher`, `qang.qgeom_sector`
+85.3 T1 bias and conserved-weight sector filter rescue; `qang.qchem.apply_t1_all`, `qang.interop.filtered_qg_z_profile`, `qang.qchem.filtered_energy`
+85.4 shot cost; `m-qg` is not `mHa`; chemical accuracy 1.6 mHa separate; Qiskit + `qang` code; `tools/verify_cap85.py`
 ### Chapter 86. Indefinite causal order (Quantum Switch), two-state-vector formalism (TSVF / weak values) and emergent Page–Wootters quantum clocks in qg units. Verification 	ools/verify_cap86.py; 	ests/test_qjax86.py.
 ### Chapter 87. Quantum inertial sensors, orbital optical-clock networks, ultralight dark matter, analog Hawking radiation and cosmic-ray degradation in qg units.
 84.1 topological phases, braiding of solid-state Majorana anyons, Kitaev/SSH, non-conventional superconductivity, BCS–BEC transition, cQED; `book/en/qjax84.qmd`, full source `book/es/qjax84.qmd`
