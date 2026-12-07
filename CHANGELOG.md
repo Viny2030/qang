@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added
+- `tests/test_qdemarc_pqc_out_of_scope.py`: executable checks that PQC constructors/modules are absent, named classical/non-applicable families remain `against`, `pqc_out_of_scope` resolves in `qledger`, and no isogenia/PQC security support is inferred. Chapter 19 verification sections reference the test in Spanish and English.
 - `qang.qshots`: finite-shot audit helpers for Qiskit Aer memory, asymmetric readout confusion, qg_Z/m-qg/qga conversion, Wilson intervals and bootstrap.
 - v024 chapter 74 (ES/EN): shot-based readout metrology with affine correction, verifier `tools/verify_cap74.py` and tests `tests/test_qshots.py`. Evidence is 8192 simulated Aer shots; no hardware gain is claimed.
 - v024 chapter 75 (ES/EN): shot-based zero-noise extrapolation, bootstrap variance and optimal shot allocation, verifier `tools/verify_cap75.py` and tests in `tests/test_qshots.py`. Evidence is 60000 simulated Aer shots per noise level; no hardware gain is claimed.
