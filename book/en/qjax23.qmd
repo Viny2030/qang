@@ -102,3 +102,11 @@ For standardized real scalar inputs, compare **baseline** `θ0=π sigmoid(x)∈(
 **Falsifiable hypotheses.** `H1`: `qg` improves accuracy/MSE over baseline at equal `N`,`seed`,model. `H2`: lowering saturation improves score only if saturation causes degradation. `H3`: hybrid adds value only against equal-capacity ablation. Register direction,`α`,`1−β`,power,`Holm`,family; reject if no net gain or if `qg_S`,`Var(qg_Z)`,saturation do not predict harm.
 
 **Experiment.** `examples/qang_embedding_comparison.py`. `compare_embeddings_1d(X,y,shots=None,seed=176001)`. Accuracy `classical_euclid`,`baseline_angle`,`qg_tanh`,`hybrid_qg_tanh`. Run `shots=None`, then `shots=1000`, repetitions, `train_test_split`, same `seed`, `LogisticRegression`; accuracy/MSE; test diagnostics. Backend `default.qubit`; no hardware assumed. Status `unverified`.
+
+### Classical networks with `qg`-inspired gates; not recommended by default
+
+Minimal option, no qubit: `f_qg(x)=cos(π sigmoid(x))`. Bounded `f_qg∈[-1,1]`; `f_qg(0)=0`; **nonmonotone**; saturates at `±1`; if `qg_Z=f_qg(x)`, `p0=(1+qg_Z)/2`, `qg_S=H(p0)`, `m-qg=1000qg_Z`, but `m-qg`,`qga`,`qg_S` add no information. Versus `tanh`,`sigmoid`,`hardtanh`,`softmax`, only activation/gating shape changes; PINNs, physics-informed, hybrid bridges must preserve constraints, not apply `qg` by name.
+
+**Cost.** `sigmoid+cos` adds transcendentals; saturation can kill gradient; nonmonotonicity can hurt; `tanh`,`sigmoid`,`hardtanh` are strong baselines; `softmax` is not a comparable scalar activation. **Possible advantage.** Bounded nonmonotone gate matching problem-specific structure; probabilistic output only if `p0` feeds `BCE`; `qg_S`,`m-qg` diagnostic only.
+
+**Experiment.** `examples/qg_classical_gating_comparison.py`. `compare_gates(seeds=(0,1,2),epochs=150)`. Arms `tanh`,`sigmoid`,`cos_sigmoid_qg`. Same data, width, per-`seed` initialization, optimizer, `lr`, epochs, split. Metrics `accuracy`,`saturation`,`grad_var_init`,`grad_norm_final`,`seconds`,`train_loss`. Register `H1`: `cos_sigmoid_qg` improves score without extra cost. `H2`: improves gradient stability. `H3`: gain comes from `qg` gate, not capacity. `Holm`. Reject if no net gain or `tanh`/`sigmoid`/`hardtanh` dominate. Status `unverified`.

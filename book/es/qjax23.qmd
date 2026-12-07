@@ -124,3 +124,11 @@ Para escalares reales estandarizados, comparar **baseline** `θ0=π sigmoid(x)�
 **Hipótesis falsables.** `H1`: `qg` mejora accuracy/MSE frente a baseline con igual `N`,`seed`,modelo. `H2`: bajar saturación mejora score sólo si saturación causa la pérdida. `H3`: híbrido aporta valor sólo contra ablación de capacidad igual. Registrar dirección,`α`,`1−β`, potencia,`Holm`, familia; rechazar si no hay ganancia neta o si `qg_S`,`Var(qg_Z)`,saturación no predicen daño.
 
 **Experimento.** `examples/qang_embedding_comparison.py`. `compare_embeddings_1d(X,y,shots=None,seed=176001)`. Accuracy `classical_euclid`,`baseline_angle`,`qg_tanh`,`hybrid_qg_tanh`. Correr `shots=None`, luego `shots=1000`, repeticiones, `train_test_split`, mismo `seed`, `LogisticRegression`; accuracy/MSE; diagnóstico en test. Backend `default.qubit`; hardware no asumido. Estado `unverified`.
+
+### Redes clásicas con puertas `qg`-inspiradas; no conviene por defecto
+
+La opción mínima no requiere qubit: `f_qg(x)=cos(π sigmoid(x))`. Es acotada `f_qg∈[-1,1]`, `f_qg(0)=0`, pero **no monótona**; satura en `±1`; si `qg_Z=f_qg(x)`, `p0=(1+qg_Z)/2`, `qg_S=H(p0)`, `m-qg=1000qg_Z`, pero `m-qg`,`qga`,`qg_S` no añaden información. Frente a `tanh`,`sigmoid`,`hardtanh`,`softmax`, sólo cambia la forma de activación/gating; PINNs, física informada, puentes híbridos requieren preservar restricciones, no aplicar `qg` por nombre.
+
+**Costo.** `sigmoid+cos` añade transcendentes; saturación puede matar gradiente; no monotonicidad puede perjudicar; `tanh`,`sigmoid`,`hardtanh` suelen ser baselines fuertes; `softmax` no es activación escalar comparable. **Ventaja posible.** Puerta acotada no monótona con patrón específico del problema; salida probabilística sólo si `p0` alimenta `BCE`, `qg_S`,`m-qg` sólo diagnóstico.
+
+**Experimento.** `examples/qg_classical_gating_comparison.py`. `compare_gates(seeds=(0,1,2),epochs=150)`. Arms `tanh`,`sigmoid`,`cos_sigmoid_qg`. Mismos datos, ancho, inicialización por `seed`, optimizador, `lr`, epochs, split. Métricas `accuracy`,`saturation`,`grad_var_init`,`grad_norm_final`,`seconds`,`train_loss`. Registrar `H1`: `cos_sigmoid_qg` mejora score sin más costo. `H2`: mejora gradient stability. `H3`: ganancia por puerta `qg`, no por capacidad. `Holm`. Rechazar si no hay ganancia neta o `tanh`/`sigmoid`/`hardtanh` dominan. Estado `unverified`.
