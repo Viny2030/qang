@@ -1,0 +1,436 @@
+{
+  "name": "regularized_energy",
+  "status": "sin_verificar",
+  "contract_type": "chosen synthetic numerical check; no repo default; original proposal still undefined",
+  "formula": "E_total = <H> + lambda_theta * L_theta + lambda_phi * L_phi",
+  "original_proposal_formula": "E_total = <H> + lambda_theta * L_qang(theta) + lambda_varphi * L_qang(phi)",
+  "L_definition": "L_theta=(1-cos(theta-theta_target))/2; L_phi=sin(theta)^2*(1-cos(phi-phi_target))/2; dimensionless",
+  "L_theta": "dimensionless penalty on theta; no conflict with n, depth, P, L_qang, lambda_max",
+  "L_phi": "dimensionless azimuthal penalty; suppressed at poles; phi periodic away from poles",
+  "L": "not separately defined in repo; in shorthand L means chosen L_theta,L_phi; L is not n, depth, shots budget, L_qang, lambda",
+  "lambda": "shorthand for lambda_theta,lambda_phi in repo formula; no independent third weight; no natural_step lambda reuse",
+  "lambda_theta": "Hartree weight on L_theta; baseline lambda_theta=0; chosen test value 0.05 Ha",
+  "lambda_phi": "Hartree weight on L_phi; baseline lambda_phi=0; chosen test value 0.05 Ha",
+  "lambda_theta_lambda_phi_scaling": "E->aE scales lambda_theta,lambda_phi->a*lambda_*; Ha->mHa scales lambda by 1000; objective trade-off changes unless lambda=0",
+  "theta": "polar angle in radians, theta in [0,pi]; theta_qga=1000*theta/(2*pi) in [0,500]; poles theta=0,pi",
+  "phi": "azimuth in radians, phi in [0,2*pi); phi_qga=1000*phi/(2*pi); periodic; undefined at poles",
+  "theta_target": 1.5707963267948966,
+  "phi_target": 0.0,
+  "objective": "J=argmin E_total; baseline lambda_theta=lambda_phi=0 is argmin <H>; physical accuracy compares <H>, not E_total, to external E_ref",
+  "objective_convergence": "iterations_to_grad_tol for E_total; separate E_H accuracy requires external E_ref in Ha/mHa; E_total_final != E_H_final",
+  "hamiltonian": "synthetic H = H_X sigma_x + H_Y sigma_y + H_Z sigma_z; H_X=1 Ha; H_Y=0; H_Z=0.5 Ha; no h_pqrs",
+  "ansatz": "|psi(theta,phi)> = Rz(phi) Ry(theta)|0>; n_qubits=1; P=2; L/depth=1; noise=None; shots=None",
+  "poles": {
+    "north": "theta=0; qg_Z=1; m-qg=+1000; theta_qga=0; p1=0; p0=1; phi undefined",
+    "south": "theta=pi; qg_Z=-1; m-qg=-1000; theta_qga=500; p1=1; p0=0; phi undefined",
+    "equator": "theta=pi/2; qg_Z=0; m-qg=0; theta_qga=250; p0=p1=1/2; phi defined",
+    "north_pole_phi_irrelevant": true,
+    "south_pole_phi_irrelevant": true
+  },
+  "algebraic_checks": {
+    "formula": "E_total = <H> + lambda_theta * L_theta + lambda_phi * L_phi",
+    "baseline_lambda_zero": true,
+    "only_lambda_theta": true,
+    "only_lambda_phi": true,
+    "L_theta_L_phi_nonnegative": true,
+    "poles_theta": {
+      "north": 0.0,
+      "south": 3.141592653589793,
+      "equator": 1.5707963267948966
+    },
+    "poles_phi": {
+      "period": 6.283185307179586,
+      "defined_at_poles": false
+    },
+    "north_pole_phi_irrelevant": true,
+    "south_pole_phi_irrelevant": true,
+    "phi_periodic_away_from_poles": true,
+    "m_qg": "m-qg = 1000*qg_Z; qg_Z=cos(theta); m-qg is not mHa",
+    "m_qg_is_mHa": false,
+    "m_qg_is_energy": false
+  },
+  "scaling_checks": {
+    "E_total_ha": 1.0,
+    "E_total_mha": 1000.0,
+    "E_Ha_to_mHa_factor": 1000.0,
+    "E_mHa_to_Ha_factor": 0.001,
+    "lambda_theta_lambda_phi_unit": "Hartree because L_theta,L_phi are dimensionless",
+    "e_h_unit": "Hartree",
+    "E_total_unit": "Hartree; E_total_mHa=1000*E_total_Ha",
+    "mHa_conversion_applies_to_external_energy_not_m_qg": true,
+    "m_qg_to_mHa": "not defined; m-qg -> energy requires external dE/dqg calibration; m-qg is not mHa",
+    "mHa_chemical_accuracy_separate": "1.6 mHa = 0.0016 Ha; not inferred from m-qg",
+    "gradient_variance_rad_to_qga_factor": 3.9478417604357436e-05,
+    "gradient_variance_qga_to_rad_factor": 25330.295910584442,
+    "gradient_variance_energy_ha_to_mha_factor": 1000000.0,
+    "Fisher_rad_to_qga_factor": 3.9478417604357436e-05,
+    "Fisher_qga_to_rad_factor": 25330.295910584442,
+    "theta_rad_to_qga": "theta_qga = 1000*theta/(2*pi)",
+    "phi_rad_to_qga": "phi_qga = 1000*phi/(2*pi)",
+    "theta_qga_to_rad": "theta = 2*pi*theta_qga/1000",
+    "phi_qga_to_rad": "phi = 2*pi*phi_qga/1000",
+    "RBS_theta_unit": "RBS(theta) uses radians; convert theta_qga by theta=2*pi*theta_qga/1000; do not pass m-qg"
+  },
+  "gradient_variance": {
+    "api": "qang.qfisher.gradient_variance(loss_fn,P,key,samples=200); Var[partial L/partial theta_0]; theta in [0,1000) qga",
+    "P": 2,
+    "samples": 512,
+    "seed": 175002,
+    "key": "jax.random.PRNGKey(seed)",
+    "baseline_lambda_zero": 1.4665422124057713e-05,
+    "regularized_lambda_theta_lambda_phi": 1.4799587759922625e-05,
+    "regularized_minus_baseline": 1.3416563586491157e-07,
+    "unit": "(E_total/qga)^2; Hartree^2/qga^2 in this test; not m-qg, mHa, V_0, sigma_m",
+    "sampling": "qang samples all angles in [0,1000); external contract must restrict theta_qga to [0,500] for Bloch polar angle if required",
+    "not_full_Fisher": true
+  },
+  "Fisher": {
+    "QFI_rad": [
+      [
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ]
+    ],
+    "QFI_qga": [
+      [
+        3.947841760435743e-05,
+        0.0
+      ],
+      [
+        0.0,
+        3.947841760435743e-05
+      ]
+    ],
+    "CFI_z_rad": [
+      [
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ]
+    ],
+    "CFI_z_qga": [
+      [
+        3.947841760435743e-05,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ]
+    ],
+    "QFI_at_optimized": [
+      [
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.7782815748041401
+      ]
+    ],
+    "CFI_z_at_optimized": [
+      [
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ]
+    ],
+    "QFI_north_pole": [
+      [
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ]
+    ],
+    "QFI_south_pole": [
+      [
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ]
+    ],
+    "QFI_equator": [
+      [
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ]
+    ],
+    "CFI_z_north_pole": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ]
+    ],
+    "CFI_z_south_pole": [
+      [
+        3.749399456654644e-33,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ]
+    ],
+    "CFI_z_equator": [
+      [
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ]
+    ],
+    "QFI_qga_equals_QFI_rad_times_rad_per_qga_squared": true,
+    "CFI_z_qga_equals_CFI_z_rad_times_rad_per_qga_squared": true,
+    "Fisher_not_energy_Hessian": true,
+    "Fisher_not_gradient_variance": true,
+    "natural_step_lambda_separate": true,
+    "QFI_at_baseline_optimized": [
+      [
+        1.0,
+        -2.8578387315709785e-26
+      ],
+      [
+        -2.8578387315709785e-26,
+        0.8000000003957823
+      ]
+    ],
+    "CFI_z_at_baseline_optimized": [
+      [
+        1.0000000000000002,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ]
+    ],
+    "QFI_at_regularized_optimized": [
+      [
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.7782815748041401
+      ]
+    ],
+    "CFI_z_at_regularized_optimized": [
+      [
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ]
+    ],
+    "Fisher_at_initial_and_optimized_points_distinct": true
+  },
+  "convergence": {
+    "baseline_lambda_zero": {
+      "lambda_theta_ha": 0.0,
+      "lambda_phi_ha": 0.0,
+      "start_theta_rad": 0.03,
+      "start_phi_rad": 3.101592653589793,
+      "lr": 0.1,
+      "steps_max": 500,
+      "steps_run": 191,
+      "tol_grad": 1e-09,
+      "iterations_to_grad_tol": 191,
+      "grad_norm_final": 9.559333960781273e-10,
+      "E_H_final_ha": -1.118033988749895,
+      "E_H_final_mha": -1118.033988749895,
+      "E_total_final_ha": -1.118033988749895,
+      "E_total_final_mha": -1118.033988749895,
+      "E_H_min_seen_ha": -1.118033988749895,
+      "E_total_min_seen_ha": -1.118033988749895,
+      "monotonicity_violations_E_total": 0,
+      "diverged": false,
+      "theta_final_rad": 2.0344439353009744,
+      "phi_final_rad": 3.1415926527181113,
+      "theta_final_qga": 323.7918087464782,
+      "phi_final_qga": 499.9999998612675,
+      "qg_z_final": -0.4472135950574595,
+      "m_qg_final": -447.2135950574595,
+      "m_qg_is_mHa": false,
+      "E_ref_ha": null,
+      "E_ref_mha": null,
+      "iterations_to_E_ref_tol": null
+    },
+    "regularized_lambda_theta_lambda_phi": {
+      "lambda_theta_ha": 0.05,
+      "lambda_phi_ha": 0.05,
+      "start_theta_rad": 0.03,
+      "start_phi_rad": 3.101592653589793,
+      "lr": 0.1,
+      "steps_max": 500,
+      "steps_run": 198,
+      "tol_grad": 1e-09,
+      "iterations_to_grad_tol": 198,
+      "grad_norm_final": 9.0731915403331e-10,
+      "E_H_final_ha": -1.1176376135907748,
+      "E_H_final_mha": -1117.637613590775,
+      "E_total_final_ha": -1.0757786019384865,
+      "E_total_final_mha": -1075.7786019384864,
+      "E_H_min_seen_ha": -1.118033066074547,
+      "E_total_min_seen_ha": -1.0757786019384867,
+      "monotonicity_violations_E_total": 0,
+      "diverged": false,
+      "theta_final_rad": 2.061072855059167,
+      "phi_final_rad": 3.141592652734194,
+      "theta_final_qga": 328.02993295519195,
+      "phi_final_qga": 499.99999986382716,
+      "qg_z_final": -0.4708698601480664,
+      "m_qg_final": -470.86986014806644,
+      "m_qg_is_mHa": false,
+      "E_ref_ha": null,
+      "E_ref_mha": null,
+      "iterations_to_E_ref_tol": null
+    },
+    "ablation_lambda_theta_only": {
+      "lambda_theta_ha": 0.05,
+      "lambda_phi_ha": 0.0,
+      "start_theta_rad": 0.03,
+      "start_phi_rad": 3.101592653589793,
+      "lr": 0.1,
+      "steps_max": 500,
+      "steps_run": 189,
+      "tol_grad": 1e-09,
+      "iterations_to_grad_tol": 189,
+      "grad_norm_final": 9.75577662759312e-10,
+      "E_H_final_ha": -1.1179802616503858,
+      "E_H_final_mha": -1117.9802616503857,
+      "E_total_final_ha": -1.1154494727957043,
+      "E_total_final_mha": -1115.4494727957042,
+      "E_H_min_seen_ha": -1.1179802616503858,
+      "E_total_min_seen_ha": -1.1154494727957045,
+      "monotonicity_violations_E_total": 0,
+      "diverged": false,
+      "theta_final_rad": 2.0246403279313006,
+      "phi_final_rad": 3.1415926526205493,
+      "theta_final_qga": 322.23151617346247,
+      "phi_final_qga": 499.99999984574004,
+      "qg_z_final": -0.43842363167529314,
+      "m_qg_final": -438.4236316752931,
+      "m_qg_is_mHa": false,
+      "E_ref_ha": null,
+      "E_ref_mha": null,
+      "iterations_to_E_ref_tol": null
+    },
+    "ablation_lambda_phi_only": {
+      "lambda_theta_ha": 0.0,
+      "lambda_phi_ha": 0.05,
+      "start_theta_rad": 0.03,
+      "start_phi_rad": 3.101592653589793,
+      "lr": 0.1,
+      "steps_max": 500,
+      "steps_run": 200,
+      "tol_grad": 1e-09,
+      "iterations_to_grad_tol": 200,
+      "grad_norm_final": 9.464322016677112e-10,
+      "E_H_final_ha": -1.11723930753508,
+      "E_H_final_mha": -1117.23930753508,
+      "E_total_final_ha": -1.0787887476435334,
+      "E_total_final_mha": -1078.7887476435335,
+      "E_H_min_seen_ha": -1.1180318605273583,
+      "E_total_min_seen_ha": -1.0787887476435336,
+      "monotonicity_violations_E_total": 0,
+      "diverged": false,
+      "theta_final_rad": 2.0721498691511293,
+      "phi_final_rad": 3.1415926528022697,
+      "theta_final_qga": 329.7928945026263,
+      "phi_final_qga": 499.99999987466174,
+      "qg_z_final": -0.48061294423794626,
+      "m_qg_final": -480.61294423794624,
+      "m_qg_is_mHa": false,
+      "E_ref_ha": null,
+      "E_ref_mha": null,
+      "iterations_to_E_ref_tol": null
+    },
+    "delta_E_H_final_regularized_minus_baseline_ha": 0.00039637515912005483,
+    "delta_E_H_final_regularized_minus_baseline_mha": 0.396375159119998,
+    "delta_E_total_final_regularized_minus_baseline_ha": 0.04225538681140839,
+    "delta_E_total_final_regularized_minus_baseline_mha": 42.25538681140847,
+    "delta_iterations_to_grad_tol_regularized_minus_baseline": 7
+  },
+  "energy_external": {
+    "E_H_unit": "Ha or mHa for external <H>; 1 Ha = 1000 mHa; 1 mHa = 0.001 Ha",
+    "E_total_unit": "same as <H> if lambda_theta,lambda_phi carry matching energy; output both Ha and mHa",
+    "E_ref": "external E_ref/E_0/E_FCI/E_HF in Ha, separate from V_0; E_ref_mHa=1000*E_ref_Ha; not invented",
+    "E_ref_ha": null,
+    "E_ref_mha": null,
+    "chemical_accuracy_1p6_mha_equals_0p0016_ha": 0.0016,
+    "V_0": "not applicable; V_0=e^{-rT} E_Q[max(S_T-K,0)] in $; not mHa, Ha, m-qg, P_N, W, RBS, h_pqrs",
+    "h_pqrs": "not provided; external molecular integrals; formula H=sum h_pq a_p†a_q + 1/2 sum h_pqrs a_p†a_q†a_s a_r; source convention must match Jordan-Wigner, spin, orbital order, symmetries, nuclear repulsion, scaling; not invented; m-qg no",
+    "h_pqrs_provided": false
+  },
+  "qang_readings_not_energy": {
+    "qg_Z": "m-qg=1000*qg_Z reading; not mHa",
+    "m-qg": "m=1000*qg_Z in [-1000,1000]; not mHa; m-qg->mHa only with external dE/dqg local slope",
+    "qga": "angle scale; 1 turn=1000 qga=2*pi rad; not m-qg or energy",
+    "qg_P": "qg_P=Tr(rho P); <H>=sum_P c_P qg_P only with external Pauli coefficients c_P; qg_P alone does not provide h_pqrs or regularized_energy",
+    "qg_ZZ": "correlator/reading only; no regularized_energy inference",
+    "RBS": "RBS(theta) preserves Hamming weight, not energy, V_0, mHa, h_pqrs, P_N, W",
+    "P_N": "Hamming-weight projector P_N=sum_{w(b)=N}|b><b|; Tr(P_N rho P_N)=kept; N_eff=kept*N; not energy",
+    "W": "W=0 iff N conserved in stated model; W in m-qg, not mHa; not E_total",
+    "kept": "fraction retained in [0,1]; N_eff=kept*N; shots_for_power does not accept kept; raw N=N_eff/kept only if kept>0 iid",
+    "N_eff": "effective shots N_eff=kept*N; not N, n, K, k, m-qg, mHa, V_0",
+    "SHA-256": "qang.qfalsify.file_sha256/file_sha256_text; register/verify_registration; provenance, not physical validation",
+    "Holm": "qang.qfalsify.holm complete p-value family; no cherry-pick; only separate binomial claims",
+    "P(X>=k)": "qang.qfalsify.binom_upper(k,n,p0); X~Binomial(n,p0); confirmada if P(X>=k)<=alpha in registered direction",
+    "P(X<=k)": "qang.qfalsify.binom_lower(k,n,p0); refutada if P(X<=k)<=alpha in registered direction",
+    "shots_for_power": "qang.qfalsify.shots_for_power(p0,p1,alpha=0.05,target=0.9,n_max=20000); binomial only; not mHa,V_0,h_pqrs,E_total,Fisher,gradient_variance"
+  },
+  "baseline_without_regularization": "lambda_theta=lambda_phi=0; identical <H>, h_pqrs, ansatz, E_ref, starts, n,L,P,shots,backend,seed,steps,lr,tol; compare E_total=E_H; ablations lambda_theta only, lambda_phi only, scans; no claimed gain",
+  "reproducibility": {
+    "seed": 175002,
+    "backend": "JAX autodiff + NumPy-style statevector; exact shots=None; no hardware",
+    "n_qubits": 1,
+    "P": 2,
+    "n": 1,
+    "L": 1,
+    "depth": 1,
+    "samples": 512,
+    "shots": null,
+    "noise": null,
+    "script": "C:\\Users\\ASUS\\PycharmProjects\\qang\\examples\\regularized_energy.py",
+    "script_sha256": "7c3ee2beab09bb75274ec58fa9220f2e9e3f2db34c4803037463ecbeeeb5a0a0",
+    "results_json": "examples/regularized_energy_results.json"
+  },
+  "falsification": [
+    "Verify E_total reduces to <H> iff lambda_theta=lambda_phi=0.",
+    "Verify L_theta,L_phi definitions, targets, dimensionless scaling, Ha/mHa conversion, lambda units.",
+    "Verify theta,phi domains, periodicity, poles theta=0,pi; phi undefined at poles; equator theta=pi/2.",
+    "Verify gradient_variance unit, sample count, seed, P, parameter scaling Var_qga=(2*pi/1000)^2 Var_rad; not sigma_m/m-qg/mHa.",
+    "Verify which Fisher: classical_fisher_z, fubini_study_metric QFI=4g, energy Hessian, natural_step F+lambda I; not confuse lambda.",
+    "Compare convergence iterations_to_grad_tol, final E_total vs E_H, E_total-E_total_opt, E_H-E_ref in Ha/mHa, min_seen, monotonicity, divergence.",
+    "Evaluate baseline lambda=0, lambda_theta/lambda_phi ablations, scaling scans, poles, starts, shots, noise, backend; require improvement not assumed.",
+    "External <H>, h_pqrs, E_ref, Ha/mHa, V_0, chemical accuracy, hardware require external verified sources; h_pqrs convention and nuclear repulsion; m-qg no."
+  ]
+}

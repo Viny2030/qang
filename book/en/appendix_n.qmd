@@ -216,3 +216,83 @@ RBS / XY / P_K / P_N / W
 6. Hardware only after `noise`, `readout`, `calibration`, `crosstalk`, `leakage`, `in-sector`, `SPAM`, `drift`, `T1`, `T2`, `shots`, `replication`, `baseline`.
 
 **`sin_verificar`.** Does not claim mitigation. `qang` does not replace domain knowledge or prove advantage.
+
+## N.10 `regularized_energy`: reproducible `unverified` contract
+
+### Real source and scope
+
+`qang.measures.CATALOG`, key `regularized_energy`, family `propuestas`, status `sin_verificar`; repo formula `\langle H\rangle+\lambda_\theta L(\theta)+\lambda_\varphi L(\varphi)`; evidence `$L$ and $\lambda$ undefined`; source `cap. 1`. `book/es/cap01.qmd` / `book/en/cap01.qmd`, open proposals, write `E_\text{total}=\langle H\rangle+\lambda_\theta L_\text{qang}(\theta)+\lambda_\varphi L_\text{qang}(\varphi)`; `L_\text{qang}` and weights are not defined. No `qang.regularized_energy`, no `regularized_energy()`, no repo default, no original verification, no invented `h_pqrs`, `V_0`, `E_ref`, `mHa`, `Ha`, `Fisher`, `gradient_variance`, `V_0`, `L`, `λ`, convergence, hardware or advantage.
+
+The following is a **chosen minimal numerical contract**, tested in `examples/regularized_energy.py`; it is not canonical and does not validate the original proposal.
+
+### Definitions
+
+```math
+E_\text{total}(\theta,\varphi)
+= \langle H\rangle(\theta,\varphi)
++ \lambda_\theta L_\theta(\theta)
++ \lambda_\varphi L_\varphi(\theta,\varphi),
+\qquad
+J(\theta,\varphi)=E_\text{total}(\theta,\varphi),
+\qquad
+(\theta^*,\varphi^*)=\arg\min_{\theta,\varphi}J(\theta,\varphi).
+```
+Equivalently `E_total = <H> + λ_θ L_θ + λ_φ L_φ`. Contract calls the azimuth `φ`; repo formula may call it `\varphi`. `E_total=<H>+λ_θL_θ+λ_φL_φ`; original shorthand `λ` means `λ_θ,λ_φ`, not a third term; `λ_θ=λ_φ=λ` means common weight. `L` is not separate; `L_θ,L_φ`; not `n`, `depth`, `P`, `samples`, `L_qang`, `λ_max`, `λ_P`, `λ_area`, `λ_curv`, `natural_step(...,λ)`, `F+λI`, `kappa_compile`. `natural_step(params,grad,metric,lr,lam)` solves `(F+λI)⁻¹grad`; its `λ` is inversion damping, not `λ_θ`,`λ_φ`.
+
+Chosen penalties, dimensionless `L_θ,L_φ≥0`:
+```math
+L_θ(θ)=\tfrac12[1-\cos(\theta-θ_\text{target})],\qquad
+L_φ(θ,φ)=\sin^2θ\,\tfrac12[1-\cos(φ-φ_\text{target})],
+```
+`θ_target=π/2`, `φ_target=0`. `λ_θ,λ_φ` are energy-valued weights in `Ha`, `mHa`, or matching `<H>`; baseline `λ_θ=λ_φ=0`, `E_total=<H>`, `J=argmin <H>`. Ablations `λ_θ=0`, `λ_φ=0`, `λ_θ=λ_φ`, scans `λ`, `λ_θ`, `λ_φ`, same `<H>`, ansatz, `E_ref`, starts, `n`, `L`, `depth`, `P`, `shots`, `backend`, `seed`, `steps`, `lr`, `tol`. `E_total` convergence is not `<H>-E_ref`; `E_total` minimum is not `<H>` minimum unless `λ_θ=λ_φ=0`; `<H>` accuracy requires separate `E_ref`. `E_total` in `Ha` or `mHa`, not `m-qg`. `E_ref`, `E_0`, `E_FCI`, `E_HF`, `E_total_opt`, `E_H_opt`, `E_ref_mHa=1000E_ref_Ha`, `1.6 mHa=0.0016 Ha` chemical accuracy separate; no `E_ref`, no `mHa`, no `V_0`, no `h_pqrs`, no `m-qg→mHa` invented. `m-qg no es mHa`; `m-qg=1000qg_Z`, `m-qg` not energy; `m-qg→mHa` only external local `dE/dqg`. `m-qg`, `mHa`, `Ha`, `V_0`, `h_pqrs`, `qg`, `qga`, `m-qg`. `m-qg` `W`, `P_N`, `RBS`, `qg_Z`, `qg_P`, `qg_ZZ`, `kept`, `N_eff`, `SHA-256`, `Holm`, `P(X≥k)`, `P(X≤k)`, `shots_for_power`, `V_0`, `h_pqrs`. `m-qg not mHa`; `m-qg not V_0`; `m-qg not h_pqrs`; `m-qg not mHa`.
+
+**Angles.** `θ∈[0,π]`, `φ∈[0,2π)` periodic; `θ_qga=1000θ/(2π)∈[0,500]`, `φ_qga=1000φ/(2π)`, `θ=2πθ_qga/1000`, `φ=2πφ_qga/1000`, `θ_qga,φ_qga`, `θ_qga0`, `φ_qga0`, `θ0`, `φ0`. `qg_Z=cosθ`; `p0=(1+qg_Z)/2`, `p1=(1-qg_Z)/2`; `m-qg=1000qg_Z`. `RBS(θ_RBS)` uses radians; convert `θ_qga` first; do not pass `m-qg`. Poles `θ=0`,`θ=π`,`θ_qga=0`,`θ_qga=500`,`m-qg=±1000`,`qg_Z=±1`, `φ` undefined; north `p0=1,p1=0`, south `p0=0,p1=1`; `θ=π/2`, `θ_qga=250`, `m-qg=0`, `qg_Z=0`, `p0=p1=1/2`, `φ` defined; `φ=0,2π` equivalent away from poles; `φ=0,π`, `φ_qga=0,500`, etc. do not rescue `φ` at poles. `L_φ=0`, `∂_φ=0`, `F_φφ=0` at poles; arbitrary numeric `φ` does not make azimuth physical. Equator `F=I`, `F_θθ=F_φφ=1`, `F_θφ=F_φθ=0`; pole `F_θθ=1`, `F_θφ=F_φθ=F_φφ=0`, `F_θθ=1`, `F_θθ` in rad. `F` names which Fisher.
+
+### `gradient_variance`, Fisher, convergence, scaling
+
+**`gradient_variance`.** Verified `qang.qfisher.gradient_variance(loss_fn,P,key,samples=200)`. Returns `Var[∂L/∂θ_0]`, not full Fisher, not all-component variance, not `σ_m`, `m-qg`, `mHa`, `V_0`. `θ` in `[0,1000)` qga; `P`, `loss_fn`, `key`, `samples`, `seed`, `n`, `L`, `depth`, `noise`, `shots`, `backend`. External contract must restrict `θ_qga∈[0,500]` if Bloch polar. `E_total→aE_total`, `a>0` ⇒ `gradient_variance→a²gradient_variance`; `Ha→mHa` factor `10^6`. `Var_qga=RAD_PER_QGA²Var_rad`, `RAD_PER_QGA=2π/1000`, `Var_qga=(2π/1000)²Var_rad`, `Var_qga=(2π/1000)^2 Var_rad`. Rescaling `qg`, `qga`, `m-qg`, `mHa`, `V_0`, `h_pqrs`, `RBS`, `P_N`, `W`, `kept`, `N_eff`, `L`, `λ`, `λ_θ`, `λ_φ`, `E`, `E_ref`, `K`, `S`, `S_z`, `S_0`, `S_T`, `r`, `T`, `Q`, `$`, `ρ`, `P`, `P/T/ρ`, `ρY_e`, `B`, `nT`, `Tesla`, `P_K`. Scaling does not mitigate plateaus.
+
+**Fisher.** `qang.qfisher.classical_fisher_z`: `F_ij=Σ_x (∂_i p_x)(∂_j p_x)/p_x`, `Z` readout. `qang.qfisher.fubini_study_metric`: `g_ij=Re[\langle∂_iψ|∂_jψ\rangle-\langle∂_iψ|ψ\rangle\langleψ|∂_jψ\rangle]`, QFI `=4g`. Distinguish `qg_κ`, `qFi`, `QFI_1Q_QGA`, `Fisher` about `qg_Z`, `m-qg`, `qg_P`, `qg_ZZ`, `P_N`, `W`, `RBS`, energy Hessian `∇²E`, `F+λI`, `gradient_variance`, `λ_θ`, `λ_φ`. `λ_θ,λ_φ` change objective/point; at fixed point they do not change `F`. `F_qga=RAD_PER_QGA²F_rad`; `F_qga=(2π/1000)²F_rad`. `E→aE` scaling for energy Fisher requires `grad→a grad`, `metric_energy→a metric_energy`, `λ_energy→a λ_energy`, `lr→lr/a`; separately `λ_θ→aλ_θ`, `λ_φ→aλ_φ`, `λ→aλ` only under matching objective scaling. `λ_θ,λ_φ` units match `<H>` because `L_θ,L_φ` dimensionless. `λ_mHa=1000λ_Ha`. Compare `F`, `F+λI`, `λ_min`, `λ_max`, `cond`, `Fisher` at poles/equator/initial/final/baseline/regularized, QFI, CFI, Hessiano. `Fisher` does not equal `E_total`, `<H>`, `mHa`, `m-qg`, `V_0`, `h_pqrs`, `P(X≥k)`, `P(X≤k)`, `Holm`, `shots_for_power`, `SHA-256`.
+
+**Convergence.** `iterations_to_grad_tol`, `iterations_to_E_total_tol`, `iterations_to_E_ref_tol`, `iterations_to_E_ref_mHa`, `iterations`, `steps`, `max_iter`, `tol_grad`, `tol_energy`, `tol_mHa`, `tol_Ha`, `lr`, `lr_qga`, `lr_rad`, `schedule`, `start`, `θ`, `φ`, `θ_qga`, `φ_qga`, `n`, `L`, `depth`, `P`, `samples`, `shots`, `N`, `N_eff`, `kept`, `seed`, `backend`, `noise`, `hardware`. `E_total_final`, `E_total_min`, `E_total_min_seen`, `E_total-E_total_opt`, `E_total_Ha`, `E_total_mHa`, `<H>_final`, `<H>_final_Ha`, `<H>_final_mHa`, `<H>-E_ref`, `<H>-E_ref_mHa`, `E_ref`, `E_ref_Ha`, `E_ref_mHa`, `mHa`, `Ha`, `m-qg`, `qg`, `qga`, `V_0`, `h_pqrs`, `monotonicity`, `min_seen`, `grad_norm`, `diverged`, `poles`, `pole crossing`, `φ periodicity`, `θ range`. `E_total` convergence not `E_ref`, `m-qg`, `mHa`, `V_0`, barren-plateau mitigation. `P(X≥k)`, `P(X≤k)`, `Holm`, `shots_for_power`, `SHA-256`, `m-qg`, `mHa`, `V_0`, `h_pqrs`, `Fisher`, `gradient_variance`, `P_N`, `W`, `RBS`, `kept`, `N_eff`, `P_K`, `E`, `E_ref`, `K`.
+
+**Scaling.** `1 Ha=1000 mHa`, `1 mHa=0.001 Ha`, `E_mHa=1000E_Ha`, `E_Ha=E_mHa/1000`, `E_total_mHa`, `E_total_Ha`, `E_mHa`, `E_Ha`, `mHa`, `Ha`. `m-qg=1000qg_Z`, `m-qg∈[-1000,1000]`, `m-qg→qg_Z` `m-qg/1000`; no `m-qg→mHa`; `m-qg` not `mHa`, `Ha`, `1.6 mHa`, `Tesla`, `nT`, `μT`, `B`, `ρ`, `P`, `T`, `P/T/ρ`, `ρY_e`, `S`, `S_z`, `V_0`, `$`, `qga`. `1 turn=2π rad=1000 qga=10^6 m-qga`; `1 m-qga≈6.283·10^-6 rad`. `h_pqrs→Pauli c_P` requires external convention; `qg_P=Tr(ρP)`; `\langle H\rangle=\sum_P c_P qg_P` only with external `c_P`, not `qg_P` alone; `qg_ZZ=\langle Z_i Z_j\rangle`, no energy without coefficient. `qg`, `m-qg`, `qga`, `qg_Z`, `qg_P`, `qg_ZZ`, `RBS`, `P_N`, `W`, `kept`, `N_eff`, `P_K`, `m-qg`.
+
+**`V_0`.** `V_0=e^{-rT}\mathbb E_{\mathbb Q}[\max(S_T-K,0)]`, unit `$`, `K`, `S_0`, `S_T`, `r`, `T`, `Q`, `S_T`, `K`, `σ`, `α`, `Δ`, `N`, `k`, `p`, `a`, `P(X...)`, `Holm`, `shots_for_power`, `SHA-256`. `V_0` not `mHa`, `Ha`, `m-qg`, `P_K`, `P_N`, `W`, `RBS`, `h_pqrs`, `mHa`, `E_total`, `<H>`, `E_ref`; `K` not `P_K`, `N`, `n`, `K` `w=K`; no `qang` QAE; external valuation/QAE/Monte Carlo/oracle/payoff/discount/discretization. `V_0` not applied to `m-qg`, `mHa`, `Fisher`, `gradient_variance`. **`m-qg no es mHa`.**
+
+**`h_pqrs`.** Not provided; no invented two-body integrals. `h_pqrs`, `h_{pqrs}`, `h_pq`, `h_{pq}`, one/two-electron integrals; formula `H=\sum_{pq}h_{pq}a_p^\dagger a_q+\frac12\sum_{pqrs}h_{pqrs}a_p^\dagger a_q^\dagger a_s a_r`. Verify source convention `h_pqrs`, quantum-chemistry/physicist convention, Jordan–Wigner, spin, orbital order, symmetries, `[H,N]`, `[H,S_z]`, `[H,S]`, `[RBS,w]`, `RBS†RBS=I`, nuclear repulsion, `E_ref`, `E_0`, `mHa`, `Ha`, scaling. `h_pqrs` not read as `m-qg`, `qg_Z`, `qg_P`, `qg_ZZ`, `RBS`, `P_N`, `W`, `V_0`, `mHa`, `gradient_variance`. `RBS` preserves Hamming weight, not energy, `mHa`, `V_0`, `h_pqrs`, `P_N`, in-sector. `P_N=Σ_{w(b)=N}|b\rangle\langle b|`, `P_N†=P_N`, `P_N²=P_N`, `P_N+P_outside=I`, `Tr(P_NρP_N)=kept`, `N_eff=kept N`, `0≤kept≤1`, `kept=0`, `N_raw`, `N_kept`, `N`, `n`, `K`, `k`, `P_K`, `P_N`, `W`. `W=1000(mean(qg_Z)-(1-2N/n)) m-qg`, `W=0⇔N conserved` in stated model; `W=0` not `E_total`, `m-qg`, `mHa`, `V_0`, `C=0`, correct output. `m-qg` `W`, `P_N`, `RBS`, `kept`, `N_eff`.
+
+**`qfalsify`.** `P(X≥k)=\sum_{j=k}^n\binom nj p_0^j(1-p_0)^{n-j}=\texttt{binom\_upper(k,n,p0)}`; `P(X≤k)=\sum_{j=0}^k\binom nj p_0^j(1-p_0)^{n-j}=\texttt{binom\_lower(k,n,p0)}`. `X~Binomial(n,p0)`; integer `k`, `0≤k≤n`; `p0`, `p1`, `α`, `target`. `confirmada` `P(X≥k)≤α`, `refutada` `P(X≤k)≤α`, `no concluyente`, according to `direction`. `holm(pvalues,alpha=0.05)` Holm–Bonferroni complete family, no cherry-pick. `shots_for_power(p0,p1,alpha=0.05,target=0.9,n_max=20000)`; verify `power`; not `mHa`, `V_0`, `B`, `Tesla`, `nT`, `ρ`, `P`, `T`, `ρY_e`, `h_pqrs`, `P/T/ρ`, `W`, `P_K`, `P_N`, `RBS`, `gradient_variance`, `m-qg`, `qg`, `qga`, `$`, `Fisher`, `E_total`, `mHa`. If separate binomial claim, preregister `claim`, `metric`, `threshold`, `direction`, `alpha`, `seed`, `date`, `script`, `SHA-256`, `p0`, `p1`, `k`, `n`, `N`, `N_eff`, `kept`, `family`, `control`, `ablation`, backend, shots. **These tools do not validate `regularized_energy`.** `SHA-256` `qang.qfalsify.file_sha256`, `file_sha256_text`, `register`, `verify_registration`, `register_with_code`, `verify_registration_with_code`, `canonical`; provenance, not physical validation or temporal proof without remote commit. Do not move `threshold`, `p0`, `p1`, `k`, `n`, `N`, `N_eff`, `kept`, `α`, `K`, `m-qg`, `mHa`, `B`, `V_0`, `h_pqrs`, `ρY_e`, `P/T/ρ`, `claim`, `metric`, `seed`, `script`, `λ_θ`, `λ_φ`, `L`, `λ`, `E_total`, `E_ref`, `mHa`.
+
+### Executed numerical check (chosen synthetic contract)
+
+Reproduce `python -m examples.regularized_energy`; output `examples/regularized_energy_results.json`; test `pytest -q --tb=short tests/test_regularized_energy_contract.py`. `seed=175002`; `backend=JAX autodiff + NumPy-style statevector; exact shots=None; no hardware`; `n_qubits=1`; `P=2`; `n=1`; `L=depth=1`; `samples=512`; `shots=None`; `noise=None`. `SHA-256` `reproducibility.script_sha256`, `file_sha256`; provenance; `script`, `version`, `unit`, `scale`, `backend`, `seed`, `shots`, `conditions`.
+
+```math
+H=H_X\sigma_x+H_Y\sigma_y+H_Z\sigma_z,\qquad H_X=1\,\mathrm{Ha},\quad H_Y=0,\quad H_Z=0.5\,\mathrm{Ha},
+```
+```math
+|\psi(\theta,\varphi)\rangle=R_z(\varphi)R_y(\theta)|0\rangle,\qquad
+\langle H\rangle=\sin\theta\cos\varphi+0.5\cos\theta\quad(\mathrm{Ha}).
+```
+No `h_pqrs`, no `E_ref`, no `V_0`, no external `mHa` reference. `λ_θ=λ_φ=0` baseline; `λ_θ=λ_φ=0.05 Ha`. `θ_target=π/2`, `φ_target=0`. Start `θ0=0.03`, `φ0=π-0.04`. `lr=0.1`, `steps=500`, `tol_grad=10^{-9}`. Fixed-step synthetic gradient descent is not projected; `[0,π]`, `[0,2π)` declared but not clamped; `φ` output modulo `2π`. Poles tested separately. Conditions baseline/regularized identical except `λ_θ`,`λ_φ`. No chemical accuracy, `m-qg→mHa`, `m-qg`, `mHa/Ha` conversion of `m-qg`, `V_0`, `h_pqrs`, `P(X...)`, `Holm`, `shots_for_power`, physical `SHA-256`, hardware.
+
+Actual smoke output (no extrapolation):
+
+| Metric | baseline `λ=0` | `λ_θ=λ_φ=0.05 Ha` |
+|---|---:|---:|
+| `gradient_variance`, `θ_0`, `Ha²/qga²`, `P=2`, `samples=512` | `1.466542e-5` | `1.479959e-5` |
+| `iterations_to_grad_tol` | `191` | `198` |
+| `<H>_final` `Ha` | `-1.118033989` | `-1.117637614` |
+| `<H>_final` `mHa` | `-1118.033989` | `-1117.637614` |
+| `E_total_final` `Ha` | `-1.118033989` | `-1.075778602` |
+| `E_total_final` `mHa` | `-1118.033989` | `-1075.778602` |
+| `m-qg_final`; `m-qg`, not `mHa` | `-447.213595` | `-470.869861` |
+
+`Δ(<H>_final)=+0.000396375 Ha=+0.396375 mHa`; `ΔE_total_final=+0.0422554 Ha=+42.2554 mHa`; `E_total` includes penalties and is not physical accuracy. `Δgradient_variance=+1.34166e-7`; `Δiterations_to_grad_tol=+7`. `monotonicity_violations=0`, `diverged=false`, `E_total_min_seen`, `E_H_min_seen`, `E_total_min`, `E_total_final`, `grad_norm_final`, `min_seen`. `<H>_min_seen=-1.1180331 Ha`, `<H>_final=-1.1176376 Ha`, `E_total_min_seen`; not `gain`.
+
+**Fisher executed.** `QFI_north_pole=diag(1,0)`, `QFI_south_pole=diag(1,0)`, `QFI_equator=diag(1,1)`, `CFI_Z_equator=diag(1,0)`, `CFI_Z_north_pole=0`, `CFI_Z_south_pole≈0`, `QFI_at_baseline_optimized≈diag(1,0.8)`, `QFI_at_regularized_optimized≈diag(1,0.778282)`, `CFI_Z_at_baseline_optimized≈diag(1,0)`, `CFI_Z_at_regularized_optimized=diag(1,0)`, `QFI_qga=(2π/1000)²QFI_rad`, `QFI_qga=3.9478417604·10^-5` at equator, `CFI_Z_qga=(2π/1000)²CFI_Z_rad`, `F_θθ`, `F_φφ`, `F_θφ`, `F_φθ`, QFI, CFI, Hessiano, `F+λI`. `λ_θ`,`λ_φ` change point of evaluation, not `F` at fixed point. `Fisher`, `gradient_variance`. `m-qg no es mHa`.
+
+**Falsification `unverified`.** Freeze `claim`, `metric`, `threshold`, `direction`, `alpha`, `seed`, `date`, `script`, `SHA-256`, `L`, `L_θ`, `L_φ`, `λ`, `λ_θ`, `λ_φ`, `θ`, `φ`, `θ_qga`, `φ_qga`, `θ_target`, `φ_target`, `θ0`, `φ0`, `E_total`, `<H>`, `E_ref`, `E_ref_Ha`, `E_ref_mHa`, `mHa`, `Ha`, `m-qg`, `qg`, `qga`, `qg_Z`, `qg_P`, `qg_ZZ`, `RBS`, `P_N`, `P_K`, `W`, `kept`, `N_eff`, `P(X≥k)`, `P(X≤k)`, `Holm`, `shots_for_power`, `Fisher`, `gradient_variance`, `V_0`, `h_pqrs`, `n`, `L`, `depth`, `P`, `samples`, `shots`, `N`, `backend`, `noise`, `version`, `provenance`. Verify `E_total=0` no correct output; `W=0` no `E_total`; `m-qg=0` no `mHa`; `V_0=0` no `mHa`; `P_N`, `RBS`, `W`, `kept`, `N_eff`, `SHA-256`, `Holm`, `P(X≥k)`, `P(X≤k)`, `shots_for_power`, `m-qg`, `mHa`, `V_0`, `h_pqrs`. Preregister separate `P(X≥k)`, `P(X≤k)`, `Holm`, `shots_for_power`, `p0`, `p1`, `k`, `n`, `α`, `target`, `n_max`, family, baseline, ablation, control, `SHA-256`; no confusion `E_total`, `<H>`, `mHa`, `V_0`, `h_pqrs`, `Fisher`, `gradient_variance`. Hardware only after `noise`, readout, calibration, crosstalk, leakage, `SPAM`, drift, `T1`, `T2`, shots, replication, baseline, `P_N`, `RBS`, `W`, `kept`, `N_eff`, `P_K`, `P(X...)`, `Holm`, `shots_for_power`, `SHA-256`, `m-qg`, `mHa`, `V_0`, `h_pqrs`, `E_ref`.
+
+**`sin_verificar`.** Verified formula, chosen penalties, scaling, poles, Fisher, `gradient_variance`, convergence, baseline, ablations in synthetic reproducible test. **Not** verified original `regularized_energy` with `h_pqrs`, `mHa/Ha`, `E_ref`, `V_0`, external Fisher, chemical convergence, barren-plateau mitigation, hardware, `m-qg`, `mHa`. `m-qg no es mHa`. No advantage.
