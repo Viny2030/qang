@@ -107,6 +107,15 @@ For standardized real scalar inputs, compare **baseline** `θ0=π sigmoid(x)∈(
 
 Minimal option, no qubit: `f_qg(x)=cos(π sigmoid(x))`. Bounded `f_qg∈[-1,1]`; `f_qg(0)=0`; **nonmonotone**; saturates at `±1`; if `qg_Z=f_qg(x)`, `p0=(1+qg_Z)/2`, `qg_S=H(p0)`, `m-qg=1000qg_Z`, but `m-qg`,`qga`,`qg_S` add no information. Versus `tanh`,`sigmoid`,`hardtanh`,`softmax`, only activation/gating shape changes; PINNs, physics-informed, hybrid bridges must preserve constraints, not apply `qg` by name.
 
+**Reproducible pilot, not pre-registered.** `examples/qg_classical_gating_comparison.py`, `compare_gates(seeds=(0,1,2),epochs=150)`; synthetic `make_data`; `n=3`; same data/width/optimizer/`lr`; `train_test_split`. Mean `±` population std; **no `Holm`, no power analysis, no hardware, no inference**. `seconds` not conclusive due noise.
+
+| arm | accuracy | saturation | grad_var_init | grad_norm_final | train_loss |
+|---|---:|---:|---:|---:|---:|
+| `tanh` | .7926 ± .0500 | .0897 ± .0245 | 3.78e-6 ± .88e-6 | .0393 ± .0042 | .3815 ± .0330 |
+| `sigmoid` | .7296 ± .0500 | .0124 ± .0011 | .895e-6 ± .399e-6 | .0198 ± .0035 | .5127 ± .0217 |
+| `cos_sigmoid_qg` | .7556 ± .0567 | .0503 ± .0118 | 3.87e-5 ± 3.40e-5 | .0300 ± .0031 | .4173 ± .0250 |
+
+**Reading.** `tanh` has best accuracy; `cos_sigmoid_qg` sits between `tanh` and `sigmoid`; `H1`,`H2`,`H3` not confirmed. Initial `grad_var_init` does not order accuracy; `hardtanh` not run. Reject `cos_sigmoid_qg` adoption unless retested with `Holm`, more seeds, complete baselines, real task.
 **Cost.** `sigmoid+cos` adds transcendentals; saturation can kill gradient; nonmonotonicity can hurt; `tanh`,`sigmoid`,`hardtanh` are strong baselines; `softmax` is not a comparable scalar activation. **Possible advantage.** Bounded nonmonotone gate matching problem-specific structure; probabilistic output only if `p0` feeds `BCE`; `qg_S`,`m-qg` diagnostic only.
 
 **Experiment.** `examples/qg_classical_gating_comparison.py`. `compare_gates(seeds=(0,1,2),epochs=150)`. Arms `tanh`,`sigmoid`,`cos_sigmoid_qg`. Same data, width, per-`seed` initialization, optimizer, `lr`, epochs, split. Metrics `accuracy`,`saturation`,`grad_var_init`,`grad_norm_final`,`seconds`,`train_loss`. Register `H1`: `cos_sigmoid_qg` improves score without extra cost. `H2`: improves gradient stability. `H3`: gain comes from `qg` gate, not capacity. `Holm`. Reject if no net gain or `tanh`/`sigmoid`/`hardtanh` dominate. Status `unverified`.

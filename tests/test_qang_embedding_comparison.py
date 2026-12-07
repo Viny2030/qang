@@ -5,7 +5,10 @@ import math
 import numpy as np
 import pytest
 
-from examples.qang_embedding_comparison import (
+pytest.importorskip("pennylane")
+pytest.importorskip("sklearn")
+
+from examples.qang_embedding_comparison import (  # noqa: E402
     baseline_angle,
     diagnostics_1d,
     h2,

@@ -3,9 +3,10 @@ from __future__ import annotations
 import math
 
 import pytest
-import torch
 
-from examples.qg_classical_gating_comparison import (
+torch = pytest.importorskip("torch")
+
+from examples.qg_classical_gating_comparison import (  # noqa: E402
     CosSigmoidGate,
     SigmoidGate,
     gate,

@@ -129,6 +129,15 @@ Para escalares reales estandarizados, comparar **baseline** `θ0=π sigmoid(x)�
 
 La opción mínima no requiere qubit: `f_qg(x)=cos(π sigmoid(x))`. Es acotada `f_qg∈[-1,1]`, `f_qg(0)=0`, pero **no monótona**; satura en `±1`; si `qg_Z=f_qg(x)`, `p0=(1+qg_Z)/2`, `qg_S=H(p0)`, `m-qg=1000qg_Z`, pero `m-qg`,`qga`,`qg_S` no añaden información. Frente a `tanh`,`sigmoid`,`hardtanh`,`softmax`, sólo cambia la forma de activación/gating; PINNs, física informada, puentes híbridos requieren preservar restricciones, no aplicar `qg` por nombre.
 
+**Piloto reproducible, no pre-registrado.** `examples/qg_classical_gating_comparison.py`, `compare_gates(seeds=(0,1,2),epochs=150)`; dataset sintético `make_data`; `n=3`; mismos datos/ancho/optimizador/`lr`; `train_test_split`. Media `±` desvío poblacional; **no `Holm`, no potencia, no hardware, no inferencia**. `seconds` no concluyente por ruido.
+
+| arm | accuracy | saturation | grad_var_init | grad_norm_final | train_loss |
+|---|---:|---:|---:|---:|---:|
+| `tanh` | .7926 ± .0500 | .0897 ± .0245 | 3.78e-6 ± .88e-6 | .0393 ± .0042 | .3815 ± .0330 |
+| `sigmoid` | .7296 ± .0500 | .0124 ± .0011 | .895e-6 ± .399e-6 | .0198 ± .0035 | .5127 ± .0217 |
+| `cos_sigmoid_qg` | .7556 ± .0567 | .0503 ± .0118 | 3.87e-5 ± 3.40e-5 | .0300 ± .0031 | .4173 ± .0250 |
+
+**Lectura.** `tanh` obtiene mejor accuracy; `cos_sigmoid_qg` queda entre `tanh` y `sigmoid`; no confirma `H1`,`H2`,`H3`. `grad_var_init` inicial no ordena accuracy; `hardtanh` no corrido. Rechazar adopción `cos_sigmoid_qg` salvo nueva prueba con `Holm`, más seeds, baselines completas y problema real.
 **Costo.** `sigmoid+cos` añade transcendentes; saturación puede matar gradiente; no monotonicidad puede perjudicar; `tanh`,`sigmoid`,`hardtanh` suelen ser baselines fuertes; `softmax` no es activación escalar comparable. **Ventaja posible.** Puerta acotada no monótona con patrón específico del problema; salida probabilística sólo si `p0` alimenta `BCE`, `qg_S`,`m-qg` sólo diagnóstico.
 
 **Experimento.** `examples/qg_classical_gating_comparison.py`. `compare_gates(seeds=(0,1,2),epochs=150)`. Arms `tanh`,`sigmoid`,`cos_sigmoid_qg`. Mismos datos, ancho, inicialización por `seed`, optimizador, `lr`, epochs, split. Métricas `accuracy`,`saturation`,`grad_var_init`,`grad_norm_final`,`seconds`,`train_loss`. Registrar `H1`: `cos_sigmoid_qg` mejora score sin más costo. `H2`: mejora gradient stability. `H3`: ganancia por puerta `qg`, no por capacidad. `Holm`. Rechazar si no hay ganancia neta o `tanh`/`sigmoid`/`hardtanh` dominan. Estado `unverified`.
