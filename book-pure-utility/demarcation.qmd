@@ -1,0 +1,63 @@
+# Demarcación: QKD, QRNG y PQC
+
+## QKD BB84 `qang.qkd`
+
+Condiciones: BB84; bases `Z/X`; base reconciliada; `e` error de bit; sifting; corrección; privacy amplification; canal clásico autenticado; source/measurement; calibración; pérdidas; clave finita; hipótesis de seguridad.
+
+En base reconciliada, para error de bit `e`:
+
+\[
+qg_Z=1-2e,\qquad m\text{-}qg=1000(1-2e),\qquad e=\frac{1-qg_Z}{2}.
+\]
+
+No implica `Q_X`, `Q_Z`, error de fase, `QBER` total, `qg_S`, `m-qg`, `qga`, key rate. `Q_X`, `Q_Z`, `Q_tol`, `μ`, `ε`, `n`,`k`,`M`, `n_key`,`n_test`.
+
+`qang.qkd` `BB84`, `ket`, `projector`, `intercept_resend`, `depolarize`, `qber`, `eve_info_intercept_resend`, `key_rate_individual`, `sifted_bits_for_qber_sigma`. Estados qga `Z0=0`,`Z1=500`,`X0=250 φ=0`,`X1=250 φ=500`.
+
+Rates separadas verificadas, no intercambiar:
+
+```text
+bb84_rate_from_qz: r = 1 - 2h(e); asintótico; ataques colectivos
+key_rate_individual: r = 1 - h(e) - 2e; ataque individual; I_E=2e
+Shor-Preskill restringido: r = 1 - h(Q_Z) - h(Q_X)
+```
+
+`m-qg=780`, `QBER=.11`, `qg_Z=.78` sólo modelo `bb84_rate_from_qz`; no constante universal. `intercept_resend`, `e=f/4`, etc. requieren escenario repo.
+
+Diagnóstico verificado en ejemplos, no API `qang.qkd`: QBER+qg reduce false alarms en modelos `T1` sin reducir potencia contra intercept-resend; no key rate. `T1-mimic`, `Z-only`, `X-only`, clonación, attack+drift, `T1`, `T2`, readout, `non-iid`, `memory`, `loss`, `sampling`. No certificación completa.
+
+## QRNG `qang.qrng`
+
+`H_min(Z)` output-bias, restringido iid:
+
+\[
+H_{\min}(Z)=-\log_2\max(p_0,p_1)=
+-\log_2\frac{1+|qg_Z|}{2}.
+\]
+
+`qang.qdemarc.qrng_min_entropy_from_qz`; **no** `qang.qrng.qrng_min_entropy_from_qz`. `qang.qrng.certified_min_entropy`, `point_min_entropy`, `posterior_qz_quantiles`, `shots_for_certified_hmin`. `qg_S` no `H_min`. `qg_Z=0`, `qg_S=1`, `m-qg=0`.
+
+`H_min(Z|E)` condicionada con información lateral, medición confiable, adversario con purificación, iid, source stationary, no leakage, no sample bias:
+
+\[
+P_{\guess}(Z\mid E)=\frac{1+\sqrt{1-r_\perp^2}}2,\qquad
+H_{\min}(Z\mid E)=-\log_2P_{\guess},\qquad
+r_\perp=\sqrt{qg_X^2+qg_Y^2}.
+\]
+
+Independiente de `qg_Z`. `examples/qrng_qg_certified.py`; `naive`, `qg one-sided`, `qg +/- pairs`, `qg calibrated`, `a`,`b`, calibración, `n_test`, `sigmas`.
+
+`block_drift_chi2`, `toeplitz_matrix`, `toeplitz_extract`, `bell_chsh`. `toeplitz_extract` condicional hashing; no source certification. `bell_chsh` aritmético; no DI. `SciPy`; `JAX`. No hardware.
+
+QRNG→PQC, si aplica externamente: source→health→`H_min(Z|E)`→extract→margin→clásico certificado→PQC; condiciones. No `qg` dentro PQC.
+
+## Criptografía postcuántica PQC
+
+No aplica.
+
+**Retículos:** ML-KEM; ML-DSA; LWE/MLWE; LWE; SVP/CVP; SIS/MSIS; HQC no aquí; no `qg`.
+**Códigos:** HQC; code-based; síndrome; peso; decodificación; no `qg`.
+**Hash:** SLH-DSA; XMSS; LMS; preimagen; segunda preimagen; colisión; no `qg`. `qfalsify` SHA-256 sólo digest auditoría.
+**Isogenias:** sin construcción/version/parámetros/reducción verificada; no `qg`. No inferir seguridad/inseguridad.
+
+Shor; Grover; no `m-qg`; no `qg_Z`; no `qg_S`; no `qga`. `qang` no implementa PQC. `pqc_out_of_scope`. No hardware/PQC.

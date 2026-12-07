@@ -1,0 +1,110 @@
+# Unidad `qg`, `m-qg`, `qg_S`, `qga`
+
+## Lecturas de un qubit
+
+Para un qubit medido en base computacional \(Z\), \(p_0=P(0)\), \(p_1=P(1)=1-p_0\):
+
+\[
+qg_Z=\langle Z\rangle=p_0-p_1=2p_0-1=\cos\theta\in[-1,1].
+\]
+
+\[
+m\text{-}qg=1000\,qg_Z=2000p_0-1000\in[-1000,1000].
+\]
+
+\[
+qg_S=H(p_0)=-p_0\log_2p_0-(1-p_0)\log_2(1-p_0)\in[0,1],
+\qquad 0\log_2 0=0.
+\]
+
+`m-qg` no es ángulo, ni energía, ni unidad SI. `m-qg` es lectura mili-qang. `qg_S` no es `H_min`, no es fase, no es entrelazamiento. `qg_Z` no recupera `φ`. Un `m-qg` corresponde `Δp0=.0005`.
+
+Conversiones verificadas:
+
+\[
+p_0=\frac{1+qg_Z}{2},\quad p_1=\frac{1-qg_Z}{2},\quad
+p_0=\frac{1+m\text{-}qg/1000}{2},\quad
+qg_S=H\!\left(\frac{1+qg_Z}{2}\right).
+\]
+
+\[
+m\text{-}qg=1000qg_Z,\qquad
+qg_Z=m\text{-}qg/1000,\qquad
+m\text{-}qg=1000\cos\theta.
+\]
+
+`qg_S→p0` sólo tiene dos ramas `p0↔1-p0`; `qg_S→θ` requiere `lower`/`upper`. `qg_Z→θ=arccos(qg_Z)` sólo con pureza `r=1`; `θ=arccos(qg_Z/r)` si `r=|r_Bloch|`. `qg_X`, `qg_Y`, `qg_Z` se necesitan para reconstruir Bloch completo.
+
+## Estado puro
+
+\[
+|\psi\rangle=\cos\frac{\theta}{2}|0\rangle+
+e^{i\varphi}\sin\frac{\theta}{2}|1\rangle,
+\]
+
+\[
+p_0=\cos^2\frac{\theta}{2},\quad
+p_1=\sin^2\frac{\theta}{2},\quad
+qg_Z=\cos\theta,\quad
+θ=\arccos(qg_Z),\quad
+qg_S=H(p_0).
+\]
+
+## Escala `qga`
+
+`qga` es escala angular independiente de `m-qg`:
+
+\[
+1\ \text{vuelta}=2\pi\ \text{rad}=1000\ \text{qga}=10^6\ \text{m-qga}.
+\]
+
+No es `m-qg`. Con `θ_qga` Bloch polar en `qga`:
+
+\[
+p_0=\cos^2\!\left(\frac{\piθ_{qga}}{1000}\right),\quad
+qg_Z=\cos\!\left(\frac{2\piθ_{qga}}{1000}\right),\quad
+m\text{-}qg=1000qg_Z.
+\]
+
+Polo `|0>`, ecuador, polo `|1>`: `0`, `250`, `500` `qga`. `qga_from_radians`, `radians_from_qga`, `p0_from_qga`, `qga_from_p0`, `milliqang_from_qga`, `qga_from_milliqang`, `angle_sigma_qga`. Cambiar unidad no mejora seguridad ni barren plateaus.
+
+## API `qang.core` / `qang.probability`
+
+```python
+Qang(value, phi=0.0, mode="polar")             # mode="polar" | "entropic"
+Qang.from_probability(p0, p1=None, mode="polar")
+Qang.from_angles(theta, phi=0.0, unit="rad", mode="polar")
+Qang.from_milliqang(m_value, phi=0.0, mode="polar")
+Qang.from_bloch_vector(x, y, z)
+Qang.from_statevector(alpha, beta)
+
+q.to_probabilities()
+q.to_theta(unit="rad")
+q.to_angles(unit="rad")
+q.to_entropic()
+q.to_bloch_vector()
+q.to_statevector()
+q.milliqang
+Qang.from_milliqang(m)
+Qang.theta_from_entropic(qg_s, branch="lower", unit="rad")
+
+qg_s_from_qg_z(qg_z)
+milliqang_from_p0(p0)
+p0_from_milliqang(m)
+milliqang_from_theta(theta)
+theta_from_milliqang(m)
+m_qg_from_p0(p0)
+milliqang_from_qga(theta_qga)      # qang.qga
+qga_from_milliqang(m)
+```
+
+Reproducible:
+
+```python
+from qang import Qang
+
+q = Qang.from_probability(0.75)
+assert q.value == 0.5
+assert q.milliqang == 500.0
+assert Qang.from_probability(0.5, mode="entropic").value == 1.0
+```

@@ -1,0 +1,70 @@
+# Incertidumbre por disparos y límites estructurales
+
+## Shot noise binomial i.i.d.
+
+Condiciones: `N` disparos independientes; `p0` estable; `k0` resultados `0`; base `Z`; sin readout error; sin drift; sin memoria; sin correlación; sin pérdida condicional; sin selección sesgada. `k0~Binomial(N,p0)`. `p0_N=k0/N`, `qg_Z,N=2k0/N-1`, `m_N=1000qg_Z,N`.
+
+\[
+\operatorname{Var}(p_{0,N})=\frac{p_0(1-p_0)}N.
+\]
+
+\[
+\operatorname{Var}(qg_{Z,N})=4\frac{p_0(1-p_0)}N=\frac{\sin^2\theta}N.
+\]
+
+\[
+\sigma_{qg_Z}=\frac{|\sin\theta|}{\sqrt N},\qquad
+\sigma_m=1000\sigma_{qg_Z}=\frac{1000|\sin\theta|}{\sqrt N},\qquad
+\sigma_m=2000\sigma_{p0}.
+\]
+
+En ecuador `θ=π/2`, `p0=.5`, `qg_Z=0`, `m-qg=0`, `σ_qgZ=1/√N`, `σ_m=1000/√N`. Cerca de polos `σ_m→0` en modelo iid no implica precisión infinita; eventos minoritarios son raros; `Wald` colapsa; usar `Wilson`/`Bayes-Haar` o binomial exacta.
+
+No hay simple `σ_qgS=1/√N`. `qg_S=H(p0)`, no `m-qg`.
+
+## Resolución
+
+`shots_for_resolution(delta,theta)`, `delta` en `m-qg`, `θ` radianes:
+
+\[
+N_\sigma(\delta_m,\theta)=
+\left\lceil\left(\frac{1000|\sin\theta|}{\delta_m}\right)^2\right\rceil,
+\qquad 1\sigma.
+\]
+
+`shots_for_sign`, `quantum_snr`, `qg_SNR`, `N_sign`. `qdemarc.shots_to_resolve_bias(δ,z=3)`, `δ` en `p0`, `N=(z/(2δ))²`, cerca del ecuador; no es lo mismo. Ejemplo verificado `δ_p0=.01`, `δ_m=20`, `N=22500`, `3σ`.
+
+## Intervalos `qang.statistics`
+
+```python
+wilson_qg_estimate(k0, N, z=1.96)
+bayes_qg_estimate(k0, N, confidence=.95)
+delta_qg_estimate(k0, N, z=1.96)
+qg_estimate(k0, N, method="bayes", confidence=.95)
+# method="wilson" | "delta" | "bayes"
+
+qg_s_estimate(k0, N, method="qg_wilson", z=1.96)
+# method="wald" available; recommended repo method="qg_wilson"
+
+probability.analyze(k0, n_shots, target_qg_z=None, z=1.96)
+```
+
+- `Wilson`: intervalo `p0→qg_Z`.
+- `Bayes-Haar`: `p0~Beta(1,1)`; `p0|k0~Beta(1+k0,1+N-k0)`; equal-tailed credible. No confidence clásica.
+- `delta`: Wald; colapsa `k0=0,N`.
+- `qg_S` `qg_wilson`: corrección Miller–Madow `1/(2N ln2)` para `0<k0<N`; intervalo Wilson mapeado. No es `H_min`.
+- `propagated_theta_*`, `confidence_interval_theta`, `propagated_theta_variance_mixed`, `hoeffding_shots`, `sufficient_shots_entropy`, `qg_covariance`, `delta_method_variance`, `register_witness_variance`, `qg2_unbiased`.
+
+`σ_θ≈1/√N`, condicionado; `σ_qga=(1000/(2π))/√N`, condicionado. Cerca polos usar intervalos exactos. `Qang.from_probability`.
+
+## `qang.qlimits`
+
+No aplicar `qg` fuera de su observable. Límites verificados:
+
+- medición base `Z`; no fase `φ`; no `qg_X/qg_Y`; no correlaciones; no `H_min`; no `H_min(Z|E)`.
+- `qg_S` no entrelazamiento; grafos `qg_Z=0`, `qg_S=1`; `diagonal_twin`.
+- `qg_S` no monótono bajo `T1`.
+- `qg_S` no `H(p0)` confusión con `H_Z` joint, `C_Z`, von Neumann.
+- `m-qg` no angle; `qga` no `m-qg`; `m-qg` no energy.
+- `mixed`; poles; `arccos` range; `non-iid`; shot noise; readout; calibration; drift.
+- no promover resultados sin evidencia; no promover `exact/simulado` a hardware; no promover no-gain o no-applicable a inseguridad.

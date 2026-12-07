@@ -1,0 +1,53 @@
+# Falsación pre-registrada y ledger
+
+## `qang.qfalsify`
+
+Predicción registrada **antes** de medir. Campos verificados/recomendados: `claim`, `metric`, `threshold`, `direction`, `alpha`, `seed`, `date`, `script`, `version`, `backend`, `n`, `m`, `k`, `k0`, `N`, `n_shots`, `n_blocks`, `block`, `n_test`, `reps`, `p0`, `p1`, `p0_hypothesis`, `target_qg_z`, `which_outcome`, `which_outcome_is_error`, `base`, `QBER`, `Q_Z`, `Q_X`, `m-qg`, `qg_Z`, `qg_S`, `qga`, `θ`, `φ`, `model`, `scenario`, `baseline`, `control`, `ablation`, `negative_control`, `mimic`, `drift`, `attack`, `calibration`, `exclusion`, `stopping`, `family`, `Holm`, `power`, `n_max`, `confidence`, `method`, `z`, `code_digest`, `data_hash`, `artifact_hash`, `raw_counts`.
+
+Canonicalización verificada `canonical`: JSON `sort_keys=True`, `ensure_ascii=False`, `separators=(",", ":")`, UTF-8. `register(prediction)` SHA-256. `verify_registration`. `register_with_code`, `verify_registration_with_code`. `file_sha256`, `file_sha256_text`. `verify_registration_with_code`. `file_sha256_text` normaliza CRLF/CR→LF.
+
+**Anterioridad.** `verify_registration` sólo verifica que contenido no cambió respecto a digest. No prueba digest anclado antes de datos. Requiere commit remoto timestamp, registro append-only, log de transparencia, firma externa o registro independiente. No implementa firma PQC.
+
+**Decisión binomial.** `X~Binomial(n,p0)`, `k`, `p0`, `α`. `binom_upper(k,n,p0)=P(X≥k)`. `binom_lower(k,n,p0)=P(X≤k)`.
+
+Para hipótesis **`p > p0`**, `decide(k,n,p0,alpha=.05)`:
+
+```text
+confirmada  si P(X >= k | p0) <= alpha
+refutada    si P(X <= k | p0) <= alpha   # datos favorecen p < p0
+no concluyente
+```
+
+Otras direcciones `p<p0`, `p=p0`, `QBER`, `m-qg`, `qg_Z`, `qg_S`, `H_min`, drift requieren prueba registrada adecuada; no reutilizar `decide` sin redefinir `k`. `no concluyente` no es apoyo; `no contrastable` si potencia insuficiente.
+
+**Multiplicidad.** `holm(pvalues,alpha=.05)` Holm–Bonferroni FWER; familia completa; no FDR; no p-values ajustados. `power`, `shots_for_power`. `shots_for_power(p0,p1,alpha=.05,target=.9,n_max=20000)`. Potencia insuficiente no es pendiente de suerte.
+
+**No p-hacking.** No mover `threshold`, `p0`, `p1`, `k`, `n`, `α`, `direction`, `metric`, `claim`, `stopping`, `family`; no reinterpretar `qg_S`, `m-qg`, `qg_Z`, `qga`, `H_min`, `Q_X`, `Q_Z`, `QBER`, PQC `δ`. No reportar sólo positivos. Resultado `confirmada`, `refutada`, `no concluyente`, `no contrastable`.
+
+## `qang.qledger`
+
+```python
+STATUSES == (
+  "exact",
+  "measured gain",
+  "tested on hardware",
+  "mixed",
+  "no gain",
+  "against",
+  "unverified",
+  "not adopted",
+)
+```
+
+- `exact`: verificado dentro de modelo.
+- `measured gain`: mejora medida contra baseline.
+- `tested on hardware`: hardware.
+- `mixed`.
+- `no gain`.
+- `against`.
+- `unverified`.
+- `not adopted`.
+
+Apéndice H tabla `id`, `familia`, `fórmula`, `función`, `estatus`. `parse_appendix_h`, `load_ledger`, `primary_status`, `statuses_of`, `function_names`, `unresolved`, `summarize`, `caveats`, `clean_exact`, `negative_inventory`. `unresolved` verifica referencia existente, no verdad numérica. `clean_exact` no certifica. No blockchain/signing/append-only.
+
+Capítulo 31 `qjax31`; Apéndice E `apendice_e`; Capítulo 32 `qjax32`; `pqc_out_of_scope`.
