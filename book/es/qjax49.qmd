@@ -43,6 +43,51 @@ impide promoverla a evidencia de hardware sin una comparación con ruido real. N
 hardware: `tools/verify_cap49.py` comprueba la mochila contra fuerza bruta y confirma que el catálogo mantiene
 `sin_verificar`, sin `measured gain`.
 
+### 49.4.1 Contrato verificado, scaling y límites
+
+**Contrato numérico.**
+
+- `detected_weight`: vector 1-D finito `w_i`; puede contener pesos positivos, cero o negativos matemáticamente, pero su **procedencia física** `w_i` no se infiere. No `NaN`, no `inf`, no shape 2-D. `detected_weight` no es `m-qg`, no `mHa`, no `B`, no `ρ`, no `P`, no `T`, no `V_0`, no `h_pqrs`, no `ρY_e`, no `P/T/ρ`.
+- `cost`: vector 1-D `c_i`, **entero no negativo**, misma longitud; no truncar `1.9→1`. `c_i` puede ser disparos o profundidad extra en unidades comunes `B`, pero **no mezclar** shots + depth + shots_por_check + readout + calibración si el presupuesto no es multi-constraint.
+- `budget`: `B` entero no negativo; `B=0`; `c_i=0`; `c_i>B`; `n=0`; `exact_max_n`; `n≤exact_max_n`. `exact_max_n` entero no negativo; DP pseudo-polinómica `O(nB)`, memoria `O(nB)`, `B` no integer/cap; `exact_max_n` no implica que `B` sea pequeño.
+- `x_i∈{0,1}`; `chosen` índices `0`; `Σ_{i∈chosen} c_i x_i≤B`; `Σ_i w_i x_i=total`. Salida `(chosen,total_weight)`. No elegir `x_i` fraccionario.
+- `qang` no crea simetrías; no evalúa `detected_weight`; no convierte readout/in-sector/crosstalk/leakage; no verifica noise-free observable; no `measured gain`.
+
+**Scaling.**
+
+- `w→a w`, `a>0`: selección invariante; `total→a total`.
+- `w→a w`, `a<0`: no preserva; no asumir. `w→w+k`: no invariante. `w_i=0`,`c_i=0`.
+- `c→k c`, `B→kB`, `k` entero `k>0`: selección invariante; `c` entero. `c→c/k`,`B→B/k` sólo si divisibilidad.
+- `B` no decrece objetivo; `B` no aumenta lo pierde. Añadir candidato `w_i=0`,`c_i=0`; no reducir; añadir `w_i≤0`, `c_i` no necesariamente.
+- Escala `qga`, `m-qg`, `mHa`, `B`, `ρ`, `P`, `T`, `V_0` sólo entra en `w_i`,`c_i` si una transformación **externa verificada** fija unidad y escala. No `m-qg=mHa`.
+
+**Validación ejecutada.**
+
+```text
+tests/test_sectors.py
+  test_stabilizer_shot_budget_matches_brute_force
+  test_stabilizer_shot_budget_validates_input
+  test_stabilizer_shot_budget_matches_milp             # scipy.optimize.milp; 300 instancias
+  test_stabilizer_shot_budget_validates_discrete_contract
+  test_stabilizer_shot_budget_edge_cases_scaling_and_independence
+
+tools/verify_stabilizer_budget.py   # 300 instancias; fuerza bruta; B=0; costo 0
+tools/verify_cap49.py              # integración cap.49
+```
+
+```bash
+pytest -q --tb=short tests/test_sectors.py
+python tools/verify_stabilizer_budget.py
+PYTHONPATH=. python tools/verify_cap49.py    # Windows PowerShell: $env:PYTHONPATH='.'
+ruff check --output-format=concise qang/sectors.py tests/test_sectors.py
+```
+
+**Lo que falta para hardware.** Comparar contra un **modelo de ruido de dispositivo** pre-registrado. Requiere `D_i`, conjuntos de errores `D(C)`, `κ`, `κ_i`, `w_k`, `CSYM`, `CQED`, `Cidle`, `CQED`, `p_det`, `p_undet`, costo `κ` vs `CQED`, falsas detecciones, symmetry-circuit noise, idling, parallelization, `circuit parallelization`, `deferred` vs `symmetry circuit mitigation`, shots/profundidad reales, calibración, readout, `e01`, `e10`, `B_noise`, `B_bias`, `SPAM`, drift, crosstalk, leakage, errores dentro del sector (`in-sector`; `P_K`, `P_N`, `W`, `RBS`, `unmix_sector`, `echo_transfer_matrix`, `qang.qecho`, `qang.qec`, `qang.qecc`, `qang.integrations.mitiq` sólo si condiciones verificadas; no `P_N` corrige in-sector).
+
+**Fuente externa arXiv 2607.01072 §B.** El paper plantea elegir `C ⊆ S`; `D_i`, `D(C)=∪D_i`; penalizar errores no detectados `w_k` + ruido `κ_i`; `CSYM`, `CQED`, `Cidle`, `CPEC+QED`, `κ`, `μ_i`, `κ_i`, `p_det`, `p_undet`; **constrained set covering + MILP**; beneficio/costo **submodular**; `Cidle` no descomponible; **no es automáticamente `max Σ w_i x_i`**. Hay también optimización con symmetry circuit mitigation vs deferred. **El repo `stabilizer_shot_budget` verifica sólo la reducción 0/1 knapsack declarada**, no el objetivo completo del paper ni ganancia `measured`.
+
+**Prueba final `unverified`:** pre-registrar claim, metric, threshold, direction, `α`, seed, date, script, `SHA-256`, backend, shots, `N`, `N_eff`, `kept`, baseline, ablación, control +50 qga, `Holm`, `shots_for_power`, `P(X≥k)`, `P(X≤k)`, `P_K`, `P_N`, `W`, `RBS`, `gradient_variance`, `m-qg`, `qg`, `qga`, `V_0`, `mHa`, `B`, `P`, `T`, `ρ`, `P/T/ρ`, `h_pqrs`, `ρY_e`, `S`, `S_z`, `K`, `E`, `E_ref`. Segunda reproducción + hardware.
+
 ## 49.5 Sin `qang` y con `qang`
 
 | Aspecto | Sin `qang` | Con `qang` |

@@ -214,22 +214,51 @@ def stabilizer_shot_budget(detected_weight, cost, budget: int, exact_max_n: int 
 
     Estatus en qang.measures: `sin_verificar` -- RESEARCH_NOTES no la ha comparado aun contra un
     modelo de ruido de dispositivo; qang no aporta fisica nueva aqui, solo lee el mismo presupuesto
-    como una decision de diseno qg. DP exacta 0/1-knapsack, costos enteros, hasta `exact_max_n`
-    candidatos.
+    como una decision de diseno qg. DP exacta 0/1-knapsack, costos enteros no negativos, presupuesto
+    entero no negativo, pesos detectados finitos, hasta `exact_max_n` candidatos. Requiere entradas
+    compatibles; no infiere `D_i`, ruido, readout, crosstalk, leakage, in-sector, `Cidle`,
+    paralelizacion ni modelo de dispositivo.
 
     Returns
     -------
     (chosen, total_weight) : indices (0-index) elegidos y su detected_weight sumado.
     """
-    w = np.asarray(detected_weight, dtype=float)
-    c = np.asarray(cost, dtype=int)
+    try:
+        w = np.asarray(detected_weight, dtype=float)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("detected_weight must be a one-dimensional numeric array.") from exc
+    if w.ndim != 1:
+        raise ValueError("detected_weight must be a one-dimensional numeric array.")
+    if not np.all(np.isfinite(w)):
+        raise ValueError("detected_weight must contain only finite values.")
     n = len(w)
-    if len(c) != n:
+
+    try:
+        cost_values = np.asarray(cost, dtype=float)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("cost must be a one-dimensional array of non-negative integers.") from exc
+    if cost_values.ndim != 1:
+        raise ValueError("cost must be a one-dimensional array of non-negative integers.")
+    if len(cost_values) != n:
         raise ValueError("detected_weight and cost must have the same length.")
+    if not np.all(np.isfinite(cost_values)):
+        raise ValueError("cost must contain only finite integers.")
+    if np.any(cost_values < 0):
+        raise ValueError("cost must be >= 0.")
+    if np.any(cost_values != np.floor(cost_values)):
+        raise ValueError("cost must contain integer values.")
+    if np.any(cost_values > np.iinfo(np.int64).max):
+        raise ValueError("cost values are too large for integer dynamic programming.")
+    c = cost_values.astype(int)
+
+    if isinstance(budget, bool) or not isinstance(budget, (int, np.integer)):
+        raise ValueError("budget must be a non-negative integer.")
     if budget < 0:
         raise ValueError("budget must be >= 0.")
-    if np.any(c < 0):
-        raise ValueError("cost must be >= 0.")
+    if isinstance(exact_max_n, bool) or not isinstance(exact_max_n, (int, np.integer)):
+        raise ValueError("exact_max_n must be a non-negative integer.")
+    if exact_max_n < 0:
+        raise ValueError("exact_max_n must be >= 0.")
     if n > exact_max_n:
         raise ValueError(f"exact DP supports at most {exact_max_n} candidate checks; got {n}.")
 

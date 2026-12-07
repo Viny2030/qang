@@ -43,6 +43,51 @@ hardware evidence without comparison against real noise. There is no pre-registr
 `tools/verify_cap49.py` checks the knapsack against brute force and confirms that the catalogue keeps `unverified`,
 with no `measured gain`.
 
+### 49.4.1 Verified contract, scaling and limits
+
+**Numeric contract.**
+
+- `detected_weight`: one-dimensional finite `w_i`; positive, zero or negative values are mathematically handled, but physical provenance of `w_i` is not inferred. No `NaN`, `inf`, two-dimensional input. `detected_weight` is not `m-qg`, `mHa`, `B`, `ρ`, `P`, `T`, `V_0`, `h_pqrs`, `ρY_e`, `P/T/ρ`.
+- `cost`: one-dimensional `c_i`, **non-negative integer**, same length; no silent `1.9→1`. `c_i` can be shots or extra depth in common units `B`, but **do not mix** shots + depth + shots-per-check + readout + calibration unless `B` is truly multi-constraint.
+- `budget`: integer `B ≥ 0`; `B=0`; `c_i=0`; `c_i>B`; `n=0`; `exact_max_n`; `n≤exact_max_n`. `exact_max_n` non-negative integer. DP pseudo-polynomial `O(nB)`, memory `O(nB)`, `B` integer/capped; `exact_max_n` does not bound `B`.
+- `x_i∈{0,1}`; `chosen` zero-based indices; `Σ_{i∈chosen} c_i x_i≤B`; `Σ_i w_i x_i=total`. Output `(chosen,total_weight)`. No fractional `x_i`.
+- `qang` creates no symmetries; does not evaluate `detected_weight`; does not convert readout/in-sector/crosstalk/leakage; does not verify noise-free observable; no `measured gain`.
+
+**Scaling.**
+
+- `w→a w`, `a>0`: selection invariant; `total→a total`.
+- `w→a w`, `a<0`: not preserved. `w→w+k`: not invariant. `w_i=0`,`c_i=0`.
+- `c→k c`, `B→kB`, integer `k>0`: selection invariant; `c` integer. `c→c/k`,`B→B/k` only with divisibility.
+- Increasing `B` cannot hurt; decreasing cannot help. Adding `w_i=0`,`c_i=0` cannot reduce. Adding `w_i≤0`, `c_i` not necessarily.
+- `qga`, `m-qg`, `mHa`, `B`, `ρ`, `P`, `T`, `V_0` enter `w_i`,`c_i` only through external verified unit/scale transformations. No `m-qg=mHa`.
+
+**Validation executed.**
+
+```text
+tests/test_sectors.py
+  test_stabilizer_shot_budget_matches_brute_force
+  test_stabilizer_shot_budget_validates_input
+  test_stabilizer_shot_budget_matches_milp             # scipy.optimize.milp; 300 instances
+  test_stabilizer_shot_budget_validates_discrete_contract
+  test_stabilizer_shot_budget_edge_cases_scaling_and_independence
+
+tools/verify_stabilizer_budget.py   # 300 instances; brute force; B=0; zero cost
+tools/verify_cap49.py              # chapter 49 integration
+```
+
+```bash
+pytest -q --tb=short tests/test_sectors.py
+python tools/verify_stabilizer_budget.py
+PYTHONPATH=. python tools/verify_cap49.py    # Windows PowerShell: $env:PYTHONPATH='.'
+ruff check --output-format=concise qang/sectors.py tests/test_sectors.py
+```
+
+**What remains for hardware.** Compare against pre-registered **device-noise model**. Requires `D_i`, error sets `D(C)`, `κ`, `κ_i`, `μ_i`, `w_k`, `CSYM`, `CQED`, `CPEC+QED`, `Cidle`, `p_det`, `p_no-det`, `p_undet`, `κ` vs `CQED`, false detections, symmetry-circuit noise, idling, `circuit parallelization`, `deferred` vs `symmetry circuit mitigation`, real shots/depth, calibration, readout, `e01`, `e10`, `B_noise`, `B_bias`, `SPAM`, drift, crosstalk, leakage, in-sector (`P_K`, `P_N`, `W`, `RBS`, `unmix_sector`, `echo_transfer_matrix`, `qang.qecho`, `qang.qec`, `qang.qecc`, `qang.integrations.mitiq` only if conditions verified; no `P_N` corrects in-sector).
+
+**External arXiv 2607.01072 §B.** Paper chooses `C ⊆ S`; `D_i`, `D(C)=∪D_i`; penalizes undetected `w_k` + noise `κ_i`; `CSYM`, `CQED`, `CPEC+QED`, `Cidle`, `κ`, `μ_i`, `κ_i`, `p_det`, `p_no-det`, `p_undet`; **constrained set covering + MILP**; benefit/cost **submodular**; `Cidle` not decomposable; **not automatically `max Σ w_i x_i`.** Also symmetry-circuit-mitigation vs deferred optimization. **Repo `stabilizer_shot_budget` verifies only declared simplified 0/1 knapsack**, not full paper objective nor `measured`.
+
+**Final `unverified` test:** pre-register claim, metric, threshold, direction, `α`, seed, date, script, `SHA-256`, backend, shots, `N`, `N_eff`, `kept`, baseline, ablation, control +50 qga, `Holm`, `shots_for_power`, `P(X≥k)`, `P(X≤k)`, `P_K`, `P_N`, `W`, `RBS`, `gradient_variance`, `m-qg`, `qg`, `qga`, `V_0`, `mHa`, `B`, `P`, `T`, `ρ`, `P/T/ρ`, `h_pqrs`, `ρY_e`, `S`, `S_z`, `K`, `E`, `E_ref`. Second reproduction + hardware.
+
 ## 49.5 Without qang and with qang
 
 | Aspect | Without `qang` | With `qang` |
