@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import math
 
-import jax.numpy as jnp
 import pytest
 
-from examples.regularized_energy import (
+jnp = pytest.importorskip("jax").numpy
+
+from examples.regularized_energy import (  # noqa: E402
     HA_TO_MHA,
     RAD_PER_QGA,
     e_h,
