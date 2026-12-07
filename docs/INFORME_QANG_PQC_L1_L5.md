@@ -25,7 +25,7 @@ Se añadió `tests/test_qdemarc_pqc_out_of_scope.py`. El test verifica contra el
 
 **Documentación.** Se actualizó `book/es/qjax19.qmd`, `book/en/qjax19.qmd`, `CHANGELOG.md`. Se conserva la frontera existente `PQC no aplica`, no se afirma nueva ventaja.
 
-### Falsificación L1
+### Falsación L1
 
 Se rechaza la demarcación sólo si se exhibe una construcción PQC concreta, versionada, con reducción de seguridad, test vector, verificación reproducible, registro previo, `qfalsify`, `Holm`, ablación, baseline, control negativo y mejora atribuible a `qg`. Ausencia de test no implica inseguridad PQC; `against` no implica `refutada`.
 
@@ -77,7 +77,7 @@ Condiciones: `N=2000`, `reps=300`, `calibration reps=800`, `α=.01`, `seed=0`, `
 
 `A_Z` es testigo `T1`; secret `Shor-Preskill` cambia aunque `qg` diagnostique; `T1-mimic` no se detecta por `qg`, sí por QBER. `A_Z` sin cambio en intercept-resend no prueba ausencia de espía.
 
-### Falsificación L2
+### Falsación L2
 
 No `measured gain` si no mejora atribución sin perder potencia. Blind spots verificados/registrados: `T1-mimic`, `Z-only`, `X-only`, clonación, phase-covariant cloner, attack+drift, Pauli `(p_x,p_y,p_z)`, `T1`, `T2`, readout, memory, correlations, `non-iid`, loss, `sample selection`. Claims sobre key rate requieren pasar a L3; no se concluye seguridad.
 
@@ -141,7 +141,7 @@ Key rate `n=1e5`, baseline `k=7609`, `Q_tol=.0267`, `Q_Z=.0174`, `Q_X=.0222`, `r
 | drift .04 + intercept .02 | .0319 | .0318 | .1975 | 10812 | .0363 | .5721 |
 | `T1`-mimic | .0370 | .0321 | .1819 | 12155 | .0361 | .5440 |
 
-### Falsificación L3
+### Falsación L3
 
 `m-qg=780` no rescata `Q_X`; `QBER`-only no ve phase attack; `qg` diagnostic no cambia key rate; falta authentication no hay seguridad; `T1`, `T2`, `Z`, `X`, cloning, attack+drift, `mimic`, loss, detector, source, sampling; no independent verification. `unverified` no es `exact`. Hardware `tested on hardware` no se reclama.
 
@@ -191,7 +191,7 @@ Condiciones `n_test=10000`, `reps=150`, `seed=3`, no hardware. `unsafe` = fracci
 
 `verify_cap21` repo verifica números registrados `N=1000→.866`, `10^4→.956`, `10^5→.986`, `10^6→.9955`, `N≈197358`, `N=22500`, `χ²`, Toeplitz, CHSH; esos no se confunden con outputs L4 reproducidos arriba.
 
-### Falsificación L4
+### Falsación L4
 
 Certificado `H_min` excede truth; `naive` parece seguro; output unbiased no implica privado; `qg_S=1`; `qg_Z=0`; `m-qg=0`; `CHSH S>2` sin loops; readout offset; calibration error; correlations; memory; drift; `H_min(Z|E)=0` aunque `H_min(Z)=1`. `no concluyente`, `unverified`, `mixed`, `no gain`, `against` no se promueven.
 
@@ -234,7 +234,7 @@ API `register`, `verify_registration`, `canonical`, `register_with_code`, `verif
 
 **Estado repo verificado.** `verify_cap32` caps 7–31: `90`, `106/106`, `82 exact`, `against 3`, `no gain 3`, `mixed 1`, `unverified 1`, `0 measured gain`, `0 tested on hardware`; `pqc_out_of_scope against`. No se infiere hardware PQC. `verify_cap19`, `verify_cap20`, `verify_cap21`, `verify_cap31`, `verify_cap32`.
 
-### Falsificación L5
+### Falsación L5
 
 Falta anclaje temporal; hash válido pero claim cambiada; code mismatch; no prereg; p-hacking; Holm incompleto; unreported negative; simulation→hardware; PQC inferred from `qg`; digest=PQC signature.
 
