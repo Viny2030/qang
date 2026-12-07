@@ -264,4 +264,4 @@ Versión `qang 0.23.0`. Se ejecutaron, sin hardware:
 8. `python tools/verify_cap32.py`, `qledger`, `qfalsify`, `Qang`, `qg_s_from_qg_z`, `readings_from_p0`, version checks.
 9. Scripts reproducibles L2–L4 con `seed`, `N`, `reps`, `n_test`, `n`, `k`, scenarios registrados; outputs resumidos arriba.
 
-**No se ejecutó** suite completa todavía en este informe, ni PQC, ni isogenias, ni hardware; no se afirma `measured gain`. Este informe debe revalidarse con `pytest`, `ruff`, `tools/check_book_parity.py`, `tools/check_book_api.py`, `tools/verify_cap*.py`, `git diff`, `git status`, `commit`, `push`.
+**Suite completa:** `python -m pytest -q --tb=short` → **1792 passed, 31 skipped** (1377.90 s). No se ejecutó PQC, isogenias, hardware; no se afirma `measured gain`. `ruff` se verificó sobre `tests/test_qdemarc_pqc_out_of_scope.py`, no sobre todo el repo. Book checks verificados: `tools/check_book_parity.py`, `tools/check_book_api.py`, `tools/check_indices.py`. `git diff --check`, `git diff`, `git status`.
