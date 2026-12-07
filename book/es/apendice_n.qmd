@@ -141,3 +141,79 @@ python tools/check_book_parity.py
 ```
 
 - Checks específicos ejecutados; `tests/test_properties_qg.py` reporta `sys` F401 preexistente si se incluye en `ruff`. Ruff sólo sobre archivos tocados pasa `qang/qthermo_geom.py`, `tests/test_stability_radius_qga.py`, `tests/test_qthermo.py`. Full repo `ruff` tiene errores preexistentes. No afirmar `C_qg`, hardware, dominio, `measured gain`.
+
+## N.9 `kappa_compile` / `κ_qg`: contrato `sin_verificar`
+
+### Lo verificado sobre `κ_qg`
+
+```math
+\kappa_{qg}(\theta)=\left|\frac{d^2m}{d\theta^2}\right|=1000\,|\cos\theta|,\qquad
+m(\theta)=1000\cos\theta\;\mathrm{m\text{-}qg},\qquad
+m'(\theta)=-1000\sin\theta.
+```
+
+- `κ_qg` output `m-qg/rad²`; `m` `m-qg`; `m'` `m-qg/rad`; `θ` `rad`; `θ_qga=1000θ/(2π)`; `θ=2πθ_qga/1000`; `φ`.
+- `m=1000qg_Z`; `qg_Z=1-2P(b=1)=cos θ`; `p0`, `p1`, `qg_S`, `σ_m`. **`κ_qg` no es `qg`**, no `m-qg`, no `qga`, no `mHa`, no `B`, no `V_0`.
+- Polos `θ=0`, `θ=π`, `qg_Z=±1`, `m-qg=±1000`, `θ_qga=0`, `θ_qga=500`: `κ_qg=1000`; `m'=0`; polo `m''` `m-qg/rad²`. `m'= -1000 sinθ`. `m''=-1000cosθ`; `κ_qg=|m''|`.
+- Ecuador `θ=π/2`, `θ_qga=250`, `qg_Z=0`, `m-qg=0`: `κ_qg=0`. `θ=3π/2`, `θ_qga=375`, `κ_qg=0`.
+- `κ_qg(θ+2π)=κ_qg(θ)`, `κ_qg(-θ)=κ_qg(θ)`, `κ_qg(π-θ)=κ_qg(θ)`, `κ_qg(π+θ)=κ_qg(θ)`, `κ_qg=1000`, `κ_qg=0`.
+- **Error de amplitud.** No escribir `θ→θ(1+σ)` sin fijar `σ`. `σ` `σ_a`, `σ_m`, `σ_θ`. Para `R_x(θ)`, `σ` relativo de amplitud, `σ→0`: `ε_m≈(1/2)θ²σ² κ_qg`. `pulse_error_milliqang(θ,σ)`. `σ_m` shot noise es independiente; `N`, `N_eff`, `kept`.
+- **`κ_qg` vs `qg_κ`.** `qg_κ=1/[ln2(1-qg_Z²)]=I_F/ln2`, Fisher sobre `qg_Z`, en bits; **no** `κ_qg`.
+- **`gradient_variance`.** `gradient_variance(loss_fn,P,key,samples=200)`, `Var[∂L/∂θ_0]`, `θ` qga; `n`, `P`, `L`, `depth`, `profundidad`, `pulso`, `ruido`, `samples`, `key`, `seed`.
+- Scaling `m→a m`, `a>0`, `κ_qg→a κ_qg`. `qga→rad` factor `2π/1000`. `m-qg→qg_Z` `m/1000`. `gradient_variance` `Var_qga=(2π/1000)²Var_rad`. `θ→θ`, `m`, `θ_qga`, `φ`, `RBS`, `n`, `L`.
+- Reescalar `qg`, `qga`, `m-qg`, `m-qg`, `RBS`, `P_K`, `P_N`, `W`, `V_0`, `mHa`, `B`, `h_pqrs`, `ρ`, `P`, `T`, `P/T/ρ`, `ρY_e`, `S`, `S_z`, `K`, `E`, `E_ref`, `V_0`, `$`, `m-qg`, `mHa`, `qg`, `qga`. **No reescalar no mitiga mesetas.**
+
+### Hipótesis `kappa_compile`
+
+```text
+kappa_compile = "compilación por κ_qg"
+definition    = "mínima curvatura de llegada"   # en repo
+status        = sin_verificar
+evidence      = sin prueba
+code          = ""
+hypothesis    = mitigar mesetas estériles       # en repo; no verificado
+```
+
+- **No existe `kappa_compile()` ni `qang.kappa_compile`.** No inventar firma.
+- **`L`, `λ`, objetivo no están definidos.** `L` no confundir con `n`, `L`, `depth`, `λ_θ`, `λ_φ`, `λ_P`, `λ_area`, `λ_curv`, `L_qang`. `λ` no confundir con `λ_max`, `λ` de `natural_step`, `λ` de `regularized_energy`, `λ_P`.
+- **“Mínima curvatura de llegada”** no implica minimizar `κ_qg(θ_final)`, no implica minimizar `∫κ_qg`, no implica minimizar `area`, no implica mitigar `gradient_variance`. Esa lectura requiere contrato externo pre-registrado.
+- `kappa_compile`, `kappa_qg`, `κ_qg`, `kappa`.
+
+### Contrato mínimo externo si se investiga
+
+```text
+name = kappa_compile
+type = external_compiler_wrapper   # no API qang
+source_circuit + backend + compilation_target + allowed_gates
+L_obj / L_cost                      # pérdida o costo principal
+λ_arrival / λ_curvature / λ_area / λ...   # pesos declarados
+objective = J(...)                  # e.g. J0 + ... only if pre-registered; no repo default
+L = path length / depth / pulse duration / shots budget   # definir cuál
+λ = regularization weight           # definir cuál
+n, L, depth, P, layers, pulse, duration, area, σ, noise_model
+θ, θ_qga, m-qg, qg, qga, κ_qg, σ_m
+poles θ=0,π; equator θ=π/2; qg_Z=±1,0; m-qg=±1000,0
+RBS / XY / P_K / P_N / W / P_K / P_N / W / RBS
+```
+
+**Diseño externo `KappaCompiler`.** No inflar `qang`. `qang` aporta `κ_qg`, `m-qg`, `qg`, `qga`, `gradient_variance`, `σ_m`, `min_area`, `pulse_area`, `RBS`, `P_K`, `P_N`, `W`, `qang.qfalsify`. External compiler elige `x_i`, `U`, `θ`, `θ_qga`, `pulse`, `schedule`, `mixer`, `ansatz`, `compilation`, `noise`.
+
+### Comparación obligatoria
+
+- Baselines: **clásico exacto**, sin `qang`, `minimal_area_circuit`, `min_area`, `RBS`, `XY`, `P_K`, `P_N`, `W`, `RBS+XY`, `RBS` vs `XY`, `gradient_variance` con/sin compilación, `qang=True/False`.
+- `minimal_area_circuit`, `minimal_area_angle`, `area`, `PERIOD`, `pulse_area`; `min_area`. **`min_area` no es `kappa_compile`.** `minimal_area_circuit` minimiza `area`, no `κ_qg`.
+- `RBS` conserva peso Hamming; no energía, no `κ_qg`, no barren plateaus. `XY` conserva `K`; no automático. `P_K`, `P_N`, `W`, `RBS`, `P_K`, `P_N`, `W`. `P_N` no corrige in-sector.
+- `n`, `L`, `depth`, `profundidad`, `pulso`, `pulse`, `ruido`, `noise`, `σ`, `σ_m`, `e01`, `e10`, `SPAM`, `T1`, `T2`, `readout`, `crosstalk`, `leakage`, `drift`, `in-sector`, `calibration`.
+- `n`, `L`, `depth`, `P`, `samples`, `shots`, `N`, `N_eff`, `kept`, `seed`, `backend`, `shots_for_power`, `Holm`, `P(X≥k)`, `P(X≤k)`, `SHA-256`.
+- Métricas `gradient_variance`, `σ_m`, `m-qg`, `qg`, `qga`, `P_K`, `P_N`, `W`, `RBS`, `kept`, `N_eff`, `V_0`, `mHa`, `B`, `h_pqrs`, `ρ`, `P`, `T`, `P/T/ρ`, `ρY_e`, `S`, `S_z`, `K`, `E`, `E_ref`.
+
+### Falsación `unverified`
+
+1. Definir `L`, `λ`, `J`, objetivo `minimum arrival curvature`, `κ_qg(θ_final)`, `∫κ_qg`, `area`, `depth`, `pulse`, `n`, `L`, `noise`, `poles`, `baseline`, `RBS`, `XY`, `P_K`, `P_N`, `W`.
+2. Verificar identidad `κ_qg=1000|cosθ|`, `m`, `m'`, `m''`, polos/ecuador, `θ`, `θ_qga`, `m-qg`, `qg`, `qga`, `σ_m`, `ε_m`.
+3. Comparar `κ_qg`, `qg_κ`, `min_area`, `RBS`, `XY`, `P_K`, `P_N`, `W`, `V_0`, `mHa`, `B`.
+4. `gradient_variance` `n`,`L`,`depth`,`P`,`samples`,`seed`,`key`,`noise`; `σ_m`, `shots`; `shots_for_power`, `Holm`, `P(X≥k)`, `P(X≤k)`.
+5. `SHA-256`, `register`, `verify_registration`, `register_with_code`, `verify_registration_with_code`, `file_sha256`, `file_sha256_text`.
+6. Hardware sólo tras `noise`, `readout`, `calibration`, `crosstalk`, `leakage`, `in-sector`, `SPAM`, `drift`, `T1`, `T2`, `shots`, `replication`, `baseline`.
+
+**Estatus `sin_verificar`.** No afirma mitigar mesetas. `qang` no reemplaza dominio ni prueba ventaja.
