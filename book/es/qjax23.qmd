@@ -114,3 +114,13 @@ def test_qsp_chebyshev():
 
 `CHANGELOG.md [Unreleased]`: `qang.qweightqnn`; `tools/verify_cap23.py`; `tests/test_qweightqnn.py`.
 Commit de cierre: `docs: revisión teórica y validación cap 23`.
+
+### Embeddings `qg`: contraste mínimo; no ventaja verificada
+
+Para escalares reales estandarizados, comparar **baseline** `θ0=π sigmoid(x)∈(0,π)` con **qg** `qg_Z=tanh(x); θ=arccos(qg_Z)=Qang(qg_Z).to_theta()`. En ambos, `RY(θ); medir Z`; `qg_Z=cosθ`, `p0=(1+qg_Z)/2`, `qg_S=H(p0)`, `m-qg=1000qg_Z`. El caso `θ=arccos x`, `x∈[-1,1]`, da `m-qg=1000x`. `m-qg`,`qga` no son `qg_S`. No hay fase ni entrelazamiento; una versión por característica requiere un qubit por dimensión.
+
+**Ventaja posible, no probada.** Acotar/saturar `qg_Z`, `θ`, `p0`, sin añadir información; controlar `mean(qg_S)`, `Var(qg_Z)`, `S=mean(|qg_Z|>.99)`, `σ_m=1000|sinθ|/√N`, gradient variance. **Híbrido:** `[x,qg_Z,qg_S]`, con ablación de capacidad igual. **No conviene:** espacios euclidianos sin necesidad de acotar; alta dimensión; correlaciones; fase `qg_X/qg_Y`; entrelazamiento; PQC; claims basados sólo en reescala.
+
+**Hipótesis falsables.** `H1`: `qg` mejora accuracy/MSE frente a baseline con igual `N`,`seed`,modelo. `H2`: bajar saturación mejora score sólo si saturación causa la pérdida. `H3`: híbrido aporta valor sólo contra ablación de capacidad igual. Registrar dirección,`α`,`1−β`, potencia,`Holm`, familia; rechazar si no hay ganancia neta o si `qg_S`,`Var(qg_Z)`,saturación no predicen daño.
+
+**Experimento.** `examples/qang_embedding_comparison.py`. `compare_embeddings_1d(X,y,shots=None,seed=176001)`. Accuracy `classical_euclid`,`baseline_angle`,`qg_tanh`,`hybrid_qg_tanh`. Correr `shots=None`, luego `shots=1000`, repeticiones, `train_test_split`, mismo `seed`, `LogisticRegression`; accuracy/MSE; diagnóstico en test. Backend `default.qubit`; hardware no asumido. Estado `unverified`.

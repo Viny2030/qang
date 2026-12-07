@@ -92,3 +92,13 @@ def test_qsp_chebyshev():
 
 `CHANGELOG.md [Unreleased]`: `qang.qweightqnn`; `tools/verify_cap23.py`; `tests/test_qweightqnn.py`.
 Commit: `docs(cap23): WeightQNN/RBS, T1 symmetry filter and QSP rewritten on Ch. 1–22 + qang.qweightqnn + verify_cap23`.
+
+### `qg` embeddings: minimal contrast; no verified advantage
+
+For standardized real scalar inputs, compare **baseline** `θ0=π sigmoid(x)∈(0,π)` with **qg** `qg_Z=tanh(x); θ=arccos(qg_Z)=Qang(qg_Z).to_theta()`. In both, `RY(θ); measure Z`; `qg_Z=cosθ`, `p0=(1+qg_Z)/2`, `qg_S=H(p0)`, `m-qg=1000qg_Z`. `θ=arccos x`, `x∈[-1,1]`, gives `m-qg=1000x`. `m-qg`,`qga` are not `qg_S`. No phase or entanglement; per-feature versions need one qubit per dimension.
+
+**Possible, untested advantage.** Bounded/saturated `qg_Z`, `θ`, `p0`, without adding information; monitor `mean(qg_S)`, `Var(qg_Z)`, `S=mean(|qg_Z|>.99)`, `σ_m=1000|sinθ|/√N`, gradient variance. **Hybrid:** `[x,qg_Z,qg_S]`, with equal-capacity ablation. **Do not use:** Euclidean spaces without boundedness; high dimension; correlations; phase `qg_X/qg_Y`; entanglement; PQC; claims based only on rescaling.
+
+**Falsifiable hypotheses.** `H1`: `qg` improves accuracy/MSE over baseline at equal `N`,`seed`,model. `H2`: lowering saturation improves score only if saturation causes degradation. `H3`: hybrid adds value only against equal-capacity ablation. Register direction,`α`,`1−β`,power,`Holm`,family; reject if no net gain or if `qg_S`,`Var(qg_Z)`,saturation do not predict harm.
+
+**Experiment.** `examples/qang_embedding_comparison.py`. `compare_embeddings_1d(X,y,shots=None,seed=176001)`. Accuracy `classical_euclid`,`baseline_angle`,`qg_tanh`,`hybrid_qg_tanh`. Run `shots=None`, then `shots=1000`, repetitions, `train_test_split`, same `seed`, `LogisticRegression`; accuracy/MSE; test diagnostics. Backend `default.qubit`; no hardware assumed. Status `unverified`.

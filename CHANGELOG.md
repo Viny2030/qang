@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added
+- `examples/qang_embedding_comparison.py` + `tests/test_qang_embedding_comparison.py`: minimal scalar `RY` embedding comparison (`baseline_angle`, `qg_tanh`, `hybrid_qg_tanh`) vs. classical Euclidean input; `qg_Z`, `qg_S`, `m-qg`, saturation, shot-noise and registered falsification; Chapter 23 ES/EN includes unverified contrast. No empirical advantage is claimed.
 - `tests/test_qdemarc_pqc_out_of_scope.py`: executable checks that PQC constructors/modules are absent, named classical/non-applicable families remain `against`, `pqc_out_of_scope` resolves in `qledger`, and no isogenia/PQC security support is inferred. Chapter 19 verification sections reference the test in Spanish and English.
 - `qang.qshots`: finite-shot audit helpers for Qiskit Aer memory, asymmetric readout confusion, qg_Z/m-qg/qga conversion, Wilson intervals and bootstrap.
 - v024 chapter 74 (ES/EN): shot-based readout metrology with affine correction, verifier `tools/verify_cap74.py` and tests `tests/test_qshots.py`. Evidence is 8192 simulated Aer shots; no hardware gain is claimed.
