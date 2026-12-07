@@ -1,0 +1,143 @@
+# Appendix N — `Measure12` matrix built from `qang` {#sec-appendix-n}
+
+## N.1 Source and scope
+
+Checkout `qang` **0.23.0**. Verified sources: `qang/measures.py`, `qang/probability.py`, `qang/core.py`, `qang/qga.py`, `qang/interop.py`, `qang/formulation.py`, `qang/qlimits.py`, `qang/qchem.py`, `qang/qfisher.py`, `qang/qfalsify.py`, `qang/neutrino.py`, `qang/integrations/torch.py`, `qang/integrations/torch_hybrid.py`, `book/en/qjax31.qmd`, `book/en/qjax88.qmd`, `book/en/qjax89.qmd`, `book/en/qjax90.qmd`, `book/en/appendix_h.qmd`.
+
+`qang.measures.Measure` has **10 native fields**. `CATALOG` contains **61** sub-measures. `Measure12` adds **2 disciplinary fields**; it does not claim recovery of an original `F1…F12`. The following `F1…F12` are **12 verified fields built from the repository**.
+
+**Condition:** `qang` does not replace domain knowledge or prove advantage. No results, benchmarks, parameters, units, APIs, integrals, hardware, calibration, or files are invented.
+
+## N.2 `Measure12` schema
+
+| # | Field | Origin |
+|---:|---|---|
+| 1 | `key` | `Measure.key` |
+| 2 | `family` | `Measure.family`; `FAMILIES` |
+| 3 | `symbol` | `Measure.symbol` |
+| 4 | `definition` | `Measure.definition` |
+| 5 | `equals` | `Measure.equals` |
+| 6 | `decision` | `Measure.decision` |
+| 7 | `status` | `Measure.status`; `STATUSES` |
+| 8 | `evidence` | `Measure.evidence` |
+| 9 | `where` | `Measure.where` |
+| 10 | `code` | `Measure.code`; check with `measures.resolve` |
+| 11 | `unit_scale` | added field: unit/scale; not native in `Measure` |
+| 12 | `falsification` | added field: prediction + `qang.qfalsify`; not native in `Measure` |
+
+## N.3 `F1…F12`
+
+| Field | What it is / components | Verified source | Limit | Metrics / invariants | External integration + falsification | Status |
+|:---|:---|:---|:---|:---|:---|:---|
+| **F1 `qg_Z`, `qg`** | `qg_Z=p0-p1=1-2P(b=1)=<σ_z>`; `p0`, `p1`, `θ`, `m-qg`, `qg_S`, `qg_X/Y/Z`. | `probability`, `interop`, `measures.py:qg_z`. | `qg_Z∈[-1,1]`; no physical-unit conversion. `m-qg` is not `mHa`, `Ha`, `Tesla`, `nT`, `ρ`, `V_0`, `$`, `qga`. | `p0=(1+qg_Z)/2`; `p1=(1-qg_Z)/2`; `m-qg=1000qg_Z`; `σ_m`. | External adapter supplies canonical counts/probability; `qfalsify` only for verified binomial claims. | `exacta`; real `unverified`. |
+| **F2 `m-qg`, `milli-qang`** | `m-qg=1000qg_Z`; `Qang.milliqang`; `Qang.from_milliqang`; `milliqang_from_p0`; `p0_from_milliqang`; `QangFewShotTorch.milliqang`. | `core`, `probability`, `torch_hybrid`, `measures.py:milliqang`. | `m-qg∈[-1000,1000]`; not `mHa`, `m-qg=mHa`, `m-qg=Tesla/nT`, `m-qg=$`, `m-qg=ρ`, `m-qg=V_0`. | `m-qg=1000qg_Z`; `p0=(1000+m-qg)/2000`; `σ_m`. | Register `m-qg` as reading; no calibration claim. `P(X≥k)`, `P(X≤k)`, `Holm`, `shots_for_power`, `SHA-256`. | `hardware` reference; validity `unverified`. |
+| **F3 `qga`** | `1 turn=1000 qga=2π rad`; `θ_qga`; `φ_qga`; `qga_from_radians`, `radians_from_qga`, `qga_from_milliqang`, `milliqang_from_qga`, `p0_from_qga`, `qga_from_p0`, `azimuth_qga`, `angle_sigma_qga`. | `qang/qga.py`, `measures.py:qga`. | `qga` is not `m-qg`. Bloch polar `θ_qga∈[0,500]`, azimuth `[0,1000)`. | `θ=2πθ_qga/1000`; `m-qg=1000 cos θ`; `Var_qga=(2π/1000)^2 Var_rad`. | `RBS(θ)` with `θ` rad; if input is qga, `θ=2πθ_qga/1000`; not `m-qg`. `gradient_variance`, `P(X...)`, `Holm`, `SHA-256`. | `exacta`. |
+| **F4 `P_K`** | `x∈{0,1}^n`, `w(x)`, `K`, `H_K`, `P_K=Σ_{w(x)=K}|x><x|`, `w=K`, `P_KρP_K`, `C(x)`, `R_K`, XY, `kept`, `N_eff`. | `qjax89`, `qchem.sector_projector`, `dicke_state`, `qaoa_state`, `qaoa_optimize`, `qlimits.rbs`, `tests/test_channels`. | No native `P_K` with that name. No `P_K⇒C=0`, `P_K⇒V_0`, `P_K⇒W=0`, in-sector. `K` is not strike `K`. | `P_K†=P_K`, `P_K²=P_K`, `Tr(P_KρP_K)=kept`, `N_eff=kept N`, `P_K+P_outside=I`, `w=K`. | Construct external projector; `sector_projector(N,[K])` only if `N` diagonal contains weights. `RBS`, `gradient_variance`, `P_N`, `W`, `P(X...)`, `Holm`, `shots_for_power`, `SHA-256`. | `exacta`; `simulado`; `unverified`. |
+| **F5 `P_N`** | `P_N=Σ_{w(b)=N}|b><b|`, `N`, `n`, `w`, `W`, `P_NρP_N`, `P_NρP_N/Tr(...)`, `RBS`, `R_P`. | `qjax88`, `qchem.sector_projector`, `qchem.filtered_energy`, `sectors`. | No `P_N` exported with that name. No in-sector; no energy or spin conservation. `N` is not `n`; `N` is not `N_eff`. | `P_N†=P_N`, `P_N²=P_N`, `P_N+P_outside=I`, `Tr`, `kept`, `N_eff`, `W=0`. | `filter_distribution`, `filtered_qg_z_profile`, `filtered_energy`; `unmix_sector` only if calibrated. `P_K`, `RBS`, `gradient_variance`, `P(X...)`, `Holm`, `shots_for_power`, `SHA-256`. | `simulado`; `unverified`. |
+| **F6 `W`** | `W=1000(mean(qg_Z)-(1-2N/n))` `m-qg`; `W=0⇔N conserved`; `witness_mqg(qz,N)`. | `qchem`, `qjax28`, `qjax88`. | `W=0` is not correct output; not `mHa`; not `W=C`; not `W=0=E=E_ref`; not `W=0=C=0`. | `W=0`; `W=+1000γ` model; `W` in `m-qg`, not `mHa`. | `P_N`, `P_K`, `RBS`, `T1`, `apply_t1_all`, `filtered_energy`, `qfalsify`, `gradient_variance`. | `exacta`; `simulado`; `unverified`. |
+| **F7 `RBS`** | `RBS(θ)`; `[RBS,w]=0`; `RBS†RBS=I`; `|01>`,`|10>`,`|00>`,`|11>`; `Givens`; `SingleExcitation`. | `qlimits`, `qchem`, `formulation`, `torch`, `qjax23`, `qjax89`. | Preserves Hamming weight, not energy, spin, phase, `mHa`, `B`, `ρ`, `V_0`, `P_K`, `P_N`, `W`, in-sector. `θ` rad; `qga=1000θ/2π`. | `conserves_weight`, `preserves_weight`, `weight_breakers`, `P_N`, `W`, `P_K`, `kept`, `N_eff`, `in_sector_error`. | `QangFewShotTorch`, `WeightQNNTorch`, PennyLane, Qiskit XY; `unmix_sector` external. `P(X...)`, `Holm`, `shots_for_power`, `SHA-256`, `gradient_variance`. | `exacta`; `unverified`. |
+| **F8 `gradient_variance`** | `gradient_variance(loss_fn,P,key,samples=200)`; `P`; `θ`; `qga`; `loss_fn`. | `qfisher`, `tests/test_qfisher`, `qjax09`. | Only `Var[∂L/∂θ_0]`; not `σ_m`, `m-qg`, `mHa`, `V_0`; poles; no advantage. `θ` in `[0,1000)` qga. | `Var(grad)≥0`; `Var_qga=(2π/1000)^2 Var_rad`; scaling does not mitigate plateaus. | External JAX/PennyLane/PyTorch/Qiskit parametric circuit; `loss_fn`. `P(X...)`, `Holm`, `shots_for_power`, `SHA-256`. | `against` rescaling; diagnostic `exacta`. |
+| **F9 `N_eff`** | `N`, `N_eff`, `n`, `k`, `N_raw`, `N_kept`, `shots`, `trials`, `p0`, `p1`, `kept`. | `interop`, `sectors`, `probability`, `qjax88`, `qjax89`. | `N_eff=kept N`; not `N`, `n`, `K`, `k`, `m-qg`, `mHa`, `P_K`, `P_N`. | `N_eff=kept·N`; `Nδ`; `shots_for_resolution`. | `shots_for_power` has no `kept`; raw shots `N=N_eff/kept` only if `kept>0`, i.i.d. `kept`. | `exacta`. |
+| **F10 `kept`** | `kept`, `P_K`, `P_N`, `weight`, `K`, `N`, `T1`, `γ`, `k`, `d`, `post-selection`, `in-sector`. | `interop`, `sectors`, `qchem`, `mitiq`. | `0≤kept≤1`; `kept=0`; not accuracy; `K` approximate; `mixed`. | `P†=P`, `P²=P`, `Tr`, `N_eff`, `W`, `P_K`, `P_N`, `RBS`; normalization if `kept>0`. | Register raw, `N_eff`, `kept`, `K`, `γ`, `k`, `d`, `N`, backend, seed, shots. `P(X...)`, `Holm`, `shots_for_power`, `SHA-256`. | `exacta`; `mixed`. |
+| **F11 `V_0`** | `V_0=e^{-rT}E_Q[max(S_T-K,0)]`; `V_0≈E[payoff]_QAE`; `a=Pr[good]`; `a=sin²θ_a`; `qg_Z=1-2a`; `S_0`, `K`, `r`, `T`, `σ`, `Q`, `S_T`. | `qjax89`. **No `qang` QAE.** | `V_0` is not `m-qg`, `m-qg=$`, `V_0=m-qg`, `V_0=mHa`, `V_0=P_K`, `V_0=P_N`, `V_0=W`, `V_0=RBS`. | `V_0`, `S_0`, `K`, `r`, `T`, `σ`, `Q`, `S_T`, `a`, `p`, `N`, `Δ`, `α`, `Holm`, `shots_for_power`. | External valuation/QAE/Monte Carlo + oracle + payoff + discount + discretization + `Q`. `qang` only reads `qg_Z`; `qang.qsp` no QAE. | `unverified`. |
+| **F12 `qang.qfalsify`** | `register`, `verify_registration`, `canonical`, `file_sha256`, `file_sha256_text`, `register_with_code`, `verify_registration_with_code`, `binom_upper`, `binom_lower`, `decide`, `holm`, `power`, `shots_for_power`. | `qfalsify`, `tests/test_qfalsify`, `qjax31`, `qjax88`, `qjax89`. | `decide` only `p > p0`, `k`,`n`,`p0`, `X~Bin(n,p0)`, `α`. It does not validate `mHa`, `B`, `V_0`, `P_K`, `P_N`, `W`, `RBS`, `gradient_variance`, `ρY_e`, `P/T/ρ`, `h_pqrs`, `m-qg`, `$`. | `P(X≥k)≤α`; `P(X≤k)≤α`; outputs `confirmada`, `refutada`, `no concluyente`. `Holm`. `shots_for_power(p0,p1,alpha=0.05,target=0.9,n_max=20000)`. `SHA-256`. | `claim`, `metric`, `threshold`, `direction`, `alpha`, `seed`, `date`, `script`, `SHA-256`, `p0`, `p1`, `k`, `n`, `N`, `N_eff`, `kept`, `family`, `control`, `ablation`, backend, shots. | `exacta`; `exact`; hardware `unverified`. |
+
+## N.4 P(X≥k), P(X≤k), Holm, power, SHA-256
+
+```math
+P(X\ge k)=\sum_{j=k}^n \binom nj p_0^j(1-p_0)^{n-j},\qquad
+P(X\le k)=\sum_{j=0}^k \binom nj p_0^j(1-p_0)^{n-j}.
+```
+
+```text
+X ~ Binomial(n,p0); integer k; 0 ≤ k ≤ n; p0,p1,α,target checked externally
+confirmada      if P(X ≥ k) ≤ α
+refutada        if P(X ≤ k) ≤ α
+no concluyente  otherwise
+```
+
+- `no concluyente` is not support; `confirmada` does not validate domain truth.
+- `holm(pvalues,alpha=0.05)`: Holm–Bonferroni; complete pre-registered family; no cherry-pick.
+- `shots_for_power`: check with `power`; does not apply to `mHa`, `V_0`, `B`, `Tesla`, `nT`, `ρ`, `P`, `T`, `ρY_e`, `h_pqrs`, `P/T/ρ`, `W`, `P_K`, `P_N`, `RBS`, `gradient_variance`, `m-qg`, `qg`, `qga`, `$`.
+- `SHA-256`: `register`, `verify_registration`, `file_sha256`, `file_sha256_text`, `register_with_code`, `verify_registration_with_code`; canonical JSON; provenance; no temporal proof without remote commit.
+- `qang.qfalsify` does not explicitly validate `k`, `n`, `p0`, `alpha`, `p-value`, `p1`, `target`, `n_max`; external wrappers must reject malformed input.
+
+## N.5 Dimensional / scale confusions
+
+- `m-qg` ≠ `mHa`, `Ha`, `1.6 mHa`, `Tesla`, `nT`, `μT`, `B`, `B_r`, `M`, `ρ`, `ρ(r)`, `ρY_e`, `P`, `T`, `P/T/ρ`, `h_pqrs`, `S`, `S_z`, `V_0`, `$`, `qga`, `qg`.
+- `m-qg→mHa` only with local slope `dE/dqg`; chemical `1.6 mHa` separate. `h_pq`, `h_pqrs`, molecule, spin, ordering, symmetries, Jordan–Wigner, `[H,N]`, `[H,S_z]`, `[H,S]`, `[RBS,w]`, `RBS†RBS=I` must match source convention.
+- **Geophysics:** `P`, `T`, `ρ`, `P/T/ρ`, `ε`, `M_S`, `E_0`, `a`, `c`, `B`, `V`, `P_c`, `T_c`, `PREM`, `R_*`; check `Pa`/`GPa`, `K`, `kg/m³`, `g/cm³`, `m`, `km`, `nT`, `μT`, `Tesla`, `M`. Do not invent `PREM`, `ρ`, `P`, `T`, `B`, `M`.
+- **NV / paleomagnetism:** `B_x`, `B_y`, `B_z`, `B_bias`, `B_noise`, `B_r`, `M_r`, `M_s`, `B~50 μT`, `B_NV`, `e01`, `e10`, `N_cal`; `m-qg` not `B`, `B_r`, `M`. Paleomagnetism does not prove age or paleointensity.
+- **Neutrinos:** `ρ[g/cm³]`, `Y_e`, `ρY_e`, `E[GeV]`, `L`, `A[eV²]`, `a`, `θ_m`, `Δ`, `P_{αβ}`, `order`, `antineutrino`, `params`; `A=1.52e-4 Y_e ρ E`; `a=A/Δm²`; `a=cos2θ`; `qg_Z=1-2P(ν_μ)`. `ρY_e` not `m-qg`. `m-qg=1000qg_Z` not physical. Check `NUFIT_NO`.
+- **PyTorch:** `milliqang == 1000 readout`; no `mHa`, no `Tesla`, no `nT`, no `$`; no QAE, Nash, meta-learning, hardware, CUDA; no leakage; baselines.
+
+## N.6 No API forcing
+
+- Extend `qang` through adapters, wrappers, external pipelines; do not inflate `qang` with domain solvers/models.
+- Verified PyTorch: `WeightQNNTorch`, `QangFewShotTorch`, `QangPrototypeTorch`; `n_features`, `layers`, `output_dim`, `qang`, `t1`, `forward`, `readout`, `milliqang`, `prototypes`, `support_x`, `support_y`. No invented `QangDomainTorch`.
+- Geophysical/chemical inverters, QAE, NV, paleomagnetism, dense matter, three-flavour MSW, hardware: **no verified `qang` API**; use verified components only inside declared limits.
+- Simulators/hardware: `canonical_counts`, `qg_z_profile`, `filtered_qg_z_profile`, `sampler_qg`, `qang.adapters`, `qang.integrations`; bit order, SDK, `n_qubits`, `shots`, `seed`, calibration, readout, noise, `kept`, `N_eff`, `P_K`, `P_N`, `W`, `RBS`, `gradient_variance`, `P(X...)`, `Holm`, `shots_for_power`, `SHA-256`. No `measured gain`.
+
+## N.7 Validation `unverified → validated`
+
+1. Freeze `Measure12`; `claim`, `metric`, `threshold`, `direction`, `alpha`, `seed`, `date`, `script`, `SHA-256`, unit, scale, backend, version, provenance.
+2. Register before measuring; `register`, `verify_registration`, `register_with_code`, `verify_registration_with_code`, `file_sha256`, `file_sha256_text`. Do not move `threshold`, `p0`, `p1`, `k`, `n`, `N`, `N_eff`, `kept`, `α`, `K`, `m-qg`, `mHa`, `B`, `V_0`, `h_pqrs`, `ρY_e`, `P/T/ρ`, `claim`, `metric`, `seed`, `script`.
+3. Numeric contract: finite; shape; unit; range; `p0`, `p1`, `k`, `n`, `N`, `N_eff`, `kept`, `P_K`, `P_N`, `W`, `RBS`, `gradient_variance`, `P(X≥k)`, `P(X≤k)`, `Holm`, `shots_for_power`, `m-qg`, `qg`, `qga`, `mHa`, `B`, `nT`, `Tesla`, `V_0`, `ρ`, `P`, `T`, `ρY_e`, `h_pqrs`, `P/T/ρ`, `S`, `S_z`, `K`, `E`, `E_ref`, `V_0`.
+4. Smoke `n=1,2,4`; `θ=0,π/2,π`; `qg_Z=±1,0`; `K`,`N`; `m-qg`; `qga`; `kept=0`; `P_K`, `P_N`, `W`, `RBS`, `gradient_variance`.
+5. Core tests `tests/test_qfalsify.py`, `tests/test_qlimits.py`, `tests/test_qfisher.py`, `tests/test_interop.py`, `tests/test_qga.py`, `tests/test_qchem.py`, `tests/test_torch_hybrid.py`, `tests/test_qprereg_v018.py`, `tests/test_qprereg_v019.py`, `tests/test_measures.py`.
+6. Ideal / noisy simulation / hardware separated; `Aer`, `statevector`, `default.qubit`, `default.mixed`, `T1`, `T2`, readout, `SPAM`, drift, shots; `IQM`, `IonQ`, NV, external sensors.
+7. Baseline + ablation + scaling + reproducibility; classical, no-`qang`, random, `qang=True/False`, raw/filtered, `t1`, `N`, `n`, `L`, `P`, `samples`, `K`, `p0`, `p1`, `Δ`, `α`. `no gain`, `mixed`, `against`, `not adopted`, `exact`, `simulado`, `unverified`.
+8. Mark field validated only if independent reference, unit, invariant, falsifiable claim, `P(X≥k)`, `P(X≤k)`, `Holm`, `shots_for_power`, `SHA-256`, baseline, ablation, provenance, seed/backend/shots, conditions. `unverified` if anything is missing.
+
+## N.8 `stability_radius_qga`: disciplined verification
+
+### Real source
+
+```text
+qang.qthermo_geom.stability_radius_qga(G_qga, epsilon, r2, qg_s=None, *, n=1, n_shots=None, observable_norm=None)
+```
+
+Verified API. Output dict: `radius_qga`, `lambda_max`, `epsilon`, `length_bound`, `generalization_term`, `gap_bound`. `qang.measures`: `key="stability_radius_qga"`, `δθ_*`, `sqrt(ε / λ_max(G_qga))`, `sin_verificar`, evidence **Bures/FS exact; `C_qg` unverified**. Local numerical tests do not change status.
+
+### Bures/Fubini–Study bound
+
+- `1 - F ≤ δ^T G_qga δ`, where `δ` is a vector perturbation in `qga`, `G_qga` is Fubini–Study/Bures metric at current point, `G_qga†=G_qga`, `G_qga ⪰ 0`, units `qga^-2`, `F` fidelity. Implementation symmetrizes `G_qga`; rejects indefinite PSD, nonsquare, `ε<0`. `ε` is infidelity `1-F`, not domain `ε`, `m-qg`, `mHa`, `Tesla`, `nT`, `P/T/ρ`, `h_pqrs`, `V_0`, `ρY_e`, `m-qg`.
+- `δθ_* = radius_qga = sqrt(ε / λ_max(G_qga))`, `λ_max=λ_max(G_qga)`. `λ_max=0` `radius_qga=inf`; `ε=0` `radius_qga=0`. Condition `||δ||₂ ≤ sqrt(ε/λ_max)`. Critical direction eigenvector of `λ_max`; with `||δ||₂=radius_qga`, `δ^T G_qga δ=ε`.
+- `r2` only validated `0≤r2≤1+1e-12`; it does not rescale `G_qga`, does not enter formula; `G_qga` already contains current point; `r=sqrt(r2)`; verify pole convention and metric. `qang` contributes `qga` geometry; **does not verify domain stability**.
+- `qga/rad`: `θ_rad=(2π/1000)θ_qga`; `φ_rad=(2π/1000)φ_qga`. With `A=1000/(2π)`, `G_rad=A² G_qga`, `δ_rad=(1/A)δ_qga`, `δ_qga=A δ_rad`. `G→cG`, `c>0`, `radius→1/sqrt(c)`. `ε→cε`, `radius→sqrt(c)`. Noise/shots not added automatically; noisy `G+ΔG` valid only if symmetric PSD; numerical `G+νν^T`, `λ_max` nondecreasing, `radius` not increasing. Physical noise calibration external.
+- `qg`, `qga`, `m-qg`, `qg_Z`, `qg_S`, `P_K`, `P_N`, `W`, `RBS`, `gradient_variance`, `N`, `N_eff`, `kept`, `P(X≥k)`, `P(X≤k)`, `Holm`, `shots_for_power`, `SHA-256`, `mHa`, `B`, `V_0`, `P`, `T`, `ρ`, `P/T/ρ`, `h_pqrs`, `ρY_e`, `S`, `S_z`, `K`, `E`, `E_ref`. Not substitutes. No `m-qg=mHa`; no `m-qg=Tesla`; no `m-qg=nT`; no `W=0` correct output.
+
+### Pure one-qubit metric: poles, equator, scaling
+
+Pure `r=sqrt(r2)`, `θ=2πθ_qga/1000`, `g0=(πr/1000)^2`. In `(θ_qga,φ_qga)`:
+
+```math
+G_{\theta\theta}=g0,\quad G_{\varphi\varphi}=g0\sin^2\theta,\quad G_{\theta\varphi}=G_{\varphi\theta}=0.
+```
+
+- North pole `θ=0`, south pole `θ=π`, i.e. `θ_qga=0`, `θ_qga=500`; `G_{\theta\theta}=g0`, `G_{\varphi\varphi}=0`, `G_{\theta\varphi}=G_{\varphi\theta}=0`, `λ_max=g0`. Not `G=0` at pure pole. `φ` undefined at poles. `G=0` only flat/maximally mixed or supplied null metric; `G_{\varphi\varphi}=0` does not imply `λmax=0`.
+- Equator `θ=π/2`, i.e. `θ_qga=250`, `G=diag(g0,g0)`, `λ_max=g0`. `λ_min=0` at poles not `λmax=0`. `radius_qga=sqrt(ε/g0)`. If `λmax=g0`, `radius_qga=1000 sqrt(ε)/(πr)`. `r=0.5`, `ε=0.01` repo test `1000/(π 0.5) sqrt(0.01)`.
+- `tests/test_stability_radius_qga.py`: `λmax`, critical direction, inside `||δ||≤radius`, `δ=0`, `ε=0`, `G=0`, symmetry + antisymmetry, `r2`, `ε/G`, `qga/rad`, poles/equator, `θ_qga=0,125,250,375,500`, explicit `F`, PSD noise, `C_qg`, `gap_bound`, `length_bound`, `n_shots`, `n`, `qg_s`, `observable_norm`, invalid `ε`, `r2`, `G`, `n`, `n_shots`, `qg_s`.
+
+### `C_qg`: arithmetic verified; proposal `sin_verificar`
+
+```math
+C_{qg}=\sqrt{\frac{n\,qg_S\ln 2}{2N}},\qquad
+gap\_bound=2\,\|O\|_\infty\left(\sqrt{\epsilon}+C_{qg}\right).
+```
+
+- `C_qg` output `generalization_term`; `qg_S=qg_s` **in bits** `[0,1]`; `N=n_shots`; positive integer `n`. Do not confuse `qg_S`, `m-qg`, `qg_Z`, `P`, `ρ`, `B`, `mHa`. No physical external `qg_S`. `C_qg` **not added to `radius_qga`**; `gap_bound` needs `n_shots`, `qg_s`, `observable_norm`. `observable_norm=||O||_∞`. `length_bound=2||O||_∞sqrt(ε)` if `observable_norm`, independent of `C_qg`.
+- `C_qg→0` `N→∞`; `C_qg~N^-1/2`; `C_qg~n^1/2`; `C_qg~qg_S^1/2`. `n_shots` not `N_eff`; `kept` not automatic; `N_eff=kept N`. `shots_for_power`, `Holm`, `P(X≥k)`, `P(X≤k)`, `SHA-256`, preregistration do not prove `C_qg`. `gap_bound` not output if `observable_norm=None`.
+- `C_qg` numerically tested, not validated as general bound. Source only `qthermo_geom` docstring + `measures` `sin_verificar`.
+
+### Reproducible verification
+
+```bash
+pytest -q --tb=short tests/test_stability_radius_qga.py tests/test_qthermo.py tests/test_properties_qg.py
+ruff check --output-format=concise qang/qthermo_geom.py tests/test_stability_radius_qga.py tests/test_qthermo.py
+python tools/check_book_api.py
+python tools/check_indices.py
+python tools/check_book_parity.py
+```
+
+- Specific checks executed; `tests/test_properties_qg.py` reports pre-existing `sys` F401 if included in `ruff`. Ruff on touched files passes `qang/qthermo_geom.py`, `tests/test_stability_radius_qga.py`, `tests/test_qthermo.py`. Full-repo `ruff` has pre-existing errors. No `C_qg`, hardware, domain, `measured gain` claim.

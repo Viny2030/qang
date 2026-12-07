@@ -644,6 +644,7 @@ J. Registro de prerregistro de v0.19 — `book/es/apendice_j.qmd`
 K. Registro de prerregistro de v0.20 — `book/es/apendice_k.qmd`
 L. Prerregistro v021 (capítulos 63-65) — `book/es/apendice_l.qmd`
 M. Prerregistro v022 (capítulos 66-69) — `book/es/apendice_m.qmd`
+N. Matriz `Measure12` construida desde `qang` — `book/es/apendice_n.qmd`
 
 Bibliografía general y registro DOI de Zenodo (10.5281/zenodo.22832150 y preprints asociados).
 

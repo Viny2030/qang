@@ -125,8 +125,8 @@ def stability_radius_qga(
             raise ValueError(f"n_shots must be positive, got {n_shots}.")
         if qg_s is None:
             raise ValueError("qg_s is required when n_shots is given.")
-        if n <= 0:
-            raise ValueError(f"n must be positive, got {n}.")
+        if not isinstance(n, (int, np.integer)) or isinstance(n, bool) or n <= 0:
+            raise ValueError(f"n must be a positive integer, got {n}.")
         qg_s = float(qg_s)
         if not 0.0 <= qg_s <= 1.0:
             raise ValueError(f"qg_s must lie in [0, 1], got {qg_s}.")
