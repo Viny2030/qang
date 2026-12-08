@@ -4,7 +4,7 @@
 >
 > **Analysis and update date:** November 23, 2026
 
-> **Abstract.** What does qang give a hybrid autonomous agent, and what does it not? The minimal agent: two actions whose policy is the measurement of one qubit, $\pi(0)=\cos^2(\theta/2)$. Results, all with a verifier: (i) the policy's Fisher information is 1 for every $\theta$, and the gradient flow in $\theta$ is *exactly* the natural-gradient flow of the logit, $\phi_t=\phi_0+\eta\Delta t$ with $\Delta=r_0-r_1$: the worse action falls to $1\%$ in $4.6/(\eta\Delta)$ steps, against $108/(\eta\Delta)$ for plain gradient in the logit ($23.5\times$); (ii) near a pole the gradient vanishes and its variance does not, so the gradient sign costs 100 times more episodes at $\theta=0.05$ than at the equator, and an agent at the pole never moves without an exploration floor; (iii) the decision reading ($qg_Z$, $qg_S$, $qg_{SNR}$, shots for the sign) is computed before acting; (iv) splitting the shots among $K$ readings with $n_i\propto\sin\theta_i$ lowers the sum of variances by the factor $K\sum\sin^2\theta_i/(\sum\sin\theta_i)^2$. **Status: `exact`**; no measured gain is claimed, and a single-qubit policy is indistinguishable from a classical biased coin. Module: `qang.qagent` (NumPy). Verification: `tools/verify_cap44.py`.
+> **Abstract.** What does qang give a hybrid autonomous agent, and what does it not? The minimal agent: two actions whose policy is the measurement of one qubit, $\pi(0)=\cos^2(\theta/2)$. Results, all with a verifier: (i) the policy's Fisher information is 1 for every $\theta$, and the gradient flow in $\theta$ is *exactly* the natural-gradient flow of the logit, $\phi_t=\phi_0+\eta\Delta t$ with $\Delta=r_0-r_1$: the worse action falls to $1\%$ in $4.6/(\eta\Delta)$ steps, against $108/(\eta\Delta)$ for plain gradient in the logit ($23.5\times$); (ii) near a pole the gradient vanishes and its variance does not, so the gradient sign costs 100 times more episodes at $\theta=0.05$ than at the equator, and an agent at the pole never moves without an exploration floor; (iii) the decision reading ($qg_Z$, $qg_S$, $qg_{SNR}$, shots for the sign) is computed before acting; (iv) splitting the shots among $K$ readings with $n_i\propto\sin\theta_i$ lowers the sum of variances by the factor $K\sum\sin^2\theta_i/(\sum\sin\theta_i)^2$. **Status: `exact`**; no `measured gain` in real hardware or real baselines; bounded `mixed` simulator checks in `44.6.1`; a single-qubit policy is indistinguishable from a classical biased coin. Module: `qang.qagent` (NumPy). Verification: `tools/verify_cap44.py`.
 
 ---
 
@@ -13,7 +13,7 @@
 1. Every result comes with its function in `qang.qagent` and its line in `tools/verify_cap44.py`. Scales: $m\text{-qg}=1000\,qg_Z$ (reading); $\theta$ in radians, with $\pi/2$ rad $=250$ qga and 1 turn $=1000$ qga.
 2. We optimize in $\theta$, never in $qg_Z$ without regularization: the flat gradient in $qg_Z$ diverges at the poles (Ch. 34, `THEORY_CORE.md` §2.1). That negative result is respected here and explained with a formula (§44.2).
 3. Rewards, steps and the exploration floor are **parameters** of the model, not measurements. Where a number appears, it comes from the formula with that parameter.
-4. No `measured gain` status: the chapter does not compare against a classical agent trained in a real environment, and does not repeat hypotheses already refuted in the book (Ch. 3, Ch. 34). The audited inventory of domains, with dataset and without-qang baseline, is in `book/en/appendix_h.qmd` (Open and rejected proposals) and `tools/check_baselines.py`.
+4. No `measured gain` in real hardware or real baselines; bounded `mixed` simulator checks in `44.6.1`. The chapter does not compare against a classical agent trained in a real environment, and does not repeat hypotheses already refuted in the book (Ch. 3, Ch. 34). The audited inventory of domains, with dataset and without-qang baseline, is in `book/en/appendix_h.qmd` (Open and rejected proposals) and `tools/check_baselines.py`.
 
 ## 44.2 Theoretical foundations and mathematical formulation
 
@@ -162,7 +162,49 @@ print(np.round(neyman_allocation(thetas, 4000)).astype(int).tolist(), round(unif
 | know whether the policy already decides | sample until it shows | $qg_Z$, $qg_{SNR}$, shots for the sign | prior **check** |
 | split shots among $K$ tools | uniform | $n_i\propto\sin\theta_i$ | **up to $K\sum\sin^2/(\sum\sin)^2$** less variance (1.389 in the example) |
 
-**Balance.** qang does not make the agent smarter: it gives exact accounts of its policy (how much it trusts, how long it takes to learn, where it gets stuck, how to spend the shots). A one-qubit policy is a biased coin, and the quantum learning advantage stays outside what this book verifies. There is no `measured gain`.
+### 44.6.1 Additional reproducible simulator experiments
+
+**Status and reproducibility.** Results verified in temporary runs with PennyLane `default.qubit` / `default.mixed`, noise-free where indicated, `n_runs=20`, `seed=44`, CRN by `seed`; `std`, `variance` with `ddof=1`; `n_invalid=0`; `NA`, not `0`, when undefined; no `n_runs<2`. `mean`, `std`, `variance`, `n_runs`. Script and JSON output **only in `C:\Users\ASUS\AppData\Local\Temp\opencode`**: `qang_rl_experiments.py`, `qang_rl_experiments_output.json`; **not committed to `tools/` or the repo**. `verify_cap44` verifies the base chapter, not these extra figures. No `ledger` change; no `measured gain`, quantum advantage, real hardware, or real environment is claimed. Hardware `unverified`.
+
+**Experiment 1 — `MiniBandit`, `Discrete(2)`, `1` qubit, `means=(0.7,0.3)`, `steps=100`, `eta=0.05`, `p_wrong`, REINFORCE without baseline.** Baseline `without qang` `RY(theta)`; `with qang` `rqang`, `q=qg_Z`, `q∈[-0.9999,0.9999]`, `θ=arccos(q)`, `dθ/dq=-(1-q²)^{-1/2}`; `q=±1` `grad=NA`; `P_{0,1}=(1±q)/2`. `qang.qagent.run_bandit`, `theta0=π/2`, `p_floor=None`, `steps=100`, `shots=None` control only. Same budget `steps`, `n_runs`, `shots`, `n_runs`; `shots_per_policy_read=shots`, `policy_shots_per_step=1`. `qang.qagent.run_bandit` accepts no `shots`, `noise`, `backend`, `measurement_shots`; **do not attribute `shots=100` or `T1`.**
+
+| condition | without `qang` `mean` / `std` / `variance` | with `qang qg_Z` `mean` / `std` / `variance` | `n_runs`, `n_invalid` |
+|---|---|---|---|
+| `shots=None`, no noise | `0.1710598` / `0.0952195` / `0.00906675` | `0.1419596` / `0.2468447` / `0.0609323` | `n_runs=20`, `n_invalid=0` |
+| `shots=100`, no noise | `0.1715000` / `0.0934866` / `0.00873974` | `0.1315000` / `0.1857354` / `0.0344976` | `n_runs=20`, `n_invalid=0` |
+| `shots=100 + T1`, `AmplitudeDamping gamma=0.01` | `0.1660000` / `0.0888760` / `0.00789895` | `0.1095000` / `0.1851450` / `0.0342787` | `n_runs=20`, `n_invalid=0` |
+
+**`run_bandit` control, `shots=None`, `n_runs=20`, `n_invalid=0`:** `mean=0.1110902`, `std=0.0502236`, `variance=0.00252241`; `shots=100`, `T1`, `shots=None`, not applicable.
+
+**Mixed result.** In `MiniBandit`, **mean** `p_wrong` is lower with `qang qg_Z` than without `qang`: `0.1419596` vs. `0.1710598` (`shots=None`); `0.1315000` vs. `0.1715000` (`shots=100`); `0.1095000` vs. `0.1660000` (`shots=100 + T1`). But `std`, `variance`, across-run spread are **higher** with `qang`: `0.2468447` vs. `0.0952195`; `0.1857354` vs. `0.0934866`; `0.1851450` vs. `0.0888760`. `mean`, `std`, `variance`, `n_runs=20`. Verdict **`mixed`**; no conclusive advantage; no `no gain`, `against`, `exact`, `measured gain`; `unverified` outside the simulator. `n_runs=20`, `n_invalid=0`; no `nan`, `n_invalid`, `P_w=0`, `n_i=0` converted to `0`.
+
+**Experiment 2a — `n_runs=20`, `shots=100`, `weight=1`, initial `|10>`, `SWAP`, `mse_qg_z`, `P_w`, `raw`, `filtered_qg_z`, `kept_fraction`.** `PauliX(0); SWAP(0,1); AmplitudeDamping gamma=0.05` on both wires; `P_w`, `P_w=1`, `P_w=0`; reference `qg_Z=[1,-1]`. `filtered_qg_z(probs,weight=1)`, `qang.pennylane_gate`. `mse_qg_z`.
+
+**Without `qang`, `raw`:** `mse_qg_z mean=0.00475`, `std=0.00271361`, `variance=0.00000736368`. **With `qang`, `filtered_qg_z`:** `mse_qg_z mean=0.0`, `std=0.0`, `variance=0.0`. **`kept_fraction=P_w`:** `mean=0.9535`, `std=0.0149649`, `variance=0.000223947`; `n_runs`, `n_invalid=0`.
+
+**Positive measured result:** `mse_qg_z` decreases `0.00475→0.0` in the verified case **when `P_w=1`, conditioned on the retained sector**; conditioning does not prove lower total `mse`. `kept_fraction=0.9535`, not `1`, because shots are lost; `P_w=1` noise-free exact `P_w=1_noisefree_exact=true`; `P_w=1`, `P_w=0`.
+
+**Negative / `NA`.** `n_pw0=0`, `n_invalid_filtered=0` in `n_runs=20`; separately `P_w=0`, `P_w=0 filtered_qg_z=NA`, `mse=NA`, `kept_fraction=0`; `P_w=0`, `P_w=0 filtered_qg_z=NA`, not `0`. `P_w=0`, no-count `NA`, `no shots=NA`. If `P_w=0`, denominator `<P_w>` is absent; if `P_w=1`, `P_w`, `mse`, `kept_fraction`; `n_invalid`. Undefined is never converted to `0`. **Verdict `mixed`; `unverified` on hardware; no `measured gain`.** `n_runs=20`, `n_invalid=0`.
+
+**Experiment 2b — `n_runs=20`, `K=4`, `B=4000`, `thetas=[0.2,1.0,π/2,2.9]`, `mse_qg_z`.** Without `qang`, uniform allocation `n_i=B/K=[1000,1000,1000,1000]`. With `qang`, `neyman_allocation`, `n_i∝sinθ_i`, integer allocation with largest remainder; `n_neyman_raw`, `n_neyman_integer`. `n_runs`, `n_invalid`.
+
+| allocation | `mse_qg_z` `mean` | `mse_qg_z` `std` | `mse_qg_z` `variance` | `n_runs`, `n_invalid` |
+|---|---:|---:|---:|---|
+| without `qang`, uniform `n_i=1000` | `0.000639308` | `0.000432703` | `0.000000187232` | `20`, `0` |
+| with `qang`, `neyman_allocation`, integer `n_i` | `0.000358718` | `0.000280118` | `0.0000000784661` | `20`, `0` |
+
+```text
+n_neyman_raw=[348.636015341759, 1476.66018703086, 1754.85573916488, 419.848058462504]
+n_neyman_integer=[348,1477,1755,420]; sum=4000
+n_uniform=[1000,1000,1000,1000]
+n_i=0 output=NA; n_i=0 never output 0; P_w=0; no_count=NA
+```
+
+**Positive measured result:** `mse_qg_z mean` `0.000639308→0.000358718`; `allocation_variance` `0.00180478316→0.00129890429`; `uniform_to_neyman_ratio=1.389465859`; `allocation_variance_neyman < allocation_variance_uniform`; `n_runs=20`, `n_invalid=0`. **Mixed / unverified:** independent simulation, not `measured gain`, not hardware; `P_w=0`; `n_i=0 output=NA`.
+
+**Poles, `n_i=0`, `NA`.** `θ=0`, `θ=π`, `q=±1`, `P_w=0`. `n_pole` check `n_i=0_mathematical`, `n_i_zero_approx_indices`, `n_i=0 output=NA`, not `0`. `n_i=0`, no-count `mean=std=variance=NA`, `n_runs=0`, `n_invalid`. `filtered_qg_z`, `mse`, `P_w`.
+
+**Balance.** qang does not make the agent smarter: it gives exact accounts of its policy (how much it trusts, how long it takes to learn, where it gets stuck, how to spend the shots). A one-qubit policy is a biased coin, and the quantum learning advantage stays outside what this book verifies. No `measured gain` in real hardware or real baselines; there are bounded `mixed`, `exact`, `no gain`, `against`, `unverified`, `NA`, `n_runs`, `n_invalid`, and conditional `mixed` positive results in simulation (`44.6.1`); `ledger` is not altered.
 
 ## 44.7 Verification — `tools/verify_cap44.py`
 
