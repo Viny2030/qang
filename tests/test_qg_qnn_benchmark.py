@@ -6,12 +6,14 @@ import pytest
 from experiments.qg_qnn_benchmark import (
     ARMS,
     Arm,
+    BenchmarkConfig,
     expectation_z0_qg,
     expectation_z0_raw,
     initial_params,
     loss_and_grad,
     loss_only,
     n_parameters,
+    summarize_runs,
 )
 
 
@@ -112,3 +114,36 @@ def test_variance_diagnostic_distinguishes_constant_and_varying_gradients() -> N
     varying = np.arange(32, dtype=float).reshape(8, 4) / 32.0
     assert np.var(constant, ddof=1) == 0.0
     assert np.var(varying, ddof=1) > 0.0
+
+
+def test_zero_variance_is_distinct_from_insufficient_replication() -> None:
+    arm = _arm("raw")
+
+    def run(seed: int) -> dict[str, object]:
+        return {
+            "arm": arm.name,
+            "n_qubits": 1,
+            "reps": 0,
+            "final_loss": 0.2,
+            "initial_loss": 0.3,
+            "initial_grad": [0.4],
+            "seed": seed,
+            "steps_to_threshold": None,
+            "loss_area": 0.25,
+        }
+
+    def config(seeds: tuple[int, ...]) -> BenchmarkConfig:
+        return BenchmarkConfig(n_qubits=1, depths=(0,), seeds=seeds, arms=(arm,))
+
+    one = summarize_runs([run(0)], config((0,)))[0]
+    two = summarize_runs([run(0), run(1)], config((0, 1)))[0]
+
+    for key in ("std", "variance", "grad_var_mean"):
+        assert one[key] is None
+        assert two[key] == 0.0
+    assert one["grad_var_per_param"] is None
+    assert one["grad_var_per_layer"] is None
+    assert two["grad_var_per_param"] == [0.0]
+    assert two["grad_var_per_layer"] == [0.0]
+    assert one["grad_zero_fraction"] == 0.0
+    assert two["grad_zero_fraction"] == 0.0

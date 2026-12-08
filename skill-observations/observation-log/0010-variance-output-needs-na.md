@@ -1,7 +1,7 @@
 ---
 id: 10
 title: "Variance output needs NA when replicates are insufficient"
-status: open
+status: actioned
 type: open-source
 skill: [qang-quantum-research]
 proposes_skill: []
@@ -11,10 +11,10 @@ area: "reproducible experiments and metric summaries"
 date: 2026-12-08
 session_context: "QNN benchmark smoke test with one random initialization per arm"
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-08
+resolution: "Outputs use NA/null when n_runs < 2; tests distinguish insufficient replication from measured zero."
 reference:
-commands_verified: none
+commands_verified: "python -m pytest -q --tb=short tests/test_qg_qnn_benchmark.py -> 8 passed"
 ---
 
 **Issue:** A single-run smoke test printed variance fields as zero, which can mimic a measured barren plateau. Variance across independent initializations is undefined until at least two replicates exist; a single gradient's nonzero components are not across-seed variance.
