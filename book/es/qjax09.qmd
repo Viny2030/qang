@@ -42,6 +42,25 @@ El cambio de unidad no mitiga la meseta, pero el **costo** y la **coordenada de 
 
 Follow-up pre-registrado (`P3-SHOT-GRAD-QG-LOCAL`, SHA-256 `f7193cca...`, `tools/verify_p3_shot_gradient_qg_local.py`): con 100 shots por circuito de parameter-shift, primer parámetro, seed 7, $n=6,L=2,300$ inits, el criterio `median |grad_local| / |grad_global| >= 3.0` en theta-space pasó con ratio 8.42x (qg clipped 11.44x; raw qg max abs local 7.08 por outlier en polo). Estatus: `exact` para la instancia ideal simulada; `unverified` en hardware/ruido real. No cambia la conclusión §9.4: qga no mitiga mesetas; el costo local sí puede mejorar la señal de gradiente.
 
+### 9.4.2 Protocolo QANG reproducible para QNN: raw θ versus qg_Z
+
+Sea \(q=qg_Z=\cos\theta=\langle Z\rangle\); `Qang(q).to_theta()` implementa \(\theta=\arccos(q)\), y `RY(θ)`. `hardware_efficient_ansatz_qg` aplica esta transformación a cada rotación de `hardware_efficient_ansatz`, con \(n(L+1)\) pesos si `reps=L`; CX, pérdida, profundidad y observable deben permanecer idénticos. En el núcleo, \(\mathcal L\) deriva respecto de la coordenada nativa:
+\[
+\partial_q\mathcal L=-(1-q^2)^{-1/2}\,\partial_\theta\mathcal L,\qquad q=\pm1\ \text{singulares}.
+\]
+Uniforme en \(q\neq\) uniforme en \(\theta\); \(\theta\in[0,\pi]\). La identidad \(P_{0,1}=(1\pm q)/2\) sólo certifica linealidad local para un qubit preparado en \(|0\rangle\) tras `RY`; no para una QNN profunda. `qg_S` es entrópico y no biunívoco. Una reparametrización no crea expresividad ni prueba mitigación de mesetas.
+
+**Benchmark ejecutable.** `experiments/qg_qnn_benchmark.py`; pruebas `tests/test_qg_qnn_benchmark.py`. Pérdida \((\langle Z_0\rangle-\mathrm{target})^2\); ansatz hardware-efficient; backend `qiskit-statevector`; Adam; grid de \(n\), \(L\); semillas pareadas; mismo presupuesto; pérdida fija; shots finitos sólo después del control exacto. Brazos: `raw_uniform_2pi`, `raw_uniform_pi`, `qg_uniform`, `qg_cos_uniform_pi`. Controles de equivalencia `RY(arccos(q))`, gradiente *parameter-shift* versus diferencias finitas y Jacobiano.
+
+**Métricas.** Por parámetro/capa: \(\operatorname{Var}[\partial_\theta\mathcal L]\) versus \(\operatorname{Var}[\partial_q\mathcal L]\), varianza por capa, norma, fracción cerca de cero y escalado con \(n,L\); inicialización `n_runs≥2`, si no `NA`, no cero. Convergencia: pérdida versus evaluaciones, `steps_to_threshold`, `loss_area`, `final_loss`, `mean`, `std`, `variance`. Expresividad se evalúa separadamente (Fisher efectivo/rango o diversidad de salidas); expresividad no implica entrenabilidad. La confusión por escala debe separarse reescalando *learning rate*; barren plateaus, saturación \(q=\pm1\), ruido por shots y hardware quedan `unverified`.
+
+```bash
+python -m pytest -q --tb=short tests/test_qg_qnn_benchmark.py
+python -m experiments.qg_qnn_benchmark --smoke
+python -m experiments.qg_qnn_benchmark
+```
+Salida cruda + resumen: `experiments/results/qg_qnn_benchmark.json`. Estatus: matemática y reparam. `exact`; ventaja QNN `unverified` sin resultados pre-registrados.
+
 ## 9.5 Contraste operativo: Sin qang vs. Con qang
 
 Instancia de `tools/verify_cap09.py`.
