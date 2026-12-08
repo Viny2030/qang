@@ -23,4 +23,6 @@ commands_verified: "run: bash /mnt/c/Users/ASUS/.claude/skills/task-observer/scr
 
 **Instance (2026-12-05):** In this OpenCode Windows session the scan was first invoked with `C:/Users/ASUS/PycharmProjects/qang/skill-observations`, producing duplicated-path `find` errors and `files: 0 parsed: 0`; re-invoking with workspace root `C:/Users/ASUS/PycharmProjects/qang` produced `files: 4 parsed: 4`. `bash` was available; forward-slash `C:/...` paths worked here. Again, reading the existing observation before concluding anything did not prevent the wrong first attempt, which supports moving the workspace-root check into the script itself.
 
+**Instance (2026-12-08):** In this OpenCode Windows session on WSL-mapped `bash`, `C:/...` script and workspace paths failed; `/mnt/c/...` paths were required. Passing `/mnt/c/Users/ASUS/PycharmProjects/qang/skill-observations` produced duplicated-path errors and `files: 0 parsed: 0`; passing workspace root `/mnt/c/Users/ASUS/PycharmProjects/qang` produced `files: 9 parsed: 9`. A side-effect checkpoint line written by the scan was reverted before continuing.
+
 **Principle:** A setup command's argument semantics and environment-specific path mapping are part of the workflow, not incidental noise; capture the exact failing forms and the working form so the next session does not spend turns rediscovering them.

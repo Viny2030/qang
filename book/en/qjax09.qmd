@@ -38,6 +38,25 @@ Unit change does not mitigate the plateau, but **cost design** and **analysis co
 
 Pre-registered follow-up (`P3-SHOT-GRAD-QG-LOCAL`, SHA-256 `f7193cca...`, `tools/verify_p3_shot_gradient_qg_local.py`): with 100 shots per parameter-shift circuit, first parameter, seed 7, $n=6,L=2,300$ inits, criterion `median |grad_local| / |grad_global| >= 3.0` in theta-space passed with ratio 8.42x (clipped qg 11.44x; raw qg max abs local 7.08 due to a pole outlier). Status: `exact` for the ideal simulated instance; `unverified` on hardware/real noise. It does not change the §9.4 conclusion: qga does not mitigate barren plateaus; local cost can improve gradient signal.
 
+### 9.4.2 Reproducible QANG protocol for QNN: raw θ versus qg_Z
+
+Let $q=qg_Z=\cos\theta=\langle Z\rangle$; `Qang(q).to_theta()` implements $\theta=\arccos(q)$, and `RY(θ)`. `hardware_efficient_ansatz_qg` applies this transformation to each rotation of `hardware_efficient_ansatz`, with $n(L+1)$ weights if `reps=L`; CX, loss, depth, and observable must remain identical. In the core, $\mathcal L$ is differentiated with respect to the native coordinate:
+$$
+\partial_q\mathcal L=-(1-q^2)^{-1/2}\,\partial_\theta\mathcal L,\qquad q=\pm1\ \text{singular}.
+$$
+Uniform in $q$ does not mean uniform in $\theta$; $\theta\in[0,\pi]$. The identity $P_{0,1}=(1\pm q)/2$ only certifies local linearity for a qubit prepared in $|0\rangle$ after `RY`; not for a deep QNN. `qg_S` is entropic and not bijective. A reparametrization creates no expressivity and proves no barren-plateau mitigation.
+
+**Executable benchmark.** `experiments/qg_qnn_benchmark.py`; tests `tests/test_qg_qnn_benchmark.py`. Loss $(\langle Z_0\rangle-\mathrm{target})^2$; hardware-efficient ansatz; `qiskit-statevector` backend; Adam; grid of $n$, $L$; paired seeds; identical budget; fixed loss; finite shots only after the exact control. Arms: `raw_uniform_2pi`, `raw_uniform_pi`, `qg_uniform`, `qg_cos_uniform_pi`. Equivalence controls `RY(arccos(q))`, *parameter-shift* gradient versus finite differences, and Jacobian.
+
+**Metrics.** Per parameter/layer: $\operatorname{Var}[\partial_\theta\mathcal L]$ versus $\operatorname{Var}[\partial_q\mathcal L]$, per-layer variance, norm, fraction near zero, and scaling with $n,L$; initialization `n_runs≥2`, otherwise `NA`, not zero. Convergence: loss versus evaluations, `steps_to_threshold`, `loss_area`, `final_loss`, `mean`, `std`, `variance`. Expressivity is evaluated separately (effective Fisher/rank or output diversity); expressivity does not imply trainability. Scale confusion must be separated by rescaling *learning rate*; barren plateaus, saturation $q=\pm1$, shot noise, and hardware remain `unverified`.
+
+```bash
+python -m pytest -q --tb=short tests/test_qg_qnn_benchmark.py
+python -m experiments.qg_qnn_benchmark --smoke
+python -m experiments.qg_qnn_benchmark
+```
+Raw output + summary: `experiments/results/qg_qnn_benchmark.json`. Status: mathematics and reparametrization `exact`; QNN advantage `unverified` without pre-registered results.
+
 ## 9.5 Operational contrast: Without qang vs. With qang
 
 `tools/verify_cap09.py` instance.

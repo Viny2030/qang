@@ -3,7 +3,9 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from experiments.qg_qnn_benchmark import (
+pytest.importorskip("qiskit.quantum_info")
+
+from experiments.qg_qnn_benchmark import (  # noqa: E402
     ARMS,
     Arm,
     BenchmarkConfig,
