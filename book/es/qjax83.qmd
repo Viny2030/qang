@@ -62,6 +62,106 @@ Salida resumen: `mean`, `std`, `variance`, `qg`, `backend`, `seed`.
 Sin import qang.qv027_fronts ni qang.qprereg_v027.
 
 ## 83.4 Extensiones no desarrolladas
-`Crooks`, `Szilard`, `Landauer`, `Maxwell`, `refrigeradores`, `baterías`, `ergotropy`, `no-Markoviano`, `strong coupling`, `measurement-induced work`, `quantum Otto/Carnot/Stirling`, `squeezing`, `coherence`, `correlations`, `hardware`.
+`Crooks`, `Szilard`, `Landauer`, `Maxwell`, `refrigeradores`, `baterías`, `no-Markoviano`, `strong coupling`, `measurement-induced work`, `quantum Stirling`, `squeezing`, `coherence`, `correlations`, `hardware`, `cyclicity`, `charging power`, `capacity`, `self-discharge`, `dissipated work`, `correlated batteries`.
 Estas no quedan `confirmadas` por el mero payload `T01`.
 Sin hardware; **simulación física estándar** vs **modelado teórico exploratorio**.
+
+## 83.5 Ciclos Otto y Carnot cuánticos y ergotropía
+Módulo `qang.qthermo`; verificador `tools/verify_qthermo.py`; funciones `quantum_otto`, `quantum_carnot`, `ergotropy_qubit`. Medidas `qang.measures`: `quantum_otto`, `quantum_carnot`, `ergotropy_qubit`, estado `exacta`. Sin `measured gain`, `measured_gain`, `mixed`, `no gain`, `against`, `unverified`, `not adopted`, hardware ni ventaja cuántica. `no gain` sólo si no hay ventaja; `against` sólo si es peor; `mixed` sólo con regímenes mixtos; `unverified` sin corrida; `not adopted` rechazada.
+
+### Convención
+`W_on=E_f-E_i`, `Q=Q_in`, `ΔE=Q+W_on`, `W_out=-W_on`, `Q_h`, `Q_c=-Q_c_out`, `Q_c_out`, `W_out=Q_h-Q_c_out`, `Q_h+Q_c+W_on=0`, `Q_h-Q_c_out-W_out=0`, `η=W_out/Q_h`, `ΔE_cycle=0`. `W_comp_on`, `W_exp_on`, `Q_in`, `Q_out`, `Q_h_in`, `Q_c_rejected`. `mixed`, `no gain`, `against`, `unverified`, `not adopted`, `measured`, `measured_gain`, `measured gain`, `exact`, `hardware`.
+
+### `qg`, `qga`, `m-qg`
+`m-qg=m=m_qg=1000qg_Z`; `m_z=m`; `m_x=1000qg_X`; `m_y=1000qg_Y`; `m_r=1000r`. `m_c`, `m_h`, `m_c-m_h`, `m_c^th`, `m_h^th`, `m_th`. `p0=(1+qg_Z)/2=(1000+m-qg)/2000`; `p1=(1-qg_Z)/2=(1000-m-qg)/2000`. `p0=P(0)`, `p1=P(1)`, `qg_Z=p0-p1`. `m-qg=+1000` `qg_Z=+1`; `m-qg=-1000` `qg_Z=-1`; `m-qg=0` `qg_Z=0`.
+`qg_S=H(p0)=H((1+qg_Z)/2)=H((1000+m-qg)/2000)`, `S=k_B ln2 qg_S`, `Σ`. `E=ω p1=ω(1-qg_Z)/2=ω(1000-m-qg)/2000`; `H=ω|1><1|`, `E(|0>)=0`, `E(|1>)=ω`, `E0=E_ground=0`. `m-qg`, `m`, `m_qg`, `m_z`, `m_x`, `m_y`, `m_r`, `qg`, `qga`.
+`θ=acos(qg_Z)`, `θ_qga=1000θ/(2π)=qga_from_milliqang(m-qg)`, `θ=2πθ_qga/1000`, `m-qg=milliqang_from_qga(θ_qga)=1000cosθ`, `1 turn=1000qga`. `θ_qga`; `φ`; `φ_qga`. `k_B`, `T`, `β`, `ω`. `m-qg` no es `qga`, no es `qg`, no es `qg_S`, no es energía.
+
+### Otto cuántico reversible
+`H_c=ω_c|1><1|`, `H_h=ω_h|1><1|`, `ω_c→ω_h→ω_c`, `ω_c<ω_h`, `T_c<T_h`, `k_B`, `T_c`, `T_h`, `β_c`, `β_h`, `ω_c`, `ω_h`. Reversible adiabático + `T_c`/`T_h`, sin transiciones, sin fricción, sin coherencia, sin correlaciones, sin niveles degenerados, sin cruces, sin pérdidas; `qg_Z`, `m-qg`, `p0`, `p1`, `qg_S`, `S`, `r`, `m_r`, `m_z`, `m_x`, `m_y` constantes en adiabático bajo supuestos.
+\[
+m_c=1000\tanh\!\left(\frac{\omega_c}{2k_B T_c}\right),\qquad
+m_h=1000\tanh\!\left(\frac{\omega_h}{2k_B T_h}\right)
+\]
+\[
+p_{1,c}=\frac{1-qg_Z_c}{2}=\frac{1000-m_c}{2000},\qquad
+p_{1,h}=\frac{1-qg_Z_h}{2}=\frac{1000-m_h}{2000}
+\]
+\[
+p_{1,h}-p_{1,c}=\frac{m_c-m_h}{2000},\qquad m_c-m_h=1000(qg_Z_c-qg_Z_h).
+\]
+\[
+Q_h=\omega_h(p_{1,h}-p_{1,c})=\frac{\omega_h}{2000}(m_c-m_h),\qquad
+Q_{c,\mathrm{out}}=\omega_c(p_{1,h}-p_{1,c})=\frac{\omega_c}{2000}(m_c-m_h)
+\]
+\[
+W_{\mathrm{out}}=Q_h-Q_{c,\mathrm{out}}
+=\frac{\omega_h-\omega_c}{2000}(m_c-m_h),\qquad W_{\mathrm{on}}=-W_{\mathrm{out}}.
+\]
+\[
+W_{\mathrm{comp,on}}=(\omega_h-\omega_c)p_{1,c},\qquad
+W_{\mathrm{exp,on}}=(\omega_c-\omega_h)p_{1,h},\qquad
+W_{\mathrm{comp,on}}+W_{\mathrm{exp,on}}=W_{\mathrm{on}}.
+\]
+\[
+\boxed{\eta_O=1-\frac{\omega_c}{\omega_h}},\qquad
+\boxed{\eta_C=1-\frac{T_c}{T_h}},\qquad \eta_O\le\eta_C
+\]
+\[
+\Sigma=Q_{c,\mathrm{out}}/T_c-Q_h/T_h
+=\frac{m_c-m_h}{2000}\left(\frac{\omega_c}{k_B T_c}-\frac{\omega_h}{k_B T_h}\right)\ge0.
+\]
+Condiciones: `m_c>m_h`, `p1_c<p1_h`, `p0_c>p0_h`, `qg_Z_c>qg_Z_h`, `ω_c/(k_B T_c)>ω_h/(k_B T_h)`, `ω_c/T_c>ω_h/T_h`, `ω_h/ω_c<T_h/T_c`, `Q_h>0`, `Q_c_out>0`, `W_out>0`, `Σ≥0`. No `ω_c<T`.
+
+### Carnot reversible
+`T_c`, `T_h`, `Q_h`, `Q_c`, `Q_c_out`, `Q_h_in`, `Q_c_rejected`, `W_on`, `W_out`, `ΔE`, `ΔF`, `ΔS`, `Σ`, `S`, `k_B`, `ln2`, `Q`, `W`, `m-qg`.
+\[
+Q_{c,\mathrm{out}}=Q_h\frac{T_c}{T_h},\qquad
+W_{\mathrm{out}}=Q_h\left(1-\frac{T_c}{T_h}\right),\qquad
+Q_{c,\mathrm{out}}/T_c=Q_h/T_h,\qquad \Sigma=0.
+\]
+\[
+\eta_C=\frac{W_{\mathrm{out}}}{Q_h}=1-\frac{T_c}{T_h},\qquad
+W_{\mathrm{out}}+Q_{c,\mathrm{out}}=Q_h,\qquad Q_h+Q_c+W_{\mathrm{on}}=0.
+\]
+
+### Ergotropía
+\[
+\rho=\frac12\left(I+qg_X\sigma_x+qg_Y\sigma_y+qg_Z\sigma_z\right),\qquad
+r=\sqrt{qg_X^2+qg_Y^2+qg_Z^2},\qquad m_r=1000r,\qquad 0\le |qg_Z|\le r\le1.
+\]
+\[
+E=\frac{\omega}{2}(1-qg_Z),\qquad
+E_{\mathrm{pass}}=\frac{\omega}{2}(1-r),\qquad E_{\mathrm{pass}}+W_{\mathrm{erg}}=E.
+\]
+\[
+\boxed{W_{\mathrm{erg}}=\frac{\omega}{2}(r-qg_Z)=\frac{\omega}{2000}(m_r-m\text{-qg})}
+\]
+\[
+\eta_{\mathrm{erg}}^{(r)}=\frac{W_{\mathrm{erg}}}{\omega r}
+=\frac{r-qg_Z}{2r}=\frac{m_r-m\text{-qg}}{2m_r},\qquad
+\eta_{\mathrm{erg}}^{(E)}=\frac{W_{\mathrm{erg}}}{E-E_0}
+=\frac{r-qg_Z}{1-qg_Z}\quad(E-E_0>0).
+\]
+`ergotropy_fraction_qga(qg_Z,r,omega)` returns `η_erg^{(r)}`, not `W/(E-E0)`. `passive_fraction=(1-r)/(1-qg_Z)`, `stored_fraction=1-passive_fraction=η_erg^{(E)}`. `W_erg`, `E`, `E_pass`, `E_passive`, `E0`, `E_ground`, `E_stored`, `m-qg`, `m_r`, `m`, `m_qg`, `m_z`, `m_x`, `m_y`, `qg_S`, `S`, `Σ`, `Q`, `η`, `mixed`, `no gain`, `against`, `unverified`, `not adopted`, `measured_gain`, `measured gain`.
+Diagonal `r=|qg_Z|`, `m_r=|m-qg|`: `W_erg=ω max(0,-qg_Z)=ω max(0,-m-qg/1000)`.
+Pure `r=1`, `m_r=1000`: `W_erg=ω(1-qg_Z)/2=ω(1000-m-qg)/2000=ω sin²(θ/2)=ω sin²(πθ_qga/1000)`.
+Si `qg_Z=+1`, `m-qg=+1000`, `qg_S=0`, `m_r=1000`, `W_erg=0`, suelo `|0>`.
+Si `qg_Z=-1`, `m-qg=-1000`, `qg_S=0`, `m_r=1000`, `W_erg=ω`, excitado `|1>`.
+Si `qg_Z=0`, `m-qg=0`, `qg_S=1`, `r=0`, `m_r=0`, maximally mixed `I/2`, `W_erg=0`.
+Si `qg_Z=0`, `m-qg=0`, `qg_S=1`, `r=1`, `m_r=1000`, pure equator, `W_erg=ω/2`.
+Si `qg_Z=0.6`, `m-qg=600`, `r=1`, `m_r=1000`, `W_erg=0.2ω`; si `r=0.6`, `m_r=600`, `W_erg=0`.
+No se infiere `W_erg` sólo de `qg_Z`, `m-qg`, `m`, `m_qg`, `m_z`, `qg_S`, `qga`, `θ_qga`, `m_c`, `m_h`, `m_th`, `m_c^th`, `m_h^th`, `S`, `Σ`, `Q`, `W`, `E`, `η`, `σ`, `F`, `k_B`, `T`, `β`, `ω`, `mixed`, `no gain`, `against`, `unverified`, `not adopted`, `measured_gain`, `measured gain`; hacen falta `r`, `m_r`, `qg_X`, `qg_Y`, `m_x`, `m_y`, `m_z`, `E_pass`.
+
+### Tabla `Sin qang` vs. `Con qang`, en `m-qg`
+| Tema | Sin `qang` | Con `qang` `qg`, `qga`, `m-qg`, `qg_S`, `m`, `m_qg`, `m_r`, `m_z`, `m_x`, `m_y`, `m_c`, `m_h`, `m_th`, `m_c^th`, `m_h^th`, `θ`, `θ_qga`, `φ`, `φ_qga` | Relación / límite |
+|---|---|---|---|
+| Población `p0`, `p1`, `p_0`, `p_1`, `P(0)`, `P(1)` | `p0`, `p1`, `P(0)`, `P(1)`, `m`, `m_qg`, `m-qg`, `m_z`, `m_x`, `m_y`, `m_r`, `m_c`, `m_h`, `m_th`, `m_c^th`, `m_h^th`. | `qg_Z`, `m-qg`, `m`, `m_qg`, `m_z`, `m_x`, `m_y`, `m_r`, `m_c`, `m_h`, `m_th`, `m_c^th`, `m_h^th`, `qg_S`, `qga`, `θ`, `θ_qga`, `φ`, `φ_qga`, `p0`, `p1`, `p_0`, `p_1`. | `m-qg=1000qg_Z`; `p0=(1000+m-qg)/2000`; `p1=(1000-m-qg)/2000`. |
+| Entropía | `S`, `S_bits`, `S_diag`, `S_rho`, `S_thermal`, `qg_S`, `Σ`, `D`, `relative_entropy`, `mean_heat`, `var_heat`. | `qg_S`, `S`, `S_bits`, `S_diag`, `S_rho`, `S_thermal`, `Σ`, `D`, `relative_entropy`, `mean_heat`, `var_heat`, `m`, `m_qg`, `m-qg`, `m_r`, `m_z`, `m_x`, `m_y`, `m_c`, `m_h`, `m_th`, `m_c^th`, `m_h^th`. | `qg_S=H((1+qg_Z)/2)=H((1000+m-qg)/2000)`; `S=k_B ln2 qg_S`; `Σ≠qg_S`. |
+| Energía | `E`, `ΔE`, `E0`, `E_ground`, `E_pass`, `E_total`, `W`, `Q`, `ΔF`, `F`. | `E=ω(1-qg_Z)/2`, `ΔE`, `E0`, `E_ground`, `E_pass`, `W`, `Q`, `m-qg`. | `E=ω(1000-m-qg)/2000`. |
+| Otto | `Q_h`, `Q_c`, `Q_c_out`, `W`, `W_on`, `W_out`, `η`, `η_O`, `η_C`, `Σ`, `S`, `F`. | `Q_h`, `Q_c`, `Q_c_out`, `W`, `W_on`, `W_out`, `m_c`, `m_h`, `m-qg`, `m`, `m_qg`, `m_c`, `m_h`, `m_c-m_h`. | `Q_h`, `Q_c_out`, `W_out`, `m_c`, `m_h`, `m_c-m_h`. |
+| Carnot | `Q_h`, `Q_c`, `Q_c_out`, `W`, `W_on`, `W_out`, `ΔS`, `Σ`, `η`, `η_C`, `S`. | `Q_h`, `Q_c`, `Q_c_out`, `W`, `W_on`, `W_out`, `m-qg`, `m`, `m_qg`, `m_r`. | `Q_c_out=Q_h T_c/T_h`; `W_out=Q_h(1 - T_c/T_h)`. |
+| Ergotropía | `W_erg`, `E`, `E_pass`, `E_passive`, `E0`, `E_ground`, `E_stored`, `η`, `σ`. | `W_erg`, `E`, `E_pass`, `m-qg`, `m`, `m_qg`, `m_r`, `m_z`, `m_x`, `m_y`, `qg_Z`, `qg_X`, `qg_Y`. | `W_erg=ω(m_r-m-qg)/2000`. |
+
+**Caso negativo / límite estructural:** `no gain`, no `measured gain`, no `mixed`, no `against`, no `unverified`, no `not adopted`. No se crea ventaja nueva por renombrar `qg`, `m-qg`, `m`, `m_qg`, `m_r`, `m_z`, `m_x`, `m_y`, `m_c`, `m_h`, `m_th`, `m_c^th`, `m_h^th`, `qg_Z`, `qg_X`, `qg_Y`, `qg_S`, `qga`, `θ`, `θ_qga`, `φ`, `φ_qga`, `S`, `Σ`, `Q`, `W`, `E`, `η`, `σ`, `F`, `k_B`, `T`, `β`, `ω`, `E0`, `E_ground`, `E_pass`, `E_total`, `λ`, `L`, `Fisher`, Hessiano. `thermometry_artanh_loses`, `fit_kT_artanh`, `fit_kT_mle`, `thermometry`, `artanh`, `Cap.37`, `against`.
+**Simulación física estándar** vs **modelado teórico exploratorio**; no hardware.

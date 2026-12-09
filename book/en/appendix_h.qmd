@@ -93,7 +93,7 @@ preferably pre-registered (Chapter 28).
 | $qg_{eq}$, $T_\text{eff}$ | heralded affine readout | readout calibration with repeated measurements | calibrate readout without mistaking temperature for error | **measured gain** | effective temperature to 1 mK; avoids an unsafe certifier and recovers 10–50 % of bits | chs. 18 and 27, §31 |
 | step $\times\lvert\sin\theta\rvert$ | $\theta-\eta\max(\lvert\sin\theta\rvert,\epsilon)\,g$ | trust region near the poles | train with aggressive rates without tuning | **mixed** | 2.3 to 13 times more successes from rate 2; little or nothing with safe rates | ch. 23 |
 | local cost | $(1-\overline{qg_Z})/2$ | local cost of Cerezo et al. | avoid the barren plateau of a global cost | **mixed** | 470 times more gradient variance with 10 qubits and short circuits; none with deep circuits | ch. 23 |
-| p3_shot_grad_qg_local | median ratio $\lvert grad_{local}\rvert/\lvert grad_{global}\rvert \ge 3$ at 100 shots | P3-SHOT-GRAD-QG-LOCAL, `tools/verify_p3_shot_gradient_qg_local.py` | **exact** sim.; `unverified` hw | $n=6,L=2$, seed 7, theta 8.42x, clipped qg 11.44x | ch. 9 |
+| p3_shot_grad_qg_local | median ratio $\lvert grad_{local}\rvert/\lvert grad_{global}\rvert \ge 3$ at 100 shots | P3-SHOT-GRAD-QG-LOCAL, `tools/verify_p3_shot_gradient_qg_local.py` | choose local cost with larger gradient signal under finite shots | **exact** sim.; `unverified` hw | $n=6,L=2$, seed 7, theta 8.42x, clipped qg 11.44x | ch. 9 |
 | ZNE of the filtered reading | zero-noise extrapolation on the filtered $qg_Z$ | post-selection and ZNE separately (mitiq) | mitigate T1 and dephasing together | **mixed** | 55.9 → 1.1 m-qg with T1 and dephasing; with few shots ZNE does not pay | chs. 21 and 35 |
 | pair $(qg_S,\overline{qg_Z})$ | entropy and mean reading of the register | XEB or HOP with an ideal simulation | tell T1 from unital noise from counts alone | **mixed** | 0.88–0.91 against 0.70–0.76 with strong noise; chance with realistic noise | chs. 27, 29 and 30 |
 | affine inversion and $k$ moments | $M^{-1}$ on counts before reconstruction | direct truncation of the observed histogram | separate readout bias from truncation bias | **measured gain** | MSE 184.276104 against 2104.667969 m-qg²; asymmetric error 0.03/0.01 | ch. 72 |
@@ -153,6 +153,8 @@ are unverified and 1 was not adopted. The gains do not come from the unit but fr
 allows before spending resources: choosing the minimum-area representative, the compilation of least exposure, the
 code from two readings, or reading only the weight sector that T1 does not contaminate. The unverified sub-measures
 are the list of pending experiments; the catalogue keeps them in sight so that they are not cited as results.
+
+**Scope.** `Balance` summarizes the rendered catalogue; `check_baselines` does not recalculate `measures.summary`.
 
 ## In code {#sec-h-code}
 
