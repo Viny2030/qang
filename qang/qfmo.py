@@ -176,10 +176,10 @@ def conditional_weight1(rho_full: np.ndarray, *, n_qubits: int = N_SITES) -> dic
         raise ValueError("rho_full must contain only finite values")
 
     diagonal = np.real(np.diag(rho))
-    idx = np.array([k for k in range(dim) if k.bit_count() == 1], dtype=int)
+    idx = np.array([k for k in range(dim) if bin(k).count("1") == 1], dtype=int)
     P_N0 = float(diagonal[0])
     P_N1 = float(np.sum(diagonal[idx]))
-    P_Ngt1 = float(sum(diagonal[k] for k in range(dim) if k.bit_count() > 1))
+    P_Ngt1 = float(sum(diagonal[k] for k in range(dim) if bin(k).count("1") > 1))
     P_total = P_N0 + P_N1 + P_Ngt1
     P_keep = P_N1
     P_loss = 1.0 - P_keep if np.isclose(P_total, 1.0, atol=1e-10) else P_N0 + P_Ngt1

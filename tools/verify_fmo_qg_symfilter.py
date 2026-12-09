@@ -109,7 +109,7 @@ def main() -> int:
 
     # FMO P1-only trivial acceptance check, no FMO dynamics claim.
     rho_p1_full_dim = np.zeros((1 << N_SITES, 1 << N_SITES), dtype=complex)
-    idx = [k for k in range(1 << N_SITES) if k.bit_count() == 1]
+    idx = [k for k in range(1 << N_SITES) if bin(k).count("1") == 1]
     for k in idx:
         rho_p1_full_dim[k, k] = 1.0 / N_SITES
     fmo_p1_filtered = conditional_weight1(rho_p1_full_dim, n_qubits=N_SITES)
