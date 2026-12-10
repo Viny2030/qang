@@ -133,14 +133,14 @@ Ejemplos verificados:
 
 Impreso ES/EN, ambos coinciden:
 
-- 56 submedidas.
-- `exacta` / `exact`: 18.
+- 64 submedidas.
+- `exacta` / `exact`: 25.
 - `ganancia medida` / `measured gain`: 13.
 - `probada en hardware` / `tested on hardware`: 3.
 - `mixta` / `mixed`: 10.
 - `sin ganancia` / `no gain`: 4.
 - `en contra` / `against`: 3.
-- `sin verificar` / `unverified`: 4.
+- `sin verificar` / `unverified`: 5.
 - `no adoptada` / `not adopted`: 1.
 - `measured gain` no viene de la unidad; viene de decisiones antes de gastar recursos. La redacción verificada del generador `tools/make_apendice_h.py` nombra `min_area`, `exposure`, «code from two readings» / «código según dos lecturas», «weight sector» / «sector de peso», choosing minimum-area representative / `min_area`, compilation of least exposure / `exposure`. No inventar métricas.
 - `unverified` son lista de experimentos pendientes; no se citan como resultados.
@@ -148,8 +148,8 @@ Impreso ES/EN, ambos coinciden:
 
 ## Discrepancias verificadas
 
-1. **`check_baselines` OK no agota la verificación.** Pasa su auditoría, pero no verifica `qang.measures.summary`, `qang.qledger`, `mixed`, `against`, U+FFFD, §Balance. `tests/test_update_appendices.py` `2 passed`, pero no cubre mismatch `qang.measures`.
-2. **§Balance impreso vs `qang.measures.summary()`.** §Balance impreso `56/18/13/3/10/4/4/1` cuenta la renderización actual, no `check_baselines`. Registro actual verificado tras agregar `quantum_otto`, `quantum_carnot`, `ergotropy_qubit`: `{'exacta': 25, 'ganancia': 13, 'hardware': 3, 'mixta': 10, 'sin_ganancia': 4, 'en_contra': 3, 'sin_verificar': 5, 'no_adoptada': 1}`; `len(qang.measures.CATALOG)=64`. `check_baselines` no compara `Balance` ni `measures.summary`. No se infiere causa; se reporta. No se fuerza regeneración total porque `tools/make_apendice_h.py` reescribiría `book/es/apendice_h.qmd`, `book/en/appendix_h.qmd`, y puede pisar `tbl-h-propuestas`, `sec-h-act`, `sec-h-balance`, `check_baselines`, contenido posterior; no se mezcla `mixed`, `no gain`, `against`, `unverified`, `not adopted`, `measured_gain`, `measured gain`, `exact`.
+1. **`check_baselines` OK no agota la verificación.** Pasa su auditoría, pero no verifica `qang.measures.summary`, `qang.qledger`, `mixed`, `against`, U+FFFD. §Balance se verifica aparte con `tests/test_measures.py::test_appendix_h_balance_matches_measures`; `tests/test_update_appendices.py` conserva sus `2 passed` para la actualización, no para el recuento `qang.measures`. `check_baselines` no recalcula `measures.summary`.
+2. **§Balance impreso vs `qang.measures.summary()`.** Discrepancia inicial verificada y corregida. §Balance ES/EN conservaba `n=56`, `exacta=18`, `sin verificar=4`; las cifras actuales verificadas son `{'exacta': 25, 'ganancia': 13, 'hardware': 3, 'mixta': 10, 'sin_ganancia': 4, 'en_contra': 3, 'sin_verificar': 5, 'no_adoptada': 1}`; `len(qang.measures.CATALOG)=64`; suma `64`. `nogain=4`, `against=3`, `mixed=10`, `hardware=3`, `measured gain=13`, `not adopted=1`. Se actualizan `tbl-h-estados`, §Balance `book/es/apendice_h.qmd`, `book/en/appendix_h.qmd`, este informe y `tests/test_measures.py::test_appendix_h_balance_matches_measures`. No hace falta modificar `tools/make_apendice_h.py`: ya pasa `M.summary()`, `n`, `exact`, `gain`, `hw`, `mixed`, `nogain`, `against`, `open`, `rejected`; `check_baselines` audita otras tablas, no §Balance. No se fuerza regeneración total porque `tools/make_apendice_h.py` reescribiría los apéndices y puede pisar `tbl-h-propuestas`, `sec-h-act`, `sec-h-balance`, contenido posterior; las correcciones son acotadas. No se infiere causa; se reporta la discrepancia histórica junto con la verificación actual. No se borran `mixed`, `no gain`, `against`, `unverified`, `not adopted`, `measured_gain`, `measured gain`, `exact`, `unverified` ni resultados negativos.
 3. **U+FFFD corregido en `book/es/apendice_h.qmd`.** Había tres replacement characters; corregidos en esta edición:
    - línea 140 `biofinanzas`, `sin cap\ufffdtulo` → `sin capítulo`.
    - línea 142 `ciencias de la Tierra (E1-E3)`, `an\ufffdlogos` → `análogos`.

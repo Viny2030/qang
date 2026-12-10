@@ -1,6 +1,7 @@
 """Tests for qang.measures: the catalogue of sub-measures (book, appendix H)."""
 
 import importlib.util
+import os
 
 import pytest
 
@@ -70,3 +71,56 @@ def test_registry_values_match_the_library():
     assert probability.shots_for_sign(0.5) == 27
     assert round(algebra.geodesic_distance(0.3, -0.5), 3) == 0.414
     assert round(probability.dissipative_deficit(0.0, 0.0, -0.6), 6) == 0.8
+
+
+def test_appendix_h_balance_matches_measures():
+    counts = M.summary()
+    values = {
+        "n": len(M.CATALOG),
+        "exact": counts["exacta"],
+        "gain": counts["ganancia"],
+        "hw": counts["hardware"],
+        "mixed": counts["mixta"],
+        "nogain": counts["sin_ganancia"],
+        "against": counts["en_contra"],
+        "open": counts["sin_verificar"],
+        "rejected": counts["no_adoptada"],
+    }
+    assert sum(counts.values()) == values["n"]
+    root = os.path.join(os.path.dirname(__file__), "..")
+    sources = {
+        "es": os.path.join(root, "book", "es", "apendice_h.qmd"),
+        "en": os.path.join(root, "book", "en", "appendix_h.qmd"),
+    }
+    required = {
+        "es": [
+            "De {n} submedidas",
+            "{exact} son identidades exactas",
+            "{gain} tienen una ganancia medida en simulación o análisis",
+            "{hw} se probaron en un dispositivo real",
+            "{mixed} son mixtas",
+            "{nogain} resultaron equivalentes a la práctica usual",
+            "{against} quedaron por debajo de ella",
+            "{open} están sin verificar",
+            "{rejected} no se adoptó",
+        ],
+        "en": [
+            "Of {n} sub-measures",
+            "{exact} are exact identities",
+            "{gain} have a measured gain in simulation or analysis",
+            "{hw} were tested on a real device",
+            "{mixed} are mixed",
+            "{nogain} turned out equivalent to the usual practice",
+            "{against} lost to it",
+            "{open} are unverified",
+            "{rejected} was not adopted",
+        ],
+    }
+    for lang, path in sources.items():
+        with open(path, encoding="utf-8") as source:
+            text = source.read()
+        section = text.split("## Balance", 1)[1]
+        actual = section.split("\n\n", 2)[1]
+        actual = " ".join(actual.split())
+        for phrase in required[lang]:
+            assert phrase.format(**values) in actual
