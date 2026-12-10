@@ -28,3 +28,16 @@ If you encounter a bug or unexpected behavior:
    pytest
    ```
 5. Commit your changes with descriptive commit messages and submit a Pull Request against the `main` branch.
+
+### Ruff scope
+
+Run Ruff only on Python files changed by your contribution:
+
+```bash
+ruff check --output-format=concise <changed-python-files>
+```
+
+Do not run `ruff check --fix` or `ruff format` across the repository. The untouched
+tree has pre-existing findings, which are separate debt. CI and pre-commit checks
+for new work should receive the changed files only; full-repository findings are
+tracked separately rather than fixed in unrelated files.
