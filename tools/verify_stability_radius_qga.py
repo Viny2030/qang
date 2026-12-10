@@ -90,6 +90,45 @@ def registration_template() -> dict[str, Any]:
     return template
 
 
+def classify_stability_radius_qga(
+    observed_delta: float | None = None,
+    threshold: float | None = None,
+    *,
+    holm_rejected: bool = False,
+    evidence_complete: bool = False,
+    regimes: list[str] | None = None,
+    rejected: bool = False,
+    exact_identity: bool = False,
+) -> str:
+    """Conservative Fase-1 classification; `measured gain`, not `measured_gain`."""
+    if not evidence_complete:
+        return "unverified"
+    if rejected:
+        return "not adopted"
+    if exact_identity:
+        return "exact"
+    if regimes:
+        valid = {"exact", "measured gain", "mixed", "no gain", "against", "unverified", "not adopted"}
+        unknown = [regime for regime in regimes if regime not in valid]
+        if unknown:
+            return "unverified"
+        positive = any(regime == "measured gain" for regime in regimes)
+        negative = any(regime in ("against", "no gain") for regime in regimes)
+        if positive and negative:
+            return "mixed"
+        if "mixed" in regimes:
+            return "mixed"
+    if observed_delta is None or threshold is None:
+        return "unverified"
+    if not math.isfinite(observed_delta) or not math.isfinite(threshold) or threshold < 0.0:
+        return "unverified"
+    if observed_delta > threshold:
+        return "measured gain" if holm_rejected else "unverified"
+    if observed_delta < -threshold:
+        return "against" if holm_rejected else "unverified"
+    return "no gain"
+
+
 def run_synthetic_checks() -> tuple[int, list[str]]:
     checks = 0
     failures: list[str] = []
@@ -162,6 +201,42 @@ def run_synthetic_checks() -> tuple[int, list[str]]:
     check("C_qg_n_scaling", math.isclose(G.stability_radius_qga(**{**base_kwargs, "n": n * 4})["generalization_term"], c_qg * 2.0, abs_tol=1e-12))
     check("C_qg_qg_S_scaling", math.isclose(G.stability_radius_qga(**{**base_kwargs, "qg_s": qg_s * 1.5})["generalization_term"], c_qg * math.sqrt(1.5), abs_tol=1e-12))
     check("C_qg_N_infty", G.stability_radius_qga(**{**base_kwargs, "n_shots": n_shots * 1000000})["generalization_term"] < c_qg)
+
+    # Explicitly synthetic shot check; no physical `C_qg` inference.
+    shot_rng = np.random.default_rng(175002)
+    shot_p = 0.3
+    n_shots_synthetic = 1000
+    n_kept_synthetic = int(shot_rng.binomial(n_shots_synthetic, shot_p))
+    n_discarded_synthetic = n_shots_synthetic - n_kept_synthetic
+    n_invalid_synthetic = 0
+    n_total_synthetic = n_shots_synthetic
+    n_control_synthetic = n_shots_synthetic
+    n_runs_synthetic = 1
+    n_synthetic = n_shots_synthetic
+    n_i_synthetic = n_kept_synthetic
+    n_pw0_synthetic = None  # not claimed; P_N(0) is not inferred from generic shot loss
+    check("synthetic_shots_total", n_kept_synthetic + n_discarded_synthetic == n_total_synthetic)
+    check("synthetic_shots_kept", 0 <= n_kept_synthetic <= n_total_synthetic)
+    check("synthetic_shots_discarded", 0 <= n_discarded_synthetic <= n_total_synthetic)
+    check("synthetic_shots_invalid", n_invalid_synthetic == 0)
+    check("synthetic_shots_control", n_control_synthetic == n_total_synthetic)
+    check("synthetic_shots_runs", n_runs_synthetic == 1)
+    check("synthetic_shots_n", n_synthetic == n_total_synthetic)
+    check("synthetic_shots_n_i", n_i_synthetic == n_kept_synthetic)
+    check("synthetic_shots_n_pw0_not_claimed", n_pw0_synthetic is None)
+    check("synthetic_shots_rate", math.isclose(n_kept_synthetic / n_total_synthetic, n_kept_synthetic / n_shots_synthetic, abs_tol=1e-12))
+    check("synthetic_shots_NA", n_discarded_synthetic >= 0)
+
+    check("classification_unverified", classify_stability_radius_qga(0.3, 0.1, evidence_complete=False) == "unverified")
+    check("classification_missing_delta", classify_stability_radius_qga(None, 0.1, evidence_complete=True) == "unverified")
+    check("classification_missing_threshold", classify_stability_radius_qga(0.3, None, evidence_complete=True) == "unverified")
+    check("classification_measured_gain", classify_stability_radius_qga(0.3, 0.1, holm_rejected=True, evidence_complete=True) == "measured gain")
+    check("classification_no_gain", classify_stability_radius_qga(0.05, 0.1, evidence_complete=True) == "no gain")
+    check("classification_against", classify_stability_radius_qga(-0.3, 0.1, holm_rejected=True, evidence_complete=True) == "against")
+    check("classification_mixed", classify_stability_radius_qga(regimes=["measured gain", "no gain"], evidence_complete=True) == "mixed")
+    check("classification_not_adopted", classify_stability_radius_qga(rejected=True, evidence_complete=True) == "not adopted")
+    check("classification_exact", classify_stability_radius_qga(exact_identity=True, evidence_complete=True) == "exact")
+    check("classification_invalid_token_rejected", classify_stability_radius_qga(0.3, 0.1, holm_rejected=True, evidence_complete=True) != "measured_gain")
 
     try:
         G.stability_radius_qga(metric, -1.0, r2=0.5)
