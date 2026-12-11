@@ -141,3 +141,71 @@ La opción mínima no requiere qubit: `f_qg(x)=cos(π sigmoid(x))`. Es acotada `
 **Costo.** `sigmoid+cos` añade transcendentes; saturación puede matar gradiente; no monotonicidad puede perjudicar; `tanh`,`sigmoid`,`hardtanh` suelen ser baselines fuertes; `softmax` no es activación escalar comparable. **Ventaja posible.** Puerta acotada no monótona con patrón específico del problema; salida probabilística sólo si `p0` alimenta `BCE`, `qg_S`,`m-qg` sólo diagnóstico.
 
 **Experimento.** `examples/qg_classical_gating_comparison.py`. `compare_gates(seeds=(0,1,2),epochs=150)`. Arms `tanh`,`sigmoid`,`cos_sigmoid_qg`. Mismos datos, ancho, inicialización por `seed`, optimizador, `lr`, epochs, split. Métricas `accuracy`,`saturation`,`grad_var_init`,`grad_norm_final`,`seconds`,`train_loss`. Registrar `H1`: `cos_sigmoid_qg` mejora score sin más costo. `H2`: mejora gradient stability. `H3`: ganancia por puerta `qg`, no por capacidad. `Holm`. Rechazar si no hay ganancia neta o `tanh`/`sigmoid`/`hardtanh` dominan. Estado `unverified`.
+
+## 23.9 Puente espectral: Fourier, `qg_Z`, `qg_S`, `m-qg`, disparos y costo
+
+### Formalismo
+
+Sea `x` dato **continuo** periódico, `f_θ(x)=qg_Z,θ(x)∈[-1,1]`, `p0=(1+f_θ)/2`, `p1=1-p0`. Entonces `m-qg=1000 qg_Z`, `qg_S=-p0 log₂ p0-p1 log₂ p1`, `0≤qg_S≤1`. La salida escalar `f_θ` no contiene `qg_X`, `qg_Y`, fases Bloch ni información compleja adicional. `m-qg` reescala `qg_Z`; no es `mHa`, `V_0`, `h_pqrs`, `P`, `T`, `ρ`, `B`, `$`, `qga`, `m-qg→mHa`, ni calibración.
+
+Para `ω∈Ω`, `c_θ(ω)=F[f_θ](ω)`, con normalización Parseval declarada. `c^m_θ=1000 c_θ`, pero `c^S_θ=F[qg_S(f_θ)]` es spectro separado. `qg_S(qg_Z)=qg_S(-qg_Z)`, no recupera signo; `E[qg_S(qg_Z)]≠qg_S(E[qg_Z])`. El espectro `c_θ` contiene amplitudes/fases clásicas; `qg_S` no las determina. Con `m_K=1_{|ω|≤K}` o `m_K=e^{-t|ω|²}`, `S_K=F^{-1}m_K F`,
+
+```math
+f_K=S_Kf_θ,\qquad B_K=\sum_{|ω|>K}|c_θ(ω)|²,
+\qquad \|f_θ-f_K\|_2²=B_K\quad\text{(paso bajo duro)}.
+```
+
+`B_K`, `T_K=B_K/∑_ω|c_θ|²`, `‖f_θ-f_K‖₂`, `RMSE`, `Δm-qg`, `σ_m`, `qg_S`, `range_violation` no son intercambiables. La discrepancia spectral propuesta es `κ(ω)`, `R_spec=R_data+λ_spec B_K`, no afirmación spectral bias de Belis et al. sin verificar `book.pdf`. `qang.qsp` es Chebyshev/QSP; `qang.qcft` no es QFT; no existe un módulo espectral en `qang`. El enfoque sigue QSP, `qang.qfisher`, `qang.qfalsify`, `qang.probability`, `MILLIQANG_PER_QANG`, pero no transfiere teoremas externos.
+
+**QFT.** `D_φ=diag(e^{iφ_ω})`; `F^{-1}D_φ F a=F^{-1}[e^{iφ_ω}(Fa)_ω]`, convolución, **no** `F^{-1}m_K F`. `QFT→máscara de fase→QFT inversa` no atenúa frecuencias. Hace falta `m_K` amplitud, FFT clásica, no unitario/postselección o medición auxiliar. El prototipo es FFT + máscara amplitud + inversa, no QFT hardware. **Born.** `A=Fa`, `P_ω=|A_ω|²=F(R)[ω]` con `R[k]=a^*⊛a[k]`; Born da potencia/autocorrelación, no `A_ω`, fase ni `c_θ` sin condiciones.
+
+**Disparos.** `k0∼Binomial(N,p0)`, `qg_Z_est=2k0/N-1`, `m-qg_est=1000qg_Z_est`, `Δm-qg=m-qg_est-m-qg_ideal`. `σ_qgZ=√((1-qg_Z²)/N)`, `σ_m=1000σ_qgZ`, `0≤σ_m≤1000/√N`. `ε_m`, `N`, `RMSE`, `p50`, `p95`, `n`, `n_total`, `n_control`, `n_runs`, `n_invalid`, `n_shots`, `n_i`, `n_pw0`, `n_kept`, `n`, `NA`. `Var[δc_ω]` requiere propagación; no sale de `qg_S`. Condiciones `M_s` muestras, `N`, independencia, kernels unitarios. `N∝ε_m²`, peor `N=(1000/ε_m)²`. Suavizado no recupera señal eliminada ni derrota error previo si `N` es insuficiente.
+
+**Simplicidad por tipo.** Continuo: concentración `B_K→0`, `|ω|≤K`, smoothness. Binario `x∈{0,1}^n`: Walsh-Hadamard `\hat f(S)(-1)^{x·S}`, `S⊆[n]`, `|S|`, peso Fourier; `Ω={0,1}^n`. Permutación `x∈S_n`: armónico `\hat f(λ)`, `λ⊢n`, `ρ_λ`, `d_λ`, `Ω=\widehat{S_n}`; no QFT `n`-qubit. No colapsar Fourier/Walsh-Hadamard/`S_n`.
+
+### Prototipo verificado
+
+`examples/spectral_qg.py`. `python examples/spectral_qg.py`. `n=128`, `dx`, `n_shots=16`, `K`, `k0`, `y_shot`, `y_smooth`, `metrics`, `qg_s`, `spectral_smooth`, `m-qg`. `tests/test_spectral_qg.py`. Salida del ejemplo incluido: `RMSE` `0.23345754→0.06134620`; `Δm-qg RMSE` `233.45754→61.34620`. No es perplexity ni ventaja general. `mask` no `D_φ`. `clamp` restaura rango pero reintroduce altas frecuencias. `m-qg`, `qg_Z`, `qg_S`, `qg`, `qga`, `m-qg=mHa`, `V_0`, `h_pqrs`, `E`, `E_ref`, `K`, `P`, `T`, `ρ`, `B`, `n`, `N`, `n_shots`, `n_runs`, `n_invalid`, `n_total`, `n_control`, `n_kept`, `n_i`, `n_pw0`, `n`, `NA`, `simulado`, `exact`, `unverified`, `mixed`, `no gain`, `against`, `not adopted`, `measured`, `measured_gain`, `measured gain`, `tested on hardware`, hardware.
+
+| Situación | Límite / costo |
+|---|---|
+| Carga `M` | FFT `O(M log M)`; QFT `n=log₂M` no incluye `O(1)` preparación; `O(M)` ingenuo; `O(log M)` solo con oráculo/preparación verificada |
+| Filtro QFT | `D_φ` no `m_K`; arbitrary `D_φ O(M)`; `p_success`; postselección; `renormalización`; componente `m_K=0` perdido |
+| Disparos | `N`; `M N`; `M N n_probes`; `σ_m≤1000/√N`; `N∝ε_m²`; `n_i`, `n_pw0`, `n_kept`, `NA` |
+| Lectura | `M`; `R M`; `R M N`; `O(M log M)`; `O(M²)`; full output `Ω(M)`; `qg_Z`,`m-qg`,`qg_S` no `Fisher`,`QFI`,`Holm`,`P(X≥k)`,`P(X≤k)`,`shots_for_power`,`SHA-256` |
+| Regularización | `λ`,`K`,`κ(ω)`,`m_K`,`t`,`θ`,`φ`,`θ_qga`,`φ_qga`,`θ0`,`φ0`,`samples`,`P`,`L`,`depth`,`seed`,`backend`,`version`,`provenance`,`baseline`,`ablation`,`control`,`family`,`n_runs`,`n_invalid`,`n_control`,`n_total`,`n_shots`,`n_i`,`n_pw0`,`n_kept`,`n`,`NA` |
+
+## 23.10 Adaptadores Unitarios de Cayley (CUA): bloques `4×4`, `m-qg`, shot noise, simulabilidad y LoRA
+
+### Análisis crítico
+
+1. `K` `4×4` antisimétrica; `k=(k01,k02,k03,k12,k13,k23)`; `Q=(I−K/2)(I+K/2)^{-1}`; `QᵀQ=I`, `Qᵀ=Q^{-1}`, `Q(0)=I`, `det Q=1`; no `Q=exp(K)` salvo casos. `m` bloques; `P_CUA=6m`; `m=d_slice/4`; `d_slice`, `d_in`, `d_out`, `W_V`. `I+K/2` invertible para `K` real antisimétrica; controlar estabilidad numérica `K`. Convención `x@Qᵀ` `y=Qx`.
+2. **Reutilización de signos.** Referencia `c_k`, `N`, `sqrt(c_k/N)`, `sgn(x_k)`, `x_k`, `a_k=sqrt(c_k/N) sgn(x_k)`. `c_k/N→|a_k|²`; `N=∑_k c_k`. `sgn(x_k)` aporta información clásica; Born no da signo real ni fase. Falla `sgn(x_k)!=sgn(a_k)`, `x_k=0`, `a_k=0`, `c_k=0`, `x_k` ruidoso, shot noise, `a_k` complejo, `arg(a_k)`, `a_k<0`, `x_k<0`. No restaura información perdida.
+3. **Lecturas `qang`.** Probe one-qubit `Z`; `qg_Z`, `qg_Z_est`, `m-qg=1000qg_Z`, `m-qg_est`, `m-qg_ideal`, `Δm-qg`, `σ_m`, `σ_qgZ`, `RMSE`, `ε_m`, `p50`, `p95`, `n`, `N`, `n_shots`, `n_runs`, `n_invalid`, `n_total`, `n_control`, `n_kept`, `n_i`, `n_pw0`, `n`, `NA`, `m_qg`. `σ_m=1000√((1−qg_Z²)/N)`. `m-qg=±1000`, `m-qg=0`, `qg_Z=±1`, `qg_Z=0`, `qg_S=1`, `qg_S=0`. `qg_S(qg_Z)=qg_S(−qg_Z)`; no signo. `m-qg` no `mHa`, `V_0`, `h_pqrs`, `m-qg=mHa`.
+4. **Simulabilidad clásica.** **O(1)** constante para `k→Q`; `Qx`; `QᵀQ`; `Qᵀ=Q^{-1}`; Cayley `k→Q`; aplicar `Q` a un `x` `4`-vector; reconstrucción `sqrt(c_k/N)sgn(x_k)`; `c_k→a_k`; `orthogonality_error`; un bloque `4×4` o `2`-qubit aislado `n_qubits=2`, si `Q`, `x`, `c_k`, `x_k`, `N`, `a_k`, `sgn` ya están disponibles. **No** `O(1)` para shots, `x`, `c_k`, `a_k`, `x_k`, `W_V`, attention, logits, perplexity. `m` `O(m)`; `d` `O(d)`; `d_slice O(d_slice)`; `W_V O(d_in d_out)`. Block-diagonal Q precomputado `O(m)`. Any isolated `2`-qubit unitary `4×4` classical `O(1)`; full `n`-qubit `O(2^n)`. Cayley clásica no requiere QFT ni shots; no quantum advantage.
+5. **CUA vs LoRA / costos.** `LoRA`, `r`, `A`,`B`, `ΔW=BA`, `P_LoRA=r(d_in+d_out)`, `C_LoRA=O(r d_in+r d_out)`. `P_CUA=6m` shared; `C_CUA=O(m)`; `C_CUA_shots=N·m·n_probes`; `n_probes`, `D`, `G`, `C_circuit`, `C_readout`, `C_recon`, `C_attention`, `C_logits`, `C_eval`, `C_perplexity`, `C_runtime`. `N`, `n`, `P`, `L`, `depth`, `samples`, `k`, `K`, `θ`, `φ`, `θ_qga`, `φ_qga`, `F`, `F_Q`, `F_C`, `QFI`, `CFI`, `gradient_variance`. `C_perplexity=NA`; `p50`,`p95`,`mean`,`variance`,`σ`,`Δ`,`RMSE`,`NA`. No claim `CUA` vs LoRA vs clásico vs `qang` sin baseline, ablación, misma capacidad, mismos checkpoints, `seed`, `backend`, `n_qubits`, `D`, `G`, `N`, `n_probes`, hardware, perplexity. `measured_gain`,`no_gain`,`not_adopted`,`no gain`,`against`,`mixed`,`exact`,`unverified`,`not adopted`,`measured`,`measured gain`,`tested on hardware`,`simulado`,`hardware`,`NA`.
+
+### Prototipo verificado
+
+`examples/cayley_qang.py`. `cayley_Q`, `CayleyBlock4`, `qg_s`, `mqg_shot_deviation`, `CayleyAdapterQangAudit`. `MILLIQANG_PER_QANG`. `CayleyAdapterQangAudit(adapter,to_qg_z,n_shots)`. `to_qg_z` obligatorio; output→`qg_Z` acotado; `clamp` oculta `range_violation`; `m-qg` no aplica a output LLM arbitrario. `audit_forward` `(y,report)`; `y` no cambia; `forward`. `mqg_shot_deviation`. `report` `m_qg_ideal`,`m_qg_est`,`delta_m_qg`,`sigma_m_pred`,`qg_s_ideal`,`qg_s_est`,`n_shots`. `k`, `n_shots`, `seed`. `m-qg`, no `mHa`. `CayleyBlock4` verificado `orthogonality_error=0.0`, `Q(0)=I`, shot `δm`, `Var[δm]`, `σ_m`. No es `CayleyAdapter` LLM completo; no `W_V`, attention, perplexity, LoRA, hardware. `torch.binomial` diagnóstico no diferenciable; no `m-qg`,`Δm-qg`,`σ`,`qg_S`,`m-qg`,`Fisher`,`gradient_variance` inyectados en `loss`. `tests/test_cayley_qang.py`.
+
+```python
+audit = CayleyAdapterQangAudit(adapter, to_qg_z=explicit_bounded_probe, n_shots=1000)
+y, report = audit.audit_forward(tokens)
+loss = downstream_loss(y)  # diagnóstico `report`, no inyectado silenciosamente
+```
+
+### Costos por token
+
+`n_probes=1`; `n_probes_per_token`; `m`; `N`; `D`; `G`; `n_qubits`.
+
+| Política | Params | Circuito/token | Shots/token | Lectura/token | Clásico/token | Medido |
+|---|---:|---:|---:|---:|---:|---|
+| Baseline | `P0` | `C0` | `0` | `0` | `C0` | perplexity `NA`; runtime `NA` |
+| LoRA `W_V` | `r(d_in+d_out)` shared | `O(rd_in+rd_out)`; `G=NA`,`D=NA` | `0` | `O(r d_out)` + `O(1)` | `O(rd_in+rd_out)` + attention/logits | perplexity `NA`; `p50/p95=NA` |
+| CUA clásica `m` | `6m` shared | `O(m)`; `G=0`; `C_build=O(m)` | `0` | `O(m)`; `O(1)` per `x_k` | `O(m)` + `O(d_slice)` + attention/logits | perplexity `NA`; `p50/p95=NA`; no `measured gain` |
+| CUA + `N` shots | `6m` shared | `O(m)` + reconstruction `O(m)`; `D`; `G`; `n_qubits=2` | `N·m·n_probes`; `N·m·n_probes·D` serial | `m·n_probes`; `Δm-qg`,`m-qg`,`qg_Z`,`qg_S`,`σ_m`,`n`,`NA` | `O(m·n_probes)` + `C_CUA` + attention/logits | `m-qg`,`Δm-qg`,`σ`, perplexity `NA`; no `mHa` |
+| `CayleyAdapterQangAudit` + `mqg_shot_deviation` | adapter + `0` | `C_Cayley + O(1)`; `D_probe`,`G_probe`,`n_qubits=2` `NA` classical `CayleyBlock4` | `n_probes_per_token·N`; `n_probes=1` | `Δm-qg`,`m-qg`,`qg_Z`,`qg_S`,`σ_m`,`n_shots`,`n_i`,`n_invalid`,`n_total`,`n_control`,`n_runs`,`n_kept`,`n_pw0`,`n`,`NA` | `O(1)` + `C_Cayley` | `m-qg` error, perplexity `NA` |
+| CUA + `m-qg` per `qg_Z` component | `6m` shared | `O(m)` + `m` probes | `N·m`; `n_probes=m` | `m` `m-qg`,`Δm-qg`,`σ_m`,`qg_S`,`qg_Z`,`NA` | `O(m)` | output `m-qg`, no `mHa`; perplexity `NA` |
+
+`C_reconstruction per reference O(1)` per component if `c_k`,`x_k`,`a_k`,`sgn` supplied. `C_shot_reconstruction O(m)`. `N=n_shots`. `n_shots` `N`. `n_runs`. `NA`. `MILLIQANG_PER_QANG`. `m-qg`. `qg`. `qga`. `m-qg`, `qg_Z`, `qg_S`, `P`, `T`, `ρ`, `P/T/ρ`, `ρY_e`, `B`, `nT`, `Tesla`, `mHa`, `Ha`, `V_0`, `E`, `E_ref`, `h_pqrs`, `K`, `S`, `S_z`, `S_0`, `S_T`, `k`, `N`, `N_eff`, `kept`, `P_K`, `P_N`, `W`, `RBS`, `Fisher`, `QFI`, `CFI`, `gradient_variance`, `P(X≥k)`, `P(X≤k)`, `Holm`, `shots_for_power`, `SHA-256`.
