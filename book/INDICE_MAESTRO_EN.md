@@ -629,6 +629,12 @@ devices until a real run exists (Part X).
 84.3 invariants not hidden by `qg`: `C`, `ν_Zak`, `iγ_Lγ_R`, `P_total`, `Δ`, `Δ_k`, `k_Fa_s`, `χ`, `g`, `κ`, `γ`; separation standard physical simulation vs exploratory modeling; `unverified`
 84.4 reproducible verification: `tools/verify_cap84.py`, `tests/test_qjax84.py`, `python tools/check_book_api.py`, `pytest -q --tb=short`, `ruff check --output-format=concise`; `quarto render book/es --to html`
 
+### Chapter 91. Quantum compression autoencoders for early anomaly detection in PWRs. `book/en/qjax91.qmd`
+91.1 Discard score `D=1-P(0000_trash)`; `qg_Z`, `m-qg`, `qg_S`, `m-qg^a`, `qg_Z^a`, `qg_S^a`, `σ_D`, `σ_m`, `Q95`, `k=3`.
+91.2 `QuantumAutoencoderAudit` + `run_fair_benchmark`; `P_q=30`; `classical_dense`; `n`, `n_shots`, `n_invalid`, `n_kept`, `n_total`, `n_control`, `n_runs`, `n`, `n`, `NA`, `k`, `Q95`, `dt`, `event`, `Holm`, `SHA-256`.
+91.3 Without qang vs. with qang; `m-qg=1000qg_Z`; no `m-qg=mHa`; no `mHa`, `V_0`, `h_pqrs`, `m-qg→mHa`, Fisher, `QFI`, `CFI`, `gradient_variance`.
+91.4 Falsification FPR/FPR_event + event_recall + detection_latency + cost; normal false alarms; `k=3`; leakage; shot noise; NPPAD/PCTRAN; LOCA; no hardware; no reactor safety; no `measured gain`, `mixed`, `no gain`, `against`, `not adopted`, `tested on hardware`, `unverified`, `simulated`, `exact`, `NA` without results.
+
 ---
 
 ## Appendices
