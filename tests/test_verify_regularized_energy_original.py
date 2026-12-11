@@ -7,6 +7,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+pytest.importorskip("jax")
+
 from qang.qfalsify import register  # noqa: E402
 from tools.verify_regularized_energy_original import (  # noqa: E402
     HARDWARE_REQUIRED,
