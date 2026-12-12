@@ -1,0 +1,82 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-12"
+lang: es
+---
+
+# Capítulo 94 — Internet cuántico y repetidores leídos en unidades qg
+
+**Simulación física estándar.** `qang.qinternet` implementa intercambio de entanglemento (entanglement swapping) ideal entre dos pares de Bell, la fidelidad del par swapado y el correlador `qg_ZZ`. NumPy exacto; no requiere SDK.
+
+**Sin afirmación de ventaja de repetidor, memoria cuántica, destilación, enrutamiento, sincronización o resultado de hardware.** El capítulo separa lecturas qg verificadas de afirmaciones no verificadas sobre redes cuánticas reales.
+
+## 94.1 Unidades (Cap. 1, `qang.qinternet`)
+
+```math
+qg_Z=\langle\sigma_z\rangle=p_0-p_1\in[-1,1],\quad
+m\text{-qg}=1000qg_Z,\quad
+\theta=\arccos(qg_Z),\quad qga=\tfrac{1000}{2\pi}\theta,
+qg_{ZZ}=\langle Z\otimes Z\rangle.
+```
+
+`qang.qinternet.bell_pair`, `qang.qinternet.bell_measurement`,
+`qang.qinternet.entanglement_swapping`, `qang.qinternet.swapped_bell_fidelity`,
+`qang.qinternet.qg_zz_correlator`, `qang.qinternet.kept_fraction_heralding`.
+
+## 94.2 Par de Bell
+
+\(|\Phi^+\rangle = (|00\rangle + |11\rangle)/\sqrt{2}\) en 2 qubits.
+`qang.qinternet.bell_pair()`.
+
+## 94.3 Intercambio de entanglemento
+
+Dados dos pares de Bell \((A,C)\) y \((B,D)\), una medición de Bell en \((C,B)\) deja \((A,D)\) entrelazados. `qang.qinternet.entanglement_swapping(psi_ac, psi_bd)` devuelve el estado de 2 qubits de \((A,D)\).
+
+## 94.4 Fidelidad del par swapado
+
+Fidelidad del par swapado respecto a \(|\Phi^+\rangle\):
+
+```math
+F = |\langle\Phi^+|\psi_{AD}\rangle|^2.
+```
+
+`qang.qinternet.swapped_bell_fidelity(psi_ad)`.
+
+## 94.5 Correlador `qg_ZZ`
+
+```math
+qg_{ZZ} = \langle Z\otimes Z\rangle.
+```
+
+`qang.qinternet.qg_zz_correlator(psi_2q)`. Para \(|\Phi^+\rangle\), \(qg_{ZZ}=+1\).
+
+## 94.6 Fracción mantenida de heralding
+
+```math
+N_{\rm efectivo} = p_{\rm éxito}\,N.
+```
+
+`qang.qinternet.kept_fraction_heralding(p_success)`.
+
+## 94.7 Script `qang` reproducible
+
+```python
+import numpy as np
+from qang import qinternet as QI
+
+phi = QI.bell_pair()
+psi_ad = QI.entanglement_swapping(phi, phi)
+f = QI.swapped_bell_fidelity(psi_ad)
+zz = QI.qg_zz_correlator(phi)
+kept = QI.kept_fraction_heralding(0.8)
+print({"fidelidad": f, "qg_ZZ": zz, "mantenido": kept})
+```
+
+Salida: fidelidad `1.0`, `qg_ZZ` `1.0`, mantenido `0.8`.
+
+## 94.8 Límite de validez
+
+`exact`: identidades de par de Bell, álgebra de intercambio, fidelidad, lecturas qg.
+`simulado`: arreglos NumPy, semilla fija, sin SDK.
+`sin_verificar`: ventaja de repetidor, memoria cuántica, destilación, enrutamiento, hardware.
+Sin `medida de ganancia`, sin ventaja cuántica, sin `m-qg` = métrica de red.

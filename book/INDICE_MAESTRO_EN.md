@@ -629,6 +629,28 @@ devices until a real run exists (Part X).
 84.3 invariants not hidden by `qg`: `C`, `ν_Zak`, `iγ_Lγ_R`, `P_total`, `Δ`, `Δ_k`, `k_Fa_s`, `χ`, `g`, `κ`, `γ`; separation standard physical simulation vs exploratory modeling; `unverified`
 84.4 reproducible verification: `tools/verify_cap84.py`, `tests/test_qjax84.py`, `python tools/check_book_api.py`, `pytest -q --tb=short`, `ruff check --output-format=concise`; `quarto render book/es --to html`
 
+### Chapter 90. Tested `qang` + PyTorch integration: `WeightQNNTorch`, `QangFewShotTorch`, `QangPrototypeTorch`
+90.0 `qang.integrations.torch.WeightQNNTorch`: `torch.nn.Module`; PennyLane `TorchLayer`; `qml.SingleExcitation` weight-1 RBS; `unary_state`; `qml.probs`; `filtered_qg_z` vs `qg_z_from_probs`; `t1` amplitude damping; `torch.autograd`; head `torch.nn.Linear(n,1)`. `book/en/qjax90.qmd`
+90.1 `qang.integrations.torch_hybrid.QangFewShotTorch`: `WeightQNNTorch.readout` + `torch.nn.Linear(n_features+1, output_dim)`; `forward`, `readout`, `milliqang`. `book/en/qjax90.qmd`
+90.2 `QangPrototypeTorch`: classical prototypes; `prototypes(support_x, support_y)`, `forward(x[,support_x,support_y]) -> -dist`. No native metric-learning; external split/support/query. `book/en/qjax90.qmd`
+
+### Chapter 91. Quantum compression autoencoders for early anomaly detection in PWRs. `book/en/qjax91.qmd`
+91.1 Discard score `D=1-P(0000_trash)`; `qg_Z`, `m-qg`, `qg_S`, `m-qg^a`, `qg_Z^a`, `qg_S^a`, `σ_D`, `σ_m`, `Q95`, `k=3`.
+91.2 `QuantumAutoencoderAudit` + `run_fair_benchmark`; `P_q=30`; `classical_dense`; `n`, `n_shots`, `n_invalid`, `n_kept`, `n_total`, `n_control`, `n_runs`, `n`, `n`, `NA`, `k`, `Q95`, `dt`, `event`, `Holm`, `SHA-256`.
+91.3 Without qang vs. with qang; `m-qg=1000qg_Z`; no `m-qg=mHa`; no `mHa`, `V_0`, `h_pqrs`, `m-qg→mHa`, Fisher, `QFI`, `CFI`, `gradient_variance`.
+91.4 Falsification FPR/FPR_event + event_recall + detection_latency + cost; normal false alarms; `k=3`; leakage; shot noise; NPPAD/PCTRAN; LOCA; no hardware; no reactor safety; no `measured gain`, `mixed`, `no gain`, `against`, `not adopted`, `tested on hardware`, `unverified`, `simulated`, `exact`, `NA` without results.
+
+### Chapter 92. Quantum fluids and hydrodynamics read in `qg` units. `book/en/qjax92.qmd`
+92.1 Units, `qg_Z`, `m-qg`, `qga`, `kinetic_energy_qg`, `enstrophy_qg`, `temperature_reading_qg`, `pressure_reading_qg`, shot noise; no fluid-physics claim. `exact` model; `simulated`; hardware `unverified`.
+### Chapter 93. Fault-tolerant quantum computation read in `qg` units. `book/en/qjax93.qmd`
+93.1 Bit-flip code, surface code d=3, T1-aware soft decoder, logical-error gain; no threshold claim. `exact` model; `simulated`; hardware `unverified`.
+### Chapter 94. Quantum internet and repeaters read in `qg` units. `book/en/qjax94.qmd`
+94.1 Bell pair, entanglement swapping, swapped fidelity, `qg_ZZ`, kept fraction; no repeater-advantage claim. `exact` model; `simulated`; hardware `unverified`.
+### Chapter 95. Quantum sensors read in `qg` units. `book/en/qjax95.qmd`
+95.1 NV vector magnetometer, inertial phase, gradiometer, readout affine inversion, shot noise, T1 kept fraction; no sensor-advantage claim. `exact` model; `simulated`; hardware `unverified`.
+### Chapter 96. Quantum thermodynamics read in `qg` units (preregistered v0.27). `book/en/qjax96.qmd`
+96.1 Work variance, heat/entropy, Otto/Carnot, ergotropy, Jarzynski T01 front; no thermodynamic-advantage claim. `exact` model; `simulated`; hardware `unverified`.
+
 ---
 
 ## Appendices

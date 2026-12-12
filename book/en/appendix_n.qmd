@@ -99,6 +99,8 @@ qang.qthermo_geom.stability_radius_qga(G_qga, epsilon, r2, qg_s=None, *, n=1, n_
 
 Verified API. Output dict: `radius_qga`, `lambda_max`, `epsilon`, `length_bound`, `generalization_term`, `gap_bound`. `qang.measures`: `key="stability_radius_qga"`, `δθ_*`, `sqrt(ε / λ_max(G_qga))`, `sin_verificar`, evidence **Bures/FS exact; `C_qg` unverified**. Local numerical tests do not change status.
 
+**Phase 1 verifier.** `tools/verify_stability_radius_qga.py`; `tests/test_verify_stability_radius_qga.py`; synthetic noiseless + shots + adversarial/PSD checks + incomplete `[POR DEFINIR EN PRE-REGISTRO]` template; `registration_digest` only with complete payload; conservative `classify_stability_radius_qga`. Output `measured gain`, `no gain`, `against`, `mixed`, `exact`, `unverified`, `not adopted`. No `measured_gain`, `no_gain`, `not_adopted`. `C_qg`, `gap`, registration, classification `unverified`; no `measured gain`, `mixed`, `no gain`, `against`, `not adopted`, `tested on hardware`, hardware; no invented data.
+
 ### Bures/Fubini–Study bound
 
 - `1 - F ≤ δ^T G_qga δ`, where `δ` is a vector perturbation in `qga`, `G_qga` is Fubini–Study/Bures metric at current point, `G_qga†=G_qga`, `G_qga ⪰ 0`, units `qga^-2`, `F` fidelity. Implementation symmetrizes `G_qga`; rejects indefinite PSD, nonsquare, `ε<0`. `ε` is infidelity `1-F`, not domain `ε`, `m-qg`, `mHa`, `Tesla`, `nT`, `P/T/ρ`, `h_pqrs`, `V_0`, `ρY_e`, `m-qg`.
@@ -133,8 +135,9 @@ gap\_bound=2\,\|O\|_\infty\left(\sqrt{\epsilon}+C_{qg}\right).
 ### Reproducible verification
 
 ```bash
-pytest -q --tb=short tests/test_stability_radius_qga.py tests/test_qthermo.py tests/test_properties_qg.py
-ruff check --output-format=concise qang/qthermo_geom.py tests/test_stability_radius_qga.py tests/test_qthermo.py
+pytest -q --tb=short tests/test_stability_radius_qga.py tests/test_verify_stability_radius_qga.py tests/test_qthermo.py tests/test_properties_qg.py
+python tools/verify_stability_radius_qga.py
+ruff check --output-format=concise qang/qthermo_geom.py tools/verify_stability_radius_qga.py tests/test_stability_radius_qga.py tests/test_verify_stability_radius_qga.py tests/test_qthermo.py
 python tools/check_book_api.py
 python tools/check_indices.py
 python tools/check_book_parity.py
@@ -292,6 +295,15 @@ Actual smoke output (no extrapolation):
 `Δ(<H>_final)=+0.000396375 Ha=+0.396375 mHa`; `ΔE_total_final=+0.0422554 Ha=+42.2554 mHa`; `E_total` includes penalties and is not physical accuracy. `Δgradient_variance=+1.34166e-7`; `Δiterations_to_grad_tol=+7`. `monotonicity_violations=0`, `diverged=false`, `E_total_min_seen`, `E_H_min_seen`, `E_total_min`, `E_total_final`, `grad_norm_final`, `min_seen`. `<H>_min_seen=-1.1180331 Ha`, `<H>_final=-1.1176376 Ha`, `E_total_min_seen`; not `gain`.
 
 **Fisher executed.** `QFI_north_pole=diag(1,0)`, `QFI_south_pole=diag(1,0)`, `QFI_equator=diag(1,1)`, `CFI_Z_equator=diag(1,0)`, `CFI_Z_north_pole=0`, `CFI_Z_south_pole≈0`, `QFI_at_baseline_optimized≈diag(1,0.8)`, `QFI_at_regularized_optimized≈diag(1,0.778282)`, `CFI_Z_at_baseline_optimized≈diag(1,0)`, `CFI_Z_at_regularized_optimized=diag(1,0)`, `QFI_qga=(2π/1000)²QFI_rad`, `QFI_qga=3.9478417604·10^-5` at equator, `CFI_Z_qga=(2π/1000)²CFI_Z_rad`, `F_θθ`, `F_φφ`, `F_θφ`, `F_φθ`, QFI, CFI, Hessiano, `F+λI`. `λ_θ`,`λ_φ` change point of evaluation, not `F` at fixed point. `Fisher`, `gradient_variance`. `m-qg no es mHa`.
+
+### Phase 3 verifier `unverified`
+`tools/verify_regularized_energy_original.py`; `tests/test_verify_regularized_energy_original.py`.
+1. Verified synthetic contract + `SHA-256`; output `examples/regularized_energy_results.json`; `sin_verificar`; no `h_pqrs`, no `m-qg→mHa`, no `m-qg` energy.
+2. `registration_template`, `registration_digest`, `QF`, `QF.register`, `QF.verify_registration`, `QF.register_with_code`, `QF.verify_registration_with_code`, `QF.file_sha256`, `QF.file_sha256_text`, `QF.holm`, `QF.decide`, `QF.binom_upper`, `QF.binom_lower`, `QF.power`, `QF.shots_for_power`, `.prereg`, `.json`, `.results`, `.manifest`, `.docs`, `[POR DEFINIR EN PRE-REGISTRO]`. No digest on incomplete payload; no `measured_gain`, `no_gain`, `not_adopted`.
+3. Noiseless + `λ=0`, `λ_θ`, `λ_φ`, `λ`, `λ_θ=λ_φ`, ablations, `θ`, `φ`, `θ_qga`, `φ_qga`, `θ0`, `φ0`, `θ_target`, `φ_target`, `E_total`, `<H>`, `E_total_Ha`, `E_total_mHa`, `E_H`, `E_total-E_ref`, `<H>-E_ref`, `Δ`, `δ`, `F`, `F_Q`, `F_C`, `CFI_Z`, `QFI`, `gradient_variance`, `n`, `n_total`, `n_control`, `n_runs`, `n_invalid`, `n`, `n_shots`, `n_i`, `n_pw0`, `n_kept`, `n`, `NA`, `P_keep`, `mixed`, `no gain`, `against`, `unverified`, `not adopted`, `measured`, `measured_gain`, `measured gain`, `exact`, `tested on hardware`. **Real shots/noise are not inferred.**
+4. `hardware_ready`, hardware + calibration + readout + `SPAM`, `leakage`, `crosstalk`, `in-sector`, `drift`, `T1`, `T2`, `n`, `n_total`, `n_control`, `n_runs`, `n_invalid`, `n`, `n_shots`, `n_i`, `n_pw0`, `n_kept`, `n`, `NA`, `P_keep`, `P_loss`, `P_out`, `P_other`, `replication`, `baseline`. No hardware.
+5. `classify_regularized_energy`, `Δ`, `δ`, `ε`, `α`, Holm, `metric`, `direction`, `null_value`, `threshold`, `mixed`, `no gain`, `against`, `unverified`, `not adopted`, `measured`, `measured_gain`, `measured gain`, `exact`, `tested on hardware`. Output `measured gain`, `no gain`, `against`, `mixed`, `exact`, `unverified`, `not adopted`, `tested on hardware`. No `measured_gain`.
+Original `h_pq`, `h_pqrs`, `nuclear`, `E_ref`, `E_ref_Ha`, `E_ref_mHa`, `mHa`, `Ha`, `V_0`, `n`, `n_qubits`, `P`, `L`, `n_total`, `n_control`, `n_runs`, `n_invalid`, `n`, `n_shots`, `n_i`, `n_pw0`, `n_kept`, `n`, `NA`, `[POR DEFINIR EN PRE-REGISTRO]`.
 
 **Falsification `unverified`.** Freeze `claim`, `metric`, `threshold`, `direction`, `alpha`, `seed`, `date`, `script`, `SHA-256`, `L`, `L_θ`, `L_φ`, `λ`, `λ_θ`, `λ_φ`, `θ`, `φ`, `θ_qga`, `φ_qga`, `θ_target`, `φ_target`, `θ0`, `φ0`, `E_total`, `<H>`, `E_ref`, `E_ref_Ha`, `E_ref_mHa`, `mHa`, `Ha`, `m-qg`, `qg`, `qga`, `qg_Z`, `qg_P`, `qg_ZZ`, `RBS`, `P_N`, `P_K`, `W`, `kept`, `N_eff`, `P(X≥k)`, `P(X≤k)`, `Holm`, `shots_for_power`, `Fisher`, `gradient_variance`, `V_0`, `h_pqrs`, `n`, `L`, `depth`, `P`, `samples`, `shots`, `N`, `backend`, `noise`, `version`, `provenance`. Verify `E_total=0` no correct output; `W=0` no `E_total`; `m-qg=0` no `mHa`; `V_0=0` no `mHa`; `P_N`, `RBS`, `W`, `kept`, `N_eff`, `SHA-256`, `Holm`, `P(X≥k)`, `P(X≤k)`, `shots_for_power`, `m-qg`, `mHa`, `V_0`, `h_pqrs`. Preregister separate `P(X≥k)`, `P(X≤k)`, `Holm`, `shots_for_power`, `p0`, `p1`, `k`, `n`, `α`, `target`, `n_max`, family, baseline, ablation, control, `SHA-256`; no confusion `E_total`, `<H>`, `mHa`, `V_0`, `h_pqrs`, `Fisher`, `gradient_variance`. Hardware only after `noise`, readout, calibration, crosstalk, leakage, `SPAM`, drift, `T1`, `T2`, shots, replication, baseline, `P_N`, `RBS`, `W`, `kept`, `N_eff`, `P_K`, `P(X...)`, `Holm`, `shots_for_power`, `SHA-256`, `m-qg`, `mHa`, `V_0`, `h_pqrs`, `E_ref`.
 

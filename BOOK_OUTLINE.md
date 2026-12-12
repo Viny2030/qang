@@ -1,10 +1,10 @@
-# BOOK_OUTLINE.md — Mapa Maestro del Tratado Bilingüe (73 Capítulos + Apéndices A–M)
+# BOOK_OUTLINE.md - Mapa Maestro del Tratado Bilingüe (96 Capítulos + Apéndices A-N)
 
 **Título ES**: *Computación, información y física cuántica en el espacio qang* (`qang-libro-es.pdf` / `book/es/`)
 **Título EN**: *Quantum Computing, Information and Physics in qang Space* (`qang-book-en.pdf` / `book/en/`)
 **Web**: `https://viny2030.github.io/qang/` ([`/es/`](https://viny2030.github.io/qang/es/) · [`/en/`](https://viny2030.github.io/qang/en/))
 
-**Nota de alcance:** este mapa conserva el detalle histórico hasta el cap. 56; los capítulos 57–73 y los apéndices J–M se listan al final, y `CHANGELOG.md` fija la versión vigente.
+**Nota de alcance:** este mapa conserva el detalle histórico hasta el cap. 56; los capítulos 57–96 y los apéndices A–N se listan al final, y `CHANGELOG.md` fija la versión vigente.
 
 ## Estructura por Partes, Capítulos, Módulos y Scripts de Verificación
 
@@ -160,3 +160,11 @@
 - **Apéndice K**: Registro de prerregistro v0.20 (`book/en/appendix_k.qmd`, `book/es/apendice_k.qmd`).
 - **Apéndice L**: Prerregistro v021 (`book/en/appendix_l.qmd`, `book/es/apendice_l.qmd`; capítulos 63–65).
 - **Apéndice M**: Prerregistro v022 (`book/en/appendix_m.qmd`, `book/es/apendice_m.qmd`; capítulos 66–69).
+
+### Nuevos capítulos 92–96 (dominios no investigados previamente)
+
+- **Cap. 92**: Fluidos cuánticos e hidrodinámica leídos en unidades qg (`qang.qfluids`; `book/{en,es}/qjax92.qmd`; NumPy exacto; sin afirmación de física de fluidos).
+- **Cap. 93**: Computación cuántica tolerante a fallos leída en unidades qg (`qang.qftqc`; `book/{en,es}/qjax93.qmd`; código de bit-flip, superficie d=3, decodero T1-aware; sin afirmación de umbral).
+- **Cap. 94**: Internet cuántico y repetidores leídos en unidades qg (`qang.qinternet`; `book/{en,es}/qjax94.qmd`; entanglement swapping, fidelidad swapada; sin afirmación de ventaja de repetidor).
+- **Cap. 95**: Sensores cuánticos leídos en unidades qg (`qang.qsensors`; `book/{en,es}/qjax95.qmd`; NV, inercial, grávimetro, inversión afín; sin afirmación de ventaja de sensor).
+- **Cap. 96**: Termodinámica cuántica leída en unidades qg (prerregistro v0.27) (`qang.qthermo`, `qang.qprereg_v027`, `qang.qv027_fronts`; `book/{en,es}/qjax96.qmd`; Jarzynski T01, Otto/Carnot, ergotropía; sin afirmación de ventaja termodinámica).

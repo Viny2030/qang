@@ -628,6 +628,28 @@ hasta que exista una corrida real (Parte X).
 84.3 invariantes no ocultos `qg`: `C`, `ν_Zak`, `iγ_Lγ_R`, `P_total`, `Δ`, `Δ_k`, `k_Fa_s`, `χ`, `g`, `κ`, `γ`; separación **simulación física estándar** vs **modelado teórico exploratorio**; `unverified`
 84.4 verificación reproducible: `tools/verify_cap84.py`, `tests/test_qjax84.py`, `python tools/check_book_api.py`, `pytest -q --tb=short`, `ruff check --output-format=concise`; `quarto render book/es --to html`
 
+### Capítulo 90. Integración `qang` + PyTorch probada: `WeightQNNTorch`, `QangFewShotTorch`, `QangPrototypeTorch`
+90.0 `qang.integrations.torch.WeightQNNTorch`: `torch.nn.Module`; PennyLane `TorchLayer`; `qml.SingleExcitation` RBS de peso 1; `unary_state`; `qml.probs`; `filtered_qg_z` vs `qg_z_from_probs`; `t1` amortiguamiento de amplitud; `torch.autograd`; cabeza `torch.nn.Linear(n,1)`. `book/es/qjax90.qmd`
+90.1 `qang.integrations.torch_hybrid.QangFewShotTorch`: `WeightQNNTorch.readout` + `torch.nn.Linear(n_features+1, output_dim)`; `forward`, `readout`, `milliqang`. `book/es/qjax90.qmd`
+90.2 `QangPrototypeTorch`: prototipos clásicos; `prototypes(support_x, support_y)`, `forward(x[,support_x,support_y]) -> -dist`. Sin metric-learning nativo; separación externa de soporte/consulta. `book/es/qjax90.qmd`
+
+### Capítulo 91. Autoencoders cuánticos de compresión para detección temprana de anomalías en PWR. `book/es/qjax91.qmd`
+91.1 Puntaje `D=1-P(0000_trash)`, lecturas `qg_Z`, `m-qg`, `qg_S`, `m-qg^a`, `qg_Z^a`, `qg_S^a`, `σ_D`, `σ_m`, `Q95`, `k=3`.
+91.2 Esqueleto `QuantumAutoencoderAudit` + `run_fair_benchmark`; `P_q=30`; `classical_dense`; `n`, `n_shots`, `n_invalid`, `n_kept`, `n_total`, `n_control`, `n_runs`, `n`, `n`, `NA`, `k`, `Q95`, `dt`, `event`, `Holm`, `SHA-256`.
+91.3 Tabla sin qang vs. con qang; `m-qg=1000qg_Z`; no `m-qg=mHa`; no `mHa`, `V_0`, `h_pqrs`, `m-qg→mHa`, Fisher, `QFI`, `CFI`, `gradient_variance`.
+91.4 Falsación FPR/FPR_event + event_recall + detection_latency + cost; falsas alarmas normales; `k=3`; leakage; shot noise; NPPAD/PCTRAN; LOCA; no hardware; no reactor safety; no `measured gain`, `mixed`, `no gain`, `against`, `not adopted`, `tested on hardware`, `unverified`, `simulado`, `exact`, `NA` sin resultados.
+
+### Capítulo 92. Fluidos cuánticos e hidrodinámica leídos en unidades qg. `book/es/qjax92.qmd`
+92.1 Unidades, `qg_Z`, `m-qg`, `qga`, `kinetic_energy_qg`, `enstrophy_qg`, `temperature_reading_qg`, `pressure_reading_qg`, ruido de disparo; sin afirmación de física de fluidos. `exact` modelo; `simulado`; hardware `sin_verificar`.
+### Capítulo 93. Computación cuántica tolerante a fallos leída en unidades qg. `book/es/qjax93.qmd`
+93.1 Código de bit-flip, código de superficie d=3, decodero T1-aware soft, ganancia de error lógico; sin afirmación de umbral. `exact` modelo; `simulado`; hardware `sin_verificar`.
+### Capítulo 94. Internet cuántico y repetidores leídos en unidades qg. `book/es/qjax94.qmd`
+94.1 Par de Bell, intercambio de entanglemento, fidelidad swapada, `qg_ZZ`, fracción mantenida; sin afirmación de ventaja de repetidor. `exact` modelo; `simulado`; hardware `sin_verificar`.
+### Capítulo 95. Sensores cuánticos leídos en unidades qg. `book/es/qjax95.qmd`
+95.1 Magnetómetro NV vectorial, fase inercial, grávimetro, inversión afín de lectura, ruido de disparo, fracción mantenida T1; sin afirmación de ventaja de sensor. `exact` modelo; `simulado`; hardware `sin_verificar`.
+### Capítulo 96. Termodinámica cuántica leída en unidades qg (prerregistro v0.27). `book/es/qjax96.qmd`
+96.1 Varianza de trabajo, calor/entropía, Otto/Carnot, ergotropía, frente Jarzynski T01; sin afirmación de ventaja termodinámica. `exact` modelo; `simulado`; hardware `sin_verificar`.
+
 ---
 
 ## Apéndices

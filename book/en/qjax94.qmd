@@ -1,0 +1,82 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-12"
+lang: en
+---
+
+# Chapter 94 — Quantum internet and repeaters read in `qg` units
+
+**Standard physical simulation.** `qang.qinternet` implements ideal entanglement swapping over two Bell pairs, the swapped Bell fidelity, and the `qg_ZZ` correlator. NumPy exact; no SDK required.
+
+**No claim of repeater advantage, quantum memory, distillation, routing, synchronization, or hardware result.** The chapter separates verified `qg` readings from unverified claims about real quantum networks.
+
+## 94.1 Units (Ch. 1, `qang.qinternet`)
+
+```math
+qg_Z=\langle\sigma_z\rangle=p_0-p_1\in[-1,1],\quad
+m\text{-qg}=1000qg_Z,\quad
+\theta=\arccos(qg_Z),\quad qga=\tfrac{1000}{2\pi}\theta,
+qg_{ZZ}=\langle Z\otimes Z\rangle.
+```
+
+`qang.qinternet.bell_pair`, `qang.qinternet.bell_measurement`,
+`qang.qinternet.entanglement_swapping`, `qang.qinternet.swapped_bell_fidelity`,
+`qang.qinternet.qg_zz_correlator`, `qang.qinternet.kept_fraction_heralding`.
+
+## 94.2 Bell pair
+
+\(|\Phi^+\rangle = (|00\rangle + |11\rangle)/\sqrt{2}\) in 2 qubits.
+`qang.qinternet.bell_pair()`.
+
+## 94.3 Entanglement swapping
+
+Given two Bell pairs \((A,C)\) and \((B,D)\), a Bell measurement on \((C,B)\) leaves \((A,D)\) entangled. `qang.qinternet.entanglement_swapping(psi_ac, psi_bd)` returns the 2-qubit state of \((A,D)\).
+
+## 94.4 Swapped Bell fidelity
+
+Fidelity of the swapped pair with respect to \(|\Phi^+\rangle\):
+
+```math
+F = |\langle\Phi^+|\psi_{AD}\rangle|^2.
+```
+
+`qang.qinternet.swapped_bell_fidelity(psi_ad)`.
+
+## 94.5 `qg_ZZ` correlator
+
+```math
+qg_{ZZ} = \langle Z\otimes Z\rangle.
+```
+
+`qang.qinternet.qg_zz_correlator(psi_2q)`. For \(|\Phi^+\rangle\), \(qg_{ZZ}=+1\).
+
+## 94.6 Heralding kept fraction
+
+```math
+N_{\rm eff} = p_{\rm success}\,N.
+```
+
+`qang.qinternet.kept_fraction_heralding(p_success)`.
+
+## 94.7 Reproducible `qang` script
+
+```python
+import numpy as np
+from qang import qinternet as QI
+
+phi = QI.bell_pair()
+psi_ad = QI.entanglement_swapping(phi, phi)
+f = QI.swapped_bell_fidelity(psi_ad)
+zz = QI.qg_zz_correlator(phi)
+kept = QI.kept_fraction_heralding(0.8)
+print({"fidelity": f, "qg_ZZ": zz, "kept": kept})
+```
+
+Output: fidelity `1.0`, `qg_ZZ` `1.0`, kept `0.8`.
+
+## 94.8 Validity boundary
+
+`exact`: Bell-pair identities, swapping algebra, fidelity, `qg` readings.
+`simulated`: NumPy arrays, fixed seed, no SDK.
+`unverified`: repeater advantage, quantum memory, distillation, routing, hardware.
+No `measured gain`, no quantum advantage, no `m-qg` = network metric.

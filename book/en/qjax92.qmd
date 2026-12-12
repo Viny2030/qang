@@ -1,0 +1,102 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-12"
+lang: en
+---
+
+# Chapter 92 — Quantum fluids and hydrodynamics read in `qg` units
+
+**Standard physical simulation.** `qang.qfluids` solves canonical equations (2D incompressible Navier–Stokes, heat equation, linear acoustic wave) and reads observables on the `qg` scale (`qg_Z`, `qg_S`, `m-qg`, `qga`). It adds **no new fluid physics**, no turbulence model, and no hardware result. NumPy exact; no SDK required.
+
+**Exploratory theoretical modeling.** The chapter separates verified `qg` readings from unverified claims about real fluids, weather, or oceanography. `m-qg` is not pressure, temperature, velocity, or density.
+
+## 92.1 Units (Ch. 1, `qang.qfluids`)
+
+```math
+qg_Z=\langle\sigma_z\rangle=p_0-p_1\in[-1,1],\quad
+m\text{-qg}=1000qg_Z,\quad
+\theta=\arccos(qg_Z),\quad qga=\tfrac{1000}{2\pi}\theta,
+p_0=\tfrac{1+qg_Z}{2}.
+```
+
+`qang.qfluids.kinetic_energy_qg`, `qang.qfluids.enstrophy_qg`,
+`qang.qfluids.temperature_reading_qg`, `qang.qfluids.pressure_reading_qg`,
+`qang.qfluids.shot_noise_milliqang_fluid`,
+`qang.qfluids.shots_for_resolution_fluid`.
+
+## 92.2 Navier–Stokes 2D (incompressible, vorticity form)
+
+One time step of 2D incompressible Navier–Stokes in vorticity–streamfunction form:
+
+```math
+\partial_t\omega + u\,\partial_x\omega + v\,\partial_y\omega = \nu\,\nabla^2\omega,
+\qquad u=\partial_y\psi,\quad v=-\partial_x\psi,
+```
+
+with centered finite differences and an incompressibility projection via a 2D Poisson solve for \(\psi\).
+
+`qang.qfluids.navier_stokes_2d_step(omega, psi, nu, dt, dx, dy)` returns
+`(omega_new, psi_new)`. `qang.qfluids.incompressible_projection(u, v, dx, dy)`
+returns the divergence-free velocity field.
+
+No stability or CFL guarantee is claimed; the caller must verify.
+
+## 92.3 Readings in qg units
+
+Kinetic energy per unit mass, enstrophy, and scalar temperature/pressure readings:
+
+```math
+K = 0.5\,\rho\,\langle u^2+v^2\rangle,\qquad
+\Omega = \langle\omega^2\rangle,
+```
+
+```math
+qg_Z^{(T)} = \frac{T-T_{\rm ref}}{T+T_{\rm ref}},\qquad
+qg_Z^{(p)} = \frac{p-p_{\rm ref}}{p+p_{\rm ref}},
+```
+
+mapped to \([-1,1]\). `T_ref` and `p_ref` are declared by the caller; not invented here.
+
+## 92.4 Heat equation and acoustic wave
+
+Heat equation: \(\partial_t T = \alpha\,\nabla^2 T\) (`qang.qfluids.heat_equation_step`).
+
+Linear acoustic wave: \(\partial_t p = -c^2\nabla\cdot\mathbf v\),
+\(\partial_t\mathbf v = -\rho^{-1}\nabla p\) (`qang.qfluids.acoustic_wave_step`).
+
+## 92.5 Shot noise for fluid readings
+
+```math
+\sigma_m = \frac{1000\sqrt{1-qg_Z^2}}{\sqrt N},\qquad
+N_\delta = \max\!\left(1,\left\lceil\frac{1000\sqrt{1-qg_Z^2}}{\delta}\right\rceil^2\right).
+```
+
+`qang.qfluids.shot_noise_milliqang_fluid(qg_Z, N)` and
+`qang.qfluids.shots_for_resolution_fluid(delta, qg_Z)`.
+
+## 92.6 Reproducible `qang` script
+
+Self-contained, NumPy only, `seed=175002`, no hardware, no invented fluid data:
+
+```python
+import numpy as np
+from qang import qfluids as F
+
+n = 8
+omega = np.zeros((n, n)); omega[3, 3] = 1.0
+psi = np.zeros((n, n))
+omega_new, psi_new = F.navier_stokes_2d_step(omega, psi, nu=0.1, dt=0.01, dx=0.1, dy=0.1)
+K = F.kinetic_energy_qg(np.ones((n, n)), np.zeros((n, n)), rho=1.0)
+qg_T = F.temperature_reading_qg(np.full((n, n), 600.0), T_ref=300.0)
+sigma = F.shot_noise_milliqang_fluid(0.0, 10000)
+print({"K": K, "qg_T": qg_T, "sigma_m": sigma})
+```
+
+Output: kinetic energy `0.5`, temperature reading `1/3`, shot noise `10.0` m-qg at the equator.
+
+## 92.7 Validity boundary
+
+`exact`: finite-difference identities, `qg` readings, shot-noise formulas.
+`simulated`: NumPy arrays, fixed seed, no SDK.
+`unverified`: real fluid data, turbulence, weather, oceanography, hardware.
+No `measured gain`, no quantum advantage, no `m-qg` = physical fluid unit.
