@@ -1,10 +1,10 @@
-# BOOK_OUTLINE.md — Mapa Maestro del Tratado Bilingüe (73 Capítulos + Apéndices A–M)
+# BOOK_OUTLINE.md - Mapa Maestro del Tratado Bilingüe (91 Capítulos + Apéndices A-N)
 
 **Título ES**: *Computación, información y física cuántica en el espacio qang* (`qang-libro-es.pdf` / `book/es/`)
 **Título EN**: *Quantum Computing, Information and Physics in qang Space* (`qang-book-en.pdf` / `book/en/`)
 **Web**: `https://viny2030.github.io/qang/` ([`/es/`](https://viny2030.github.io/qang/es/) · [`/en/`](https://viny2030.github.io/qang/en/))
 
-**Nota de alcance:** este mapa conserva el detalle histórico hasta el cap. 56; los capítulos 57–73 y los apéndices J–M se listan al final, y `CHANGELOG.md` fija la versión vigente.
+**Nota de alcance:** este mapa conserva el detalle histórico hasta el cap. 56; los capítulos 57–91 y los apéndices A–N se listan al final, y `CHANGELOG.md` fija la versión vigente.
 
 ## Estructura por Partes, Capítulos, Módulos y Scripts de Verificación
 

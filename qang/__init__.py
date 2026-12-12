@@ -139,6 +139,15 @@ from .sectors import (
     unmix_sector,
 )
 from . import qfalsify, qledger, qprereg_v018, qprereg_v019, qprereg_v023, qprereg_v024
+from . import formulation, qdist, qfisher, qml, qsp
+try:  # qchem needs scipy (optional)
+    from . import qchem
+except Exception:  # noqa: BLE001
+    qchem = None  # type: ignore
+try:  # algorithms needs qiskit (optional)
+    from . import algorithms
+except Exception:  # noqa: BLE001
+    algorithms = None  # type: ignore
 from . import (
     qaudit,
     qbayes_noniid,
@@ -235,5 +244,10 @@ __all__ = [
     "qtwostream",
     "qv019_fronts",
     "qv023_fronts",
+    "formulation",
+    "qdist",
+    "qfisher",
+    "qml",
+    "qsp",
 ]
 __version__ = "0.23.0"
