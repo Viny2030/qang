@@ -1,0 +1,100 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-12"
+lang: en
+---
+
+# Chapter 95 — Quantum sensors read in `qg` units
+
+**Standard physical simulation.** `qang.qsensors` implements NV vector magnetometer readings, inertial-phase to `qg_Z` maps, atomic gradiometer readings, readout affine inversion (echo calibration, Appendix C), shot noise, and T1 kept fraction. NumPy exact; no SDK required.
+
+**No claim of sensor advantage, hardware result, or invented orbital/inertial parameters.** The chapter separates verified `qg` readings from unverified claims about real sensors.
+
+## 95.1 Units (Ch. 1, `qang.qsensors`)
+
+```math
+qg_Z=\langle\sigma_z\rangle=p_0-p_1\in[-1,1],\quad
+m\text{-qg}=1000qg_Z,\quad
+\theta=\arccos(qg_Z),\quad qga=\tfrac{1000}{2\pi}\theta,
+\mathbf r=(qg_X,qg_Y,qg_Z),\quad r=\|\mathbf r\|.
+```
+
+`qang.qsensors.nv_vector_reading_qg`, `qang.qsensors.nv_magnetometer_bias_qg`,
+`qang.qsensors.inertial_phase_to_qg`,
+`qang.qsensors.atomic_gradiometer_reading_qg`,
+`qang.qsensors.readout_affine_invert`, `qang.qsensors.echo_invert_readout`,
+`qang.qsensors.shot_noise_sensor_milliqang`,
+`qang.qsensors.kept_fraction_t1_sensor`.
+
+## 95.2 NV vector magnetometer
+
+```math
+(qg_X,qg_Y,qg_Z,r),\qquad r=\sqrt{qg_X^2+qg_Y^2+qg_Z^2}\le 1.
+```
+
+`qang.qsensors.nv_vector_reading_qg(qg_X, qg_Y, qg_Z)` returns the tuple.
+`qang.qsensors.nv_magnetometer_bias_qg(qg_Z_measured, qg_Z_bias)` subtracts a bias.
+
+## 95.3 Inertial sensor (atomic interferometer)
+
+Phase-to-`qg_Z` map:
+
+```math
+qg_Z = \cos(\Phi),\qquad m\text{-qg}=1000\cos\Phi.
+```
+
+`qang.qsensors.inertial_phase_to_qg(phase_rad)`.
+
+## 95.4 Atomic gradiometer
+
+```math
+qg_Z^{(g)} = \frac{g-g_{\rm ref}}{g+g_{\rm ref}}\in[-1,1].
+```
+
+`qang.qsensors.atomic_gradiometer_reading_qg(g_top, g_bottom, g_ref)`.
+
+## 95.5 Readout affine inversion (echo)
+
+```math
+m_{\rm raw} = (1-e_{01}-e_{10})m_{\rm true} + 1000(e_{10}-e_{01}),
+```
+
+```math
+m_{\rm true} = \frac{m_{\rm raw} - 1000(e_{10}-e_{01})}{1-e_{01}-e_{10}}.
+```
+
+`qang.qsensors.readout_affine_invert(m_raw, e01, e10)` and alias
+`qang.qsensors.echo_invert_readout`.
+
+## 95.6 Shot noise and T1 kept fraction
+
+```math
+\sigma_m = \frac{1000\sqrt{1-qg_Z^2}}{\sqrt N},\qquad
+K \approx (1-\gamma)^{k\,d}.
+```
+
+`qang.qsensors.shot_noise_sensor_milliqang(qg_Z, N)` and
+`qang.qsensors.kept_fraction_t1_sensor(gamma, k, d)`.
+
+## 95.7 Reproducible `qang` script
+
+```python
+from qang import qsensors as S
+
+qx, qy, qz, r = S.nv_vector_reading_qg(0.3, -0.4, 0.5)
+corrected = S.nv_magnetometer_bias_qg(0.5, 0.1)
+qg_Z = S.inertial_phase_to_qg(0.0)
+qg_top, qg_bottom = S.atomic_gradiometer_reading_qg(10.0, 5.0, g_ref=9.8)
+m_true = S.readout_affine_invert(100.0, 0.02, 0.03)
+sigma = S.shot_noise_sensor_milliqang(0.0, 10000)
+k = S.kept_fraction_t1_sensor(0.01, 2, 10)
+print({"r": r, "corrected": corrected, "qg_Z": qg_Z,
+       "m_true": m_true, "sigma": sigma, "k": k})
+```
+
+## 95.8 Validity boundary
+
+`exact`: vector arithmetic, bias subtraction, affine inversion, shot-noise formulas.
+`simulated`: NumPy scalars, fixed seed, no SDK.
+`unverified`: real sensor data, orbital/inertial parameters, hardware, NV paleomagnetism.
+No `measured gain`, no quantum advantage, no `m-qg` = Tesla/m/s².

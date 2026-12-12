@@ -1,0 +1,94 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-12"
+lang: es
+---
+
+# Capítulo 93 — Computación cuántica tolerante a fallos leída en unidades qg
+
+**Simulación física estándar.** `qang.qftqc` implementa el código de bit-flip de 3 qubits, el código de superficie d=3 (Z-memory, 9 qubits de datos) y un decodero T1-aware con información soft `qg_Z` por qubit. NumPy exacto; no requiere SDK.
+
+**Sin afirmación de umbral de error, ventaja cuántica o resultado de hardware.** El capítulo separa lecturas qg verificadas de afirmaciones no verificadas sobre QEC real.
+
+## 93.1 Unidades (Cap. 1, `qang.qftqc`)
+
+```math
+qg_Z=\langle\sigma_z\rangle=p_0-p_1\in[-1,1],\quad
+m\text{-qg}=1000qg_Z,\quad
+\theta=\arccos(qg_Z),\quad qga=\tfrac{1000}{2\pi}\theta.
+```
+
+`qang.qftqc.bit_flip_encode`, `qang.qftqc.bit_flip_decode`,
+`qang.qftqc.surface_d3_stabilizers`, `qang.qftqc.surface_d3_logical_z`,
+`qang.qftqc.t1_aware_decode`,
+`qang.qftqc.logical_error_gain_mw_minus_t1aware`,
+`qang.qftqc.stabilizer_soft_reading_qg`.
+
+## 93.2 Código de bit-flip de 3 qubits
+
+Codifica \(a|0\rangle + b|1\rangle\) como \(a|000\rangle + b|111\rangle\). Decodificación por voto de mayoría corrige un error de volteo de bit.
+
+`qang.qftqc.bit_flip_encode(psi)` devuelve el estadovector codificado de 8 dimensiones.
+`qang.qftqc.bit_flip_decode(measured)` devuelve el valor mayoritario (0 o 1) de una cadena de 3 bits.
+
+## 93.3 Código de superficie d=3 (Z-memory)
+
+Cuatro estabilizadores Z en plaquetas de una rejilla 3×3 de qubits de datos:
+
+```math
+\{0,1,3,4\},\ \{1,2,4,5\},\ \{3,4,6,7\},\ \{4,5,7,8\}.
+```
+
+Z lógico: cadena a lo largo de una fila, ej. qubits \(\{0,3,6\}\).
+`qang.qftqc.surface_d3_stabilizers()` y `qang.qftqc.surface_d3_logical_z()`.
+
+No se implementan MWPM, umbral, cirugía de redes ni destilación de estados mágicos.
+
+## 93.4 Decodero T1-aware soft
+
+Para el código de bit-flip de 3 qubits, dado un síndrome de 2 bits \((s_1,s_2)\), lecturas soft `qg_Z` y tiempos T1 por qubit, el decodero pondera cada error posible por su probabilidad dependiente de T1 y la confianza soft `qg_Z`.
+
+`qang.qftqc.t1_aware_decode(syndrome, qg_z_per_qubit, t1_per_qubit)` devuelve el valor lógico decodificado (0 o 1).
+
+## 93.5 Ganancia de error lógico
+
+```math
+\Delta p_{\rm L} = p_{\rm L}^{\rm MW} - p_{\rm L}^{\rm T1\text{-}aware}.
+```
+
+Positivo = mejora con el decodero T1-aware.
+`qang.qftqc.logical_error_gain_mw_minus_t1aware(p_mw, p_t1aware)`.
+
+## 93.6 Lectura soft de estabilizador
+
+```math
+qg_Z^{(\rm estab)} = \lambda_{\rm estab}\,qg_Z,\qquad
+m\text{-qg}^{(\rm estab)} = 1000\,qg_Z^{(\rm estab)},
+```
+
+donde \(\lambda_{\rm estab}\in\{+1,-1\}\) es el valor propio del estabilizador.
+`qang.qftqc.stabilizer_soft_reading_qg(eigenvalue, qg_Z)`.
+
+## 93.7 Script `qang` reproducible
+
+```python
+import numpy as np
+from qang import qftqc as Q
+
+psi = np.array([0.6, 0.8], dtype=complex)
+encoded = Q.bit_flip_encode(psi)
+logical = Q.bit_flip_decode("001")
+stabs = Q.surface_d3_stabilizers()
+lz = Q.surface_d3_logical_z()
+decoded = Q.t1_aware_decode([0, 1], [0.5, -0.5, 0.0], [50.0, 50.0, 50.0])
+gain = Q.logical_error_gain_mw_minus_t1aware(0.1, 0.05)
+qg_stab, m_stab = Q.stabilizer_soft_reading_qg(1.0, 0.5)
+print({"logical": logical, "decoded": decoded, "gain": gain, "m_stab": m_stab})
+```
+
+## 93.8 Límite de validez
+
+`exact`: identidades del código de bit-flip, estructura de estabilizadores de superficie, aritmética del decodero soft, lecturas qg.
+`simulado`: arreglos NumPy, semilla fija, sin SDK.
+`sin_verificar`: QEC real, umbral de código de superficie, cirugía de redes, hardware, estados mágicos.
+Sin `medida de ganancia`, sin ventaja cuántica, sin `m-qg` = tasa de error lógico.

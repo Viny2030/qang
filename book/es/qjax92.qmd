@@ -1,0 +1,102 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-12"
+lang: es
+---
+
+# Capítulo 92 — Fluidos cuánticos e hidrodinámica leídos en unidades qg
+
+**Simulación física estándar.** `qang.qfluids` resuelve ecuaciones canónicas (Navier–Stokes 2D incompresible, ecuación del calor, onda acústica linealizada) y lee observables en la escala qg (`qg_Z`, `qg_S`, `m-qg`, `qga`). **No añade nueva física de fluidos, ni modelo de turbulencia, ni resultado de hardware.** NumPy exacto; no requiere SDK.
+
+**Modelado teórico exploratorio.** El capítulo separa lecturas qg verificadas de afirmaciones no verificadas sobre fluidos reales, meteorología u oceanografía. `m-qg` no es presión, temperatura, velocidad ni densidad.
+
+## 92.1 Unidades (Cap. 1, `qang.qfluids`)
+
+```math
+qg_Z=\langle\sigma_z\rangle=p_0-p_1\in[-1,1],\quad
+m\text{-qg}=1000qg_Z,\quad
+\theta=\arccos(qg_Z),\quad qga=\tfrac{1000}{2\pi}\theta,
+p_0=\tfrac{1+qg_Z}{2}.
+```
+
+`qang.qfluids.kinetic_energy_qg`, `qang.qfluids.enstrophy_qg`,
+`qang.qfluids.temperature_reading_qg`, `qang.qfluids.pressure_reading_qg`,
+`qang.qfluids.shot_noise_milliqang_fluid`,
+`qang.qfluids.shots_for_resolution_fluid`.
+
+## 92.2 Navier–Stokes 2D (incompressible, forma de vorticia)
+
+Un paso de tiempo de Navier–Stokes 2D incomprensible en forma vorticia–función de corriente:
+
+```math
+\partial_t\omega + u\,\partial_x\omega + v\,\partial_y\omega = \nu\,\nabla^2\omega,
+\qquad u=\partial_y\psi,\quad v=-\partial_x\psi,
+```
+
+con diferencias finitas centradas y proyección de incompresibilidad mediante resolución de Poisson 2D para \(\psi\).
+
+`qang.qfluids.navier_stokes_2d_step(omega, psi, nu, dt, dx, dy)` devuelve
+`(omega_new, psi_new)`. `qang.qfluids.incompressible_projection(u, v, dx, dy)`
+devuelve el campo de velocidad libre de divergencia.
+
+No se garantiza estabilidad ni CFL; el llamante debe verificarlo.
+
+## 92.3 Lecturas en unidades qg
+
+Energía cinética por unidad de masa, enstrofia y lecturas escalares de temperatura/presión:
+
+```math
+K = 0.5\,\rho\,\langle u^2+v^2\rangle,\qquad
+\Omega = \langle\omega^2\rangle,
+```
+
+```math
+qg_Z^{(T)} = \frac{T-T_{\rm ref}}{T+T_{\rm ref}},\qquad
+qg_Z^{(p)} = \frac{p-p_{\rm ref}}{p+p_{\rm ref}},
+```
+
+mapeadas a \([-1,1]\). `T_ref` y `p_ref` los declara el llamante; no se inventan aquí.
+
+## 92.4 Ecuación del calor y onda acústica
+
+Ecuación del calor: \(\partial_t T = \alpha\,\nabla^2 T\) (`qang.qfluids.heat_equation_step`).
+
+Onda acústica linealizada: \(\partial_t p = -c^2\nabla\cdot\mathbf v\),
+\(\partial_t\mathbf v = -\rho^{-1}\nabla p\) (`qang.qfluids.acoustic_wave_step`).
+
+## 92.5 Ruido de disparo para lecturas de fluidos
+
+```math
+\sigma_m = \frac{1000\sqrt{1-qg_Z^2}}{\sqrt N},\qquad
+N_\delta = \max\!\left(1,\left\lceil\frac{1000\sqrt{1-qg_Z^2}}{\delta}\right\rceil^2\right).
+```
+
+`qang.qfluids.shot_noise_milliqang_fluid(qg_Z, N)` y
+`qang.qfluids.shots_for_resolution_fluid(delta, qg_Z)`.
+
+## 92.6 Script `qang` reproducible
+
+Autocontenido, solo NumPy, `seed=175002`, sin hardware, sin datos de fluidos inventados:
+
+```python
+import numpy as np
+from qang import qfluids as F
+
+n = 8
+omega = np.zeros((n, n)); omega[3, 3] = 1.0
+psi = np.zeros((n, n))
+omega_new, psi_new = F.navier_stokes_2d_step(omega, psi, nu=0.1, dt=0.01, dx=0.1, dy=0.1)
+K = F.kinetic_energy_qg(np.ones((n, n)), np.zeros((n, n)), rho=1.0)
+qg_T = F.temperature_reading_qg(np.full((n, n), 600.0), T_ref=300.0)
+sigma = F.shot_noise_milliqang_fluid(0.0, 10000)
+print({"K": K, "qg_T": qg_T, "sigma_m": sigma})
+```
+
+Salida: energía cinética `0.5`, lectura de temperatura `1/3`, ruido de disparo `10.0` m-qg en el ecuador.
+
+## 92.7 Límite de validez
+
+`exact`: identidades de diferencias finitas, lecturas qg, fórmulas de ruido de disparo.
+`simulado`: arreglos NumPy, semilla fija, sin SDK.
+`sin_verificar`: datos de fluidos reales, turbulencia, meteorología, oceanografía, hardware.
+Sin `medida de ganancia`, sin ventaja cuántica, sin `m-qg` = unidad física de fluido.

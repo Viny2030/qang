@@ -1,0 +1,99 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-12"
+lang: en
+---
+
+# Chapter 96 — Quantum thermodynamics read in `qg` units (preregistered v0.27)
+
+**Standard physical simulation.** `qang.qthermo` implements work variance, heat/entropy production, Otto/Carnot cycles, and ergotropy for a two-level system \(H=\omega|1\rangle\langle1|\). `qang.qprereg_v027` and `qang.qv027_fronts` implement the preregistered Jarzynski two-point-measurement front (T01). NumPy exact; no SDK required.
+
+**No claim of thermodynamic advantage, quantum advantage, or hardware result.** `m-qg` is not energy (`mHa`/`Ha`).
+
+## 96.1 Units (Ch. 1, `qang.qthermo`, `qang.qga`)
+
+```math
+qg_Z=p_0-p_1\in[-1,1],\quad
+m\text{-qg}=1000qg_Z,\quad
+p_0=\tfrac{1+qg_Z}{2},\quad p_1=\tfrac{1-qg_Z}{2},
+E=\frac{\omega}{2}(1-qg_Z).
+```
+
+`qang.qthermo.work_variance_qg`, `qang.qthermo.heat_entropy_qg`,
+`qang.qthermo.ergotropy_fraction_qga`, `qang.qthermo.quantum_otto`,
+`qang.qthermo.quantum_carnot`, `qang.qthermo.ergotropy_qubit`.
+
+`qang.qprereg_v027`, `qang.qv027_fronts.t01_jarzynski_two_point_measurement`,
+`tools/verify_v027.py`.
+
+## 96.2 Work variance and heat/entropy
+
+Work variance of a sudden quench by \(\Delta\omega\):
+
+```math
+\mathrm{Var}(W) = \Delta\omega^2\,\frac{1-qg_Z^2}{4}.
+```
+
+Heat moments and entropy production under complete-reset thermal map:
+
+```math
+qg_Z^{\rm th} = \tanh(\beta\omega/2),\qquad
+qg_S = H_2(p_0),\qquad \Sigma \ge 0.
+```
+
+`qang.qthermo.work_variance_qg(delta_omega, qg_Z)` and
+`qang.qthermo.heat_entropy_qg(beta, omega, qg_Z, r)`.
+
+## 96.3 Otto and Carnot cycles
+
+Otto efficiency:
+
+```math
+\eta_O = 1-\frac{\omega_c}{\omega_h},\qquad \eta_O\le\eta_C=1-\frac{T_c}{T_h}.
+```
+
+`qang.qthermo.quantum_otto`, `qang.qthermo.quantum_carnot`.
+
+## 96.4 Ergotropy
+
+```math
+W_{\rm erg} = \frac{\omega}{2}(r-qg_Z)
+= \frac{\omega}{2000}(m_r - m\text{-qg}),
+```
+
+where \(r=\sqrt{qg_X^2+qg_Y^2+qg_Z^2}\), \(m_r=1000r\).
+`qang.qthermo.ergotropy_fraction_qga(qg_Z, r)` and `qang.qthermo.ergotropy_qubit`.
+
+## 96.5 Preregistered Jarzynski front (v0.27, T01)
+
+Two-point measurement of work for a two-level system with sudden quench
+\(\omega_i\to\omega_f\), thermal initial state at inverse temperature \(\beta\):
+
+```math
+\langle e^{-\beta W}\rangle \stackrel{?}{=} e^{-\beta\Delta F},\qquad
+\Delta F = -\frac1\beta\log\frac{Z_f}{Z_i},\quad Z=1+e^{-\beta\omega}.
+```
+
+`qang.qv027_fronts.t01_jarzynski_two_point_measurement(beta, omega_i, omega_f, n_shots, seed)`.
+Verifier: `tools/verify_v027.py` (preregistration digest, manifest, front decision).
+
+## 96.6 Reproducible `qang` script
+
+```python
+from qang import qthermo as T
+from qang import qv027_fronts as V
+
+var = T.work_variance_qg(2.0, 0.0)
+out = T.heat_entropy_qg(1.0, 1.3, 0.0, 0.3)
+erg = T.ergotropy_fraction_qga(0.6, 1.0)
+jarzynski = V.t01_jarzynski_two_point_measurement(seed=177001)
+print({"var": var, "relative_entropy": out["relative_entropy"],
+       "ergotropy": erg, "jarzynski_residual": jarzynski["value"]})
+```
+
+## 96.7 Validity boundary
+
+`exact`: thermodynamic identities, ergotropy formula, Jarzynski residual for \(\omega_i=\omega_f\).
+`simulated`: NumPy arrays, fixed seed, no SDK.
+`unverified`: real thermodynamic cycles, heat engines, Maxwell demon, hardware.
+No `measured gain`, no quantum advantage, no `m-qg` = energy.

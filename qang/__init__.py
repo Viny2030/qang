@@ -138,8 +138,13 @@ from .sectors import (
     stabilizer_shot_budget,
     unmix_sector,
 )
-from . import qfalsify, qledger, qprereg_v018, qprereg_v019, qprereg_v023, qprereg_v024
+from . import qfalsify, qledger, qprereg_v018, qprereg_v019, qprereg_v023, qprereg_v024, qprereg_v027
 from . import formulation, qdist, qfisher, qml, qsp
+from . import qfluids, qftqc, qinternet, qsensors
+try:  # qthermo needs scipy (optional)
+    from . import qthermo
+except Exception:  # noqa: BLE001
+    qthermo = None  # type: ignore
 try:  # qchem needs scipy (optional)
     from . import qchem
 except Exception:  # noqa: BLE001
@@ -166,6 +171,7 @@ from . import (
     qtwostream,
     qv019_fronts,
     qv023_fronts,
+    qv027_fronts,
 )
 
 __all__ = [
@@ -249,5 +255,11 @@ __all__ = [
     "qfisher",
     "qml",
     "qsp",
+    "qfluids",
+    "qftqc",
+    "qinternet",
+    "qsensors",
+    "qprereg_v027",
+    "qv027_fronts",
 ]
 __version__ = "0.23.0"
