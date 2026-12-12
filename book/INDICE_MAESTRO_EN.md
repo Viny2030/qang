@@ -629,6 +629,11 @@ devices until a real run exists (Part X).
 84.3 invariants not hidden by `qg`: `C`, `ν_Zak`, `iγ_Lγ_R`, `P_total`, `Δ`, `Δ_k`, `k_Fa_s`, `χ`, `g`, `κ`, `γ`; separation standard physical simulation vs exploratory modeling; `unverified`
 84.4 reproducible verification: `tools/verify_cap84.py`, `tests/test_qjax84.py`, `python tools/check_book_api.py`, `pytest -q --tb=short`, `ruff check --output-format=concise`; `quarto render book/es --to html`
 
+### Chapter 90. Tested `qang` + PyTorch integration: `WeightQNNTorch`, `QangFewShotTorch`, `QangPrototypeTorch`
+90.0 `qang.integrations.torch.WeightQNNTorch`: `torch.nn.Module`; PennyLane `TorchLayer`; `qml.SingleExcitation` weight-1 RBS; `unary_state`; `qml.probs`; `filtered_qg_z` vs `qg_z_from_probs`; `t1` amplitude damping; `torch.autograd`; head `torch.nn.Linear(n,1)`. `book/en/qjax90.qmd`
+90.1 `qang.integrations.torch_hybrid.QangFewShotTorch`: `WeightQNNTorch.readout` + `torch.nn.Linear(n_features+1, output_dim)`; `forward`, `readout`, `milliqang`. `book/en/qjax90.qmd`
+90.2 `QangPrototypeTorch`: classical prototypes; `prototypes(support_x, support_y)`, `forward(x[,support_x,support_y]) -> -dist`. No native metric-learning; external split/support/query. `book/en/qjax90.qmd`
+
 ### Chapter 91. Quantum compression autoencoders for early anomaly detection in PWRs. `book/en/qjax91.qmd`
 91.1 Discard score `D=1-P(0000_trash)`; `qg_Z`, `m-qg`, `qg_S`, `m-qg^a`, `qg_Z^a`, `qg_S^a`, `σ_D`, `σ_m`, `Q95`, `k=3`.
 91.2 `QuantumAutoencoderAudit` + `run_fair_benchmark`; `P_q=30`; `classical_dense`; `n`, `n_shots`, `n_invalid`, `n_kept`, `n_total`, `n_control`, `n_runs`, `n`, `n`, `NA`, `k`, `Q95`, `dt`, `event`, `Holm`, `SHA-256`.
