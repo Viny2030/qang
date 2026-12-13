@@ -10,72 +10,72 @@ Verified synthetic prototype: `examples/qautoencoder_qang.py`; `tests/test_qauto
 
 ## 91.1 Mathematical formulation of discard score in qang units
 
-\[
+$$
 X_t=[P_t,LVPZ_t,PRB_t,VOLP_t,
 \dot P_t,\dot LVPZ_t,\dot PRB_t,\dot VOLP_t]^T\in\mathbb R^8 .
-\]
+$$
 
-\[
+$$
 z_i=\frac{X_i-\mu_i}{s_i},\quad s_i>0,\quad
 \theta_{t,i}=\arctan(z_{t,i});\qquad R_y(\arctan(z_i)).
-\]
+$$
 
 Verified circuit: `n=8`, `n_latent=4`, `n_trash=4`, `n_layers=L=2`, `n_qubits=8`; trash `4..7`; initial trash `|0_\tau\rangle`; per layer `R_y(weights[layer,i])`, `IsingXX(weights[layer,n+j], wires=[a,b])`; `qml.probs(wires=trash_wires)`. `pairs=[(i,i+1) for i in range(7)]`; `weights.shape=(2,15)`; `P_q=n_weights=30`, for adjacent `pairs`, `L=2`. `pairs`, pairing, initialization, training, `IsingXX`, `P_q`, `P_c`, `n_weights`, `n`, `n_total`, `n_control`, `n_runs`, `n_invalid`, `n`, `n_kept`, `n`, `n_shots`, `n_i`, `n_pw0`, `n`, `NA`, `k`, `Q95`, `τ`, `θ`, `φ`, `θ_qga`, `φ_qga`, `θ0`, `φ0`, `θ_target`, `φ_target`, `Holm`, `SHA-256`, `P(X≥k)`, `P(X≤k)`, `shots_for_power`, `n`, `n`, `n`, `unverified`. `U`, `θ`, `φ`, `qga`, `m-qg`, `qg`, `qg_Z`, `qg_S`, `m-qg=1000qg_Z`, `m-qg`, `m-qg` unchanged.
 
-\(\mu_i,s_i\), ranges, percentiles, `weights`, `Q95`, `τ`, `k`, `dt`, `n`, `n_shots`, `n_runs`, `seed`, `backend`, `version`, `provenance`, `SHA-256`, `n_total`, `n_control`, `n_invalid`, `n_kept`, `n`, `n`, `n`, `NA`, `n`, `n`, `n` recorded. \(\mu,s,\ldots\) fitted **on normal train only**; no leakage; `calibration_mask` normal-only; `labels[calibration_mask]=False`; `labels[calibration_mask] == False`; temporal split; `calibration`, `test`, `event`, `k=3`, `Q95`, `n`, `n_runs`, `n_invalid`, `n_total`, `n_control`, `n_kept`, `n`, `n`, `n`, `n`, `n`, `NA`, `n_shots`, `n_i`, `n_pw0`, `n`, `NA`. No test fitting; no anomalies in train/calibration; no `n_invalid` to zero; no `NA` insufficiency as result.
+$\mu_i,s_i$, ranges, percentiles, `weights`, `Q95`, `τ`, `k`, `dt`, `n`, `n_shots`, `n_runs`, `seed`, `backend`, `version`, `provenance`, `SHA-256`, `n_total`, `n_control`, `n_invalid`, `n_kept`, `n`, `n`, `n`, `NA`, `n`, `n`, `n` recorded. $\mu,s,\ldots$ fitted **on normal train only**; no leakage; `calibration_mask` normal-only; `labels[calibration_mask]=False`; `labels[calibration_mask] == False`; temporal split; `calibration`, `test`, `event`, `k=3`, `Q95`, `n`, `n_runs`, `n_invalid`, `n_total`, `n_control`, `n_kept`, `n`, `n`, `n`, `n`, `n`, `NA`, `n_shots`, `n_i`, `n_pw0`, `n`, `NA`. No test fitting; no anomalies in train/calibration; no `n_invalid` to zero; no `NA` insufficiency as result.
 
 ### Score and qang readings
 
-\[
+$$
 P_{0000}(t)=\Pr[\text{trash}=0000_\tau\mid X_t,\theta],
 \quad
 D_t=1-P_{0000}(t)=1-P(0000),\quad D_t\in[0,1].
-\]
+$$
 
-\(D_t\): **discard probability**. `D_t=0` means trash `0000`, not `m-qg=0`, `qg_S=0`, `E=E_ref`, `E_ref`, `V_0`, `mHa`, `h_pqrs`, physical correction or safety. `n_discard`,`n_trash`. `D_mqg_scale=1000D`, if reported, is not `m-qg`. `D_mqg_scale`, `m-qg`, `m-qg^a`, `m-qg`, `qg_Z`, `qg_S`, `qg_Z`, `m-qg`, `m-qg`, `qg`, `qga`, no `mHa`.
+$D_t$: **discard probability**. `D_t=0` means trash `0000`, not `m-qg=0`, `qg_S=0`, `E=E_ref`, `E_ref`, `V_0`, `mHa`, `h_pqrs`, physical correction or safety. `n_discard`,`n_trash`. `D_mqg_scale=1000D`, if reported, is not `m-qg`. `D_mqg_scale`, `m-qg`, `m-qg^a`, `m-qg`, `qg_Z`, `qg_S`, `qg_Z`, `m-qg`, `m-qg`, `qg`, `qga`, no `mHa`.
 
 Auxiliary event:
 
-\[
+$$
 qg_Z^a=P_{0000}-D_t=1-2D_t,\quad
 m\text{-}qg^a=1000qg_Z^a=1000(1-2D_t),\quad
 qg_S^a=H_2(P_{0000})=H_2(1-D_t).
-\]
+$$
 
-\[
+$$
 m\text{-}qg=1000qg_Z,\quad qg_S=H_2(p_0),\quad p_0=\frac{1+qg_Z}{2},
 \qquad
 D_t=\frac{1-qg_Z^a}{2}=\frac{1000-m\text{-}qg^a}{2000}.
-\]
+$$
 
 Real outputs `qang_discard_diagnostic`: `D_discard`, `P0000`, `qg_Z`, `m_qg`, `qg_S`, `D_mqg_scale`, `sigma_D`, `sigma_m_qg`. `m_qg`, `m-qg`, `m-qg^a`, `qg_Z^a`, `qg_S^a`, `σ_D`, `σ_m`, `σ_m^a`, `N`, `n`, `n_total`, `n_control`, `n_runs`, `n_invalid`, `n_kept`, `n`, `n_shots`, `n_i`, `n_pw0`, `n`, `NA`. `m-qg` not `mHa`, `V_0`, `h_pqrs`, `m-qg=mHa`, `m-qg→mHa`, no energy; `m-qg=1000qg_Z`. `qg_S(qg_Z)=qg_S(-qg_Z)`; `E[qg_S(qg_Z)]≠qg_S(E[qg_Z])`; `qg_S` does not restore sign; `qg_S` does not determine `D`. No Fisher, `QFI`, `CFI`, `gradient_variance`, `P(X≥k)`, `P(X≤k)`, `Holm`, `shots_for_power`, `SHA-256` inference.
 
 ### Shots and persistence
 
-With \(N=n_shots\), binomial event `P0000`,
+With $N=n_shots$, binomial event `P0000`,
 
-\[
+$$
 \mathrm{Var}(\widehat D)=\frac{D(1-D)}{N},\quad
 \sigma_D=\sqrt{\frac{D(1-D)}{N}},\quad
 \sigma_D\propto N^{-1/2},
-\]
-\[
+$$
+$$
 \sigma_m^a=1000\sqrt{\frac{1-(1-2D)^2}{N}}=2000\sigma_D.
-\]
+$$
 
 `σ_D=0` `D=0`,`D=1`; maximum `D=1/2`. `σ_D`, `σ_m`, `σ_m^a`, `D_mqg_scale`, `σ_D_mqg_scale`, `N`, `n`, `n_shots`, `n`, `n_i`, `n_invalid`, `n_total`, `n_control`, `n_runs`, `n_kept`, `n_pw0`, `n`, `n`, `n`, `NA`. No `σ_qgS`; `n_shots=None` not measured shots. Finite-shot noise not drift, NPPAD/PCTRAN distribution shift, in-sector error or `D_c`. `n_shots`, `n`, `n_total`, `n_control`, `n_runs`, `n_invalid`, `n_kept`, `n`, `n`, `n`, `NA`.
 
-\[
+$$
 \tau_q=Q_{95}\{D_s:s\in C_{normal}\},\quad
 \tau_c=Q_{95}\{D_{c,s}:s\in C_{normal}\},
-\]
-\[
+$$
+$$
 A_t=\mathbf 1[D_t>\tau_q],\quad
 A_{t-2}+A_{t-1}+A_t=3\Rightarrow\widetilde A_t=1,\quad k=3,
-\]
-\[
+$$
+$$
 D_c=r_c=\|X-\widehat X\|_2^2,\qquad \widehat X=g_\phi(f_\phi(X)).
-\]
+$$
 
 `persistent_alarm(score,threshold,k=3)`; non-finite resets run; never alarms on non-finite. `Q95` calibration normal-only; `Q95` not `FPR=5%`; percentile95 not FPR. `event_onset`, `detection_latency`, `FPR`, `FPR_event`, `FPR_hour`, `FPR_day`, `recall`, `event_recall`, `precision`, `F1`, `AUPRC`, `AUROC`, `TP`, `FP`, `FN`, `TN`, `n`, `n_total`, `n_invalid`, `n_kept`, `n`, `NA`, `k`, `dt`, `event`, `n_runs`, `n_control`, `n_shots`, `n_i`, `n_pw0`, `n`, `NA`, `Q95`, `τ`, `θ`, `φ`, `θ_qga`, `φ_qga`, `θ0`, `φ0`, `θ_target`, `φ_target`. `Q95`, `k=3`, `dt`, `n`. Calibration `τ`; test once.
 
