@@ -139,7 +139,11 @@ from .sectors import (
     unmix_sector,
 )
 from . import qfalsify, qledger, qprereg_v018, qprereg_v019, qprereg_v023, qprereg_v024, qprereg_v027
-from . import formulation, qdist, qfisher, qml, qsp
+from . import formulation, qml, qsp
+try:  # qdist/qfisher need jax (optional extra)
+    from . import qdist, qfisher
+except ImportError:  # noqa: BLE001
+    qdist = qfisher = None  # type: ignore
 from . import qfluids, qftqc, qinternet, qsensors
 try:  # qthermo needs scipy (optional)
     from . import qthermo
