@@ -92,19 +92,30 @@ def navier_stokes_2d_step(
 
 def _solve_poisson_2d(source: np.ndarray, dx: float, dy: float) -> np.ndarray:
     """Resuelve laplacian(psi) = source con condiciones de contorno de Dirichlet
-    (psi=0 en los bordes) por relajación de Jacobi. Método exacto determinista;
-    no hay garantía de convergencia en pocos pasos si el llamante no itera."""
-    psi = np.zeros_like(source)
-    for _ in range(200):  # relajación fija, determinista
-        psi_new = np.zeros_like(psi)
-        psi_new[1:-1, 1:-1] = 0.25 * (
-            psi[2:, 1:-1]
-            + psi[:-2, 1:-1]
-            + psi[1:-1, 2:]
-            + psi[1:-1, :-2]
-            - dx * dy * source[1:-1, 1:-1] / (dx * dx + dy * dy)
-        )
+    (psi=0 en los bordes) por relajación de Jacobi.
+
+    El axis 1 usa ``dx`` y el axis 0 usa ``dy``, igual que
+    :func:`incompressible_projection`. Itera hasta que el residuo cae por
+    debajo de la tolerancia (o agota ``max_iter``); método determinista, sin
+    dependencias externas.
+    """
+    psi = np.zeros_like(source, dtype=float)
+    denom = 2.0 / (dx * dx) + 2.0 / (dy * dy)
+    inv_dx2 = 1.0 / (dx * dx)
+    inv_dy2 = 1.0 / (dy * dy)
+    max_iter = 20_000
+    tol = 1e-12
+    for _ in range(max_iter):
+        psi_new = psi.copy()
+        psi_new[1:-1, 1:-1] = (
+            (psi[1:-1, 2:] + psi[1:-1, :-2]) * inv_dx2
+            + (psi[2:, 1:-1] + psi[:-2, 1:-1]) * inv_dy2
+            - source[1:-1, 1:-1]
+        ) / denom
+        delta = np.max(np.abs(psi_new - psi))
         psi = psi_new
+        if delta < tol:
+            break
     return psi
 
 

@@ -41,6 +41,32 @@ def test_incompressible_projection_shapes_and_finite():
     assert np.all(np.isfinite(v_new))
 
 
+def test_incompressible_projection_reduces_interior_divergence():
+    """El proyector Helmholtz-Hodge debe bajar la divergencia interior."""
+    n = 16
+    axis = np.arange(n) * 0.1
+    u = np.sin(axis)[:, None] * np.cos(axis)[None, :]
+    v = np.cos(axis)[:, None] * np.sin(axis)[None, :]
+    before = np.abs(np.gradient(u, 0.1, axis=1) + np.gradient(v, 0.1, axis=0))[2:-2, 2:-2].max()
+    u_new, v_new = F.incompressible_projection(u, v, 0.1, 0.1)
+    after = np.abs(np.gradient(u_new, 0.1, axis=1) + np.gradient(v_new, 0.1, axis=0))[2:-2, 2:-2].max()
+    assert after < before / 5.0, (before, after)
+
+
+def test_poisson_solver_residual_is_small():
+    """_solve_poisson_2d resuelve ∇²ψ = s con error de red pequeño."""
+    n = 16
+    axis = np.arange(n) * 0.1
+    source = np.sin(axis)[:, None] * np.sin(axis)[None, :]
+    psi = F._solve_poisson_2d(source, 0.1, 0.1)
+    lap = (
+        np.gradient(np.gradient(psi, 0.1, axis=1), 0.1, axis=1)
+        + np.gradient(np.gradient(psi, 0.1, axis=0), 0.1, axis=0)
+    )
+    assert np.abs(lap - source)[2:-2, 2:-2].max() < 0.1 * np.abs(source).max()
+
+
+
 def test_incompressible_projection_invalid_inputs():
     u = np.ones((4, 4))
     v = np.zeros((4, 4))

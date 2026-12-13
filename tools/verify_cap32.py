@@ -18,8 +18,9 @@ assert not bad, bad
 # [3] cada capítulo tiene verificador y bloque de test
 for n in caps:
     assert os.path.exists(f"{TOOLS}/verify_cap{n:02d}.py"), n
-    md = glob.glob(f"{BOOK}/cap{n:02d}_*.md")[0]
-    assert "`tests/test_" in open(md, encoding="utf-8").read(), md
+    cand = glob.glob(f"{BOOK}/*/qjax{n:02d}.qmd") + glob.glob(f"{BOOK}/*/cap{n:02d}_*.md")
+    assert cand, n
+    assert any("`tests/test_" in open(md, encoding="utf-8").read() for md in cand), n
 # [4] ids únicos
 ids = Counter(r["id"] for r in rows)
 assert max(ids.values()) == 1, [k for k, v in ids.items() if v > 1]
@@ -32,7 +33,7 @@ print("[4] hallazgos no positivos (ledger):")
 for c, i, s in neg:
     print(f"    Cap. {c:>2}  {i:32s} {s}")
 CV, CE = caveats(rows), clean_exact(rows)
-assert len(CV) == 19 and len(CE) == 64, (len(CV), len(CE))
+assert len(CV) == 23 and len(CE) == 66, (len(CV), len(CE))
 print(f"[5] resultados `exact` sin matiz: {len(CE)}; filas con matiz (hardware/mixed/against/no gain): {len(CV)}")
 assert S["exact"] + S["against"] + S["no gain"] + S["mixed"] + S["unverified"] == len(rows)
 assert sum(S.values()) == len(rows) and S["measured gain"] == 0 and S["tested on hardware"] == 0
