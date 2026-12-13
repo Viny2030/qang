@@ -4,37 +4,37 @@ date: "2026-12-06"
 lang: en
 ---
 
-# Chapter 85 — Non-adiabatic photochemistry, multireference catalysis, periodic solids and spectroscopy in `qg` units {#sec-qjax85 .unnumbered}
+# Non-adiabatic photochemistry, multireference catalysis, periodic solids and spectroscopy in `qg` units {#sec-qjax85}
 
 `qang` (**v0.23.0**, this checkout) adds no non-adiabatic physics nor quantum chemistry: it **rescales measured observables** to the normalized angular-probabilistic unit `qg`. Core is NumPy-only; `qang.qchem`, `qang.qgeom`, `qang.qdynamics`, `qang.qfisher` require JAX (`jax[cpu]>=0.4.30,<0.9; python_version >= "3.10"`, extra `qang[jax]`). The reproducible example uses **Qiskit 2.6 + qiskit-aer 0.18** (`qang[qiskit]`, `qiskit>=2.6,<3`, `qiskit-aer>=0.18`, included in `all`); no unaudited library is mentioned or used (Ch. 39, `qjax39.qmd`). **Standard physical simulation** (non-adiabatic dynamics, conical intersections, multireference, periodic solids, NMR/2D-ES, T1) is separated from **exploratory theoretical modeling**. No numerical parameters or hardware results are invented; anything not numerically verified remains `unverified`. `m-qg` **is not** `mHa` or `Ha`; chemical accuracy in energy = **1.6 mHa** (≈1 kcal mol⁻¹), separate. Spanish source: `book/es/qjax85.qmd`.
 
 Base notation (Ch. 1, `qang.core`, `qang.probability`, `qang.formulation`, see Ch. 84 §84.2): computational basis $\{|0\rangle,|1\rangle\}$, $p_0=P(|0\rangle)$, $p_1=P(|1\rangle)=1-p_0$,
-```math
+$$
 qg_Z=\langle\sigma_z\rangle=p_0-p_1=\mathbf 1[b=0]-\mathbf 1[b=1]=1-2P(b=1)\in[-1,1],\quad p_0=\tfrac{1+qg_Z}{2},
-```
-```math
+$$
+$$
 \mathbf m\text{-qg}=1000\,qg_Z\in[-1000,1000],\quad 1\text{ m-qg}=10^{-3}qg_Z=5\cdot10^{-4}\,p_0,\quad
 \theta=\arccos(qg_Z),\quad \mathrm{qga}=\tfrac{1000}{2\pi}\theta,
-```
+$$
 `qang.interop.qg_z_profile`: $qg_{Z,i}=1-2P(b_i=1)$, qubit 0 first, returns `(qg_Z, standard_error)`; `qang.interop.canonical_counts(..., sdk="qiskit", n_qubits=n)` normalizes bit order. `qang.probability.milliqang_from_p0`, `p0_from_milliqang`, `milliqang_from_theta`, `shot_noise_milliqang`, `shots_for_resolution`. Per local qubit $\mathbf r_i=(qg_{X,i},qg_{Y,i},qg_{Z,i})$; in a defined Hamming-weight sector $qg_{X,i}=qg_{Y,i}=0$ (Ch. 5, `qang.formulation.weight_sector_radius`).
 
-## 85.1 Fermionic/vibronic mapping to `qg` coordinates
+## Fermionic/vibronic mapping to `qg` coordinates
 
 **Non-adiabatic photochemistry (conical intersections).** Outside Born–Oppenheimer, electronic and nuclear degrees do not separate. Minimal linear vibronic model of **two coupled surfaces** in an orbital diabatic basis, one electron, no spin, real modes $Q_t$ (tuning) and $Q_c$ (coupling):
-```math
+$$
 h(Q_t,Q_c)=\begin{pmatrix}\kappa Q_t & \lambda Q_c\\ \lambda Q_c & -\kappa Q_t\end{pmatrix},\qquad
 E_\pm=\pm R,\ R=\sqrt{(\kappa Q_t)^2+(\lambda Q_c)^2},\qquad \Delta E=2R .
-```
+$$
 There is a **minimal conical intersection (CI)** at $Q_t=Q_c=0$: gap $\Delta E\to0$, `gap=0`; it requires two coordinates (tuning + coupling); conical slope $d\Delta E=2\,dR$; Berry phase $\pi$ around the seam (Ch. 10, `qang.qgeom`; `unverified` here as a claim about a real system). Ground adiabatic surface is exact via `numpy.linalg.eigh`; state $|\psi(Q)\rangle=v_0|10\rangle+v_1|01\rangle$ (Jordan–Wigner, Hamming weight 1).
 
 **Fermionic mapping.** Jordan–Wigner (`qang.qchem.jw_annihilation`, `qang.formulation.pauli`, `apply_gate`, `is_clifford`, `conserves_weight`): spin-orbital $q\leftrightarrow$ qubit $q$; occupation $n_q=(1-qg_{Z,q})/2$; `qang.qchem.mean_qz_ideal`, `electron_count_from_qz`. $N$ electrons in $n$ spin-orbitals: $\overline{qg_Z}=1-2N/n$; **witness** (Ch. 28, `qang.qchem.witness_mqg`)
-```math
+$$
 W=1000\big(\overline{qg_Z}-(1-2N/n)\big)\ \mathbf m\text{-qg},\qquad W=0\iff N\text{ conserved}.
-```
+$$
 **Vibronic mapping**: diabatic orbital occupation $n_0-n_1\leftrightarrow$ angular reading; here CI observable
-```math
+$$
 \Delta qg_Z=qg_{Z}(q_0)-qg_{Z}(q_1)=2(n_1-n_0)\in\{-2000,0,+2000\}\ \mathbf m\text{-qg},
-```
+$$
 $\Delta qg_Z=0$ (seam, 50/50 weight-1 mixture); $\pm2000$ m-qg pure orbital. **At the exact seam the adiabatic reading is trajectory-dependent** (zero gap; `eigh` chooses an arbitrary vector); sample infinitesimally outside ($Q_c\to0^+$, $Q_t\to0^\pm$) or read `gap=0` + 50/50 mixture. General non-adiabatic vibronic state $\rho\neq\rho_\text{ad}$; only diagonal `qg_Z` is rescued by filtering (§85.3).
 
 **Heterogeneous multireference catalysis (e.g. FeMoco).** Fe–S nitrogenase cluster (FeMoco, Fe$_7$MoS$_9$C): strong multireference ground state (several nearly degenerate determinants, $S=3/2$ vs $1/2$, non-integer Fe(II)/Fe(III), broken N$_2$ bond); reaction surface with CI/seam and spin–orbit effects. `qang` does not compute FeMoco energies or properties; it only **reads** measured populations of a multireference ansatz. Mapping: active Fe–S spin-orbitals $\to$ JW qubits ($n$, $N$ conserved in a lossless sector); multireference $\Leftrightarrow$ superposition in conserved weight-$N$ sector; angular rotation between determinants/configurations $\to$ `qg`. **Suggested pattern (`unverified`):** multireference ansatz + $\Delta qg_Z$/witness $W$ + $N$ filter + `qang.qgeom` for geometry; conserved-weight sector protects number, **not** energy or total spin $S$. No `measured gain` in accuracy; no FeMoco energy is reproduced. Honest boundary Ch. 34: filtering does not see errors **inside** the sector.
@@ -43,7 +43,7 @@ $\Delta qg_Z=0$ (seam, 50/50 weight-1 mixture); $\pm2000$ m-qg pure orbital. **A
 
 **NMR and 2D-ES spectroscopy.** NMR: spin-1/2; $\omega_0=\gamma B_0$; Rabi $\Omega$; echoes; T1 (longitudinal relaxation $|1\rangle\to|0\rangle$); T2 (dephasing); refocusing; JW spin→qubit. **NMR qg:** $qg_Z=\langle\sigma_z\rangle$; rotation $\theta\leftrightarrow$ `qg`; T1 bias + filter §85.3; `qang.qfalsify`, `qang.qecho.invert_readout` (Ch. 25). `qang.qmajorana` is not NMR. **2D-ES (2D electronic spectroscopy):** pulse sequences $(\tau,T,t)$; excitation–detection; rephasing/non-rephasing signals; diagonal/cross peaks; energy $\omega_\tau,\omega_t$; population during $T$; coherences $e^{i\omega T}$; coupling/energy transfer; pulse phases; **Liouville**; not only $qg_Z$. `qg` mapping (`unverified`): angular projection of coherence/population $\to qg$; 2D phase $\to$ `qga`/Berry phase; weight conservation in sectors; **no complete Liouville extraction** claimed nor `exact`; `qang` does not implement 2D-ES pulses. See Ch. 10 `qang.qgeom`, Ch. 16 `qang.postselection`, Ch. 25 `qang.qecho`.
 
-## 85.2 Non-adiabatic dynamics and geometry in `qg`
+## Non-adiabatic dynamics and geometry in `qg`
 
 **Adiabatic vs diabatic.** Adiabatic: follows $|n(Q)\rangle$; valid far from seam (gap $\gg$ velocity). Diabatic: fixed local basis; non-adiabatic coupling $d_{mn}=\langle m|\nabla_Q n\rangle$; at CI $d_{mn}$ diverges at seam (gap→0); `qang` does not compute $d_{mn}$; it only reads the result. **Landau–Zener** two-level: $P_\text{LZ}=\exp(-2\pi\Gamma^2/\hbar v|\Delta F|)$; diabatic vs adiabatic crossing; angular `qg` mapping (`unverified` in a real system; only the §85.4 model is `exact`/`simulated`). No rates are invented.
 
@@ -51,22 +51,24 @@ $\Delta qg_Z=0$ (seam, 50/50 weight-1 mixture); $\pm2000$ m-qg pure orbital. **A
 
 **Symmetry filter.** In a conserved-weight/symmetry sector, projection $P$ (`qang.qchem.sector_projector`, `qang.sectors.filter_distribution`, `qang.interop.weight_filter`, `qang.interop.filtered_qg_z_profile`, `qang.qchem.filtered_energy`, `qang.qgeom_sector.sector_dimension`); reduces shots and number error; does not correct errors inside the sector.
 
-## 85.3 T1 noise bias and rescue by conserved-weight sector filter
+## T1 noise bias and rescue by conserved-weight sector filter
 
 **T1 channel.** Amplitude damping $\mathcal E_\gamma$ rate $\gamma$; $p_1\to(1-\gamma)p_1$; toward $|0\rangle$; reduces Hamming weight $w$; breaks $N$, $\overline{qg_Z}$, $W$. Ideal $w=N$; with T1, $w$ leaves sector $N$. `qang.qchem.apply_t1_all`, `_kraus_t1_all`; `qang.channels`; Qiskit `qiskit_aer.noise.amplitude_damping_error`.
 
 **Bias.** Ideal $\Delta qg_Z=0$ at seam (or $\pm2000$ m-qg orbital); T1 reduces $|qg_Z|$ and $|W|$→ bias; witness $W=+1000\gamma$ m-qg exact in model (Ch. 28, `exact`); here $\gamma$ reduces `kept`.
 
 **Rescue by conserved-weight sector filter.** Post-selection projection onto $w=N$:
-```math
-\rho\to P_N\rho P_N/\mathrm{Tr}(P_N\rho P_N),\quad P_N=\!\!\sum_{w(b)=N}\!|b\rangle\langle b|,\qquad
-\text{`qang.qchem.filtered_energy`, `sector_projector`, `qang.sectors.filter_distribution`, `qang.interop.weight_filter`, `filtered_qg_z_profile`.}
-```
+$$
+\rho\to P_N\rho P_N/\mathrm{Tr}(P_N\rho P_N),\quad P_N=\!\!\sum_{w(b)=N}\!|b\rangle\langle b|,
+$$
+with `qang.qchem.filtered_energy`, `sector_projector`,
+`qang.sectors.filter_distribution`, `qang.interop.weight_filter` and
+`filtered_qg_z_profile`.
 **kept fraction** $\mathrm{Tr}(P_N\rho)$; under T1 $K=(1-\gamma)^{kd}$ approx (Ch. 24, `qang.sectors.filter_distribution`, `qang.ibm`, `qang.sectors`); raw vs kept shots. Restores **number/conserved weight** and reduces observable bias when the ideal lives in the sector; **does not see** in-sector errors (Ch. 34) nor fix T2/dephasing, readout, ansatz error; does not recover destroyed CI; filtered `kept` reduces $N_\text{eff}$. CI: filter $w=1$. FeMoco: $w=N$. Solid: $w=$ number/band if conserved.
 
 **Standard physical simulation vs exploratory.** `exact` only §85.4 model; `simulated` Qiskit/Aer T1 noise; hardware `unverified`; `qang` adds no physics.
 
-## 85.4 Shot cost, chemical accuracy in `m-qg`, reproducible code
+## Shot cost, chemical accuracy in `m-qg`, reproducible code
 
 **Shot cost.** Single-qubit `qang.probability.shot_noise_milliqang(θ,N)=1000 |sinθ|/√N`; `shots_for_resolution(δ,θ)=max(1,⌈(1000 sinθ/δ)²⌉)`. Weight-1 observable $\Delta qg_Z$ variance ≤2; scales $1/√N$; post-selection $N_\text{eff}=\mathrm{kept}\cdot N$; `qang.statistics.qg_estimate`, `delta_method_variance`. Seed `seed_simulator`; replicas.
 

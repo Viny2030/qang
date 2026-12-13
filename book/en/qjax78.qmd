@@ -1,8 +1,8 @@
-# Chapter 78 - Preregistration and IQM Garnet hook: auditable execution
+# Preregistration and IQM Garnet hook: auditable execution {#sec-qjax78}
 
 > **Status:** verifier `tools/verify_cap78.py` with SHA-256 preregistration (`qang.qfalsify`) and a local **fake** run (Aer stand-in, no credits). The real IQM path is a parameterized hook. It does **not** report measured hardware gain. No new Appendix H rows.
 
-## 78.0 Contrast: without qang vs with qang
+## Contrast: without qang vs with qang
 
 Without preregistration, metrics and corrections can be changed after seeing data. With qang, the protocol is frozen (canonical payload + hash), the same hook is run, and the decision uses a declared rule. Readout correction (Chapter 74) is applied to the same calibration circuit.
 
@@ -13,7 +13,7 @@ Without preregistration, metrics and corrections can be changed after seeing dat
 | Decision | narrative | `decide`/preregistered rule | auditable criterion |
 | Backend | "run and see" | fake default; real parameterized | no invented calibrations |
 
-## 78.1 Payload and rule
+## Payload and rule
 
 Minimal payload (frozen before measurement):
 
@@ -32,7 +32,7 @@ Minimal payload (frozen before measurement):
 
 Hash: `digest = qang.qfalsify.register(payload)`.
 
-## 78.2 Hook
+## Hook
 
 Fake (CI/local): `python tools/verify_cap78.py`.
 
@@ -46,7 +46,7 @@ python tools/verify_cap78.py --real --yes-i-accept-qpu-cost
 
 The real hook must: (1) build pole circuits (`qang.iqm.pole_circuits`), (2) measure readout errors (`readout_from_poles`), (3) run the task circuit, (4) report `iqm_qg` raw/corrected/filtered, (5) apply the preregistered rule and record `job_id`/metadata. `check_weight` is applied to the logical circuit before transpilation. Without `--yes-i-accept-qpu-cost` the command stops before spending credits.
 
-## 78.3 Fake verification
+## Fake verification
 
 ```text
 cap78 preregistration/IQM hook audit (fake):
@@ -64,11 +64,11 @@ backend mode = fake (IQM real requires [PARAMETER TO VERIFY ON BACKEND])
 
 The fake run confirms the bias reduction (`0.088891 >= 0.05`) under the preregistered threshold. It does not substitute an IQM Garnet run.
 
-## 78.4 Limits
+## Limits
 
 The fake path does not model queueing, calibration drift, crosstalk, or IQM Garnet availability. Real parameters (URL, token, calibration set, qubits, backend T1/T2/readout) are `[PARAMETER TO VERIFY ON BACKEND]`. A real run counts only with the preregistered digest and recorded exclusions.
 
-## 78.5 Formal v024 preregistration
+## Formal v024 preregistration
 
 `qang.qprereg_v024` freezes two predictions (C01: gradient MSE under shot allocation; C02: IQM readout bias reduction) with `alpha=0.05`, a declared `n_total`, and a binomial power reference (`min_shots=654` for `p0=0.5`, `p1=0.55`, power `0.8`). Payloads and hashes live in `examples/data/v024.prereg`; the `examples/data/v024.manifest` file pins code and test hashes.
 

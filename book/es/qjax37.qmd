@@ -1,4 +1,4 @@
-# Capítulo 37 — Nanocuántica: túnel, Landauer, ruido de partición, ocupación de un nivel, espines en puntos cuánticos y centros NV leídos con la ecuación de qang {#sec-qjax37 .unnumbered}
+# Nanocuántica: túnel, Landauer, ruido de partición, ocupación de un nivel, espines en puntos cuánticos y centros NV leídos con la ecuación de qang {#sec-qjax37}
 *Chapter 37 — Nanoquantum Systems: Tunnelling, Landauer, Partition Noise, Level Occupation, Quantum-Dot Spins and NV Centres Read with the qang Equation*
 
 
@@ -9,13 +9,13 @@
 
 ---
 
-## 37.1 Reglas de lectura
+## Reglas de lectura
 
 1. $p_0$ es, según el caso, la transmisión $T$, la ocupación $f$ de un nivel o la población de un estado de espín. Con $p_0$: $\theta=2\arccos\sqrt{p_0}$, $qg_Z=2p_0-1$, m-qg $=1000\,qg_Z$; 1 m-qg es siempre $\Delta p_0=0.0005$.
 2. `qga` (1 vuelta = 1000 qga) sólo aparece como escala del ángulo: $\sigma_\theta=1/\sqrt N$ equivale a $159.15/\sqrt N$ qga.
 3. Cada afirmación lleva su función en `qang.qnano`; el contraste con la forma usual va al lado, y se dice cuando `qang` pierde.
 
-## 37.2 Túnel: el medio ángulo es la amplitud
+## Túnel: el medio ángulo es la amplitud
 
 Barrera rectangular de 1 eV, electrón de 0.5 eV ($\kappa=3.623$ nm⁻¹), fórmula exacta (`barrier_T`):
 
@@ -28,11 +28,11 @@ Barrera rectangular de 1 eV, electrón de 0.5 eV ($\kappa=3.623$ nm⁻¹), fórm
 
 $\cos(\theta_T/2)=\sqrt T=|t|$ a $10^{-15}$: **el medio ángulo es el módulo de la amplitud de transmisión**. Sin `qang` se grafica $\ln T$, con pendiente $-2\kappa$ ($-7.242$ medida, $-7.245$ esperada). Con `qang`, la distancia al polo $\pi-\theta_T\approx2|t|$ cae con pendiente $-\kappa$ ($-3.622$ frente a $-3.623$ nm⁻¹): la amplitud en vez de la probabilidad, la misma información.
 
-## 37.3 Landauer: un canal, una lectura
+## Landauer: un canal, una lectura
 
 $G/G_0=\sum_nT_n=N/2+\tfrac12\sum_n qg_n$, con el modelo de punto de silla $T_n=1/(1+e^{-2\pi(V-n-1/2)/w})$ ($w=0.45$): identidad a $4.4\cdot10^{-16}$ (`conductance_from_qg`). Las mesetas están en $V=2,3,4$ con $G/G_0=1,2,3$; cada escalón es un canal que cruza el ecuador. La conductancia sola da $\sum T_n$; con el ruido de disparo $S=\sum T_n(1-T_n)$ se recuperan dos canales abiertos a la vez (`recover_two_channels`): de $G=1.3747$, $S=0.2682$ salen $T=0.9716$ y $0.4031$ exactos. Es la técnica usual; en qg, la conductancia lee el $qg$ medio y el ruido el $qg^2$ medio.
 
-## 37.4 Ruido de partición: la varianza binomial, estabilizada
+## Ruido de partición: la varianza binomial, estabilizada
 
 $T(1-T)=(1-qg^2)/4=\sin^2\theta/4$. Con $N=1000$ electrones por ventana y la distribución binomial **exacta** (`theta_std_sqrtN`):
 
@@ -43,7 +43,7 @@ $T(1-T)=(1-qg^2)/4=\sin^2\theta/4$. Con $N=1000$ electrones por ventana y la dis
 
 La barra de $\hat T$ depende de lo que se mide y cerca de los polos engaña; la de $\hat\theta$ es la misma en todo el rango. Es la transformación arcoseno, conocida en estadística: `qang` no la inventa; aporta que el ángulo estabilizado es la coordenada natural del estado.
 
-## 37.5 Bloqueo de Coulomb: la ocupación de un nivel
+## Bloqueo de Coulomb: la ocupación de un nivel
 
 $qg_Z=2f-1=-\tanh(x/2)$, con $f=1/(1+e^x)$, $x=\varepsilon/k_BT$ (a $10^{-15}$): el mismo estado térmico que $qg_Z=\tanh(\beta h)$ del Cap. 11 (ex-8), con el signo de la convención. Como termómetro (25 niveles, 200 lecturas por nivel, 400 repeticiones, $k_BT=1$):
 
@@ -54,11 +54,11 @@ $qg_Z=2f-1=-\tanh(x/2)$, con $f=1/(1+e^x)$, $x=\varepsilon/k_BT$ (a $10^{-15}$):
 
 **`qang` pierde.** La recta es cerrada pero tiene un sesgo de $-1.9\%$ y un desvío $1.3\times$ mayor: $\operatorname{artanh}$ amplifica el ruido cerca de $\pm1$ y hay que descartar los puntos saturados. La versión anterior del capítulo daba $+2.9\%$ con otra receta (recta con ordenada); **el signo y el tamaño del sesgo dependen de la receta, no el resultado**: ninguna recta en artanh supera al ajuste de Fermi. La lectura qg sirve para ver el termómetro, no para estimar con él.
 
-## 37.6 Qubits de espín en puntos cuánticos
+## Qubits de espín en puntos cuánticos
 
 La lectura por sensor de carga tiene errores $e_0=P(1\mid0)$, $e_1=P(0\mid1)$, y la regla del Cap. 30 (ex-27) en m-qg es $m'=(1-e_0-e_1)m+1000(e_1-e_0)$ (`readout_affine`). Con $e_0=0.02$, $e_1=0.08$ (valores ilustrativos): $+1000\to960$ y $-1000\to-840$ m-qg, es decir **amplitud 900 m-qg y desplazamiento +60 m-qg** (cada punto porcentual de error de lectura cuesta 10 m-qg de visibilidad); corregir amplifica el ruido $1/(1-e_0-e_1)=1.11\times$. Es la corrección estándar escrita lineal.
 
-## 37.7 Centros NV: el contraste como presupuesto
+## Centros NV: el contraste como presupuesto
 
 Con $n\sim\text{Poisson}(N_b[1-C(1-p_0)])$, la lectura de $p_0$ en m-qg tiene (`nv_sigma_mqg`)
 
@@ -66,7 +66,7 @@ $$\sigma_m=\frac{2000\sqrt{1-C(1-p_0)}}{C\sqrt{N_b}}\ \approx\ \frac{2000}{C\sqr
 
 Con $C=0.3$ y $N_b=444\,444$: la aproximación da **10.00 m-qg** y la fórmula exacta **9.22 m-qg**; para exactamente 10 m-qg hacen falta **377 778 fotones** (`nv_photons_for`). El contraste $C=0.3$ cuesta ≈$1/C^2=11.1\times$ los fotones de $C=1$. En ODMR (línea lorentziana de 1 MHz, $C=0.2$, 61 frecuencias en $\pm3$ anchos, 1.16 M fotones), la cota de Cramér–Rao del centro es **8.55 kHz = 305 nT** con $\gamma=28$ GHz/T (`odmr_fisher_crb_hz`). El ajuste de la línea no cambia con `qang`; la escala agrega la cuenta previa en una unidad lineal en la población.
 
-## 37.8 Contraste operativo: sin `qang` frente a con `qang`
+## Contraste operativo: sin `qang` frente a con `qang`
 
 | Tema | Sin `qang` | Con `qang` (`qang.qnano`) | Estatus |
 | :--- | :--- | :--- | :--- |
@@ -79,7 +79,7 @@ Con $C=0.3$ y $N_b=444\,444$: la aproximación da **10.00 m-qg** y la fórmula e
 | NV | contraste y fotones | 377 778 fotones para 10 m-qg ($C=0.3$) | `exact` |
 | ODMR | CRB 8.55 kHz | lo mismo (305 nT) | `exact` |
 
-## 37.9 Bloque (`qang/qnano.py`)
+## Bloque (`qang/qnano.py`)
 
 ```python
 def barrier_T(a_nm, E_eV=0.5, V_eV=1.0)       # transmisión exacta
@@ -91,7 +91,7 @@ def readout_affine(m, e0, e1)
 def nv_sigma_mqg(C, Nb, p0=0.5); nv_photons_for(sigma_mqg, C); odmr_fisher_crb_hz(...)
 ```
 
-## 37.10 Verificación — `tools/verify_cap37.py`
+## Verificación — `tools/verify_cap37.py`
 
 ```
 [1] κ = 3.623 nm⁻¹; 0.2 nm: T=0.616, +231.9 m-qg, θ=76.6°; 0.5 nm: T=0.101, -797.3 m-qg, θ=142.9°; 1.0 nm: T=0.00285, -994.3 m-qg, θ=173.9°; 1.5 nm: T=7.62e-05, -999.8 m-qg, θ=179.0°
@@ -123,7 +123,7 @@ def test_nv(): assert abs(nv_sigma_mqg(0.3, nv_photons_for(10, 0.3)) - 10) < 1e-
 
 (El resto, `test_landauer_identity_and_two_channels`, `test_fermi_tanh_and_thermometry_loses` y `test_readout_and_nv`, está en `tests/test_qnano.py`.)
 
-## 37.11 Apéndice H
+## Apéndice H
 
 | id | familia | fórmula | función | estatus |
 | :--- | :--- | :--- | :--- | :--- |

@@ -1,4 +1,4 @@
-# Capítulo 12 — Oscilación de sabor en el vacío: un qubit por par de sabores, lectura en m-qg y punto de operación para Δ m² {#sec-qjax12 .unnumbered}
+# Oscilación de sabor en el vacío: un qubit por par de sabores, lectura en m-qg y punto de operación para Δ m² {#sec-qjax12}
 *Chapter 12 — Vacuum Flavor Oscillation: One Qubit per Flavor Pair, m-qg Readout and the Operating Point for Δ m²*
 
 
@@ -8,7 +8,7 @@
 
 ---
 
-## 12.1 Dos sabores = un qubit: la fase de oscilación en qga
+## Dos sabores = un qubit: la fase de oscilación en qga
 
 **ES.** El estado de sabor $|\nu_e\rangle=\cos\theta|\nu_1\rangle+\sin\theta|\nu_2\rangle$ es un qubit cuyo eje de masa forma un ángulo de Bloch $2\theta$ con el eje de sabor. La propagación es una rotación $R_Z(\phi)$ en la base de masa,
 $$\phi=2\cdot1.267\,\frac{\Delta m^2[\mathrm{eV^2}]\,L[\mathrm{km}]}{E[\mathrm{GeV}]}\ \text{rad},\qquad \phi_{\text{qga}}=\frac{1000}{2\pi}\phi,\qquad L_{\text{osc}}=\frac{4\pi E}{\Delta m^2}\equiv1000\ \text{qga}.$$
@@ -24,7 +24,7 @@ La forma $L_{\mathrm{osc}}=4\pi E/\Delta m^2$ está en unidades naturales ($\hba
 
 **EN.** Two-flavor oscillation is one qubit: mass axis tilted by $2\theta$, propagation a virtual $R_Z(\phi)$, and the transition probability an m-qg readout. One oscillation length is one qga turn (`exact`).
 
-## 12.2 Punto de operación: θ frente a Δ m²
+## Punto de operación: θ frente a Δ m²
 
 Fisher por evento (Cap. 9, vía `jax.grad`):
 $$I_F(\theta)=\frac{(\partial_\theta P)^2}{P(1-P)},\quad\max\ \text{en }\phi=\pi\ (\text{máximo de oscilación}),\qquad I_F(\phi)=\frac{\sin^22\theta\cos^2\frac\phi2}{1-\sin^22\theta\sin^2\frac\phi2},\quad\text{decreciente en }[0,\pi],\ I_F(\pi)=0 .$$
@@ -36,7 +36,7 @@ El Fisher empleado es clásico y por evento; la QFI del estado puro para $\theta
 
 **Fuentes de la sección.** E. C. Nogueira et al., «Quantum Estimation in Neutrino Oscillations», *Int. J. Quant. Inf.* 15, 1750045 (2017), <https://arxiv.org/html/1610.05388v2>; N. R. S. Chundawat y Y.-F. Li, «Information-Theoretic Gaps in Solar and Reactor Neutrino Oscillation Measurements» (2026), <https://arxiv.org/html/2602.07991v1>.
 
-## 12.3 Tres sabores en dos qubits y el filtro de sector
+## Tres sabores en dos qubits y el filtro de sector
 
 Codificación $e,\mu,\tau\mapsto|00\rangle,|01\rangle,|10\rangle$; $|11\rangle$ (peso de Hamming 2) es **no físico**: $P(|11\rangle)=0$ idealmente, de modo que todo peso allí es ruido diagnosticable y el filtro de sector (`qang.sectors`) lo descarta y renormaliza. Bajo despolarización $\varepsilon$ el error medio por sabor cae $\times1.18$–$1.22$ en simulación; en hardware (IQM Garnet, §165, $8\times300$ disparos) cayó $\times1.59$ ($0.062\to0.039$) y recuperó el mínimo de $P_{\mu e}$ en $2.6$ GeV (`tested on hardware`; THEORY_CORE §3). PMNS de referencia: $\theta_{12}=33.4^\circ,\theta_{13}=8.57^\circ,\theta_{23}=49^\circ,\delta=195^\circ$, $\Delta m^2_{21}=7.42\cdot10^{-5}$, $\Delta m^2_{31}=2.51\cdot10^{-3}$ eV$^2$.
 
@@ -46,7 +46,7 @@ Los valores $\theta_{12}=33.4^\circ$, $\theta_{13}=8.57^\circ$, $\theta_{23}=49^
 
 **Fuentes de la sección.** S. Navas et al. (Particle Data Group), *Phys. Rev. D* 110, 030001 (2024), <https://pdg.lbl.gov/2024/reviews/rpp2024-rev-neutrino-mixing.pdf>; I. Esteban et al., «NuFit-6.0: updated global analysis of three-flavor neutrino oscillations», *JHEP* 12 (2024) 216, <https://arxiv.org/abs/2410.05380>.
 
-## 12.4 Contraste operativo — Sin `qang` vs. con `qang`
+## Contraste operativo — Sin `qang` vs. con `qang`
 
 | Métrica / Metric | Estándar (sin `qang`) | `qang` (`qang.qneutrino` + JAX) | Ganancia / Estatus |
 | :--- | :--- | :--- | :--- |
@@ -56,7 +56,7 @@ Los valores $\theta_{12}=33.4^\circ$, $\theta_{13}=8.57^\circ$, $\theta_{23}=49^
 | Error por sabor, 3 sabores / 2 qubits, $\varepsilon=0.10$ | $0.0371$ | filtro de sector: $0.0307$ | $\times1.21$ sim.; hw §165 $\times1.59$ (`tested on hardware`) |
 | Qubits para 3 sabores | 3 (one-hot) | 2 + sector físico | $-1$ qubit (`exact`) |
 
-## 12.5 Bloque JAX (`qang/qneutrino.py`)
+## Bloque JAX (`qang/qneutrino.py`)
 
 ```python
 @jax.jit
@@ -81,7 +81,7 @@ def sector_filter(p4):                       # descarta |11>, renormaliza {|00>,
     q = p4.at[3].set(0.0); return q / jnp.sum(q)
 ```
 
-## 12.6 Verificación — `tools/verify_cap12.py` (salida reproducible)
+## Verificación — `tools/verify_cap12.py` (salida reproducible)
 
 ```
 [1] circuito 1 qubit = fórmula (1e-14); L_osc(Δm²21, 2.5 GeV) = 83543 km ≡ 1000 qga; 2 pulsos físicos + RZ virtual
@@ -113,7 +113,7 @@ def test_sector_filter_removes_11():
     q = sector_filter(jnp.array([0.4, 0.3, 0.2, 0.1])); assert float(q[3]) == 0.0 and abs(float(q.sum()) - 1) < 1e-15
 ```
 
-## 12.7 Apéndice H — entradas nuevas en `qang.measures`
+## Apéndice H — entradas nuevas en `qang.measures`
 
 | id | familia | fórmula | función | estatus |
 | :--- | :--- | :--- | :--- | :--- |

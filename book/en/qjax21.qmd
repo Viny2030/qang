@@ -1,4 +1,4 @@
-# Chapter 21 — Certified Random Numbers and Channel Audit: Min-Entropy with a Credible Interval and Block Drift in m-qg {#sec-qjax21 .unnumbered}
+# Certified Random Numbers and Channel Audit: Min-Entropy with a Credible Interval and Block Drift in m-qg {#sec-qjax21}
 
 > **Día de análisis y actualización:** 23 de noviembre de 2026
 
@@ -8,19 +8,19 @@
 
 ---
 
-## 21.1 Point versus certificate
+## Point versus certificate
 
 $H_{\min}=-\log_2\frac{1+|qg_Z|}{2}$ (Ch. 19) evaluated at the **point** $\hat{qg}_Z=2k_0/N-1$ overestimates: with $k_0=N/2$ it gives $1.000$ bit for any $N$. The certified version takes the maximum of $|qg_Z|$ over the $99.8\%$ central credible interval ($0.1\%$ tail on each side) of the Bayes–Haar posterior $\mathrm{Beta}(1+k_0,1+N-k_0)$ (Ch. 8):
 $$H_{\min}^{\text{cert}}=-\log_2\frac{1+\max(|qg_Z^{\text{lo}}|,|qg_Z^{\text{hi}}|)}{2}:\quad N=10^3\to0.866,\ 10^4\to0.956,\ 10^5\to0.986,\ 10^6\to0.9955\ \text{bit}.$$
 Budget to certify $H_{\min}\ge0.99$ ($|qg_Z|\le7.0$ m-qg with $0.1\%$ tails): $N\approx1.97\cdot10^5$ shots (`exact` for the i.i.d. model). With a real bias of $30$ m-qg ($N=2\cdot10^5$): point $0.9528$, certified $0.9431$, true $0.9574$ — the certificate is a lower bound.
 
-## 21.2 Channel audit: stationarity of qgZ by blocks
+## Channel audit: stationarity of qgZ by blocks
 
 $\chi^2$ of homogeneity of $p_0$ between blocks of $10^4$ ($19$ d.o.f.): stationary channel $27.1$; linear drift from $0\to80$ m-qg: $130.7$, with per-block readings $+7,-32,-22,-49,-71$ m-qg. The drift invalidates the i.i.d. hypothesis of §21.1 before the point value shows it (`exact` statistical). Toeplitz extraction and CHSH arithmetic are checked in `tools/verify_cap21.py`; Trevisan and device-independent certification are referenced (§41, §42), not reproduced.
 
 A $2\times B$ homogeneity table has $B-1$ degrees of freedom; with $B=20$ blocks there are $19$. Rejecting homogeneity ($130.7$ versus $27.1$) diagnoses drift but does not identify its cause or certify cryptographic randomness. Trevisan and device-independent certification therefore stay referenced and marked `unverified` here: `bell_chsh` only evaluates already-measured correlations and does not accredit space-like separation or free choice of settings. Toeplitz extraction and CHSH arithmetic are `exact` within the audited i.i.d. model.
 
-## 21.3 Operational contrast: Without qang vs. With qang
+## Operational contrast: Without qang vs. With qang
 
 | Metric | Without qang (standard) | With qang (`qang.qrng`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -30,7 +30,7 @@ A $2\times B$ homogeneity table has $B-1$ degrees of freedom; with $B=20$ blocks
 | Channel drift | — | $\chi^2$ $27\to131$; blocks in m-qg | (`exact`) |
 | CHSH and Toeplitz extraction | §41–42 (DI and Trevisan out of scope) | `bell_chsh`, `toeplitz_extract` | `exact` arithmetic; DI and Trevisan `unverified` |
 
-## 21.4 Block (`qang/qrng.py`)
+## Block (`qang/qrng.py`)
 
 ```python
 def posterior_qz_quantiles(k0, N, q=0.999):   # quantiles [1−q, q] = [0.001, 0.999] of Beta(1+k0, 1+N−k0) → qg_Z = 2p0 − 1
@@ -42,7 +42,7 @@ def toeplitz_extract(bits, n_output, seed):   # y = T x mod 2; linear and seeded
 def bell_chsh(correlators):                   # S = E00+E01+E10−E11; |S|≤2 local, 2√2 Tsirelson
 ```
 
-## 21.5 Verification — `tools/verify_cap21.py`
+## Verification — `tools/verify_cap21.py`
 
 ```
 [1] N=    10000, k0=N/2: point H_min = 1.0000 | 99.8% central interval qg_Z = [-30.9, +30.9] m-qg | cert H_min = 0.9561 bit
@@ -67,7 +67,7 @@ def test_toeplitz_extract_is_seeded_and_linear(): ...
 def test_bell_chsh_bounds(): ...
 ```
 
-## 21.6 Appendix H
+## Appendix H
 
 | id | family | formula | function | status |
 | :--- | :--- | :--- | :--- | :--- |

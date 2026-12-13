@@ -1,8 +1,8 @@
-# Capítulo 76 - Compilación qang-aware validada con disparos
+# Compilación qang-aware validada con disparos {#sec-qjax76}
 
 > **Estado:** módulos `qang.qcompile` y `qang.qshots`, verificador `tools/verify_cap76.py` y pruebas en `tests/test_qshots.py`. Evidencia: 40000 disparos Aer por candidato con relajación térmica y confusión de lectura, más bootstrap de 400 réplicas. **No** reporta ganancia medida en hardware. Sin filas en el Apéndice H.
 
-## 76.0 Contraste “sin qang vs con qang”
+## Contraste “sin qang vs con qang”
 
 La compilación naive elige la candidata más corta (`fast_bad_t1`, 1 µs) y no mira su tiempo de relajación. La compilación qang elige `slow_good_t1` (2 µs) porque el coste compuesto penaliza el decaimiento y el sesgo de lectura. Los disparos Aer confirman la decisión: el sesgo angular cae de `-58.046 qga` a `-1.472 qga`, con una desviación bootstrap de `0.777` y `0.840 qga` respectivamente.
 
@@ -13,7 +13,7 @@ La compilación naive elige la candidata más corta (`fast_bad_t1`, 1 µs) y no 
 | Desviación bootstrap | `0.777 qga` | `0.840 qga` | precisión finita de 40000 disparos |
 | Coste determinista | `154.087` | `0.354` | el coste naive es `435.37` veces mayor |
 
-## 76.1 Ecuaciones de compilación y lectura
+## Ecuaciones de compilación y lectura
 
 `qang.qcompile` puntúa cada candidata con un coste compuesto:
 
@@ -44,7 +44,7 @@ $$
 \theta=\frac{1000}{2\pi}\arccos(\mathrm{clip}(qg_Z,-1,1)).
 $$
 
-## 76.2 Protocolo Aer
+## Protocolo Aer
 
 Cada candidata se ejecuta con un circuito de un qubit, `RY(theta)` y medida en `Z`. El ángulo inicial se fija con $qg_Z^{\mathrm{ideal}}=-0.7$, es decir, `theta = 373.408 qga`. Después de la compuerta se aplica un canal `thermal_relaxation_error(T1, 2*T1, duration)`. La lectura usa confusión asimétrica con `e01=e10=0.01`.
 
@@ -62,7 +62,7 @@ Cada candidata se ejecuta con un circuito de un qubit, `RY(theta)` y medida en `
 
 La candidata naive se elige por duración y error de lectura simple. La candidata qang se elige minimizando el coste compuesto de `compare_without_vs_with_qang`.
 
-## 76.3 Tabla de verificación
+## Tabla de verificación
 
 `tools/verify_cap76.py` imprime la auditoría de disparos:
 
@@ -78,6 +78,6 @@ cost_ratio_fast_over_slow = 435.373497
 
 Las lecturas crudas y corregidas reproducen la predicción de `qcompile` dentro de `0.03` en $qg_Z$. La lectura corregida de la candidata qang queda dentro de `1.5 qga` del ideal, mientras que la naive se aleja casi `58 qga`. La selección qang no elimina el sesgo: elige la candidata cuyo sesgo residual es mucho menor para el mismo objetivo.
 
-## 76.4 Límites
+## Límites
 
 La evidencia es **simulada con disparos**. El modelo Aer usa relajación térmica con $T_2=2T_1$ y confusión de lectura; no incluye crosstalk ZZ, bloqueo Rydberg, pérdida de átomos ni heating iónico en la parte de disparos. La selección depende de los pesos y parámetros de `qcompile`; con otro dispositivo o calibración, el ranking puede cambiar. El coste determinista no es una ganancia medida y no se reporta hardware.

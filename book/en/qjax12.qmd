@@ -1,4 +1,4 @@
-# Chapter 12 — Vacuum Flavor Oscillation: One Qubit per Flavor Pair, m-qg Readout and the Operating Point for Δ m² {#sec-qjax12 .unnumbered}
+# Vacuum Flavor Oscillation: One Qubit per Flavor Pair, m-qg Readout and the Operating Point for Δ m² {#sec-qjax12}
 
 > **Analysis and update date:** November 22, 2026
 
@@ -6,7 +6,7 @@
 
 ---
 
-## 12.1 Two flavors = one qubit: the oscillation phase in qga
+## Two flavors = one qubit: the oscillation phase in qga
 
 The flavor state $|\nu_e\rangle=\cos\theta|\nu_1\rangle+\sin\theta|\nu_2\rangle$ is a qubit whose mass axis forms a Bloch angle $2\theta$ with the flavor axis. Propagation is a rotation $R_Z(\phi)$ in the mass basis,
 $$\phi=2\cdot1.267\,\frac{\Delta m^2[\mathrm{eV^2}]\,L[\mathrm{km}]}{E[\mathrm{GeV}]}\ \text{rad},\qquad \phi_{\text{qga}}=\frac{1000}{2\pi}\phi,\qquad L_{\text{osc}}=\frac{4\pi E}{\Delta m^2}\equiv1000\ \text{qga}.$$
@@ -20,7 +20,7 @@ The form $L_{\mathrm{osc}}=4\pi E/\Delta m^2$ is in natural units ($\hbar=c=1$).
 
 **Sources for this section.** C. A. Argüelles and B. J. P. Jones, “Neutrino Oscillations in a Quantum Processor”, *Phys. Rev. Research* 1, 033176 (2019), <https://arxiv.org/html/1904.10559v3>; R. Joshi et al., “Simulating neutrino oscillations on a quantum circuit using virtual-Z gates”, *DAE Symp. Nucl. Phys.* 68 (2024) 1051, <https://inspirehep.net/files/f181b1d4e2698810dab5879baf3a5aed>.
 
-## 12.2 Operating point: θ versus Δ m²
+## Operating point: θ versus Δ m²
 
 Fisher information per event (Ch. 9, via `jax.grad`):
 $$I_F(\theta)=\frac{(\partial_\theta P)^2}{P(1-P)},\quad\max\ \text{at }\phi=\pi\ (\text{oscillation maximum}),\qquad I_F(\phi)=\frac{\sin^22\theta\cos^2\frac\phi2}{1-\sin^22\theta\sin^2\frac\phi2},\quad\text{decreasing on }[0,\pi],\ I_F(\pi)=0 .$$
@@ -32,7 +32,7 @@ The Fisher information used here is classical and per event; the QFI of the pure
 
 **Sources for this section.** E. C. Nogueira et al., “Quantum Estimation in Neutrino Oscillations”, *Int. J. Quant. Inf.* 15, 1750045 (2017), <https://arxiv.org/html/1610.05388v2>; N. R. S. Chundawat and Y.-F. Li, “Information-Theoretic Gaps in Solar and Reactor Neutrino Oscillation Measurements” (2026), <https://arxiv.org/html/2602.07991v1>.
 
-## 12.3 Three flavors in two qubits and the sector filter
+## Three flavors in two qubits and the sector filter
 
 Encoding $e,\mu,\tau\mapsto|00\rangle,|01\rangle,|10\rangle$; $|11\rangle$ (Hamming weight 2) is **unphysical**: $P(|11\rangle)=0$ ideally, so any weight there is diagnosable noise and the sector filter (`qang.sectors`) discards it and renormalizes. Under depolarization $\varepsilon$ the mean error per flavor falls $\times1.18$–$1.22$ in simulation; on hardware (IQM Garnet, §165, $8\times300$ shots) it fell $\times1.59$ ($0.062\to0.039$) and recovered the minimum of $P_{\mu e}$ at $2.6$ GeV (`tested on hardware`; THEORY_CORE §3). Reference PMNS: $\theta_{12}=33.4^\circ,\theta_{13}=8.57^\circ,\theta_{23}=49^\circ,\delta=195^\circ$, $\Delta m^2_{21}=7.42\cdot10^{-5}$, $\Delta m^2_{31}=2.51\cdot10^{-3}$ eV$^2$.
 
@@ -42,7 +42,7 @@ The values $\theta_{12}=33.4^\circ$, $\theta_{13}=8.57^\circ$, $\theta_{23}=49^\
 
 **Sources for this section.** S. Navas et al. (Particle Data Group), *Phys. Rev. D* 110, 030001 (2024), <https://pdg.lbl.gov/2024/reviews/rpp2024-rev-neutrino-mixing.pdf>; I. Esteban et al., “NuFit-6.0: updated global analysis of three-flavor neutrino oscillations”, *JHEP* 12 (2024) 216, <https://arxiv.org/abs/2410.05380>.
 
-## 12.4 Operational contrast — Without `qang` vs. with `qang`
+## Operational contrast — Without `qang` vs. with `qang`
 
 | Metric | Standard (without `qang`) | `qang` (`qang.qneutrino` + JAX) | Gain / Status |
 | :--- | :--- | :--- | :--- |
@@ -52,7 +52,7 @@ The values $\theta_{12}=33.4^\circ$, $\theta_{13}=8.57^\circ$, $\theta_{23}=49^\
 | Error per flavor, 3 flavors / 2 qubits, $\varepsilon=0.10$ | $0.0371$ | sector filter: $0.0307$ | $\times1.21$ sim.; hw §165 $\times1.59$ (`tested on hardware`) |
 | Qubits for 3 flavors | 3 (one-hot) | 2 + physical sector | $-1$ qubit (`exact`) |
 
-## 12.5 JAX block (`qang/qneutrino.py`)
+## JAX block (`qang/qneutrino.py`)
 
 ```python
 @jax.jit
@@ -77,7 +77,7 @@ def sector_filter(p4):                       # discards |11>, renormalizes {|00>
     q = p4.at[3].set(0.0); return q / jnp.sum(q)
 ```
 
-## 12.6 Verification — `tools/verify_cap12.py` (reproducible output)
+## Verification — `tools/verify_cap12.py` (reproducible output)
 
 ```
 [1] 1-qubit circuit = formula (1e-14); L_osc(Δm²21, 2.5 GeV) = 83543 km ≡ 1000 qga; 2 physical pulses + virtual RZ
@@ -109,7 +109,7 @@ def test_sector_filter_removes_11():
     q = sector_filter(jnp.array([0.4, 0.3, 0.2, 0.1])); assert float(q[3]) == 0.0 and abs(float(q.sum()) - 1) < 1e-15
 ```
 
-## 12.7 Appendix H — new entries in `qang.measures`
+## Appendix H — new entries in `qang.measures`
 
 | id | family | formula | function | status |
 | :--- | :--- | :--- | :--- | :--- |

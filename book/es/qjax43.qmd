@@ -1,4 +1,4 @@
-# Capítulo 43 — Robótica cuántica y control autónomo leídos con qang: un qubit por articulación, el presupuesto de disparos, el tiempo real y Grover para elegir trayectorias {#sec-qjax43 .unnumbered}
+# Robótica cuántica y control autónomo leídos con qang: un qubit por articulación, el presupuesto de disparos, el tiempo real y Grover para elegir trayectorias {#sec-qjax43}
 *Chapter 43 — Quantum Robotics and Autonomous Control Read with qang: One Qubit per Joint, the Shot Budget, Real Time and Grover for Trajectory Selection*
 
 
@@ -10,14 +10,14 @@
 
 ---
 
-## 43.1 Reglas de lectura
+## Reglas de lectura
 
 1. Cada resultado entra con su función en `qang.qrobot` y su línea en `tools/verify_cap43.py`. Escalas: $m\text{-qg}=1000\,qg_Z$ (lectura); el ángulo de articulación se da en radianes y, cuando conviene, en qga (1 vuelta $=2\pi$ rad $=1000$ qga; $\pi/2$ rad $=250$ qga).
 2. Se optimiza en $\theta$ (o en qga), nunca en $qg_Z$ sin regularizar: el gradiente plano en $qg_Z$ diverge en los polos (Cap. 34, `THEORY_CORE.md` §2.1).
 3. Un tiempo de disparo, una frecuencia de lazo o un costo de oráculo son **parámetros** del modelo, no mediciones de este libro. Donde aparece un número, es el que sale de la fórmula con ese parámetro.
 4. Ningún estatus `measured gain`: el capítulo no compara contra un robot real ni contra un controlador clásico en datos.
 
-## 43.2 Fundamentación teórica y formulación matemática
+## Fundamentación teórica y formulación matemática
 
 **Espacio de estados de una articulación.** Un brazo plano de $n$ eslabones, longitudes $\ell_i$ y ángulos relativos $\theta_i$, tiene efector
 
@@ -68,7 +68,7 @@ Es el presupuesto de disparos *antes* de ejecutar la acción: depende de la post
 
 **Optimización variacional.** Un circuito paramétrico [@kandala2017; @cerezo2021] en cinemática inversa minimiza $C(\boldsymbol\theta)=\lVert\mathbf p(\boldsymbol\theta)-\mathbf p^\star\rVert^2$; el gradiente de cada lectura sale de la regla del desplazamiento, $\partial qg_Z/\partial\theta=[qg_Z(\theta+\pi/2)-qg_Z(\theta-\pi/2)]/2=-\sin\theta$, con desplazamiento de 250 qga. Como $C$ es una función clásica y exacta de $\boldsymbol\theta$, el circuito solo agrega ruido de disparos: ese uso queda `unverified` (§43.7).
 
-## 43.3 Arquitectura híbrida e integración con `qang` v0.16
+## Arquitectura híbrida e integración con `qang` v0.16
 
 ```text
  objetivo p*  ──►  [IK clásica: two_link_ik / jacobiana]  ──►  θ_ref
@@ -88,7 +88,7 @@ Es el presupuesto de disparos *antes* de ejecutar la acción: depende de la post
 
 El flujo es clásico–cuántico–clásico: lo cuántico solo ocurre en el recuadro del medio, y lo que qang agrega es el *chequeo previo* (cuántos disparos, cuánto error, si cabe en el ciclo) y la lectura con su incertidumbre en qga. La cinemática y el filtro son clásicos y no se reemplazan.
 
-## 43.4 Implementación práctica (`qang` + Qiskit)
+## Implementación práctica (`qang` + Qiskit)
 
 ```python
 import numpy as np
@@ -134,7 +134,7 @@ print(round(err, 3), "frente a la tolerancia 0.02")        # una sola corrida: d
 
 **Seguimiento de una articulación que deriva** (verificado en `tools/verify_cap43.py`, §[5]): con $q=4\cdot10^{-4}$ rad² por ciclo y $N=400$ disparos, la varianza a posteriori estacionaria es $8{,}20\cdot10^{-4}$ rad² (simulada: $8{,}14\cdot10^{-4}$), es decir, $\sigma=0{,}029$ rad frente a $0{,}050$ rad sin filtro.
 
-## 43.5 Casos de uso, limitaciones (NISQ frente a simuladores) y líneas futuras
+## Casos de uso, limitaciones (NISQ frente a simuladores) y líneas futuras
 
 **Casos de uso con respaldo.**
 
@@ -150,7 +150,7 @@ print(round(err, 3), "frente a la tolerancia 0.02")        # una sola corrida: d
 
 **Líneas futuras, sin resultado.** El inventario auditado de dominios (dataset, baseline sin qang y estatus) está en `book/es/apendice_h.qmd` §Propuestas abiertas y descartadas (`tools/check_baselines.py`). *SLAM cuántico*: no hay en qang una formulación verificada; sería una hipótesis para un experimento pre-registrado (la asociación de datos como búsqueda en un sector de peso sería una hipótesis), `unverified`. *Control óptimo bajo incertidumbre*: el aporte posible es el $r=1/N$ de la medición dentro de un LQG clásico; no se afirma ventaja. *Brazos de más grados de libertad*: $N(\varepsilon)$ crece con $\mathrm{tr}(JJ^{\mathsf T})$, es decir, con el alcance del brazo.
 
-## 43.6 Sin qang y con qang
+## Sin qang y con qang
 
 | acción | sin qang | con qang | diferencia |
 |---|---|---|---|
@@ -162,7 +162,7 @@ print(round(err, 3), "frente a la tolerancia 0.02")        # una sola corrida: d
 
 **Balance.** qang convierte la pregunta «¿puede un qubit leer el ángulo de una articulación?» en cuentas: cuántos disparos, cuánto error, qué ciclo. La respuesta honesta es que, hoy, el presupuesto de tiempo real impide el lazo rápido, y que la ventaja de Grover es de consultas. No hay `measured gain`.
 
-## 43.7 Verificación — `tools/verify_cap43.py`
+## Verificación — `tools/verify_cap43.py`
 
 ```bash
 python tools/verify_cap43.py          # solo NumPy + qang; ~2 min
@@ -173,7 +173,7 @@ Siete bloques: [1] cinemática (jacobiana por diferencias finitas, 400 solucione
 
 La validación reproducible de esta revisión es `verify_cap43: OK`: jacobiana por diferencias finitas e IK cerrada (400 soluciones), $\mathrm{Var}(\hat\theta)=1/N$ y $(\cos^4\theta+\sin^4\theta)/N\ge1/(2N)$ simuladas a $\pm10\%$ con igualdad solo a $45^\circ$, RMS del efector a $\pm6\%$ con $N(0{,}01)=43\,342$, `preflight` de $7225$ requeridos y $10$ disponibles a 100 Hz, Kalman con $P=8{,}20\cdot10^{-4}$ rad² y Grover con $P=0{,}99946$ y cociente $651$; `tests/test_qrobot.py` pasa con `8 passed`.
 
-## 43.8 Apéndice H
+## Apéndice H
 
 | id | familia | fórmula | función | estatus |
 |---|---|---|---|---|
@@ -191,7 +191,7 @@ La validación reproducible de esta revisión es `verify_cap43: OK`: jacobiana p
 | `quantum_slam` | robótica | asociación de datos como búsqueda en un sector de peso | — | `unverified` |
 | `robot_quantum_advantage` | robótica | ventaja medida de qang en un robot real | — | `not adopted` |
 
-## 43.9 Referencias bibliográficas clave
+## Referencias bibliográficas clave
 
 - Siciliano, B., Sciavicco, L., Villani, L., Oriolo, G. (2009). *Robotics: Modelling, Planning and Control*. Springer, London. [@siciliano2009]
 - Kalman, R. E. (1960). A New Approach to Linear Filtering and Prediction Problems. *J. Basic Eng.* 82(1), 35–45. [@kalman1960]
@@ -200,7 +200,7 @@ La validación reproducible de esta revisión es `verify_cap43: OK`: jacobiana p
 - Kandala, A. et al. (2017). Hardware-efficient variational quantum eigensolver for small molecules and quantum magnets. *Nature* 549, 242–246. [@kandala2017]
 - Cerezo, M. et al. (2021). Variational quantum algorithms. *Nat. Rev. Phys.* 3, 625–644. [@cerezo2021]
 
-## 43.10 CHANGELOG y commit
+## CHANGELOG y commit
 
 ```markdown
 ### Added

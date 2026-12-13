@@ -1,4 +1,4 @@
-# Capítulo 45 — Benchmark de ruido en cinco stacks: la fase qga sobrevive al qecho y al filtro de sector {#sec-qjax45 .unnumbered}
+# Benchmark de ruido en cinco stacks: la fase qga sobrevive al qecho y al filtro de sector {#sec-qjax45}
 *Chapter 45 — Noise Benchmark Across Five Stacks: the qga Phase Survives qecho and Sector Filtering*
 
 > **Día de análisis y actualización:** 24 de noviembre de 2026
@@ -9,14 +9,14 @@
 
 ---
 
-## 45.1 Reglas de lectura
+## Reglas de lectura
 
 1. Unidades: $\varphi$ en qga (1 vuelta $=1000$ qga), azimut $\operatorname{atan2}(qg_Y,qg_X)\cdot1000/(2\pi)$; los sesgos y varianzas de lectura en m-qg.
 2. Toda cifra numérica trae etiqueta: `exact` si sale de la fórmula, `simulado` si sale del muestreo determinista con semilla 21, `unverified` si depende de un SDK ausente o de hardware no ejecutado.
 3. `5\sigma` es tolerancia angular por estimación, no un valor p. La decisión usa colas binomiales exactas con $\alpha=0{,}05$ y $p_0=2\delta/1000$ en `qang.qfalsify.binom_upper`.
 4. La afirmación de hardware queda `unverified`: tres statevectors son reales, tres son fallback analítico, y ningún QPU fue consultado.
 
-## 45.2 Hipótesis, teorema y prerregistro
+## Hipótesis, teorema y prerregistro
 
 **H13 (`unverified`).** Con $N=65\,536$ disparos, la combinación de `qang.qecho.invert_readout` y el filtro de sector reduce el error angular frente a la lectura cruda bajo tres canales: despolarización $p=0{,}02$, amortiguamiento de amplitud $\gamma=0{,}05$ y error de lectura $e_{01}=0{,}02$, $e_{10}=0{,}06$.
 
@@ -33,7 +33,7 @@ $$
 
 **Prerregistro (`exact`).** `PREDICTION` contiene $\varphi=250$ qga, los tres canales, $N=65\,536$, $N_{\mathrm{cal}}=65\,536$, 600 estimaciones, semilla 21, control +50 qga y el criterio: azimut corregido a menos de $10^{-3}$ qga, error crudo por encima de $5\sigma$, 600/600 aciertos, control refutado y MSE invertido menor que el crudo en los tres canales. `qang.qfalsify.register` da `ecb0dad97b5fa18e…` y `verify_registration` se comprueba al iniciar el verificador.
 
-## 45.3 Circuito testigo y modelo ruidoso
+## Circuito testigo y modelo ruidoso
 
 ```python
 import math
@@ -54,7 +54,7 @@ print(filter_distribution([0.40, 0.20, 0.20, 0.20], 2, 1))
 
 El estado se prepara con `H` y `RZ(phi)` en los stacks con statevector real. La despolarización y el amortiguamiento se aplican al vector de Bloch y la lectura afín a cada componente $qg_X,qg_Y,qg_Z$. El filtro de sector se ejerce en una distribución de 2 qubits con pesos $(0{,}40,0{,}20,0{,}20,0{,}20)$: conserva los estados con peso de Hamming 1, que son $0{,}4$ de la probabilidad (`exact`) y $0{,}402374268$ de 65_536 muestras (`simulado`).
 
-## 45.4 Resultados por stack
+## Resultados por stack
 
 | stack | origen | azimut corregido (qga) | error crudo (qga) | aciertos / control | estatus |
 |---|---|---:|---:|---|---|
@@ -67,7 +67,7 @@ El estado se prepara con `H` y `RZ(phi)` en los stacks con statevector real. La 
 
 Los tres statevectors reales concuerdan en el azimut corregido dentro de $10^{-3}$ qga; las tres filas ausentes no afirman que esos SDK ejecutaran el circuito. El error crudo mostrado corresponde al canal de despolarización y supera $\delta_{5\sigma}=3{,}108$ qga en los seis casos (`simulado`).
 
-## 45.5 Ganancia de MSE, no ganancia medida
+## Ganancia de MSE, no ganancia medida
 
 | canal | azimut crudo (qga) | error crudo (qga) | MSE crudo ($\mathrm{m\text{-}qg}^2$) | MSE invertido ($\mathrm{m\text{-}qg}^2$) | cociente |
 |---|---:|---:|---:|---:|---:|
@@ -77,13 +77,13 @@ Los tres statevectors reales concuerdan en el azimut corregido dentro de $10^{-3
 
 Todas las cifras de esta tabla son `simulado`; los sesgos de lectura ($40$ m-qg, $36$ m-qg y $40$ m-qg) y la desviación $\approx3{,}90$ m-qg son `exact`. La mejora es una consecuencia de corregir un sesgo conocido con calibración de 65_536 disparos, no una ventaja cuántica medida. El libro sigue con cero `measured gain`.
 
-## 45.6 Límites y líneas futuras
+## Límites y líneas futuras
 
 **Límites.** (i) El ruido es un modelo analítico de un qubit, no characterize de un dispositivo; `qang.qecho.invert_readout` corrige la parte afín, no coherencias ni correlaciones temporales. (ii) El amortiguamiento de amplitud conserva el azimut ecuatorial pero reduce la longitud del vector; no se afirma lo mismo cerca de un polo. (iii) QuTiP, Braket e IonQ no están instalados aquí; sus filas son `unverified` y habría que repetir `tools/verify_exp_f13.py` con los extras. (iv) IonQ QPU no fue invocado: `qiskit-ionq` figura como extra opcional, no como evidencia.
 
 **Líneas futuras, sin resultado.** Repetir con 5 y 20 qubits, con $p$ y $\gamma$ estimados por characterize real; comparar contra mitigación de lectura no lineal; extender el filtro de sector a subespacios con peso $w>1$; y medir en hardware con calibración del día. Ninguna de esas afirmaciones tiene estatus `exact` hoy.
 
-## 45.7 Sin qang y con qang
+## Sin qang y con qang
 
 | acción | sin qang | con qang | diferencia |
 |---|---|---|---|
@@ -93,7 +93,7 @@ Todas las cifras de esta tabla son `simulado`; los sesgos de lectura ($40$ m-qg,
 | postseleccionar sector | contar a mano | `qang.sectors.filter_distribution` | 0,4 conservado (`exact`) |
 | declarar resultado | confundir simulación con hardware | etiquetas `exact`/`simulado`/`unverified` | honestidad metrológica |
 
-## 45.8 Verificación — `tools/verify_exp_f13.py`
+## Verificación — `tools/verify_exp_f13.py`
 
 ```bash
 python tools/verify_exp_f13.py
@@ -101,7 +101,7 @@ python tools/verify_exp_f13.py
 
 El verificador comprueba el prerregistro, calcula los blochs reales donde hay SDK, aplica los tres canales, emite las filas con etiqueta, ejecuta 600 estimaciones con semilla 21 y lanza el control +50 qga. Cierra con `verify_exp_f13: OK — Qiskit/PennyLane/Cirq reales; QuTiP/Braket/IonQ unverified`.
 
-## 45.9 Apéndice H
+## Apéndice H
 
 | id | familia | fórmula o prueba | función | estatus |
 |---|---|---|---|---|
@@ -115,7 +115,7 @@ El verificador comprueba el prerregistro, calcula los blochs reales donde hay SD
 | `H13_noise_benchmark` | metrología | qecho y filtro bajan el error angular | `tools/verify_exp_f13.py` | `unverified` |
 | `five_stack_hardware` | interoperabilidad | Qiskit/PennyLane/Cirq/QuTiP/Braket + IonQ en QPU | — | `unverified` |
 
-## 45.10 CHANGELOG y commit
+## CHANGELOG y commit
 
 ```markdown
 ### Added

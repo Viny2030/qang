@@ -1,4 +1,4 @@
-# Capítulo 52 — Asignación de mitigación, apareamiento por curvatura, fuga heterogénea y auditoría metrológica {#sec-qjax52 .unnumbered}
+# Asignación de mitigación, apareamiento por curvatura, fuga heterogénea y auditoría metrológica {#sec-qjax52}
 
 *Chapter 52 — Mitigation allocation, curvature pairing, heterogeneous leakage and metrological audit*
 
@@ -8,7 +8,7 @@
 
 ---
 
-## 52.1 Asignación cero ruido (T05, `exact`)
+## Asignación cero ruido (T05, `exact`)
 
 La extrapolación de Richardson a ruido cero elige pesos `w` tales que `A^T w = e_0`, con `A_{ij}=order_i^j`. Para órdenes `(1,2,3)`, `zne_weights` devuelve `(3,-3,1)` y `zne_variance` usa factores `1+gamma*order_i`, de modo que la varianza extrapolada es `sigma^2 sum_i w_i^2 (1+gamma*order_i)`; con `sigma^2=1` y `gamma=0.01` vale `19.3`. Si se reescala a nodos `lambda_i=1+gamma*order_i`, el mismo diseño produce `(5253,-10403,5151)` y la varianza con factores `1+gamma*lambda_i` es `164005074.913`; son dos convenciones distintas y no deben mezclarse. La asignación de un presupuesto finito usa pesos de Neyman `sqrt(v_i/c_i)` con redondeo de mayor resto; la asignación uniforme se mantiene como línea base.
 
@@ -22,7 +22,7 @@ optimal_allocation(100, [1, 4, 9], [1, 1, 1])
 mse_mqg(2.0, 3.0)
 ```
 
-## 52.2 Apareamiento por curvatura (T06, `exact`)
+## Apareamiento por curvatura (T06, `exact`)
 
 Tres pulsos en ángulos `theta_1<theta_2<theta_3` dan la segunda diferencia dividida `2[(m_3-m_2)/(theta_3-theta_2) - (m_2-m_1)/(theta_2-theta_1)]/(theta_3-theta_1)`. `select_pair_min_curvature` elige el triplete consecutivo más plano, que es la comparación más segura frente a la curvatura. Cuando un paso cruza `qg_Z=1` o `-1`, `branch_sign_step` refleja el valor e invierte el signo de rama en lugar de reiniciar el optimizador.
 
@@ -35,7 +35,7 @@ condition_number([[2.0, 0.0], [0.0, 1.0]])
 select_pair_min_curvature([0, 1, 2, 3], [0, 1, 4, 9])
 ```
 
-## 52.3 Fuga heterogénea (T07, `exact`)
+## Fuga heterogénea (T07, `exact`)
 
 Para `n` cadenas de peso uno con tasas de error `e01` y `e10`, un solo flip sale del sector y un salto a otra cadena de peso uno requiere dos flips, con probabilidad `e01*e10`. `hetero_filter_bias` propaga una distribución no uniforme del sector y devuelve la distribución filtrada normalizada, el sesgo máximo y la cota. `zz_coherence_factor` es la pureza de esa distribución; `t1_ratio_bias` compara la decadencia heterogénea de `T1` con una aproximación de media común.
 
@@ -48,7 +48,7 @@ zz_coherence_factor([0.5, 0.5])
 t1_ratio_bias([1.0, 2.0, 3.0], 0.5)
 ```
 
-## 52.4 Auditoría metrológica (T08, `exact`)
+## Auditoría metrológica (T08, `exact`)
 
 `batch_z` estandariza cada lote binomial frente a un `p0` declarado. `q_statistic` suma residuos estandarizados al cuadrado y `lag1_autocorr` detecta lotes correlacionados que harían demasiado estrecho un intervalo IID. `holm_mask` aplica corrección de familia; `prereg_with_code` liga el digest de la carga al SHA-256 del código que la produjo.
 
@@ -62,7 +62,7 @@ holm_mask([0.01, 0.04, 0.6], 0.05)
 prereg_with_code({"topic": "T08"}, "qang/qaudit.py")
 ```
 
-## 52.5 Sin `qang` y con `qang`
+## Sin `qang` y con `qang`
 
 | Frente | Sin `qang` | Con `qang` | Diferencia | Estado |
 | :--- | :--- | :--- | :--- | :--- |
@@ -72,7 +72,7 @@ prereg_with_code({"topic": "T08"}, "qang/qaudit.py")
 | T08 | z por lote sin corrección | `batch_z`, `holm_mask`, `lag1_autocorr` | multiplicidad y autocorrelación visibles | `exact` |
 | Control | línea base implícita | +50 qga en cada prerregistro | misma trayectoria, fase desplazada | `sin_verificar` en hardware |
 
-## 52.6 Prerregistro y Apéndice H
+## Prerregistro y Apéndice H
 
 Los cuatro digests son `46541b73…` (T05), `2fc979ac…` (T06), `bfec264f…` (T07) y `f9430233…` (T08). El hash común de `qang/qprereg_v018.py` es `599700e9…`; ambos hashes se registraron antes de los resultados en `examples/data/v018.prereg`.
 

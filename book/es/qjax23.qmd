@@ -1,4 +1,4 @@
-# Capítulo 23 — Redes neuronales cuánticas que conservan el peso: cargador unario, compuertas RBS en qga, filtro de simetría bajo T1 y QSP como polinomio de Chebyshev en qg {#sec-qjax23 .unnumbered}
+# Redes neuronales cuánticas que conservan el peso: cargador unario, compuertas RBS en qga, filtro de simetría bajo T1 y QSP como polinomio de Chebyshev en qg {#sec-qjax23}
 *Chapter 23 — Weight-Preserving Quantum Neural Networks: Unary Loader, RBS Gates in qga, Symmetry Filter under T1 and QSP as a Chebyshev Polynomial in qg*
 
 
@@ -8,7 +8,7 @@
 
 ---
 
-## 23.1 Sector de peso 1: cargador unario y compuertas RBS
+## Sector de peso 1: cargador unario y compuertas RBS
 
 **ES.** Un vector unitario $x\in\mathbb R^n$ se carga como $|x\rangle=\sum_kx_k|e_k\rangle$ en el sector de peso de Hamming 1 con $n-1$ compuertas RBS (Givens) — exacto a $10^{-13}$, incluido el signo de la última componente. La red es una secuencia de $\mathrm{RBS}(\theta_k)$ con $\theta_k$ en qga sobre pares adyacentes; conserva el peso **exactamente** (masa fuera del sector $=0$ a precisión de máquina) y realiza una rotación $O\in SO(n)$ del sector (universal: 9 RBS en $(0,1),(2,3),(1,2)\times3$ ajustan cualquier $O\in SO(4)$ a $10^{-30}$). Lectura: $y=\sum_{k\in A}p(e_k)-\sum_{k\notin A}p(e_k)=x^\top O^\top DO\,x$, una forma cuadrática con espectro $(\pm1)$ (`exact`). El mismo sector que en Cap. 12 (3 sabores), 14 (estériles) y 16 (doble carril).
 
@@ -16,7 +16,7 @@
 
 El alcance físico y algorítmico de las afirmaciones del capítulo se delimita contrastando el cargador unario/RBS, el filtro de simetría bajo $T_1$, la entrenabilidad en qga y la identificación QSP/Chebyshev con fuentes primarias.
 
-## 23.2 Entrenamiento diferenciable en qga
+## Entrenamiento diferenciable en qga
 
 Tarea: etiquetas $\mathrm{sign}(x^\top RDR^\top x)$ con $R$ oculta ($n=4$, 200/400 muestras). Pérdida de correlación $-\langle y\,\ell\rangle$ (la familia es exactamente la del objetivo); `jax.value_and_grad`, 6 semillas, 500 pasos, $\eta=4000$ qga²: exactitud de test $0.982$, margen medio $|y|=0.539$ (óptimo teórico de correlación $0.513$, alcanzado $0.513$). Sin mesetas (9 parámetros; Cap. 9 §4).
 
@@ -26,7 +26,7 @@ Tarea: etiquetas $\mathrm{sign}(x^\top RDR^\top x)$ con $R$ oculta ($n=4$, 200/4
 
 **Fuentes de la sección.** McClean *et al.* 2018, DOI `10.1038/s41467-018-07090-4`; Cerezo *et al.* 2021, DOI `10.1038/s41467-021-21728-w` (contexto de mesetas citado en §23.2).
 
-## 23.3 Filtro de simetría bajo relajación T1: exacto en margen, ganancia en disparos, `mixed` en exactitud
+## Filtro de simetría bajo relajación T1: exacto en margen, ganancia en disparos, `mixed` en exactitud
 
 Relajación $T_1$ uniforme $\gamma$ sobre el histograma: sin filtro $y\to(1-\gamma)y$; con filtro de sector $y$ **exacto** con tasa de aceptación $(1-\gamma)$. Disparos para confirmar el signo a $3\sigma$ (Cap. 1, $N_{\text{signo}}$): $\gamma=0.3$: sin filtro $63$, con filtro $44$ ⇒ $\times1.43=1/(1-\gamma)$ (`exact`). Con $\gamma$ **no uniforme** $(0.05,0.35,0.10,0.30)$ el filtro deja sesgo: exactitud $0.967$ con y sin filtro (limpia $0.982$) — la ganancia es de presupuesto, no de exactitud (`mixed`; coherente con Cap. 21 antiguo, F5).
 
@@ -36,7 +36,7 @@ Relajación $T_1$ uniforme $\gamma$ sobre el histograma: sin filtro $y\to(1-\gam
 
 **Fuentes de la sección.** Sagastizabal *et al.* 2019, *Phys. Rev. A* 100, 010302(R), DOI `10.1103/PhysRevA.100.010302` (symmetry verification / error mitigation en VQE).
 
-## 23.4 QSP: d pulsos, polinomio de grado d en la lectura
+## QSP: d pulsos, polinomio de grado d en la lectura
 
 $U=R_Z(\phi_0)\prod_{k=1}^d W(a)R_Z(\phi_k)$, $W(a)=R_X$ con $\cos(\theta/2)=a$. Con $\phi\equiv0$: $qg_Z=T_d(2a^2-1)$ (Chebyshev, $10^{-12}$ para $d=1,3,7$). Coste: $d$ pulsos físicos $W$ y $d+1$ $R_Z$ virtuales (Cap. 2). Ajuste de $\mathbf 1[|a|>0.5]$ con $d=7$ (fases en qga, JAX): exactitud $1.000$ sobre la malla, MSE $0.107$. Un clasificador escalar de **1 qubit, 0 ancillas, 7 pulsos** (`exact` sim.; hardware `unverified`).
 
@@ -44,7 +44,7 @@ $U=R_Z(\phi_0)\prod_{k=1}^d W(a)R_Z(\phi_k)$, $W(a)=R_X$ con $\cos(\theta/2)=a$.
 
 **Fuentes de la sección.** Martyn *et al.* 2021, *PRX Quantum* 2, 040203, DOI `10.1103/PRXQuantum.2.040203`, arXiv:2105.02859 (QSVT/QSP como transformaciones polinomiales).
 
-## 23.5 Contraste operativo: Sin qang vs. Con qang
+## Contraste operativo: Sin qang vs. Con qang
 
 | Métrica / Metric | Sin qang | Con qang (`qang.qweightqnn` + JAX) | Estatus |
 | :--- | :--- | :--- | :--- |
@@ -58,7 +58,7 @@ $U=R_Z(\phi_0)\prod_{k=1}^d W(a)R_Z(\phi_k)$, $W(a)=R_X$ con $\cos(\theta/2)=a$.
 
 **Fuentes de la sección.** Coyle *et al.* 2024/2025, arXiv:2405.20237, DOI `10.48550/arXiv.2405.20237` (density quantum machine learning, LCU/Hastings-Campbell, entrenabilidad).
 
-## 23.6 Bloque JAX (`qang/qweightqnn.py`)
+## Bloque JAX (`qang/qweightqnn.py`)
 
 ```python
 def unary_loader(x, n):                 # |x> = Σ x_k |e_k> con n−1 RBS (signo final por arctan2(x_{n-1}, x_{n-2}))
@@ -70,7 +70,7 @@ def amplitude_damping_probs(p, n, gammas)      # T1 clásico sobre el histograma
 def qsp_readout(phis_qga, a):           # qg_Z tras R_Z(φ0) Π W(a) R_Z(φk); φ≡0 → T_d(2a²−1)
 ```
 
-## 23.7 Verificación — `tools/verify_cap23.py`
+## Verificación — `tools/verify_cap23.py`
 
 ```
 [1] cargador unario: 3 RBS, error 1e-13; red de 9 RBS: peso fuera del sector = 0.0e+00
@@ -103,7 +103,7 @@ def test_qsp_chebyshev():
     a = 0.3; assert abs(float(qsp_readout(jnp.zeros(4), a)) - np.cos(3 * np.arccos(2 * a * a - 1))) < 1e-12
 ```
 
-## 23.8 Apéndice H
+## Apéndice H
 
 | id | familia | fórmula | función | estatus |
 | :--- | :--- | :--- | :--- | :--- |
@@ -142,7 +142,7 @@ La opción mínima no requiere qubit: `f_qg(x)=cos(π sigmoid(x))`. Es acotada `
 
 **Experimento.** `examples/qg_classical_gating_comparison.py`. `compare_gates(seeds=(0,1,2),epochs=150)`. Arms `tanh`,`sigmoid`,`cos_sigmoid_qg`. Mismos datos, ancho, inicialización por `seed`, optimizador, `lr`, epochs, split. Métricas `accuracy`,`saturation`,`grad_var_init`,`grad_norm_final`,`seconds`,`train_loss`. Registrar `H1`: `cos_sigmoid_qg` mejora score sin más costo. `H2`: mejora gradient stability. `H3`: ganancia por puerta `qg`, no por capacidad. `Holm`. Rechazar si no hay ganancia neta o `tanh`/`sigmoid`/`hardtanh` dominan. Estado `unverified`.
 
-## 23.9 Puente espectral: Fourier, `qg_Z`, `qg_S`, `m-qg`, disparos y costo
+## Puente espectral: Fourier, `qg_Z`, `qg_S`, `m-qg`, disparos y costo
 
 ### Formalismo
 
@@ -150,10 +150,10 @@ Sea `x` dato **continuo** periódico, `f_θ(x)=qg_{Z,θ}(x)∈[-1,1]`, `p0=(1+f_
 
 Para `ω∈Ω`, `c_θ(ω)=F[f_θ](ω)`, con normalización Parseval declarada. `c^m_θ=1000 c_θ`, pero `c^S_θ=F[qg_S(f_θ)]` es spectro separado. `qg_S(qg_Z)=qg_S(-qg_Z)`, no recupera signo; `E[qg_S(qg_Z)]≠qg_S(E[qg_Z])`. El espectro `c_θ` contiene amplitudes/fases clásicas; `qg_S` no las determina. Con `m_K=1_{|ω|≤K}` o `m_K=e^{-t|ω|²}`, `S_K=F^{-1}m_K F`,
 
-```math
+$$
 f_K=S_Kf_θ,\qquad B_K=\sum_{|ω|>K}|c_θ(ω)|²,
 \qquad \|f_θ-f_K\|_2²=B_K\quad\text{(paso bajo duro)}.
-```
+$$
 
 `B_K`, `T_K=B_K/∑_ω|c_θ|²`, `‖f_θ-f_K‖₂`, `RMSE`, `Δm-qg`, `σ_m`, `qg_S`, `range_violation` no son intercambiables. La discrepancia spectral propuesta es `κ(ω)`, `R_spec=R_data+λ_spec B_K`, no afirmación spectral bias de Belis et al. sin verificar `book.pdf`. `qang.qsp` es Chebyshev/QSP; `qang.qcft` no es QFT; no existe un módulo espectral en `qang`. El enfoque sigue QSP, `qang.qfisher`, `qang.qfalsify`, `qang.probability`, `MILLIQANG_PER_QANG`, pero no transfiere teoremas externos.
 
@@ -175,7 +175,7 @@ f_K=S_Kf_θ,\qquad B_K=\sum_{|ω|>K}|c_θ(ω)|²,
 | Lectura | `M`; `R M`; `R M N`; `O(M log M)`; `O(M²)`; full output `Ω(M)`; `qg_Z`,`m-qg`,`qg_S` no `Fisher`,`QFI`,`Holm`,`P(X≥k)`,`P(X≤k)`,`shots_for_power`,`SHA-256` |
 | Regularización | `λ`,`K`,`κ(ω)`,`m_K`,`t`,`θ`,`φ`,`θ_qga`,`φ_qga`,`θ0`,`φ0`,`samples`,`P`,`L`,`depth`,`seed`,`backend`,`version`,`provenance`,`baseline`,`ablation`,`control`,`family`,`n_runs`,`n_invalid`,`n_control`,`n_total`,`n_shots`,`n_i`,`n_pw0`,`n_kept`,`n`,`NA` |
 
-## 23.10 Adaptadores Unitarios de Cayley (CUA): bloques `4×4`, `m-qg`, shot noise, simulabilidad y LoRA
+## Adaptadores Unitarios de Cayley (CUA): bloques `4×4`, `m-qg`, shot noise, simulabilidad y LoRA
 
 ### Análisis crítico
 
@@ -210,7 +210,7 @@ loss = downstream_loss(y)  # diagnóstico `report`, no inyectado silenciosamente
 
 `C_reconstruction per reference O(1)` per component if `c_k`,`x_k`,`a_k`,`sgn` supplied. `C_shot_reconstruction O(m)`. `N=n_shots`. `n_shots` `N`. `n_runs`. `NA`. `MILLIQANG_PER_QANG`. `m-qg`. `qg`. `qga`. `m-qg`, `qg_Z`, `qg_S`, `P`, `T`, `ρ`, `P/T/ρ`, `ρY_e`, `B`, `nT`, `Tesla`, `mHa`, `Ha`, `V_0`, `E`, `E_ref`, `h_pqrs`, `K`, `S`, `S_z`, `S_0`, `S_T`, `k`, `N`, `N_eff`, `kept`, `P_K`, `P_N`, `W`, `RBS`, `Fisher`, `QFI`, `CFI`, `gradient_variance`, `P(X≥k)`, `P(X≤k)`, `Holm`, `shots_for_power`, `SHA-256`.
 
-## 23.11 Autoencoders cuánticos de compresión para detección temprana de anomalías
+## Autoencoders cuánticos de compresión para detección temprana de anomalías
 
 ### Formulación matemática
 
@@ -220,44 +220,44 @@ Normalizar `z_i=(X_i-μ_i)/s_i`, `θ_i=arctan(z_i)`. `μ`,`s`, rangos, percentil
 
 `n=8`, `n_latent=4`, `n_trash=4`, `n_layers=L=2`, `n_qubits=8`. `U(θ_t,θ)`, `R_y`, `IsingXX`. `P_q`,`P_c`,`n_weights`,`pairs`,`shots`,`n_shots`,`seed`,`backend`. **Pairing, inicialización, entrenamiento y patrones `IsingXX` son prototipo no verificado.** `P_q=30` para `pairs=[(i,i+1) for i in range(7)]`.
 
-```math
+$$
 P_{0000}(t)=P_t(0000_\tau),\qquad D_t=1-P_{0000}(t)=1-P(0000),\qquad D_t\in[0,1].
-```
+$$
 
 `D_t` **probabilidad de descarte**. `D_t=0` trash `0000`, no `m-qg=0`, `qg_S=0`, `E=E_ref`, ni corrección física. `n_discard`,`n_trash`.
 
 Para evento auxiliar `qg_Z^a=P_{0000}-D=1-2D`, `m-qg^a=1000qg_Z^a`, `qg_S^a=H_2(P_{0000})`.
 
-```math
+$$
 m\text{-}qg^a=1000qg_Z^a,\qquad qg_S^a=H_2(P_{0000}),\qquad
 m\text{-}qg^a=1000(1-2D),
-```
+$$
 
-```math
+$$
 D=\frac{1-qg_Z^a}{2}=\frac{1000-m\text{-}qg^a}{2000},\qquad
 qg_S(qg_Z)=qg_S(-qg_Z).
-```
+$$
 
 `D`, `P(0000)`, `qg_Z`, `m-qg`, `qg_S`. `m-qg`, no `mHa`,`V_0`,`h_pqrs`,`m-qg→mHa`,`m-qg=mHa`. `D_mqg_scale=1000D`, si se reporta, no `m-qg`. `qg_S` no determina `D`.
 
 `N=n_shots`. `Var(D_hat)=D(1-D)/N`, `σ_D=√(D(1-D)/N)`, `σ_D∝N^{-1/2}`; `σ_D=0` `D=0`,`D=1`; máximo `D=1/2`.
 
-```math
+$$
 \sigma_m^a=1000\sqrt{\frac{1-(1-2D)²}{N}}=2000\sigma_D.
-```
+$$
 
 `m-qg`, `qg_Z`, `qg_S`, `Fisher`, `QFI`, `CFI`, `gradient_variance`, `mHa`, `V_0`, `h_pqrs`, `n`, `n_shots`, `n_i`, `n_pw0`, `n_kept`, `n_invalid`, `n_total`, `n_control`, `n_runs`, `n`, `NA`.
 
 **Score + persistencia.** `D`; clásico `D_c=r_c=‖X-X_hat‖²`; `X_hat=g_φ(f_φ(X))`. `X`, `X_hat`.
 
-```math
+$$
 τ_q=Q_{95}\{D_s:\;s∈C_{normal}\},\quad τ_c=Q_{95}\{D_{c,s}:\;s∈C_{normal}\},
-```
+$$
 
-```math
+$$
 A_t=1[D_t>τ_q],\qquad k=3,\qquad
 A_t+A_{t-1}+A_{t-2}=k\;\Rightarrow\;\widetilde A_t=1.
-```
+$$
 
 `Q95`, `k=3`, `dt`, `n`. `Q95` no `FPR=5%`. `event_onset`, `detection_latency`, `FPR`, `FPR_event`, `recall`, `precision`, `F1`, `AUPRC`, `AUROC`, `LOCA`.
 

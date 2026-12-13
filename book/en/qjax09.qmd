@@ -1,4 +1,4 @@
-# Chapter 9 — Fisher Information in qga: Z Readout versus Fubini–Study, Regularized Natural Gradient and Barren Plateaus {#sec-qjax09 .unnumbered}
+# Fisher Information in qga: Z Readout versus Fubini–Study, Regularized Natural Gradient and Barren Plateaus {#sec-qjax09}
 
 > **Analysis and update date:** November 22, 2026
 
@@ -6,7 +6,7 @@
 
 ---
 
-## 9.1 Classical Fisher information of the Z readout in qga
+## Classical Fisher information of the Z readout in qga
 
 For $\theta=2\pi\alpha/1000$ and $p_0=\cos^2(\theta/2)$:
 $$I_F(\alpha)=\frac{(\partial_\alpha p_0)^2}{p_0(1-p_0)}=\Big(\frac{2\pi}{1000}\Big)^2=4\pi^2\cdot10^{-6}\ \text{qga}^{-2}\quad\forall\alpha,\qquad \sigma_{\text{qga}}(N)=\frac{159.15}{\sqrt N}\ \text{qga}.$$
@@ -14,21 +14,21 @@ It is uniform in the angle; in the readout coordinate, $I_F(qg_Z)=1/(1-qg_Z^2)$ 
 $$F_{ij}=\sum_x\frac{\partial_ip(x)\,\partial_jp(x)}{p(x)},$$
 computable **from the histogram alone** and $2P$ parameter-shift circuits, without an ancilla (`exact`). The $Z$-readout Fisher information is constant in qga and divergent in $qg_Z$; the full classical Fisher matrix of a QAN needs only histograms and $2P$ parameter-shift circuits.
 
-## 9.2 Fubini–Study metric and the Fisher bound by the metric
+## Fubini–Study metric and the Fisher bound by the metric
 
 $$g_{ij}=\mathrm{Re}\big[\langle\partial_i\psi|\partial_j\psi\rangle-\langle\partial_i\psi|\psi\rangle\langle\psi|\partial_j\psi\rangle\big],\qquad \text{QFI}=4g,\qquad F_Z\preceq4g,$$
 with equality for $P=1$ and an $R_Y$ rotation read in $Z$ (meridian, `exact`). Estimating $g$ on hardware requires $P(P+1)/2+P$ overlaps with a Hadamard test (1 ancilla, controlled gates); $F_Z$ requires $2P$ circuits and 0 ancillas. With $P=8$: 44 versus 16 circuits.
 
-## 9.3 Regularized natural gradient in qga
+## Regularized natural gradient in qga
 
 $$\boldsymbol\alpha\leftarrow\boldsymbol\alpha-\eta\,(F_Z+\lambda I)^{-1}\nabla_{\!\boldsymbol\alpha}\mathcal L,\qquad\lambda>0\ \text{mandatory}\ (F_Z\ \text{is singular at the poles and in directions not observable in }Z).$$
 For $P=1$ this reproduces exactly the step damped by $qg_\kappa$ and the Euclidean descent in $\theta$ (THEORY_CORE §2.1). For $P>1$ the preconditioner $F_Z^{-1}$ is **not** a rescaling: it reduces iterations of the IQAN problem of Ch. 7 (median 58 → 22) at the cost of $2P$ extra circuits per iteration (580 → 440 circuits; `exact` sim., hardware `unverified`).
 
-## 9.4 Barren plateaus: a change of unit is not a mitigation
+## Barren plateaus: a change of unit is not a mitigation
 
 $\mathrm{Var}[\partial_{\alpha}\mathcal L]_{\text{qga}}=(2\pi/1000)^2\,\mathrm{Var}[\partial_\theta\mathcal L]_{\text{rad}}$ for every loss and every $n$ (`exact`). The instance of `verify_cap09.py` §4 (one layer on a chain, observable $Z_0Z_{n-1}$) shows no plateau ($\mathrm{Var}\approx0.13\ \text{rad}^{-2}$ for $n=2\ldots6$): exponential decay is a property of deep/global ansätze (Ch. 23), not of the unit. Status `against` for any claim of mitigation by qga/m-qga.
 
-### 9.4.1 P3 extension: qg-local vs global cost in theta and qg coordinates
+### P3 extension: qg-local vs global cost in theta and qg coordinates
 
 Unit change does not mitigate the plateau, but **cost design** and **analysis coordinate** change the operational diagnosis. For $n=6$, $L=2$, chain HEA, 200-300 random starts (`examples/barren_plateaus_qg_vs_theta.py`, `examples/shot_gradient_snr_qg_local.py`):
 
@@ -38,7 +38,7 @@ Unit change does not mitigate the plateau, but **cost design** and **analysis co
 
 Pre-registered follow-up (`P3-SHOT-GRAD-QG-LOCAL`, SHA-256 `f7193cca...`, `tools/verify_p3_shot_gradient_qg_local.py`): with 100 shots per parameter-shift circuit, first parameter, seed 7, $n=6,L=2,300$ inits, criterion `median |grad_local| / |grad_global| >= 3.0` in theta-space passed with ratio 8.42x (clipped qg 11.44x; raw qg max abs local 7.08 due to a pole outlier). Status: `exact` for the ideal simulated instance; `unverified` on hardware/real noise. It does not change the §9.4 conclusion: qga does not mitigate barren plateaus; local cost can improve gradient signal.
 
-### 9.4.2 Reproducible QANG protocol for QNN: raw θ versus qg_Z
+### Reproducible QANG protocol for QNN: raw θ versus qg_Z
 
 Let $q=qg_Z=\cos\theta=\langle Z\rangle$; `Qang(q).to_theta()` implements $\theta=\arccos(q)$, and `RY(θ)`. `hardware_efficient_ansatz_qg` applies this transformation to each rotation of `hardware_efficient_ansatz`, with $n(L+1)$ weights if `reps=L`; CX, loss, depth, and observable must remain identical. In the core, $\mathcal L$ is differentiated with respect to the native coordinate:
 $$
@@ -57,7 +57,7 @@ python -m experiments.qg_qnn_benchmark
 ```
 Raw output + summary: `experiments/results/qg_qnn_benchmark.json`. Status: mathematics and reparametrization `exact`; QNN advantage `unverified` without pre-registered results.
 
-## 9.5 Operational contrast: Without qang vs. With qang
+## Operational contrast: Without qang vs. With qang
 
 `tools/verify_cap09.py` instance.
 
@@ -68,7 +68,7 @@ Raw output + summary: `experiments/results/qg_qnn_benchmark.json`. Status: mathe
 | Preconditioning | Euclidean gradient in rad | Regularized natural gradient in qga + $\lambda\mathbb I$ | More stable near poles; does not change plateau | `mixed` |
 | Barren plateau | Exponentially small variance | Same in qga: unit rescaling does not mitigate | No gain | `no gain` / `against` |
 
-## 9.6 JAX block (`qang/qfisher.py`)
+## JAX block (`qang/qfisher.py`)
 
 ```python
 def fubini_study_metric(state_fn, params):            # g_ij, QFI = 4g (qga⁻²)
@@ -88,7 +88,7 @@ def natural_step(params, grad, metric, lr, lam):      # λ > 0 mandatory
 # IQAN loop (Ch. 7) with NG:  l, g = value_and_grad(iqan_loss)(t);  t = natural_step(t, g, classical_fisher_z(s, t), 0.2, 1e-3*QFI_1Q_QGA)
 ```
 
-## 9.7 Verification — `tools/verify_cap09.py` (reproducible output)
+## Verification — `tools/verify_cap09.py` (reproducible output)
 
 ```
 [1] CFI_Z = QFI = 3.9478e-05 qga⁻² (uniform in α); σ_qga(N) = 159.15/√N qga; in qg_Z: I_F = 1/(1−qg_Z²) → ∞ at the poles
@@ -123,7 +123,7 @@ def test_circuit_counts():
     assert circuits_for_metric(8) == (44, 16)
 ```
 
-## 9.8 Appendix H — new entries in `qang.measures`
+## Appendix H — new entries in `qang.measures`
 
 | id | family | formula | function | status |
 | :--- | :--- | :--- | :--- | :--- |

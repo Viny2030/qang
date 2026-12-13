@@ -1,4 +1,4 @@
-# Apéndice N — Matriz `Measure12` construida desde `qang` {#sec-apendice-n}
+# Matriz `Measure12` construida desde `qang` {#sec-apendice-n}
 
 ## N.1 Fuente y alcance
 
@@ -44,10 +44,10 @@ Checkout `qang` **0.23.0**. Fuentes verificadas: `qang/measures.py`, `qang/proba
 
 ## N.4 P(X≥k), P(X≤k), Holm, potencia, SHA-256
 
-```math
+$$
 P(X\ge k)=\sum_{j=k}^n \binom nj p_0^j(1-p_0)^{n-j},\qquad
 P(X\le k)=\sum_{j=0}^k \binom nj p_0^j(1-p_0)^{n-j}.
-```
+$$
 
 ```text
 X ~ Binomial(n,p0); k integer; 0 ≤ k ≤ n; p0,p1,α,target checked externally
@@ -113,9 +113,9 @@ API verificada. Salida dict: `radius_qga`, `lambda_max`, `epsilon`, `length_boun
 
 Para estado puro `r=sqrt(r2)`, `θ=2πθ_qga/1000`, `g0=(πr/1000)^2`. En base `(θ_qga,φ_qga)`:
 
-```math
+$$
 G_{\theta\theta}=g0,\quad G_{\varphi\varphi}=g0\sin^2\theta,\quad G_{\theta\varphi}=G_{\varphi\theta}=0.
-```
+$$
 
 - Polo norte `θ=0`, polo sur `θ=π`, i.e. `θ_qga=0`, `θ_qga=500`; `G_{\theta\theta}=g0`, `G_{\varphi\varphi}=0`, `G_{\theta\varphi}=G_{\varphi\theta}=0`, `λ_max=g0`. No `G=0` en polo puro. `φ` indefinido en polos. `G=0` sólo caso plano/maximally mixed o métrica entregada nula; `G_{\varphi\varphi}=0` no implica `λmax=0`.
 - Ecuador `θ=π/2`, i.e. `θ_qga=250`, `G=diag(g0,g0)`, `λ_max=g0`. `λ_min=0` en polos no `λmax=0`. `radius_qga=sqrt(ε/g0)`. Si `λmax=g0`, `radius_qga=1000 sqrt(ε)/(πr)`. `r=0.5`, `ε=0.01` repo test `1000/(π 0.5) sqrt(0.01)`.
@@ -123,10 +123,10 @@ G_{\theta\theta}=g0,\quad G_{\varphi\varphi}=g0\sin^2\theta,\quad G_{\theta\varp
 
 ### Término `C_qg`: aritmética verificada; proposición `sin_verificar`
 
-```math
+$$
 C_{qg}=\sqrt{\frac{n\,qg_S\ln 2}{2N}},\qquad
 gap\_bound=2\,\|O\|_\infty\left(\sqrt{\epsilon}+C_{qg}\right).
-```
+$$
 
 - `C_qg` output `generalization_term`; `qg_S=qg_s` **en bits** `[0,1]`; `N=n_shots`; `n` positivo entero; `n_shots>0`. No confundir `qg_S` con `m-qg`, `qg_Z`, `P`, `ρ`, `B`, `mHa`. `qg_S` no física externa. `C_qg` **no** se suma a `radius_qga`; `gap_bound` requiere `n_shots`, `qg_s`, `observable_norm`. `observable_norm=||O||_∞`. `length_bound=2||O||_∞sqrt(ε)` si `observable_norm`, independiente de `C_qg`.
 - `C_qg→0` `N→∞`; `C_qg~N^-1/2`; `C_qg~n^1/2`; `C_qg~qg_S^1/2`. `n_shots` no es `N_eff`; `kept` no se aplica automáticamente; `N_eff=kept N`. `shots_for_power`, `Holm`, `P(X≥k)`, `P(X≤k)`, `SHA-256`, preregistro no prueban `C_qg`. `gap_bound` no output si `observable_norm=None`.
@@ -149,11 +149,11 @@ python tools/check_book_parity.py
 
 ### Lo verificado sobre `κ_qg`
 
-```math
+$$
 \kappa_{qg}(\theta)=\left|\frac{d^2m}{d\theta^2}\right|=1000\,|\cos\theta|,\qquad
 m(\theta)=1000\cos\theta\;\mathrm{m\text{-}qg},\qquad
 m'(\theta)=-1000\sin\theta.
-```
+$$
 
 - `κ_qg` output `m-qg/rad²`; `m` `m-qg`; `m'` `m-qg/rad`; `θ` `rad`; `θ_qga=1000θ/(2π)`; `θ=2πθ_qga/1000`; `φ`.
 - `m=1000qg_Z`; `qg_Z=1-2P(b=1)=cos θ`; `p0`, `p1`, `qg_S`, `σ_m`. **`κ_qg` no es `qg`**, no `m-qg`, no `qga`, no `mHa`, no `B`, no `V_0`.
@@ -231,7 +231,7 @@ Lo siguiente es **contrato numérico mínimo elegido** para verificar mecánica 
 
 ### Definiciones
 
-```math
+$$
 E_\text{total}(\theta,\varphi)
 = \langle H\rangle(\theta,\varphi)
 + \lambda_\theta L_\theta(\theta)
@@ -240,7 +240,7 @@ E_\text{total}(\theta,\varphi)
 J(\theta,\varphi)=E_\text{total}(\theta,\varphi),
 \qquad
 (\theta^*,\varphi^*)=\arg\min_{\theta,\varphi} J(\theta,\varphi).
-```
+$$
 
 - `<H>`: valor esperado de un Hamiltoniano externo, no energía relativista, no `m-qg`, no `V_0`; en contrato químico `<H>` incluye integrales `h_pqrs`, `h_pq`, repulsión nuclear, convención y referencia externos; unidad `Ha` o `mHa`.
 - `E_total`: `<H> + λ_θ L_θ + λ_φ L_φ`; unidad `Ha` (`E_total_mHa=1000 E_total_Ha`); `E_total` no es automáticamente `E_ref` ni `E_total=E_H` si `λ_θ`,`λ_φ≠0`.
@@ -276,13 +276,13 @@ Verificada API: `qang.qfisher.gradient_variance`, `qang.qfisher.classical_fisher
 
 Reproducible: `python -m examples.regularized_energy`; output `examples/regularized_energy_results.json`; test `pytest -q --tb=short tests/test_regularized_energy_contract.py`. `seed=175002`; `backend=JAX autodiff + NumPy-style statevector; exact shots=None; no hardware`; `n_qubits=1`; `P=2`; `n=1`; `L=depth=1`; `samples=512`; `shots=None`; `noise=None`. `SHA-256` `reproducibility.script_sha256` del script; `file_sha256`. `script_sha256`, provenance, version, unidad, escala, `h_pqrs`, `V_0`, `m-qg`, `mHa`, `E_ref`, `V_0`, `K`, `E`, `E_ref`.
 
-```math
+$$
 H=H_X\sigma_x+H_Y\sigma_y+H_Z\sigma_z,\qquad H_X=1\,\mathrm{Ha},\quad H_Y=0,\quad H_Z=0.5\,\mathrm{Ha},
-```
-```math
+$$
+$$
 |\psi(\theta,\varphi)\rangle=R_z(\varphi)R_y(\theta)|0\rangle,\qquad
 \langle H\rangle=\sin\theta\cos\varphi+0.5\cos\theta\quad(\mathrm{Ha}).
-```
+$$
 No `h_pqrs`, no `E_ref`, no `V_0`, no `mHa` external reference. `λ_θ=λ_φ=0` baseline; `λ_θ=λ_φ=0.05 Ha` regularizado. `θ_target=π/2`, `φ_target=0`. Start `θ0=0.03`, `φ0=π-0.04`. `lr=0.1`, `steps=500`, `tol_grad=10^{-9}`. Gradient descent sintética no proyectada; el dominio `[0,π]`,`[0,2π)` se declara pero no se impone clamping; `φ` se informa módulo `2π`. `θ`,`φ`, polos se prueban aparte. Conditions baseline/regularizado idénticas salvo `λ_θ`,`λ_φ`. No chemical accuracy, no `m-qg→mHa`, no `mHa/Ha` conversion of `m-qg`, no `V_0`, no `h_pqrs`, no `P(X...)`, no `Holm`, no `shots_for_power`, no `SHA-256` physical proof, no hardware.
 
 Salidas reales del smoke test exacto (`examples/regularized_energy_results.json`; no extrapolar):
@@ -322,9 +322,9 @@ Original `h_pq`, `h_pqrs`, `nuclear`, `E_ref`, `E_ref_Ha`, `E_ref_mHa`, `mHa`, `
 
 ### Definiciones obligatorias
 
-```math
+$$
 R(θ,φ)=N\,[p_1 + α\cos φ],\qquad p_1=\sin²(θ/2).
-```
+$$
 - `R`: función de radiación; output `R(θ,φ)`, unidad por ángulo o por ángulo sólido según contrato; `R≥0` no se sigue sólo de `p1∈[0,1]`. `R_total`, `R_mean`, `R_total=R_mean·4π`, `R_total=∮R dΩ`, `R_total=∫R dφ...`, `R_mean`, `N`, `α`. No confundir `R` con `RBS`, `R_P`, `R_T`, `R_*`, `P`, `T`, `ρ`, `B`, `V_0`, `E_total`, `<H>`, `m-qg`, `mHa`, `qg`, `qga`, `P_N`, `W`, `P_K`.
 - `N`: `N` **no** es `n`, `N_eff`, `N_raw`, `N_kept`, `k`, `K`, `shots`, `trials`, `P`, `p`, `p0`, `p1`, `P_N`, `P_K`, `W`, `m-qg`, `mHa`, `Ha`, `V_0`, `B`, `nT`, `Tesla`, `ρ`, `R`, `α`, `S_0`, `S_T`, `K`. `N` fija escala/normalización y unidad; `N=0`, `N>0`, `N→aN`, `R→aR`, `a>0`. Si `R_total=1` por ángulo sólido en toda la esfera y `∮p1 dΩ + α∮cosφ dΩ=2π`, `R_total=2πN`; `∮cosφ dΩ=0`, `∮p1 dΩ=2π`; `N=1/(2π)`; `N=R_total/(2π)`. Condiciones `θ∈[0,π]`, `φ∈[0,2π)`, `dΩ=sinθ dθ dφ`, `R` per solid angle; `R_total=1`; `α`, `p1`, `N`, `R_total`, `R_mean`. Normalización **no** implica `R≥0`.
 - `p1`: población excitada `p1=sin²(θ/2)`, `p1∈[0,1]`, `p0=1-p1`, `p0+p1=1`, `qg_Z=1-2p1=cosθ`, `m-qg=1000qg_Z`, `m-qg=±1000`, `m-qg=0`; `p1` no es `P(X≥k)`, `P(X≤k)`, `P_N`, `P_K`, `kept`, `N_eff`, `m-qg`, `mHa`, `V_0`, `α`, `N`. `p1=sin²(θ/2)` no prueba que `θ,φ` sean azimut/polar de emisión si contrato no lo fija. `m-qg`, `m-qg=B`, `m-qg=ρ`, `m-qg=mHa`, `m-qg=V_0`, `m-qg=mHa`. **`m-qg no es mHa`.**

@@ -1,4 +1,4 @@
-# Chapter 24 — The Symmetry Filter with Density Matrices: Exact under Uniform T1 Relaxation (Even Mid-Circuit), T1 Ratios, Failure under Dephasing and ZNE Rescue {#sec-qjax24 .unnumbered}
+# The Symmetry Filter with Density Matrices: Exact under Uniform T1 Relaxation (Even Mid-Circuit), T1 Ratios, Failure under Dephasing and ZNE Rescue {#sec-qjax24}
 
 > **Día de análisis y actualización:** 23 de noviembre de 2026
 
@@ -8,21 +8,21 @@
 
 ---
 
-## 24.1 Why the filter is exact under uniform T1, also between gates
+## Why the filter is exact under uniform T1, also between gates
 
 In the weight-1 sector, the no-jump Kraus operator of amplitude damping, $K_0^{\otimes n}$ with $K_0=\mathrm{diag}(1,\sqrt{1-\gamma})$, multiplies **every** $|e_k\rangle$ by the same $\sqrt{1-\gamma}$ (a single excited qubit); the jump $K_1$ sends the mass to $|0\ldots0\rangle$ (weight 0), where the RBS act as the identity and from where it **never returns**. Therefore, after $L$ gates with uniform $T_1$ in each,
 $$\rho_S^{\text{filtered}}=\rho_S^{\text{ideal}}\ \ (\text{coherences included}),\qquad \text{rate}=(1-\gamma)^L .$$
 Verified: $\|\rho_S-\rho_S^{\text{ideal}}\|_\infty=1.2\cdot10^{-16}$, rate $0.7351=(0.95)^6$. Without the filter the reading drifts: $-393\to-289$ m-qg ($\gamma=0.05$), $\to-103$ m-qg ($\gamma=0.2$) (`exact`). It generalizes the result of Ch. 23 (histograms) to states with coherence. Uniform amplitude damping acts on the weight-1 sector as a global scalar plus an irreversible leak to weight 0, so sector postselection restores the exact state mid-circuit.
 
-## 24.2 T1 ratios (F5): exact correction only for final noise
+## T1 ratios (F5): exact correction only for final noise
 
 **Non-uniform** $T_1$ $\gamma_k$ applied at the end: $p(e_k)=(1-\gamma_k)\,p^{\text{ideal}}(e_k)$ exactly ⇒ dividing by $(1-\gamma_k)$ (calibrated, Ch. 30) recovers $y=-0.3933$. Applied **between** gates, the distortion does not commute with the RBS: filtered $y=+0.0746$ (error $0.468$) and the final correction is **not enough** (`mixed`). Rule: $T_1$ ratios only with gate times $\ll T_1$ of the slowest qubits; measure $\gamma_k$ per qubit (Ch. 30).
 
-## 24.3 Dephasing: the filter does not protect; ZNE does (F6)
+## Dephasing: the filter does not protect; ZNE does (F6)
 
 Dephasing conserves the weight but destroys coherences **inside** the sector, invisible to the filter. With $p=0.02$ per gate: filtered error $0.0551$; Richardson over $\lambda\in\{1,2,3\}$ ($y=-0.3382,-0.2939,-0.2584$) extrapolates to $-0.3914$ (error $0.0019$, $\times28.7$) at the cost of $3\times$ circuits (`exact` sim.; hardware `unverified`). Recommended combination: filter (removes $T_1$ and leaks) + ZNE (residual dephasing); order of application: filter each $\lambda$, then extrapolate.
 
-## 24.4 Operational contrast: Without qang vs. With qang
+## Operational contrast: Without qang vs. With qang
 
 | Metric | Without qang | With qang (`qang.qsymfilter`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -31,7 +31,7 @@ Dephasing conserves the weight but destroys coherences **inside** the sector, in
 | Non-uniform mid-circuit $T_1$ | biased | filtered error $0.468$ | `mixed` |
 | Dephasing $p=0.02$ | error $0.055$ | filter does not help; ZNE: $0.0019$ ($3\times$ circuits) | `exact` sim. |
 
-## 24.5 JAX block (`qang/qsymfilter.py`)
+## JAX block (`qang/qsymfilter.py`)
 
 ```python
 def kraus_amplitude_damping(g): return [diag(1, √(1−g)), [[0, √g],[0, 0]]]
@@ -41,7 +41,7 @@ def filtered_sector_state(rho, n, w=1)   # (ρ_S / Tr, rate)
 def richardson_zne(lams, vals)           # polynomial of degree len−1 evaluated at λ=0
 ```
 
-## 24.6 Verification — `tools/verify_cap24.py`
+## Verification — `tools/verify_cap24.py`
 
 ```
 [1] T1 γ=0.2 mid-circuit: ||ρ_S − ρ_S^ideal||∞=1.1e-16, rate=0.2621=(1−γ)^6; y without filter=-0.1031 vs ideal -0.3933
@@ -68,7 +68,7 @@ def test_filter_exact_under_uniform_T1():
     assert float(jnp.max(jnp.abs(S0 - S1))) < 1e-13 and abs(float(acc) - 0.9 ** 3) < 1e-13
 ```
 
-## 24.7 Appendix H
+## Appendix H
 
 | id | family | formula | function | status |
 | :--- | :--- | :--- | :--- | :--- |

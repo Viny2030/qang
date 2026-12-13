@@ -1,10 +1,10 @@
-# Chapter 49 — Symmetry filter and shot budget: exposure, echo and unmixing {#sec-qjax49-en .unnumbered}
+# Symmetry filter and shot budget: exposure, echo and unmixing {#sec-qjax49-en}
 
 `exact` | `unverified` — The filter and echo calibration are defined in `qang.sectors` and checked in
 `tools/verify_cap49.py`; stabilizer optimization stays marked `unverified` until it is compared with a device-noise
 model.
 
-## 49.1 The filter as an operation (`exact`)
+## The filter as an operation (`exact`)
 
 `qang.sectors.filter_distribution` keeps outcomes of fixed Hamming weight and returns the normalized distribution
 together with the kept fraction. The filter does not correct errors inside the sector: it only removes shots that
@@ -22,20 +22,20 @@ filtered, kept, measured, budget
 The `kept` fraction is experimental data: when it drops, the filter reduces the useful sample and that cost must be
 budgeted in the total shot count.
 
-## 49.2 Sectors known as a distribution (`exact`)
+## Sectors known as a distribution (`exact`)
 
 `reweight_sectors` generalizes the filter when the initial weight is not an eigenstate but a distribution
 `sector_probs`. Each sector is rescaled to carry exactly its initial probability; with a delta it recovers
 `filter_distribution`. The correction is exact for observables diagonal in the computational basis.
 
-## 49.3 Exposure and echo calibration (`exact` at statevector level)
+## Exposure and echo calibration (`exact` at statevector level)
 
 `qang.sectors.sector_exposure` measures the population outside the sector after each multipartite gate: zero when
 conservation holds at every point. `qang.sectors.echo_transfer_matrix` builds the in-sector transfer matrix and
 `qang.sectors.unmix_sector` inverts it with NNLS. The inversion corrects systematic bias, but it does not recover
 discarded shots or reduce variance by itself.
 
-## 49.4 Stabilizer budget (`unverified`)
+## Stabilizer budget (`unverified`)
 
 `stabilizer_shot_budget` solves a 0/1 knapsack: which checks to add given a detected-error weight and a cost in shots
 or depth. It is a design decision in qg units, not new physics. The `unverified` status prevents promoting it to
@@ -43,7 +43,7 @@ hardware evidence without comparison against real noise. There is no pre-registr
 `tools/verify_cap49.py` checks the knapsack against brute force and confirms that the catalogue keeps `unverified`,
 with no `measured gain`.
 
-### 49.4.1 Verified contract, scaling and limits
+### Verified contract, scaling and limits
 
 **Numeric contract.**
 
@@ -88,7 +88,7 @@ ruff check --output-format=concise qang/sectors.py tests/test_sectors.py
 
 **Final `unverified` test:** pre-register claim, metric, threshold, direction, `α`, seed, date, script, `SHA-256`, backend, shots, `N`, `N_eff`, `kept`, baseline, ablation, control +50 qga, `Holm`, `shots_for_power`, `P(X≥k)`, `P(X≤k)`, `P_K`, `P_N`, `W`, `RBS`, `gradient_variance`, `m-qg`, `qg`, `qga`, `V_0`, `mHa`, `B`, `P`, `T`, `ρ`, `P/T/ρ`, `h_pqrs`, `ρY_e`, `S`, `S_z`, `K`, `E`, `E_ref`. Second reproduction + hardware.
 
-## 49.5 Without qang and with qang
+## Without qang and with qang
 
 | Aspect | Without `qang` | With `qang` |
 | :--- | :--- | :--- |

@@ -1,17 +1,17 @@
-# Capítulo 47 — Lecturas auditables: conteos, estimadores y covarianzas {#sec-qjax47 .unnumbered}
+# Lecturas auditables: conteos, estimadores y covarianzas {#sec-qjax47}
 
 `exact` | `simulado` — Bloque de primitivas de medición. Este capítulo reemplaza la idea de un informe agregador por
 piezas verificables: normalización, lectura, intervalo y declaración previa del estimador. No se añade una nueva API.
 Verificadores relacionados: `tools/verify_cap47.py`, `tools/check_book_api.py`, `tools/check_book_parity.py`.
 
-## 47.1 Por qué no hay un objeto agregador (`exact`)
+## Por qué no hay un objeto agregador (`exact`)
 
 Un conteo no contiene su propio contrato. Lo que sí puede registrarse es la cadena completa de decisiones: qué SDK
 fijó el orden de bits, de qué probabilidad se deriva cada magnitud, qué estimador produce el intervalo y qué fase se
 declara en la preparación. Separar esas decisiones evita que un mismo dict nombre como «medido» un valor que en
 realidad se declaró. Las primitivas ya están en el paquete y se usan directamente.
 
-## 47.2 Canonicalización y lectura (`exact`)
+## Canonicalización y lectura (`exact`)
 
 `qang.interop.canonical_counts` devuelve claves canónicas de tuples y respeta el orden de Qiskit y Cirq;
 `qang.probability.analyze` convierte $k_0$ ceros en una lectura con intervalo.
@@ -30,21 +30,21 @@ counts, reading.qg_z, estimate
 La lectura no introduce física nueva: $qg_Z=2p_0-1$, $\theta=\arccos qg_Z$, $qg_S=H(p_0)$ y $m=2000p_0-1000$.
 `qang.probability.readings_from_p0` expone la misma cadena cuando la probabilidad ya está conocida.
 
-## 47.3 Intervalos, covarianzas y observadores (`exact`)
+## Intervalos, covarianzas y observadores (`exact`)
 
 `qang.statistics.qg_estimate` reúne Bayes, Wilson y delta para $qg_Z$; `qang.statistics.qg_covariance` y
 `qang.statistics.register_witness_variance` trasladan la incertidumbre a varios qubits; `qang.statistics.qg_s_estimate`,
 `qang.statistics.radius2_estimate` y `qang.statistics.direction_estimate` cubren entropía, radio y dirección desde
 conteos en varias bases. Cada uno declara su método: no hay un intervalo universal que sirva para todas las magnitudes.
 
-## 47.4 Preregistro sin agregador (`exact`)
+## Preregistro sin agregador (`exact`)
 
 Antes de medir se fijan: orden de bits y qubit 0, número total de disparos, estimador, nivel de confianza, bases
 necesarias y qué fases son parámetros declarados. Una fase declarada puede registrarse como metadato, pero no debe
 presentarse como estimación de conteos $Z$. El resultado final es la concatenación explícita de primitivas, no una
 estructura que decida por el usuario qué significa «informe».
 
-## 47.5 Sin `qang` y con `qang`
+## Sin `qang` y con `qang`
 
 | Aspecto | Sin `qang` | Con `qang` (primitivas) |
 | :--- | :--- | :--- |
@@ -54,7 +54,7 @@ estructura que decida por el usuario qué significa «informe».
 | Fase declarada | mezclada con la lectura | se registra aparte; $Z$ no la estima |
 | Auditoría | texto libre | cadena de funciones y parámetros registrada |
 
-## 47.6 Verificación — `tools/verify_cap47.py`
+## Verificación — `tools/verify_cap47.py`
 
 ```bash
 python tools/verify_cap47.py

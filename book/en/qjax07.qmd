@@ -1,4 +1,4 @@
-# Chapter 7 — Quantum Angular Networks (QAN), Mutual Information in qang Space and Regularized Inversion (IQAN) {#sec-qjax07 .unnumbered}
+# Quantum Angular Networks (QAN), Mutual Information in qang Space and Regularized Inversion (IQAN) {#sec-qjax07}
 
 > **Analysis and update date:** November 22, 2026
 
@@ -6,13 +6,13 @@
 
 ---
 
-## 7.1 QAN: the network as a qga → qg map
+## QAN: the network as a qga → qg map
 
 A QAN is a differentiable map $\Phi:\mathbb{R}^P_{\text{qga}}\to[-1,1]^n\times[-1,1]^{n\times n}$ that sends angular parameters (scale `qga`, $\theta=2\pi\,\alpha/1000$) to projective readings in a single $Z$ basis. Canonical layer:
 $$|\psi(\boldsymbol\alpha,\boldsymbol\beta,\boldsymbol\gamma)\rangle=\Big[\bigotimes_q R_Y(\gamma_q)\Big]\Big[\prod_{(p,q)\in E}R_{ZZ}(\beta_{pq})\Big]\Big[\bigotimes_q R_Y(\alpha_q)\Big]|0\rangle^{\otimes n},\qquad \alpha,\beta,\gamma\ \text{in qga}.$$
 Reading: $qg_Z^{(q)}=\langle Z_q\rangle$, $qg_{ZZ}^{(pq)}=\langle Z_pZ_q\rangle$, both from the same histogram $|\psi|^2$. Every $qg_Z^{(q)}$ and every pairwise correlator $qg_{ZZ}^{(pq)}$ comes from one histogram; no ancilla, no extra two-qubit gate, no basis change. $R_{ZZ}$ has period $500$ qga in the reading: $R_{ZZ}(\beta+500)=-i\,Z\!\otimes\!Z\,R_{ZZ}(\beta)$ and the factor $Z\!\otimes\!Z$ is absorbed as a virtual $R_Z(\pi)$ ($\gamma\to-\gamma$), invisible in $|\psi|^2$ (Ch. 2, `exact`).
 
-## 7.2 MI in qang space
+## MI in qang space
 
 The joint $Z$ distribution of a pair is the exact inversion of its Pauli expansion:
 $$p_{ab}(s,t)=\tfrac14\big(1+s\,qg_Z^{(a)}+t\,qg_Z^{(b)}+st\,qg_{ZZ}^{(ab)}\big),\quad s,t\in\{+1,-1\}.$$
@@ -24,13 +24,13 @@ Shot budget (delta method, asymptotically `exact`): with $\Sigma=\mathrm{diag}(p
 $$\mathrm{Var}(\hat I_Z)\simeq\frac{g^\top\Sigma g}{N},\qquad N^\star(\sigma_I)=\frac{g^\top\Sigma g}{\sigma_I^2}.$$
 At $I_Z=0$ the gradient $g$ vanishes and the estimator is biased at second order ($\mathbb E[\hat I_Z]\approx 1/(2N\ln2)$ bits for the $2\times2$ table, Miller–Madow): use a threshold $\tau>1/(2N\ln 2)$ in every pruning. The shot cost is planned by the delta method with $g$ obtained by automatic differentiation.
 
-## 7.3 IQAN: regularized inversion in angle
+## IQAN: regularized inversion in angle
 
 Given a target $(qg_Z^{\star},I^{\star})$, IQAN solves
 $$\min_{\boldsymbol\alpha,\boldsymbol\beta,\boldsymbol\gamma\in\text{qga}}\ \mathcal L=\big\|qg_Z-qg_Z^{\star}\big\|_2^2+\lambda\sum_{(p,q)\in E}\big(I_Z^{(pq)}-I^{\star}_{pq}\big)^2+\mu\sum_{(p,q)\in E}\Big(\frac{\beta_{pq}}{500}\Big)^2 .$$
 The descent is **Euclidean in angle** (qga): by THEORY_CORE §2.1 it is first-order equivalent to the step damped by $qg_\kappa$ in $qg_Z$ and avoids the polar divergence of flat descent in $qg_Z$ (0/20, `against`). The $\mu$ term is minimum-area compilation: it penalizes $|\beta|$ and, because of the 500 qga period, the minimum of a maximal entangler falls at $\beta=250$ qga. Learning rate: $\eta_{\text{qga}}=\eta_{\text{rad}}\,(1000/2\pi)^2$ (exact rescaling, no effect on barren plateaus, §2.1).
 
-## 7.4 Operational contrast: Without qang vs. With qang
+## Operational contrast: Without qang vs. With qang
 
 `tools/verify_cap07.py` §§5-6 instance: 4-qubit chain QAN, $\alpha=250$ qga, $\beta=(250,60,250)$ qga, $\gamma=(\mp250)$; threshold $\tau=0.05$ bit.
 
@@ -42,7 +42,7 @@ The descent is **Euclidean in angle** (qga): by THEORY_CORE §2.1 it is first-or
 | Shots for $\sigma_I=0.01$ bit at $I_Z=0.346$ | $\varepsilon^{-2}=10^4$ rule | $N^\star=g^\top\Sigma g/\sigma_I^2=3277$; MC/delta $=1.002$ | $-67\%$ shots | `exact` |
 | Inversion to $I^\star=1$ bit, $qg_Z^\star=0$ | Flat descent in $qg_Z$: 0/20 | IQAN in qga: 7/8, $\beta\to250.0$ qga, $I=0.9989$ | Convergence recovered | `exact` sim. / `against` flat baseline |
 
-## 7.5 JAX block (`qang/qan.py`, `jax<0.9`)
+## JAX block (`qang/qan.py`, `jax<0.9`)
 
 ```python
 import jax, jax.numpy as jnp
@@ -101,7 +101,7 @@ vg = jax.jit(jax.value_and_grad(iqan_loss), static_argnames=("n", "pairs"))
 ```
 `qan_state` (RY–RZZ–RY in qga, `jnp.complex128` statevector) and `iqan_fit` are in the attached file `qan_jax.py`.
 
-## 7.6 Verification — `tools/verify_cap07.py` (reproducible output)
+## Verification — `tools/verify_cap07.py` (reproducible output)
 
 ```
 [2] Bell-equiv: gamma=(+250,-250) qga, qg_ZZ=-1.000, I=1.000000000000 bit
@@ -137,7 +137,7 @@ def test_delta_variance_positive():
     assert float(mi_shot_variance_qg(0.2, -0.3, 0.5)) > 0
 ```
 
-## 7.7 Appendix H — new entries in `qang.measures`
+## Appendix H — new entries in `qang.measures`
 
 | id | family | formula | function | status |
 | :--- | :--- | :--- | :--- | :--- |

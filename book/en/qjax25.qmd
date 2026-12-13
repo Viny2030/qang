@@ -1,4 +1,4 @@
-# Chapter 25 — Echo Calibration and Noise Bias: Readout Drag as an Affine Map in m-qg, When **Not** to Invert (§108) and Drag-Free Readout {#sec-qjax25 .unnumbered}
+# Echo Calibration and Noise Bias: Readout Drag as an Affine Map in m-qg, When **Not** to Invert (§108) and Drag-Free Readout {#sec-qjax25}
 
 > **Día de análisis y actualización:** 23 de noviembre de 2026
 
@@ -8,7 +8,7 @@
 
 ---
 
-## 25.1 Assignment error is an affine map in m-qg
+## Assignment error is an affine map in m-qg
 
 With $e_{01}=P(\text{read }1|0)$, $e_{10}=P(\text{read }0|1)$, noisy readout is an affine map on the m-qg axis:
 $$m'=(1-e_{01}-e_{10})\,m+1000\,(e_{10}-e_{01}),\qquad m^\star=\frac{1000\,(e_{10}-e_{01})}{e_{01}+e_{10}}\ \ (\text{fixed point, zero bias}).$$
@@ -16,7 +16,7 @@ Instance $e_{01}=0.02,e_{10}=0.06$: $-1000\to-880$, $0\to+40$, $+1000\to+960$ m-
 
 **Integrated demonstration (readout confusion).** The scalar form is the m-qg projection of the classical assignment matrix $p'=Rp$ for one qubit, with $R_{1|0}=e_{01}$, $R_{0|1}=e_{10}$. Matrix/pseudoinverse inversion is the standard starting point for readout mitigation, but it amplifies statistical fluctuations when $R$ is ill-conditioned or has large off-diagonal components; multiqubit corrections therefore use constraints/regularization (Nachman *et al.*, *npj Quantum Inf.* 6, 84, 2020, DOI `10.1038/s41534-020-00309-7`; Bravyi *et al.*, *Phys. Rev. A* 103, 042605, 2021, DOI `10.1103/PhysRevA.103.042605`).
 
-## 25.2 Echo inversion: quantitative criterion of §108
+## Echo inversion: quantitative criterion of §108
 
 Echo calibration (circuits $I$ and $X$, or $XX$ echo) estimates $(e_{01},e_{10})$ with $N_{\text{cal}}$ shots and allows the map to be inverted. Its cost enters $N_{\mathrm{cal}}$ and $\mathrm{Var}_{\mathrm{cal}}$; the calibrated inverse should not be extrapolated outside the regime where the matrix is stable and temporal drift is negligible. Inversion removes bias in the model, but amplifies variance by $(1-e_{01}-e_{10})^{-2}$ and adds calibration variance. Decision:
 $$\text{invert}\iff \underbrace{b^2+\sigma_m^2}_{\text{MSE}_{\text{raw}}}>\underbrace{\frac{\sigma_m^2}{(1-e_{01}-e_{10})^2}+\mathrm{Var}_{\text{cal}}}_{\text{MSE}_{\text{inv}}},\qquad b=m'-m,\ \ \sigma_m=1000\sqrt{(1-qg_Z'^2)/N}.$$
@@ -33,13 +33,13 @@ $$\text{invert}\iff \underbrace{b^2+\sigma_m^2}_{\text{MSE}_{\text{raw}}}>\under
 
 Monte Carlo ($4000$ replicas, row 1): MSE$_{\text{raw}}=3400$ (theory 3312), MSE$_{\text{inv}}=4009$ (theory 3872) (`exact` asymptotic). The prohibition of §108 is exactly row 1: bias $\lesssim\sigma_m$ ⇒ inversion makes things worse.
 
-## 25.3 Drag-free readout (F7): the sector filter lowers the error from O(e) to O(e01e10)
+## Drag-free readout (F7): the sector filter lowers the error from O(e) to O(e01e10)
 
 In the weight-1 sector, **one** readout flip takes the string out of the sector (the filter removes it); reaching **another** weight-1 string requires two flips, probability $e_{10}e_{01}$. Maximum filtered bias: $0.0013$ ($\approx e_{01}e_{10}=0.0012$) versus the first-order $0.060$ without filter ($\times46$); with $e=0.01$: $\times196$. Combined with Ch. 24: the filter removes $T_1$ exactly and the readout to second order **without calibrating or inverting** — the "drag-free readout" (`exact` for the independent-flip model; `hardware unverified`).
 
 **Integrated demonstration (order scope).** The $O(e_{01}e_{10})$ result assumes independent readout flips and postselection to the weight-1 sector. It is a property of the code/sector, not of physical hardware: readout correlations, crosstalk or leakage break the independence hypothesis and must be measured before declaring the order. The reported $\times46$ gain is `exact` under that model; on hardware it remains `unverified`.
 
-## 25.4 Operational contrast: Without qang vs. With qang
+## Operational contrast: Without qang vs. With qang
 
 | Metric | Without qang (standard baseline) | With qang (`qang.qecho`, m-qg/MSE) | Status |
 | :--- | :--- | :--- | :--- |
@@ -49,7 +49,7 @@ In the weight-1 sector, **one** readout flip takes the string out of the sector 
 | Readout error in weight-1 sector | No filter: $O(e)$, max bias 0.060 | With filter: $O(e_{01}e_{10})$, max bias 0.0013 | $\times46$ (`exact` model; `hardware unverified`) |
 | Echo calibration / hardware | Generic correction without local MSE criterion | §108 criterion + affine m-qg map; $X=1.64$ m-qg (§168) | `tested on hardware` (§168) |
 
-## 25.5 Block (`qang/qecho.py`)
+## Block (`qang/qecho.py`)
 
 ```python
 def readout_affine(m, e01, e10):  return (1 - e01 - e10) * m + 1000 * (e10 - e01)
@@ -59,7 +59,7 @@ def mse_raw_vs_inverted(m, e01, e10, N, N_cal)   # (MSE_raw, MSE_inv, bias, s_m)
 def sector_readout_error_order(p_sector, e01, e10) # (filtered p, max bias, bound e01·e10)
 ```
 
-## 25.6 Verification - `tools/verify_cap25.py`
+## Verification - `tools/verify_cap25.py`
 
 ```
 [1] m=-1000 → m'=-880.0 (bias +120) | m=0 → +40.0 | drag-free point m* = +500.0 m-qg
@@ -82,14 +82,14 @@ def test_108_rule(): r, i, _, _ = mse_raw_vs_inverted(600, 0.02, 0.06, 200, 2000
 def test_second_order(): _, b, c = sector_readout_error_order(np.array([.5, .3, .15, .05]), 0.02, 0.06); assert b < 3 * c
 ```
 
-## 25.7 Appendix H
+## Appendix H
 
 | id | family | formula | function | status |
 | :--- | :--- | :--- | :--- | :--- |
 | `readout_drag_affine` | readout | $m'=(1-e_{01}-e_{10})m+1000(e_{10}-e_{01})$ | `readout_affine` | `exact`; §168 `tested on hardware` |
 | `drag_free_point` | readout | $m^\star=1000(e_{10}-e_{01})/(e_{01}+e_{10})$ | `drag_free_point` | `exact` |
 | `echo_inversion_rule_108` | mitigation | invert $\iff$ MSE$_{\text{raw}}>$ MSE$_{\text{inv}}$ | `mse_raw_vs_inverted` | `exact` (replaces the qualitative prohibition) |
-| `sector_readout_second_order` | mitigation | bias $O(e_{01}e_{10})$ | `sector_readout_error_order` | `exact` model; `hardware unverified` |
+| `sector_readout_second_order` | mitigation | bias $O(e_{01}e_{10})$ | `sector_readout_error_order` | `exact` model; hardware unverified |
 
 `CHANGELOG.md [Unreleased]`: `qang.qecho`; `tools/verify_cap25.py`; `tests/test_qecho.py`.
 Commit: `docs(cap25): readout drag, §108 criterion and drag-free readout rewritten on Ch. 1-24 + qang.qecho + verify_cap25`.

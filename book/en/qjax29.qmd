@@ -1,4 +1,4 @@
-# Chapter 29 — Error Correction: the Syndrome as a qg_ZZZZ Reading, the Amplitude-Damping Code, Erasure vs. Bit Error, Schmidt Rank of the Cut and ZNE Cost {#sec-qjax29 .unnumbered}
+# Error Correction: the Syndrome as a qg_ZZZZ Reading, the Amplitude-Damping Code, Erasure vs. Bit Error, Schmidt Rank of the Cut and ZNE Cost {#sec-qjax29}
 
 > **Día de análisis y actualización:** 23 de noviembre de 2026
 
@@ -8,7 +8,7 @@
 
 ---
 
-## 29.1 Four-qubit amplitude-damping code with syndrome in m-qg
+## Four-qubit amplitude-damping code with syndrome in m-qg
 
 $|0_L\rangle=(|0000\rangle+|1111\rangle)/\sqrt2$, $|1_L\rangle=(|0011\rangle+|1100\rangle)/\sqrt2$ (Leung 1997, `exact`: not a qang invention). The syndrome is the weight parity: $ZZZZ=(-1)^{w}$, that is, **the $qg_{ZZZZ}$ reading in m-qg**: $+1000$ for the code and $1000(1-2P_{\text{odd}})$ after noise ($819.0$ m-qg with $\gamma=0.05$). With even weight nothing is done; with odd weight an isometry per jumped qubit returns to the code ($\sum R^\dagger R=I$ to $10^{-12}$). Result with $T_1$ of rate $\gamma$ per qubit, mean fidelity over the 6 Pauli eigenstates:
 
@@ -21,7 +21,7 @@ $|0_L\rangle=(|0000\rangle+|1111\rangle)/\sqrt2$, $|1_L\rangle=(|0011\rangle+|11
 
 The log-log slope is **1.00** unencoded and **1.99** encoded: the code cancels the order-$\gamma$ term. It is the same mechanism by which the sector filter is exact under $T_1$ (Ch. 24): the jump changes the weight. Limits: (i) $P_{\text{odd}}\approx2\gamma$; (ii) it only helps while $\gamma<\gamma^*\approx0.177$; (iii) **encoding without recovering is worse** ($1.98\cdot10^{-2}$ versus $3.34\cdot10^{-3}$ with $\gamma=0.01$); (iv) the syndrome requires 1 ancilla and 4 CNOT, not included in the model, which contains only $T_1$ (`exact` in simulation; hardware `unverified`). The 4-qubit AD code removes the $O(\gamma)$ term (log-log slope 1.99 vs 1.00) and its syndrome is the $qg_{ZZZZ}$ reading.
 
-## 29.2 Repetition: bit error versus heralded erasure
+## Repetition: bit error versus heralded erasure
 
 With $n$ qubits and majority vote, the logical error under bit error $p$ is $\sum_{k>n/2}\binom nk p^k(1-p)^{n-k}$; under **heralded erasure** (it is known which were lost, Ch. 16) it only fails if all $n$ are lost: $e^n/2$. Both formulas match the enumeration of the $2^n$ patterns to $10^{-14}$. With physical rate 1 %:
 
@@ -33,7 +33,7 @@ With $n$ qubits and majority vote, the logical error under bit error $p$ is $\su
 
 This presupposes that the loss is heralded without false positives; identification in hardware (readout outside the sector, Ch. 16 and 24) was not verified here (`exact` arithmetic; hardware conversion `unverified`).
 
-## 29.3 Schmidt rank in the sector: how many wires a cut must carry
+## Schmidt rank in the sector: how many wires a cut must carry
 
 A circuit cut must carry at least $\lceil\log_2\text{rank}\rceil$ wires (lower bound on the state). For weight $w$ and cut $m\,|\,n-m$ the generic rank is $\sum_k\min\big(\binom mk,\binom{n-m}{w-k}\big)$ (verified with SVD for $n=8$, $m=4$):
 
@@ -47,7 +47,7 @@ A circuit cut must carry at least $\lceil\log_2\text{rank}\rceil$ wires (lower b
 
 **Only weight 1 (and in general small weights) wins**; the middle weight does not. Honest scope: it is a **lower bound of the state**, not the cost of cutting a concrete circuit; the ×16-per-wire factor is the standard quasi-probability model (Peng et al.). The full cut-and-reconstruct protocol is executed with the `knitting` extra in `tools/verify_cap29.py` and `tests/test_knitting.py`: for $R_{ZZ}(\pi/4)$, $\gamma=2.4142$ and $\langle IX\rangle,\langle XI\rangle,\langle XX\rangle$ are reconstructed to $0.03$ of the statevector with $20\,000$ shots (`exact` numerically; no hardware evidence).
 
-## 29.4 ZNE: the shot price
+## ZNE: the shot price
 
 Richardson with scales $\lambda=(1,2,3)$ has weights $(3,-3,1)$ and variance factor $\sum c_i^2=19$ (with $(1,2)$: weights $(2,-1)$, factor 5): **lowering the bias costs ×19 shots**. Signal $800\,e^{-a\lambda}$ m-qg:
 
@@ -59,7 +59,7 @@ Richardson with scales $\lambda=(1,2,3)$ has weights $(3,-3,1)$ and variance fac
 
 The residual bias grows with $a$ (exponential, not polynomial decay); with $a=0.5$ the 3-point ZNE is still 48.7 m-qg below (`exact` for a known exponential decay; without real noise, `unverified` in hardware).
 
-## 29.5 Operational contrast
+## Operational contrast
 
 | Metric | Without `qang` | With `qang` (`qang.qecc`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -71,7 +71,7 @@ The residual bias grows with $a$ (exponential, not polynomial decay); with $a=0.
 | 3-point ZNE | — | ×19 shots | `exact` |
 | $T_1$-aware surface code, qutrits, RB | — | not covered | `unverified` |
 
-## 29.6 JAX/NumPy block (`qang/qecc.py`)
+## JAX/NumPy block (`qang/qecc.py`)
 
 ```python
 ZERO_L, ONE_L = (|0000>+|1111>)/√2, (|0011>+|1100>)/√2
@@ -83,7 +83,7 @@ def schmidt_rank(psi, n, m) / sector_rank_bound(n, m, w) / wire_cut_shot_overhea
 def richardson_weights(lams) / zne_variance_factor(lams) / zne_estimate(f, lams)
 ```
 
-## 29.7 Verification — `tools/verify_cap29.py`
+## Verification — `tools/verify_cap29.py`
 
 ```
 [1] CPTP to 1e-12; qg_ZZZZ(code) = 1000 m-qg
@@ -108,13 +108,13 @@ def test_erasure_beats_flip(): assert rep_logical_error_erasure(3, 0.01) < rep_l
 def test_zne_cost(): assert abs(zne_variance_factor([1, 2, 3]) - 19.0) < 1e-12 and np.allclose(richardson_weights([1, 2, 3]), [3, -3, 1])
 ```
 
-## 29.8 Appendix H
+## Appendix H
 
 | id | family | formula | function | status |
 | :--- | :--- | :--- | :--- | :--- |
 | `ad_code_syndrome_mqg` | error correction | $qg_{ZZZZ}=1000(1-2P_{\text{odd}})$; error $O(\gamma^2)$ | `parity_mqg`, `avg_fidelity_encoded` | `exact` (sim.); hardware `unverified` |
 | `erasure_vs_flip` | error correction | $e^n/2$ versus $\sum_{k>n/2}\binom nk p^k(1-p)^{n-k}$ | `rep_logical_error_erasure` | `exact` arithmetic |
-| `sector_schmidt_cut` | cutting | rank $\sum_k\min(\binom mk,\binom{n-m}{w-k})$ | `schmidt_rank`, `pauli_rotation_cut_gamma` | `exact` (state bound); protocol `exact` with `knitting` extra |
+| `sector_schmidt_cut` | cutting | rank $\sum_k\min(\binom mk,\binom{n-m}{w-k})$ | `schmidt_rank`, `pauli_rotation_cut_gamma` | `exact` (state bound); protocol exact with knitting extra |
 | `zne_variance_cost` | mitigation | $\sum c_i^2=19$ for $(1,2,3)$ | `zne_variance_factor` | `exact` |
 
 `CHANGELOG.md [Unreleased]`: `qang.qecc`; `tools/verify_cap29.py`; `tests/test_qecc.py`.

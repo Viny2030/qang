@@ -1,4 +1,4 @@
-# Chapter 34 — Structural Limits, Equivalences and Negative Results: What the qg Reading Cannot See (and Where the Filter Does Not Reach) {#sec-qjax34 .unnumbered}
+# Structural Limits, Equivalences and Negative Results: What the qg Reading Cannot See (and Where the Filter Does Not Reach) {#sec-qjax34}
 
 > **Día de análisis y actualización:** 23 de noviembre de 2026
 
@@ -8,13 +8,13 @@
 
 ---
 
-## 34.1 Reading rules
+## Reading rules
 
 1. Each limit enters with its function in `qang.qlimits` and its line in `tools/verify_cap34.py`. What comes only from the research notes (§) is marked `unverified` in this chapter: **it was not re-run here**.
 2. `qga` is the angular scale (1 turn = 1000 qga); `m-qg` is the reading $1000\,qg_Z$. None of the limits below changes in passing from one to the other: they are limits on **what** is measured, not on how it is written.
 3. A negative result is not erased: it is recorded in Appendix H with its status.
 
-## 34.2 Blindness of the Z basis: the graph state
+## Blindness of the Z basis: the graph state
 
 A graph state is $H^{\otimes n}$ followed by a CZ per edge. CZ is diagonal: it only changes phases. With the 6-qubit ring (`ring_graph_state`):
 
@@ -24,7 +24,7 @@ A graph state is $H^{\otimes n}$ followed by a CZ per edge. CZ is diagonal: it o
 
 Without `qang` the same happens: every Z-basis statistic, raw or tomographic, is blind to this entanglement. `qang` inherits the limit, it does not create it.
 
-## 34.3 qgS is not monotone under T1 (but mean qgZ is)
+## qgS is not monotone under T1 (but mean qgZ is)
 
 Amplitude damping acts on the Z populations as a Markov chain $1\to0$ with probability $\gamma$ per qubit (`damp_distribution`); coherences do not change the Z distribution. With 24 random 4-qubit states and $\gamma\in[0,0.5]$ (`t1_noise_scan`):
 
@@ -34,7 +34,7 @@ Amplitude damping acts on the Z populations as a Markov chain $1\to0$ with proba
 
 **Honest scope.** This result is for damping applied to the output state. In circuits with $T_1$ between gates (quantum volume, notes §10.4 D) the mean $qg_Z$ was monotone in 21–23 of 24 circuits: that number is cited, not re-run here (`unverified`).
 
-## 34.4 The arccos range trap
+## The arccos range trap
 
 $\theta=\arccos(qg_Z)\in[0,\pi]$. If the bound of a minimum lies at $\theta^*<0$, the update in $qg$ cannot reach it. With $E(\theta)=-\cos(\theta-\theta^*)$ and $\theta^*=-0.5$ (`best_cost_clipped`):
 
@@ -45,7 +45,7 @@ $\theta=\arccos(qg_Z)\in[0,\pi]$. If the bound of a minimum lies at $\theta^*<0$
 
 Loss: $0.1224$ of $E$. The claims that "it converges in qg where $\theta$ does not converge" came from this clipping. Direct optimization in $qg_Z$ without regularization is not proposed.
 
-## 34.5 Weight conservation: where the filter applies and where it does not
+## Weight conservation: where the filter applies and where it does not
 
 The sector filter requires every gate to conserve the Hamming weight. `preserves_weight` decides it on the unitary, and `weight_breakers` counts the guilty gates:
 
@@ -57,7 +57,7 @@ The sector filter requires every gate to conserve the Hamming weight. `preserves
 
 The CPhase and SWAP gates of the QFT do conserve the weight; the Hadamards mix all weights. Phase estimation (QPE, and whatever builds on it) falls outside the filter.
 
-## 34.6 Error inside the sector
+## Error inside the sector
 
 The filter discards shots outside the sector; an error that **conserves the weight** passes entirely. With ideal RBS of $\pi/2$ versus RBS$(\pi/2+0.3)$ (`in_sector_error`):
 
@@ -66,7 +66,7 @@ The filter discards shots outside the sector; an error that **conserves the weig
 
 It is the same mechanism as in LiH (notes §50: the error is in the X/Y groups, out of reach of the Z filter). Those numbers are cited: **LiH, 60 gates: 76.6 mHa raw versus 85.0 mHa with filter** (`unverified` in this chapter).
 
-## 34.7 The weight-1 network is a classical quadratic form
+## The weight-1 network is a classical quadratic form
 
 In the single-excitation sector, the RBS network acts as an orthogonal matrix $O$ on the loaded data $v$, and
 
@@ -74,7 +74,7 @@ $$qg_Z^{(i)}=1-2\,(Ov)_i^2 .$$
 
 `weight1_qgz` evaluates it in $O(n^2)$; `simulate_qgz_weight1` simulates the full circuit ($2^n$ amplitudes). With $n=5$ and 20 random networks the maximum deviation is $4.4\cdot10^{-16}$. What the filter protects exactly from $T_1$ is, for that same reason, simulable. No quantum advantage is claimed.
 
-## 34.8 Cited equivalences and failures (not re-run)
+## Cited equivalences and failures (not re-run)
 
 These points come from the notes (§) and from the chapters where they were measured; they have **no** verifier in this chapter:
 
@@ -82,11 +82,11 @@ These points come from the notes (§) and from the chapters where they were meas
 - **Pre-registered predictions §157–§164:** 26 of 45 were met (19 failed, published).
 - **Real hardware (IQM Garnet), §165–§170:** 12 of 13 predictions; the failed one is M2 of §168.
 
-## 34.9 Negative inventory of the ledger
+## Negative inventory of the ledger
 
 `negative_inventory` reads the Appendix H tables of chapters 7–33 (`qang.qledger`): 97 sub-measures; `against` 4, `no gain` 3, `mixed` 1, `unverified` 1, `not adopted` 1; **0 `measured gain`**. The rows: `plateau_unit_rescale` (Ch. 9), `page_curve_qgS` (18), `pqc_out_of_scope` (19), `local_reading_blind_to_c` (33) as `against`; `holonomic_z_area` (10), `ghz_dephasing` (11), `control_quantization_unit` (30) as `no gain`; `one_basis_bias` (15) `mixed`; `collective_oscillations` (13) `unverified`; `string_theory_claims` (33) `not adopted`.
 
-## 34.10 Operational contrast: without `qang` versus with `qang`
+## Operational contrast: without `qang` versus with `qang`
 
 | Limit | Without `qang` | With `qang` (`qang.qlimits`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -98,7 +98,7 @@ These points come from the notes (§) and from the chapters where they were meas
 | Weight-1 network | $2^n$ simulation | $O(n^2)$ quadratic form, error $4.4\cdot10^{-16}$ | `exact` |
 | Measured advantage of the book | — | 0 `measured gain` in 97 sub-measures | `exact` (audit) |
 
-## 34.11 Block (`qang/qlimits.py`)
+## Block (`qang/qlimits.py`)
 
 ```python
 def ring_graph_state(n)                      # H^n + CZ on a ring
@@ -116,7 +116,7 @@ def witness_path(n); witness_radius(m, N, d) # two-setting witness and its radiu
 def sufficient_shots_entropy(n, eps, d, t)   # sufficient bound; plugin_cz_bias_uniform(n, N)
 ```
 
-## 34.12 Verification — `tools/verify_cap34.py`
+## Verification — `tools/verify_cap34.py`
 
 ```
 [1] ring n=6: |P_Z(graph) − P_Z(product)| = 0.0; mean qg_Z 0 m-qg, qg_S 1.00000; ⟨X_i Z_(i−1) Z_(i+1)⟩ = +1.0 (graph) versus +0.0 (product)
@@ -162,7 +162,7 @@ def test_in_sector_error_passes_filter():
     r = in_sector_error(0.3); assert abs(r["error_retained"] - 1) < 1e-12 and abs(r["shift_mqg"]) > 100
 ```
 
-## 34.13 A single readout basis: no-go, $C_Z$ and purity
+## A single readout basis: no-go, $C_Z$ and purity
 
 Every quantity computed only from the distribution $P_Z$ shares the root of §34.2. Here the general case is closed, not just the graph. $H_Z$ is in bits; $H_Z/n$ is labeled separately and never enters $C_Z=\sum_i H(X_i)-H_Z$.
 
@@ -207,7 +207,7 @@ $H_Z=C_{\mathrm{rel},Z}=H_Z-S(\rho)$ only if $\rho$ is pure (`relative_entropy_c
 
 The analysis comes from an external review; every figure above was recomputed with `qang.qlimits` and `tools/verify_cap34.py` [8]–[12]. The reference figures to the benchmark of publications $Q_1$ and $Q_2$ (for example $r\approx-0.93$ with 110 points) were not re-run here.
 
-## 34.14 2026 context: symmetry verification in recent literature
+## 2026 context: symmetry verification in recent literature
 
 Status: `unverified` (comparison read from arXiv abstracts only; nothing was re-run). Three 2026 papers study symmetry verification (SV) by postselection: @schwinger2026sv concludes that inside the variational loop SV can improve the apparent energy without improving the prepared state; @finiteshot2026 compares SV and virtual distillation with certified finite-shot operating windows and finds no universal winner; @pecqed2026 combines symmetry-based error detection with probabilistic error cancellation (PEC).
 
@@ -219,7 +219,7 @@ Status: `unverified` (comparison read from arXiv abstracts only; nothing was re-
 
 Scope: qualitative agreement with §34.5–34.6; no measured gain. Book numbers remain backed only by `tools/verify_cap34.py`.
 
-## 34.15 Appendix H
+## Appendix H
 
 | id | family | formula | function | status |
 | :--- | :--- | :--- | :--- | :--- |

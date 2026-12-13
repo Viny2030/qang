@@ -1,8 +1,8 @@
-# Chapter 74 - Shot-based readout metrology: qga, m-qg, and affine correction
+# Shot-based readout metrology: qga, m-qg, and affine correction {#sec-qjax74}
 
 > **Status:** `qang.qshots` module with verifier `tools/verify_cap74.py` and tests `tests/test_qshots.py`. Evidence: 8192 simulated shots on Qiskit Aer, with injected affine readout noise and count bootstrap. **No** measured hardware gain is reported. No Appendix H rows.
 
-## 74.0 "Without qang vs with qang" contrast
+## "Without qang vs with qang" contrast
 
 The raw reading treats the count of `0` as if there were no assignment error. The qang reading inverts the affine map from `qang.qecho` before converting `qg_Z` to `qga`. In the verification case, readout bias shifts the angular reading by more than 30 qga; inversion reduces it to a little over 1 qga, at the cost of amplifying shot variance.
 
@@ -13,7 +13,7 @@ The raw reading treats the count of `0` as if there were no assignment error. Th
 | Wilson coverage | misses the true value | covers the true value | the interval is corrected with the same inversion |
 | Bootstrap variance | `1.721 qga` | `2.423 qga` | inversion amplifies by `1/(1-e01-e10)` |
 
-## 74.1 Readout and estimation equations
+## Readout and estimation equations
 
 For a polar angle $\theta$ in qga, with $\theta_{\mathrm{rad}}=2\pi\theta/1000$:
 
@@ -42,7 +42,7 @@ $$
 
 Inversion does not remove shot noise: it multiplies it by $1/(1-e_{01}-e_{10})$. The comparison therefore reports bias and variance separately.
 
-## 74.2 Aer shot protocol
+## Aer shot protocol
 
 The verifier runs a one-qubit circuit,
 
@@ -65,7 +65,7 @@ on `AerSimulator` with `shots=8192` and `memory=True`. The readout channel with 
 
 The true value is $qg_Z=\cos(2\pi\cdot80/1000)=0.876307$. The raw reading is `0.769287`; the corrected reading is `0.879660`. The difference in `qg_Z` is approximately the expected affine shift, not a change of unit.
 
-## 74.3 Verification table
+## Verification table
 
 `tools/verify_cap74.py` prints the Aer run table:
 
@@ -80,6 +80,6 @@ angle_sigma_qga(N=8192) = 1.758430
 
 The raw bootstrap deviation (`1.721 qga`) is compatible with $\sigma_\theta(8192)=1.758$ qga. The corrected one (`2.423 qga`) is larger because inversion amplifies variance; that cost is explicit and is not hidden in the bias metric.
 
-## 74.4 Limits
+## Limits
 
 The evidence is **simulated with shots**: the circuit is ideal and the readout error is injected as a classical affine channel, not as a full hardware model. No `measured gain` is claimed. The correction depends on knowing `e01` and `e10`; with miscalibrated parameters it can reverse the sign of the bias. The variance of the inverted reading grows as $e01+e10\to1$, and the corrected Wilson interval must be read with that amplification in mind. Extension to a real QPU is left as a separate preregistration.

@@ -1,4 +1,4 @@
-# Chapter 28 — Chemistry and Optimization in the Weight Sector: the Electron-Count Witness in m-qg, Number Checks, RBS-Based PCA and "Exactly-K" QAOA {#sec-qjax28 .unnumbered}
+# Chemistry and Optimization in the Weight Sector: the Electron-Count Witness in m-qg, Number Checks, RBS-Based PCA and "Exactly-K" QAOA {#sec-qjax28}
 
 > **Día de análisis y actualización:** 23 de noviembre de 2026
 
@@ -8,11 +8,11 @@
 
 ---
 
-## 28.1 Counting electrons with the register readout
+## Counting electrons with the register readout
 
 In Jordan–Wigner, qubit $q$ is a spin-orbital with occupation $(1-qg_{Z,q})/2$. For $N$ electrons in $n$ spin-orbitals the ideal mean reading is $\overline{qg_Z}=1-2N/n$ (0 m-qg for $N=2,n=4$). The **witness** $W=1000(\overline{qg_Z}-(1-2N/n))$ is 0 if the circuit conserved $N$. Under $T_1$ of rate $\gamma$ on a register with mean occupation 1/2, $W=+1000\gamma$ m-qg exactly: $+20,+50,+100$ m-qg for $\gamma=0.02,0.05,0.10$ (`exact`). The symmetry check is the familiar one from quantum chemistry; qang contributes the unit (m-qg) and the zero-cost witness. The electron count is a direct readout of the register: the witness is exactly $1000\gamma$ m-qg under $T_1$.
 
-## 28.2 Hubbard dimer: what each check reaches
+## Hubbard dimer: what each check reaches
 
 $H=-t\sum_\sigma(a^\dagger_{0\sigma}a_{1\sigma}+\text{h.c.})+U\sum_i n_{i\uparrow}n_{i\downarrow}$ commutes with $N$ and $S_z$ ($0$ to $10^{-12}$) and has $E_0=(U-\sqrt{U^2+16t^2})/2=-1.236067977500$ for $t=1,U=2$, reproduced to $10^{-12}$. Starting from the $N=2$ ground state and applying $T_1$ to the four qubits:
 
@@ -24,15 +24,15 @@ $H=-t\sum_\sigma(a^\dagger_{0\sigma}a_{1\sigma}+\text{h.c.})+U\sum_i n_{i\uparro
 
 **Scope.** The $Z$ filter (shot by shot) only acts on the diagonal group ($U\,n_\uparrow n_\downarrow$); the hopping terms (X/Y) are measured after rotating and are not seen. The **ancilla** check commutes with all terms: parity = 1 ancilla and 4 CNOT; $N$ mod 4 = 2 ancillas and 8 CNOT. For $N=2$ in 4 qubits $T_1$ only lowers $N$, so $N$ mod 4 leaves the ideal state exactly (`exact`; it is the same exactness mechanism as Ch. 24). Limit: this is a result of a 4-qubit model with uniform $T_1$; in larger molecules there remain errors that conserve $N$ and no number check sees them (`mixed`, no hardware).
 
-## 28.3 PCA in the weight-1 sector with an RBS network
+## PCA in the weight-1 sector with an RBS network
 
 $\rho=\sum_jw_j|x_j\rangle\langle x_j|$ (vectors loaded with the unary loader, Ch. 23) is diagonalized with a network of $n(n-1)/2$ adjacent rotations (RBS, in qga). For $n=5$ and 16 data points: 10 RBS, angles in $[-396.6,\,491.4]$ qga, and the excitation probability of qubit $k$ is $\lambda_k=(0.694,0.124,0.089,0.060,0.033)$ with error $2.2\cdot10^{-16}$ (`exact`). It is not a speed-up (the rotation is computed classically): it is a **known spectrum** against which a device is measured. All gates conserve the weight: the filter of Ch. 24 applies.
 
-## 28.4 Overlaps: inversion versus swap
+## Overlaps: inversion versus swap
 
 $F=(x\cdot y)^2$ (Ch. 26) with the inversion test (n qubits, 0 ancillas, in the sector) or the swap test ($2n+1$ qubits, 1 ancilla, $P(\text{anc}=0)=(1+F)/2$, outside the sector). For $n=5$: 5 versus 11 qubits; both formulas exact to $10^{-12}$. The filter only helps the inversion test (the swap answer lives in the ancilla).
 
-## 28.5 QAOA with "exactly K"
+## QAOA with "exactly K"
 
 $K$ of $n$ elements ⇒ $\overline{qg_Z}=1-2K/n$ (250 m-qg for $K=3,n=8$) and feasible sector $\binom{8}{3}=56$. With an XY ring mixer from the Dicke state the feasible mass is $1.000000$ by construction. With penalty and X mixer from $|+\rangle^n$:
 
@@ -43,7 +43,7 @@ $K$ of $n$ elements ⇒ $\overline{qg_Z}=1-2K/n$ (250 m-qg for $K=3,n=8$) and fe
 
 **The classical wins**: a greedy swap reaches ratio $0.977$ of the optimum in this case. The qg ingredients improve QAOA versus QAOA, not versus classical optimization (`no gain` against the state of the art; single instance, seed 7).
 
-## 28.6 Operational contrast
+## Operational contrast
 
 | Metric | Without `qang` | With `qang` (`qang.qchem`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -55,7 +55,7 @@ $K$ of $n$ elements ⇒ $\overline{qg_Z}=1-2K/n$ (250 m-qg for $K=3,n=8$) and fe
 | QAOA $K=3,n=8$: feasible mass | 0.31–0.34 (penalty) | 1.000 (XY) | `exact`; vs. greedy `no gain` |
 | Real molecules (H$_2$, LiH) | — | not reproduced here | `tested in simulator` (notes) |
 
-## 28.7 JAX block (`qang/qchem.py`)
+## JAX block (`qang/qchem.py`)
 
 ```python
 def mean_qz_ideal(n, N):        return 1.0 - 2.0 * N / n
@@ -67,7 +67,7 @@ def pca_unary(X, w=None)  ->  (λ, V, ρ);   givens_decomposition(V) -> ([(i, i+
 def qaoa_optimize(c, n, K, p, mixer, penalty=0.0)  # mixer = "xy" | "x"
 ```
 
-## 28.8 Verification — `tools/verify_cap28.py`
+## Verification — `tools/verify_cap28.py`
 
 ```
 [1] [H,N]=0 [H,Sz]=0; E0=-1.236067977500 = (U−√(U²+16t²))/2
@@ -95,7 +95,7 @@ def test_pca_rbs():
     assert len(r) == 10 and np.max(np.abs(apply_givens(rho, r, D) - np.diag(lam))) < 1e-12
 ```
 
-## 28.9 Appendix H
+## Appendix H
 
 | id | family | formula | function | status |
 | :--- | :--- | :--- | :--- | :--- |
@@ -108,7 +108,7 @@ def test_pca_rbs():
 `CHANGELOG.md [Unreleased]`: `qang.qchem`; `tools/verify_cap28.py`; `tests/test_qchem.py`.
 Commit: `docs(cap28): electron witness, number check, RBS PCA and exactly-K QAOA rewritten on Ch. 1–27 + qang.qchem + verify_cap28`.
 
-## 28.10 Experiment 28.1 — Electron witness under T1 with shot-level readout
+## Experiment 28.1 — Electron witness under T1 with shot-level readout
 
 **Hypothesis.** Under $T_1$ relaxation with probability $\gamma$, the witness $W=1000(\overline{qg_Z}-(1-2N/n))$ increases by exactly $1000\gamma$ m-qg, and the $N=2$ number filter returns it to zero without biasing the energy.
 

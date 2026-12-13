@@ -1,4 +1,4 @@
-# Chapter 30 — Hardware Characterization in m-qg: T1 with Optimal Delay, Read-out Calibration with Error Bars, XEB/HOP, ZZ Shift and Control Quantization {#sec-qjax30 .unnumbered}
+# Hardware Characterization in m-qg: T1 with Optimal Delay, Read-out Calibration with Error Bars, XEB/HOP, ZZ Shift and Control Quantization {#sec-qjax30}
 
 > **Día de análisis y actualización:** 23 de noviembre de 2026
 
@@ -8,7 +8,7 @@
 
 ---
 
-## 30.1 T1: where to measure
+## T1: where to measure
 
 After waiting $t$ from $|1\rangle$, $qg_Z(t)=1-2e^{-t/T_1}$ (m-qg $=1000\,qg_Z$). The log-linear fit recovers $T_1$ to $10^{-9}$ without noise. With binomial shots, the Fisher information per shot is $x^2e^{-x}/(1-e^{-x})$ with $x=t/T_1$, maximal at $x^*=1.5936$, where $qg_Z=+594$ m-qg. With 2000 shots per point and $T_1=100$ (4 points):
 
@@ -20,23 +20,23 @@ After waiting $t$ from $|1\rangle$, $qg_Z(t)=1-2e^{-t/T_1}$ (m-qg $=1000\,qg_Z$)
 
 The information at the optimal delay is $\times3.6$ that of the short delay, with the same shots (`exact`; the maximum-likelihood estimator reaches the bound). **The experimental decision**: measure near $1.6\,T_1$, not at short delays; but it requires knowing $T_1$ in advance (two-stage plan). The Fisher information per shot peaks at $t=1.59\,T_1$ ($+594$ m-qg); short delays cost $\times3.6$ in information.
 
-## 30.2 Readout: e01, e10 and their budget
+## Readout: e01, e10 and their budget
 
 Preparing $|0\rangle$ and $|1\rangle$ gives $e_{01},e_{10}$ with binomial error: with $(40/2000,\,120/2000)$ one gets $e_{01}=0.0200\pm0.0031$ and $e_{10}=0.0600\pm0.0053$. For $\sigma_e=0.002$ with $e=0.02$ one needs $e(1-e)/\sigma^2=4900$ shots (`exact`). The affine readout of Ch. 25 is inverted exactly: $+600\to+592.0$ m-qg measured $\to+600.0$ corrected. Limit (Ch. 25, criterion §108): the correction only holds if $1-e_{01}-e_{10}$ is stable between calibration and use.
 
-## 30.3 XEB / HOP and fidelity
+## XEB / HOP and fidelity
 
 With global depolarizing noise, $\mathrm{HOP}=f\cdot\mathrm{HOP}_{PT}+(1-f)/2$, $\mathrm{HOP}_{PT}=(1+\ln2)/2=0.8466$. For $n=8$ Haar states (300 samples): $f=1.0\to0.8460$, $0.7\to0.7422$ (predicted $0.7426$), $0.3\to0.6038$; the recovered fidelity is $0.998,\,0.699,\,0.299$ (`exact`, simulation). The threshold $\mathrm{HOP}>2/3$ is equivalent to $f\ge0.481$. Limit: HOP is a global output quantity; it does not distinguish between depolarizing and coherent noise, and measures $f$ only under the depolarizing model.
 
-## 30.4 Static ZZ in qga
+## Static ZZ in qga
 
 With $H=\zeta ZZ/4$ qubit 0 rotates $\pm\zeta t/2$ depending on the neighbor: the relative phase is $\zeta t$ rad $=1000\,\zeta t/(2\pi)$ qga. For $\zeta/2\pi=0.2$ MHz and $t=1.3$ µs that is **260.0 qga**. In a Ramsey readout, $qg_X=+684.5$ m-qg in **both** cases (the cosine is even) and $qg_Y=\pm729.0$ m-qg: the shift shows in the $Y$ basis, not in $X$ (`exact`).
 
-## 30.5 Control quantization: changing unit does not help
+## Control quantization: changing unit does not help
 
 Rounding to $L=2^b$ levels per turn leaves $\sigma=1/(L\sqrt{12})$ turns: 4.517 qga at 6 bits, 1.125 qga at 8, 0.282 qga at 10; in radians they are the same numbers scaled by $2\pi/1000$ (to $10^{-12}$). It is a property of the grid, not of the unit: **no gain** from choosing qga over radians (`no gain`); a dyadic DAC moreover does not represent the decimal grid of 1000 qga except for $b\le3$.
 
-## 30.6 Operational contrast
+## Operational contrast
 
 | Metric | Without `qang` | With `qang` (`qang.qchar`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -48,7 +48,7 @@ Rounding to $L=2^b$ levels per turn leaves $\sigma=1/(L\sqrt{12})$ turns: 4.517 
 | Control quantization | — | $1/(L\sqrt{12})$, same in every unit | `no gain` |
 | Hardware | — | — | `unverified` |
 
-## 30.7 Block (`qang/qchar.py`)
+## Block (`qang/qchar.py`)
 
 ```python
 def t1_qz(t, T1):                   return 1.0 - 2.0 * np.exp(-np.asarray(t) / T1)
@@ -60,7 +60,7 @@ def fidelity_from_hop(hop):         return (hop - 0.5) / (HOP_PORTER_THOMAS - 0.
 def zz_phase_qga(zeta, t):          return 1000.0 * zeta * t / (2*np.pi)
 ```
 
-## 30.8 Verification — `tools/verify_cap30.py`
+## Verification — `tools/verify_cap30.py`
 
 ```
 [1] exact T1 fit to 1e-9; t*/T1 = 1.5936; qg_Z(t*) = +594 m-qg
@@ -84,7 +84,7 @@ def test_hop_fidelity(): assert abs(fidelity_from_hop(0.5)) < 1e-15
 def test_zz_qga(): assert abs(zz_phase_qga(2 * np.pi * 0.2, 1.3) - 260.0) < 1e-9
 ```
 
-## 30.9 Appendix H
+## Appendix H
 
 | id | family | formula | function | status |
 | :--- | :--- | :--- | :--- | :--- |

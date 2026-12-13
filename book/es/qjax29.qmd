@@ -1,4 +1,4 @@
-# Capítulo 29 — Corrección de errores: el síndrome como lectura qg_ZZZZ, código de amortiguamiento de amplitud, borrado frente a error de bit, rango de Schmidt del corte y coste de ZNE {#sec-qjax29 .unnumbered}
+# Corrección de errores: el síndrome como lectura qg_ZZZZ, código de amortiguamiento de amplitud, borrado frente a error de bit, rango de Schmidt del corte y coste de ZNE {#sec-qjax29}
 *Chapter 29 — Error Correction: the Syndrome as a qg_ZZZZ Reading, the Amplitude-Damping Code, Erasure vs. Bit Error, Schmidt Rank of the Cut and ZNE Cost*
 
 
@@ -8,7 +8,7 @@
 
 ---
 
-## 29.1 Código de amortiguamiento de amplitud de 4 qubits con síndrome en m-qg
+## Código de amortiguamiento de amplitud de 4 qubits con síndrome en m-qg
 
 **ES.** $|0_L\rangle=(|0000\rangle+|1111\rangle)/\sqrt2$, $|1_L\rangle=(|0011\rangle+|1100\rangle)/\sqrt2$ (Leung 1997, `exact`: no es invento de qang). El síndrome es la paridad del peso: $ZZZZ=(-1)^{w}$, es decir **la lectura $qg_{ZZZZ}$ en m-qg**: $+1000$ para el código y $1000(1-2P_{\text{impar}})$ tras el ruido ($819.0$ m-qg con $\gamma=0.05$). Con peso par no se hace nada; con peso impar una isometría por qubit saltado devuelve al código ($\sum R^\dagger R=I$ a $10^{-12}$). Resultado con $T_1$ de tasa $\gamma$ por qubit, fidelidad media sobre los 6 autoestados de Pauli:
 
@@ -23,7 +23,7 @@ La pendiente log-log es **1.00** sin codificar y **1.99** codificado: el código
 
 **EN.** The 4-qubit AD code removes the $O(\gamma)$ term (log-log slope 1.99 vs 1.00) and its syndrome is the $qg_{ZZZZ}$ reading; encoding without recovery is worse than doing nothing.
 
-## 29.2 Repetición: error de bit frente a borrado heraldado
+## Repetición: error de bit frente a borrado heraldado
 
 Con $n$ qubits y voto por mayoría, el error lógico bajo error de bit $p$ es $\sum_{k>n/2}\binom nk p^k(1-p)^{n-k}$; bajo **borrado heraldado** (se sabe cuáles se perdieron, Cap. 16) sólo falla si se pierden los $n$: $e^n/2$. Ambas fórmulas coinciden con la enumeración de los $2^n$ patrones a $10^{-14}$. Con tasa física 1 %:
 
@@ -35,7 +35,7 @@ Con $n$ qubits y voto por mayoría, el error lógico bajo error de bit $p$ es $\
 
 Esto presupone que la pérdida se hereda (herald) sin falsos positivos; la identificación en hardware (lectura fuera del sector, Cap. 16 y 24) no se verificó aquí (`exact` aritmético; conversión en hardware `unverified`).
 
-## 29.3 Rango de Schmidt en el sector: cuántos cables debe transportar un corte
+## Rango de Schmidt en el sector: cuántos cables debe transportar un corte
 
 Un corte de circuito debe transportar al menos $\lceil\log_2\text{rango}\rceil$ cables (cota inferior sobre el estado). Para peso $w$ y corte $m\,|\,n-m$ el rango genérico es $\sum_k\min\big(\binom mk,\binom{n-m}{w-k}\big)$ (verificado con SVD para $n=8$, $m=4$):
 
@@ -49,7 +49,7 @@ Un corte de circuito debe transportar al menos $\lceil\log_2\text{rango}\rceil$ 
 
 **Sólo el peso 1 (y en general pesos pequeños) gana**; el peso medio no. Alcance honesto: es una **cota inferior del estado**, no el coste de cortar un circuito concreto; el factor ×16 por cable es el modelo estándar de cuasi-probabilidad (Peng et al.). El protocolo completo de corte y reconstrucción se ejecuta con el extra `knitting` en `tools/verify_cap29.py` y `tests/test_knitting.py`: para $R_{ZZ}(\pi/4)$, $\gamma=2.4142$ y $\langle IX\rangle,\langle XI\rangle,\langle XX\rangle$ se reconstruyen a $0.03$ del statevector con $20\,000$ disparos (`exact` numérico; sin evidencia de hardware).
 
-## 29.4 ZNE: el precio en disparos
+## ZNE: el precio en disparos
 
 Richardson con escalas $\lambda=(1,2,3)$ tiene pesos $(3,-3,1)$ y factor de varianza $\sum c_i^2=19$ (con $(1,2)$: pesos $(2,-1)$, factor 5): **bajar el sesgo cuesta ×19 disparos**. Señal $800\,e^{-a\lambda}$ m-qg:
 
@@ -61,7 +61,7 @@ Richardson con escalas $\lambda=(1,2,3)$ tiene pesos $(3,-3,1)$ y factor de vari
 
 El sesgo residual crece con $a$ (decaimiento exponencial, no polinomial); con $a=0.5$ el ZNE de 3 puntos aún queda 48.7 m-qg por debajo (`exact` para decaimiento exponencial conocido; sin ruido real, `unverified` en hardware).
 
-## 29.5 Contraste operativo
+## Contraste operativo
 
 | Métrica / Metric | Sin `qang` | Con `qang` (`qang.qecc`) | Estatus |
 | :--- | :--- | :--- | :--- |
@@ -73,7 +73,7 @@ El sesgo residual crece con $a$ (decaimiento exponencial, no polinomial); con $a
 | ZNE 3 puntos | — | ×19 disparos | `exact` |
 | Superficie $T_1$-aware, qutrits, RB | — | no cubiertos | `unverified` |
 
-## 29.6 Bloque JAX/NumPy (`qang/qecc.py`)
+## Bloque JAX/NumPy (`qang/qecc.py`)
 
 ```python
 ZERO_L, ONE_L = (|0000>+|1111>)/√2, (|0011>+|1100>)/√2
@@ -85,7 +85,7 @@ def schmidt_rank(psi, n, m) / sector_rank_bound(n, m, w) / wire_cut_shot_overhea
 def richardson_weights(lams) / zne_variance_factor(lams) / zne_estimate(f, lams)
 ```
 
-## 29.7 Verificación — `tools/verify_cap29.py`
+## Verificación — `tools/verify_cap29.py`
 
 ```
 [1] CPTP a 1e-12; qg_ZZZZ(código) = 1000 m-qg
@@ -110,13 +110,13 @@ def test_erasure_beats_flip(): assert rep_logical_error_erasure(3, 0.01) < rep_l
 def test_zne_cost(): assert abs(zne_variance_factor([1, 2, 3]) - 19.0) < 1e-12 and np.allclose(richardson_weights([1, 2, 3]), [3, -3, 1])
 ```
 
-## 29.8 Apéndice H
+## Apéndice H
 
 | id | familia | fórmula | función | estatus |
 | :--- | :--- | :--- | :--- | :--- |
 | `ad_code_syndrome_mqg` | corrección de errores | $qg_{ZZZZ}=1000(1-2P_{\text{impar}})$; error $O(\gamma^2)$ | `parity_mqg`, `avg_fidelity_encoded` | `exact` (sim.); hardware `unverified` |
 | `erasure_vs_flip` | corrección de errores | $e^n/2$ frente a $\sum_{k>n/2}\binom nk p^k(1-p)^{n-k}$ | `rep_logical_error_erasure` | `exact` aritmético |
-| `sector_schmidt_cut` | corte | rango $\sum_k\min(\binom mk,\binom{n-m}{w-k})$ | `schmidt_rank`, `pauli_rotation_cut_gamma` | `exact` (cota de estado); protocolo `exact` con extra `knitting` |
+| `sector_schmidt_cut` | corte | rango $\sum_k\min(\binom mk,\binom{n-m}{w-k})$ | `schmidt_rank`, `pauli_rotation_cut_gamma` | `exact` (cota de estado); protocolo exact con extra knitting |
 | `zne_variance_cost` | mitigación | $\sum c_i^2=19$ para $(1,2,3)$ | `zne_variance_factor` | `exact` |
 
 `CHANGELOG.md [Unreleased]`: `qang.qecc`; `tools/verify_cap29.py`; `tests/test_qecc.py`.

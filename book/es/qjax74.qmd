@@ -1,8 +1,8 @@
-# Capítulo 74 - Metrología de lectura con disparos: qga, m-qg y corrección afín
+# Metrología de lectura con disparos: qga, m-qg y corrección afín {#sec-qjax74}
 
 > **Estado:** módulo `qang.qshots` con verificador `tools/verify_cap74.py` y pruebas `tests/test_qshots.py`. Evidencia: 8192 disparos simulados en Qiskit Aer, con ruido de lectura afín inyectado y bootstrap de conteos. **No** reporta ganancia medida en hardware. Sin filas en el Apéndice H.
 
-## 74.0 Contraste “sin qang vs con qang”
+## Contraste “sin qang vs con qang”
 
 La lectura cruda trata el conteo de `0` como si no tuviera error de asignación. La lectura con qang invierte el mapa afín de `qang.qecho` antes de pasar de `qg_Z` a `qga`. En el caso de verificación, el sesgo de lectura desplaza la lectura angular más de 30 qga; la inversión lo reduce a poco más de 1 qga, a costa de amplificar la varianza de disparo.
 
@@ -13,7 +13,7 @@ La lectura cruda trata el conteo de `0` como si no tuviera error de asignación.
 | Cobertura Wilson | no cubre el valor verdadero | cubre el valor verdadero | el intervalo se corrige con la misma inversión |
 | Varianza bootstrap | `1.721 qga` | `2.423 qga` | la inversión amplifica por `1/(1-e01-e10)` |
 
-## 74.1 Ecuaciones de lectura y estimación
+## Ecuaciones de lectura y estimación
 
 Para un ángulo polar $\theta$ en qga, con $\theta_{\mathrm{rad}}=2\pi\theta/1000$:
 
@@ -42,7 +42,7 @@ $$
 
 La inversión no elimina el ruido de disparo: lo multiplica por $1/(1-e_{01}-e_{10})$. Por eso la comparación reporta sesgo y varianza por separado.
 
-## 74.2 Protocolo Aer con disparos
+## Protocolo Aer con disparos
 
 El verificador ejecuta un circuito de un qubit,
 
@@ -65,7 +65,7 @@ en `AerSimulator` con `shots=8192` y `memory=True`. Sobre la memoria de bits se 
 
 El valor verdadero es $qg_Z=\cos(2\pi\cdot80/1000)=0.876307$. La lectura cruda cae en `0.769287`; la corregida en `0.879660`. La diferencia de `qg_Z` es aproximadamente el desplazamiento afín esperado, no un cambio de unidad.
 
-## 74.3 Tabla de verificación
+## Tabla de verificación
 
 `tools/verify_cap74.py` imprime la tabla de la corrida Aer:
 
@@ -80,6 +80,6 @@ angle_sigma_qga(N=8192) = 1.758430
 
 La desviación bootstrap cruda (`1.721 qga`) es compatible con $\sigma_\theta(8192)=1.758$ qga. La corregida (`2.423 qga`) es mayor porque la inversión amplifica la varianza; ese coste es explícito y no se oculta en la métrica de sesgo.
 
-## 74.4 Límites
+## Límites
 
 La evidencia es **simulada con disparos**: el circuito es ideal y el error de lectura se inyecta como canal afín clásico, no como un modelo completo de hardware. No se afirma `measured gain`. La corrección depende de conocer `e01` y `e10`; con parámetros mal calibrados puede invertir el signo del sesgo. La varianza de la lectura invertida crece cerca de $e01+e10\to1$ y el intervalo Wilson corregido debe interpretarse con esa amplificación. La extensión a QPU real queda como pre-registro separado.

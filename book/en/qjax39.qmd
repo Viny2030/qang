@@ -1,4 +1,4 @@
-# Chapter 39 — `qang.integrations`: Twelve Libraries, One Reading Contract, Audited with Code {#sec-qjax39 .unnumbered}
+# `qang.integrations`: Twelve Libraries, One Reading Contract, Audited with Code {#sec-qjax39}
 
 > **Día de análisis y actualización:** 23 de noviembre de 2026
 
@@ -10,11 +10,11 @@
 
 ---
 
-## 39.1 The contract
+## The contract
 
 Every adapter receives the same thing: a rotation $R_Y(\arccos qg_Z)$ and a **canonical reading** in m-qg ($1000\,qg_Z$, not qga), with the optional weight filter of Ch. 1–2 (`_readings.py`). What changes is the SDK. The contract avoids three interface errors: units (pytket measures in half-turns: 500 qga), qubit order (Qiskit puts qubit 0 on the right; Cirq, PennyLane, Braket and pytket, on the left) and physical versus logical position after *layout*.
 
-## 39.2 Static audit
+## Static audit
 
 | check | `qang.qintegr` function | result in the repository |
 |---|---|---|
@@ -27,11 +27,11 @@ Every adapter receives the same thing: a rotation $R_Y(\arccos qg_Z)$ and a **ca
 
 Two findings corrected the auditor itself, not the repository: guards can be an assignment (`mitiq = require(...)`) and the JAX tests are protected through a helper (`_jax64()`).
 
-## 39.3 Filter under T1 without an SDK
+## Filter under T1 without an SDK
 
 W state of $n=3$ qubits with damping $\gamma=1-e^{-t/T_1}$; the reading of qubit 1 is computed over the $Z$ populations (`w_state_t1_readings`). QuTiP reproduces this calculation in the `qutip` extra.
 
-## 39.4 Without qang vs with qang
+## Without qang vs with qang
 
 | aspect | without qang | with qang | difference |
 |---|---|---|---|
@@ -42,7 +42,7 @@ W state of $n=3$ qubits with damping $\gamma=1-e^{-t/T_1}$; the reading of qubit
 
 The filter **does not see** in-sector errors (Ch. 34) nor is it an accuracy advantage in learning: on the two moons, 0.833 ± 0.083 with the filter and 0.842 ± 0.081 without it (`unverified`, previous chapter; no difference).
 
-## 39.5 Code
+## Code
 
 ```python
 from qang.qintegr import (integration_modules, lazy_report, require_guard_report, extra_report,
@@ -54,7 +54,7 @@ w_state_t1_readings(0.6)                           # raw 634.1, filtered 333.333
 missing_library_message("mitiq")                   # 'pip install "qang[mitiq]"'
 ```
 
-## 39.6 Verification
+## Verification
 
 `tools/verify_cap39.py` (real output, author's repository):
 
@@ -71,7 +71,7 @@ The reproducible validation of this review is `verify_cap39: OK`: 12 adapters = 
 
 `tests/test_qintegr.py` (7 tests): import levels, extras and message, test guards (direct and by helper), `require()` guards (call and assignment), exact filter of the W state.
 
-## 39.7 Numerical results with an SDK (`unverified`)
+## Numerical results with an SDK (`unverified`)
 
 Measured in three virtual environments of the previous chapter (qang 0.13.0); not reproduced here. Reproduce with `pytest tests/test_integrations.py` in the environment of each extra.
 
@@ -85,7 +85,7 @@ Measured in three virtual environments of the previous chapter (qang 0.13.0); no
 
 Documented environment conflicts: Qiskit Dynamics requires `qiskit<=1.3`; PennyLane 0.45 works only with `jax<0.9`; amazon-braket-sdk pins `cloudpickle==2.2.1`.
 
-## 39.8 Appendix H (new rows)
+## Appendix H (new rows)
 
 | id | family | formula | function | status |
 |---|---|---|---|---|
@@ -94,7 +94,7 @@ Documented environment conflicts: Qiskit Dynamics requires `qiskit<=1.3`; PennyL
 | `w_state_t1_filter_shots` | noise | raw $+634.1$ → filtered $+333.333$ m-qg, kept $0.5488$ | `tools/verify_exp39_1.py` | `exact` (sim.); hardware `unverified` |
 | `mitiq_filter_zne` | noise | ZNE of the filtered reading | `qang.integrations.mitiq.execute_with_filter_zne` | `unverified` (cited, requires mitiq) |
 
-## 39.9 CHANGELOG and commit
+## CHANGELOG and commit
 
 ```markdown
 ### Added
@@ -105,7 +105,7 @@ Documented environment conflicts: Qiskit Dynamics requires `qiskit<=1.3`; PennyL
 docs(book): rewrite Ch. 39 (integrations) as a verifiable audit; add qang.qintegr
 ```
 
-## 39.10 Experiment 39.1 — Weight filter on W under $T_1$, at the shot level
+## Experiment 39.1 — Weight filter on W under $T_1$, at the shot level
 
 **Hypothesis.** For the 3-qubit W state at $t/T_1=0.6$, the damped population gives a raw reading of $+634.1$ m-qg, while the weight-1 filter recovers the ideal $+333.333$ m-qg and keeps $e^{-0.6}=0.5488$ of the shots, at $\times1.822$ cost.
 

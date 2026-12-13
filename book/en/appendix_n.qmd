@@ -1,4 +1,4 @@
-# Appendix N — `Measure12` matrix built from `qang` {#sec-appendix-n}
+# `Measure12` matrix built from `qang` {#sec-appendix-n}
 
 ## N.1 Source and scope
 
@@ -44,10 +44,10 @@ Checkout `qang` **0.23.0**. Verified sources: `qang/measures.py`, `qang/probabil
 
 ## N.4 P(X≥k), P(X≤k), Holm, power, SHA-256
 
-```math
+$$
 P(X\ge k)=\sum_{j=k}^n \binom nj p_0^j(1-p_0)^{n-j},\qquad
 P(X\le k)=\sum_{j=0}^k \binom nj p_0^j(1-p_0)^{n-j}.
-```
+$$
 
 ```text
 X ~ Binomial(n,p0); integer k; 0 ≤ k ≤ n; p0,p1,α,target checked externally
@@ -113,9 +113,9 @@ Verified API. Output dict: `radius_qga`, `lambda_max`, `epsilon`, `length_bound`
 
 Pure `r=sqrt(r2)`, `θ=2πθ_qga/1000`, `g0=(πr/1000)^2`. In `(θ_qga,φ_qga)`:
 
-```math
+$$
 G_{\theta\theta}=g0,\quad G_{\varphi\varphi}=g0\sin^2\theta,\quad G_{\theta\varphi}=G_{\varphi\theta}=0.
-```
+$$
 
 - North pole `θ=0`, south pole `θ=π`, i.e. `θ_qga=0`, `θ_qga=500`; `G_{\theta\theta}=g0`, `G_{\varphi\varphi}=0`, `G_{\theta\varphi}=G_{\varphi\theta}=0`, `λ_max=g0`. Not `G=0` at pure pole. `φ` undefined at poles. `G=0` only flat/maximally mixed or supplied null metric; `G_{\varphi\varphi}=0` does not imply `λmax=0`.
 - Equator `θ=π/2`, i.e. `θ_qga=250`, `G=diag(g0,g0)`, `λ_max=g0`. `λ_min=0` at poles not `λmax=0`. `radius_qga=sqrt(ε/g0)`. If `λmax=g0`, `radius_qga=1000 sqrt(ε)/(πr)`. `r=0.5`, `ε=0.01` repo test `1000/(π 0.5) sqrt(0.01)`.
@@ -123,10 +123,10 @@ G_{\theta\theta}=g0,\quad G_{\varphi\varphi}=g0\sin^2\theta,\quad G_{\theta\varp
 
 ### `C_qg`: arithmetic verified; proposal `sin_verificar`
 
-```math
+$$
 C_{qg}=\sqrt{\frac{n\,qg_S\ln 2}{2N}},\qquad
 gap\_bound=2\,\|O\|_\infty\left(\sqrt{\epsilon}+C_{qg}\right).
-```
+$$
 
 - `C_qg` output `generalization_term`; `qg_S=qg_s` **in bits** `[0,1]`; `N=n_shots`; positive integer `n`. Do not confuse `qg_S`, `m-qg`, `qg_Z`, `P`, `ρ`, `B`, `mHa`. No physical external `qg_S`. `C_qg` **not added to `radius_qga`**; `gap_bound` needs `n_shots`, `qg_s`, `observable_norm`. `observable_norm=||O||_∞`. `length_bound=2||O||_∞sqrt(ε)` if `observable_norm`, independent of `C_qg`.
 - `C_qg→0` `N→∞`; `C_qg~N^-1/2`; `C_qg~n^1/2`; `C_qg~qg_S^1/2`. `n_shots` not `N_eff`; `kept` not automatic; `N_eff=kept N`. `shots_for_power`, `Holm`, `P(X≥k)`, `P(X≤k)`, `SHA-256`, preregistration do not prove `C_qg`. `gap_bound` not output if `observable_norm=None`.
@@ -149,11 +149,11 @@ python tools/check_book_parity.py
 
 ### Verified `κ_qg`
 
-```math
+$$
 \kappa_{qg}(\theta)=\left|\frac{d^2m}{d\theta^2}\right|=1000\,|\cos\theta|,\qquad
 m(\theta)=1000\cos\theta\;\mathrm{m\text{-}qg},\qquad
 m'(\theta)=-1000\sin\theta.
-```
+$$
 
 - `κ_qg` output `m-qg/rad²`; `m` `m-qg`; `m'` `m-qg/rad`; `θ` `rad`; `θ_qga=1000θ/(2π)`; `θ=2πθ_qga/1000`; `φ`.
 - `m=1000qg_Z`; `qg_Z=1-2P(b=1)=cos θ`; `p0`, `p1`, `qg_S`, `σ_m`. **`κ_qg` is not `qg`**, not `m-qg`, `qga`, `mHa`, `B`, `V_0`.
@@ -230,7 +230,7 @@ The following is a **chosen minimal numerical contract**, tested in `examples/re
 
 ### Definitions
 
-```math
+$$
 E_\text{total}(\theta,\varphi)
 = \langle H\rangle(\theta,\varphi)
 + \lambda_\theta L_\theta(\theta)
@@ -239,14 +239,14 @@ E_\text{total}(\theta,\varphi)
 J(\theta,\varphi)=E_\text{total}(\theta,\varphi),
 \qquad
 (\theta^*,\varphi^*)=\arg\min_{\theta,\varphi}J(\theta,\varphi).
-```
+$$
 Equivalently `E_total = <H> + λ_θ L_θ + λ_φ L_φ`. Contract calls the azimuth `φ`; repo formula may call it `\varphi`. `E_total=<H>+λ_θL_θ+λ_φL_φ`; original shorthand `λ` means `λ_θ,λ_φ`, not a third term; `λ_θ=λ_φ=λ` means common weight. `L` is not separate; `L_θ,L_φ`; not `n`, `depth`, `P`, `samples`, `L_qang`, `λ_max`, `λ_P`, `λ_area`, `λ_curv`, `natural_step(...,λ)`, `F+λI`, `kappa_compile`. `natural_step(params,grad,metric,lr,lam)` solves `(F+λI)⁻¹grad`; its `λ` is inversion damping, not `λ_θ`,`λ_φ`.
 
 Chosen penalties, dimensionless `L_θ,L_φ≥0`:
-```math
+$$
 L_θ(θ)=\tfrac12[1-\cos(\theta-θ_\text{target})],\qquad
 L_φ(θ,φ)=\sin^2θ\,\tfrac12[1-\cos(φ-φ_\text{target})],
-```
+$$
 `θ_target=π/2`, `φ_target=0`. `λ_θ,λ_φ` are energy-valued weights in `Ha`, `mHa`, or matching `<H>`; baseline `λ_θ=λ_φ=0`, `E_total=<H>`, `J=argmin <H>`. Ablations `λ_θ=0`, `λ_φ=0`, `λ_θ=λ_φ`, scans `λ`, `λ_θ`, `λ_φ`, same `<H>`, ansatz, `E_ref`, starts, `n`, `L`, `depth`, `P`, `shots`, `backend`, `seed`, `steps`, `lr`, `tol`. `E_total` convergence is not `<H>-E_ref`; `E_total` minimum is not `<H>` minimum unless `λ_θ=λ_φ=0`; `<H>` accuracy requires separate `E_ref`. `E_total` in `Ha` or `mHa`, not `m-qg`. `E_ref`, `E_0`, `E_FCI`, `E_HF`, `E_total_opt`, `E_H_opt`, `E_ref_mHa=1000E_ref_Ha`, `1.6 mHa=0.0016 Ha` chemical accuracy separate; no `E_ref`, no `mHa`, no `V_0`, no `h_pqrs`, no `m-qg→mHa` invented. `m-qg no es mHa`; `m-qg=1000qg_Z`, `m-qg` not energy; `m-qg→mHa` only external local `dE/dqg`. `m-qg`, `mHa`, `Ha`, `V_0`, `h_pqrs`, `qg`, `qga`, `m-qg`. `m-qg` `W`, `P_N`, `RBS`, `qg_Z`, `qg_P`, `qg_ZZ`, `kept`, `N_eff`, `SHA-256`, `Holm`, `P(X≥k)`, `P(X≤k)`, `shots_for_power`, `V_0`, `h_pqrs`. `m-qg not mHa`; `m-qg not V_0`; `m-qg not h_pqrs`; `m-qg not mHa`.
 
 **Angles.** `θ∈[0,π]`, `φ∈[0,2π)` periodic; `θ_qga=1000θ/(2π)∈[0,500]`, `φ_qga=1000φ/(2π)`, `θ=2πθ_qga/1000`, `φ=2πφ_qga/1000`, `θ_qga,φ_qga`, `θ_qga0`, `φ_qga0`, `θ0`, `φ0`. `qg_Z=cosθ`; `p0=(1+qg_Z)/2`, `p1=(1-qg_Z)/2`; `m-qg=1000qg_Z`. `RBS(θ_RBS)` uses radians; convert `θ_qga` first; do not pass `m-qg`. Poles `θ=0`,`θ=π`,`θ_qga=0`,`θ_qga=500`,`m-qg=±1000`,`qg_Z=±1`, `φ` undefined; north `p0=1,p1=0`, south `p0=0,p1=1`; `θ=π/2`, `θ_qga=250`, `m-qg=0`, `qg_Z=0`, `p0=p1=1/2`, `φ` defined; `φ=0,2π` equivalent away from poles; `φ=0,π`, `φ_qga=0,500`, etc. do not rescue `φ` at poles. `L_φ=0`, `∂_φ=0`, `F_φφ=0` at poles; arbitrary numeric `φ` does not make azimuth physical. Equator `F=I`, `F_θθ=F_φφ=1`, `F_θφ=F_φθ=0`; pole `F_θθ=1`, `F_θφ=F_φθ=F_φφ=0`, `F_θθ=1`, `F_θθ` in rad. `F` names which Fisher.
@@ -271,13 +271,13 @@ L_φ(θ,φ)=\sin^2θ\,\tfrac12[1-\cos(φ-φ_\text{target})],
 
 Reproduce `python -m examples.regularized_energy`; output `examples/regularized_energy_results.json`; test `pytest -q --tb=short tests/test_regularized_energy_contract.py`. `seed=175002`; `backend=JAX autodiff + NumPy-style statevector; exact shots=None; no hardware`; `n_qubits=1`; `P=2`; `n=1`; `L=depth=1`; `samples=512`; `shots=None`; `noise=None`. `SHA-256` `reproducibility.script_sha256`, `file_sha256`; provenance; `script`, `version`, `unit`, `scale`, `backend`, `seed`, `shots`, `conditions`.
 
-```math
+$$
 H=H_X\sigma_x+H_Y\sigma_y+H_Z\sigma_z,\qquad H_X=1\,\mathrm{Ha},\quad H_Y=0,\quad H_Z=0.5\,\mathrm{Ha},
-```
-```math
+$$
+$$
 |\psi(\theta,\varphi)\rangle=R_z(\varphi)R_y(\theta)|0\rangle,\qquad
 \langle H\rangle=\sin\theta\cos\varphi+0.5\cos\theta\quad(\mathrm{Ha}).
-```
+$$
 No `h_pqrs`, no `E_ref`, no `V_0`, no external `mHa` reference. `λ_θ=λ_φ=0` baseline; `λ_θ=λ_φ=0.05 Ha`. `θ_target=π/2`, `φ_target=0`. Start `θ0=0.03`, `φ0=π-0.04`. `lr=0.1`, `steps=500`, `tol_grad=10^{-9}`. Fixed-step synthetic gradient descent is not projected; `[0,π]`, `[0,2π)` declared but not clamped; `φ` output modulo `2π`. Poles tested separately. Conditions baseline/regularized identical except `λ_θ`,`λ_φ`. No chemical accuracy, `m-qg→mHa`, `m-qg`, `mHa/Ha` conversion of `m-qg`, `V_0`, `h_pqrs`, `P(X...)`, `Holm`, `shots_for_power`, physical `SHA-256`, hardware.
 
 Actual smoke output (no extrapolation):
@@ -317,9 +317,9 @@ Original `h_pq`, `h_pqrs`, `nuclear`, `E_ref`, `E_ref_Ha`, `E_ref_mHa`, `mHa`, `
 
 ### Required definitions
 
-```math
+$$
 R(θ,φ)=N\,[p_1 + α\cos φ],\qquad p_1=\sin^2(θ/2).
-```
+$$
 - `R`: radiation output; `R(θ,φ)`; unit per angle or per solid angle under contract; `R≥0` not implied by `p1∈[0,1]`. `R_total`, `R_mean`, `R_total=R_mean·4π`, `R_total=∮R dΩ`, `R_mean`, `N`, `α`. Do not confuse `R` with `RBS`, `R_P`, `R_T`, `R_*`, `P`, `T`, `ρ`, `B`, `V_0`, `E_total`, `<H>`, `m-qg`, `mHa`, `qg`, `qga`, `P_N`, `W`, `P_K`.
 - `N`: fixed output scale/normalization, not `n`, `N_eff`, `N_raw`, `N_kept`, `k`, `K`, `shots`, `trials`, `P`, `p`, `p0`, `p1`, `P_N`, `P_K`, `W`, `m-qg`, `mHa`, `Ha`, `V_0`, `B`, `nT`, `Tesla`, `ρ`, `R`, `α`, `S_0`, `S_T`, `K`. `N=0`, `N>0`, `N→aN`, `R→aR`, `a>0`. If per-solid-angle `R_total=1` on full sphere, `R_total=2πN`; `R_total=∮R dΩ`; `∮cosφ dΩ=0`; `∮p1 dΩ=2π`; `N=1/(2π)`; `N=R_total/(2π)`. Conditions `θ∈[0,π]`, `φ∈[0,2π)`, `dΩ=sinθ dθ dφ`, `R_total=1`, `R_mean`, `R_total`, `θ`,`φ`,`α`. Normalization does not imply pointwise `R≥0`.
 - `p1`: excited population `p1=sin²(θ/2)`, `p1∈[0,1]`, `p0=1-p1`, `p0+p1=1`, `qg_Z=1-2p1=cosθ`, `m-qg=1000qg_Z`, `m-qg=±1000`, `m-qg=0`; `p1` not `P(X≥k)`, `P(X≤k)`, `P_N`, `P_K`, `kept`, `N_eff`, `m-qg`, `mHa`, `V_0`, `α`, `N`. `p1=sin²(θ/2)` does not prove `θ,φ` are emission angles unless contract says so. `m-qg=B`, `m-qg=ρ`, `m-qg=mHa`, `m-qg=V_0`, `m-qg=B`, `m-qg=B_r`, `m-qg=M`. **`m-qg no es mHa`.**

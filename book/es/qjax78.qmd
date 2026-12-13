@@ -1,8 +1,8 @@
-# Capítulo 78 - Prerregistro y hook IQM Garnet: ejecución auditable
+# Prerregistro y hook IQM Garnet: ejecución auditable {#sec-qjax78}
 
 > **Estado:** verificador `tools/verify_cap78.py` con prerregistro SHA-256 (`qang.qfalsify`) y ejecución **fake** local (Aer como sustituto, sin créditos). La ruta real IQM queda como hook parametrizado. **No** reporta ganancia medida en hardware. Sin filas nuevas en el Apéndice H.
 
-## 78.0 Contraste “sin qang vs con qang”
+## Contraste “sin qang vs con qang”
 
 Sin preregistro, la selección de métricas y correcciones puede cambiar después de ver los datos. Con qang, el protocolo se congela (payload canónico + hash), se ejecuta el mismo hook y la decisión se toma con regla declarada. La corrección de lectura (Cap. 74) se aplica sobre el mismo circuito de calibración.
 
@@ -13,7 +13,7 @@ Sin preregistro, la selección de métricas y correcciones puede cambiar despué
 | Decisión | narrativa | `decide`/regla preregistrada | criterio auditable |
 | Backend | “correr y ver” | fake por defecto; real parametrizado | no inventar calibraciones |
 
-## 78.1 Payload y regla
+## Payload y regla
 
 Payload mínimo (congelado antes de medir):
 
@@ -32,7 +32,7 @@ Payload mínimo (congelado antes de medir):
 
 Hash: `digest = qang.qfalsify.register(payload)`.
 
-## 78.2 Hook
+## Hook
 
 Comando fake (CI/local): `python tools/verify_cap78.py`.
 
@@ -46,7 +46,7 @@ python tools/verify_cap78.py --real --yes-i-accept-qpu-cost
 
 El hook real debe: (1) construir circuitos de polos (`qang.iqm.pole_circuits`), (2) medir errores de lectura (`readout_from_poles`), (3) ejecutar circuito de tarea, (4) reportar `iqm_qg` raw/corrected/filtered, (5) aplicar la regla preregistrada y guardar `job_id`/metadata. `check_weight` se aplica al circuito lógico antes de transpilar. Sin `--yes-i-accept-qpu-cost` el comando se detiene antes de gastar créditos.
 
-## 78.3 Verificación fake
+## Verificación fake
 
 ```text
 cap78 preregistration/IQM hook audit (fake):
@@ -64,11 +64,11 @@ backend mode = fake (IQM real requires [PARÁMETRO A VERIFICAR EN BACKEND])
 
 La corrida fake confirma la reducción de sesgo (`0.088891 >= 0.05`) con el umbral preregistrado. No sustituye una corrida en IQM Garnet.
 
-## 78.4 Límites
+## Límites
 
 Fake no modela colas, deriva de calibración, crosstalk ni disponibilidad de IQM Garnet. Los parámetros reales (URL, token, calibration set, qubits, T1/T2/readout del backend) son `[PARÁMETRO A VERIFICAR EN BACKEND]`. Una corrida real solo cuenta si usa el digest preregistrado y registra exclusiones.
 
-## 78.5 Prerregistro formal v024
+## Prerregistro formal v024
 
 `qang.qprereg_v024` congela dos predicciones (C01: MSE del gradiente con reparto de disparos; C02: reducción de sesgo de lectura IQM) con `alpha=0.05`, `n_total` declarado y una referencia de potencia binomial (`min_shots=654` para `p0=0.5`, `p1=0.55`, potencia `0.8`). Los payloads y hashes viven en `examples/data/v024.prereg`; el manifiesto `examples/data/v024.manifest` fija los hashes de código y tests.
 

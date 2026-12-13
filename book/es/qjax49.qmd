@@ -1,10 +1,10 @@
-# Capítulo 49 — Filtro de simetría y presupuesto de disparos: exposición, eco y desenmarañado {#sec-qjax49 .unnumbered}
+# Filtro de simetría y presupuesto de disparos: exposición, eco y desenmarañado {#sec-qjax49}
 
 `exact` | `sin_verificar` — El filtro y la calibración eco se definen en `qang.sectors` y se comprueban en
 `tools/verify_cap49.py`; la optimización de estabilizadores queda marcada como `sin_verificar` hasta compararla con
 un modelo de ruido de dispositivo.
 
-## 49.1 El filtro como operación (`exact`)
+## El filtro como operación (`exact`)
 
 `qang.sectors.filter_distribution` conserva los resultados de peso de Hamming fijo y devuelve la distribución
 normalizada junto con la fracción retenida. El filtro no corrige errores dentro del sector: sólo elimina disparos
@@ -22,20 +22,20 @@ filtered, kept, measured, budget
 La fracción `kept` es un dato experimental: si cae, el filtro reduce la muestra útil y debe presupuestarse en el
 número total de disparos.
 
-## 49.2 Sectores conocidos como distribución (`exact`)
+## Sectores conocidos como distribución (`exact`)
 
 `reweight_sectors` generaliza el filtro cuando el peso inicial no es un eigenestado sino una distribución
 $sector\_probs$. Cada sector se reescala para portar exactamente su probabilidad inicial; con una delta se recupera
 `filter_distribution`. La corrección es exacta para observadores diagonales en la base computacional.
 
-## 49.3 Exposición y calibración eco (`exact` en statevector)
+## Exposición y calibración eco (`exact` en statevector)
 
 `qang.sectors.sector_exposure` mide la población fuera del sector después de cada compuerta multipartita: cero si la
 conservación es exacta en cada punto. `qang.sectors.echo_transfer_matrix` construye la matriz de transferencia dentro
 del sector y `qang.sectors.unmix_sector` invierte esa matriz con NNLS. La inversión corrige sesgo sistemático, pero
 no recupera los disparos descartados ni reduce por sí sola la varianza.
 
-## 49.4 Presupuesto de estabilizadores (`sin_verificar`)
+## Presupuesto de estabilizadores (`sin_verificar`)
 
 `stabilizer_shot_budget` resuelve una mochila 0/1: qué comprobaciones agregar dado un peso de error detectado y un
 costo en disparos o profundidad. Es una decisión de diseño en unidades qg, no nueva física. El estatus `sin_verificar`
@@ -43,7 +43,7 @@ impide promoverla a evidencia de hardware sin una comparación con ruido real. N
 hardware: `tools/verify_cap49.py` comprueba la mochila contra fuerza bruta y confirma que el catálogo mantiene
 `sin_verificar`, sin `measured gain`.
 
-### 49.4.1 Contrato verificado, scaling y límites
+### Contrato verificado, scaling y límites
 
 **Contrato numérico.**
 
@@ -88,7 +88,7 @@ ruff check --output-format=concise qang/sectors.py tests/test_sectors.py
 
 **Prueba final `unverified`:** pre-registrar claim, metric, threshold, direction, `α`, seed, date, script, `SHA-256`, backend, shots, `N`, `N_eff`, `kept`, baseline, ablación, control +50 qga, `Holm`, `shots_for_power`, `P(X≥k)`, `P(X≤k)`, `P_K`, `P_N`, `W`, `RBS`, `gradient_variance`, `m-qg`, `qg`, `qga`, `V_0`, `mHa`, `B`, `P`, `T`, `ρ`, `P/T/ρ`, `h_pqrs`, `ρY_e`, `S`, `S_z`, `K`, `E`, `E_ref`. Segunda reproducción + hardware.
 
-## 49.5 Sin `qang` y con `qang`
+## Sin `qang` y con `qang`
 
 | Aspecto | Sin `qang` | Con `qang` |
 | :--- | :--- | :--- |

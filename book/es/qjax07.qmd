@@ -1,4 +1,4 @@
-# Capítulo 7 — Redes angulares cuánticas (QAN), información mutua en espacio qang e inversión regularizada (IQAN) {#sec-qjax07 .unnumbered}
+# Redes angulares cuánticas (QAN), información mutua en espacio qang e inversión regularizada (IQAN) {#sec-qjax07}
 *Chapter 7 — Quantum Angular Networks (QAN), Mutual Information in qang Space and Regularized Inversion (IQAN)*
 
 
@@ -8,7 +8,7 @@
 
 ---
 
-## 7.1 QAN: la red como mapa qga → qg
+## QAN: la red como mapa qga → qg
 
 **ES.** Una QAN es un mapa diferenciable $\Phi:\mathbb{R}^P_{\text{qga}}\to[-1,1]^n\times[-1,1]^{n\times n}$ que envía parámetros angulares (escala `qga`, $\theta=2\pi\,\alpha/1000$) a lecturas proyectivas en una sola base $Z$. Capa canónica:
 $$|\psi(\boldsymbol\alpha,\boldsymbol\beta,\boldsymbol\gamma)\rangle=\Big[\bigotimes_q R_Y(\gamma_q)\Big]\Big[\prod_{(p,q)\in E}R_{ZZ}(\beta_{pq})\Big]\Big[\bigotimes_q R_Y(\alpha_q)\Big]|0\rangle^{\otimes n},\qquad \alpha,\beta,\gamma\ \text{en qga}.$$
@@ -16,7 +16,7 @@ Lectura: $qg_Z^{(q)}=\langle Z_q\rangle$, $qg_{ZZ}^{(pq)}=\langle Z_pZ_q\rangle$
 
 **EN.** A QAN is a differentiable map from qga-scaled angles to single-basis $Z$ readouts. Every $qg_Z^{(q)}$ and every pairwise correlator $qg_{ZZ}^{(pq)}$ come from one histogram; no ancilla, no extra two-qubit gate, no basis change. The $500$ qga period of $R_{ZZ}$ holds in the readout up to a virtual $R_Z(\pi)$ (`exact`).
 
-## 7.2 MI en espacio qang
+## MI en espacio qang
 
 **ES.** La distribución conjunta en $Z$ de un par es la inversión exacta de su expansión de Pauli:
 $$p_{ab}(s,t)=\tfrac14\big(1+s\,qg_Z^{(a)}+t\,qg_Z^{(b)}+st\,qg_{ZZ}^{(ab)}\big),\quad s,t\in\{+1,-1\}.$$
@@ -30,7 +30,7 @@ En $I_Z=0$ el gradiente $g$ se anula y el estimador es sesgado a segundo orden (
 
 **EN.** $I_Z$ is a closed-form function of three qang numbers; it is $Z$-basis classical mutual information, explicitly **not** an entanglement measure (`against`). Its shot cost is planned by the delta method with $g$ obtained by automatic differentiation; at $I_Z=0$ the first-order variance vanishes and the Miller–Madow bias $1/(2N\ln2)$ bits sets the minimum pruning threshold.
 
-## 7.3 IQAN: inversión regularizada en ángulo
+## IQAN: inversión regularizada en ángulo
 
 **ES.** Dado un objetivo $(qg_Z^{\star},I^{\star})$, IQAN resuelve
 $$\min_{\boldsymbol\alpha,\boldsymbol\beta,\boldsymbol\gamma\in\text{qga}}\ \mathcal L=\big\|qg_Z-qg_Z^{\star}\big\|_2^2+\lambda\sum_{(p,q)\in E}\big(I_Z^{(pq)}-I^{\star}_{pq}\big)^2+\mu\sum_{(p,q)\in E}\Big(\frac{\beta_{pq}}{500}\Big)^2 .$$
@@ -38,7 +38,7 @@ El descenso es **euclidiano en ángulo** (qga): por THEORY_CORE §2.1 equivale a
 
 **EN.** IQAN is gradient descent in qga, regularized by the $Z$-MI target and by $R_{ZZ}$ pulse area. It is first-order equivalent to the curvature-damped update in $qg_Z$; the qga rescaling of the learning rate is exact and does **not** mitigate barren plateaus (THEORY_CORE §2.1).
 
-## 7.4 Contraste operativo: Sin qang vs. Con qang
+## Contraste operativo: Sin qang vs. Con qang
 
 Instancia de `tools/verify_cap07.py` §§5-6: capa QAN de 4 qubits en cadena, $\alpha=250$ qga, $\beta=(250,60,250)$ qga, $\gamma=(\mp250)$; umbral $\tau=0.05$ bit.
 
@@ -50,7 +50,7 @@ Instancia de `tools/verify_cap07.py` §§5-6: capa QAN de 4 qubits en cadena, $\
 | Disparos para $\sigma_I=0.01$ bit en $I_Z=0.346$ | Regla $\varepsilon^{-2}=10^4$ | $N^\star=g^\top\Sigma g/\sigma_I^2=3277$; MC/delta $=1.002$ | $-67\%$ disparos | `exact` |
 | Inversión a $I^\star=1$ bit, $qg_Z^\star=0$ | Descenso plano en $qg_Z$: 0/20 | IQAN en qga: 7/8, $\beta\to250.0$ qga, $I=0.9989$ | Convergencia recuperada | `exact` sim. / `against` baseline plano |
 
-## 7.5 Bloque JAX (`qang/qan.py`, `jax<0.9`)
+## Bloque JAX (`qang/qan.py`, `jax<0.9`)
 
 ```python
 import jax, jax.numpy as jnp
@@ -109,7 +109,7 @@ vg = jax.jit(jax.value_and_grad(iqan_loss), static_argnames=("n", "pairs"))
 ```
 `qan_state` (RY–RZZ–RY en qga, statevector `jnp.complex128`) e `iqan_fit` en el archivo adjunto `qan_jax.py`.
 
-## 7.6 Verificación — `tools/verify_cap07.py` (salida reproducible)
+## Verificación — `tools/verify_cap07.py` (salida reproducible)
 
 ```
 [2] Bell-equiv: gamma=(+250,-250) qga, qg_ZZ=-1.000, I=1.000000000000 bit
@@ -145,7 +145,7 @@ def test_delta_variance_positive():
     assert float(mi_shot_variance_qg(0.2, -0.3, 0.5)) > 0
 ```
 
-## 7.7 Apéndice H — entradas nuevas en `qang.measures`
+## Apéndice H — entradas nuevas en `qang.measures`
 
 | id | familia | fórmula | función | estatus |
 | :--- | :--- | :--- | :--- | :--- |

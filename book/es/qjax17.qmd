@@ -1,4 +1,4 @@
-# Capítulo 17 — Curvas temporales cerradas por postselección (P-CTC) frente a D-CTC: dos mapas, dos lecturas en m-qg y el precio en disparos {#sec-qjax17 .unnumbered}
+# Curvas temporales cerradas por postselección (P-CTC) frente a D-CTC: dos mapas, dos lecturas en m-qg y el precio en disparos {#sec-qjax17}
 *Chapter 17 — Postselected Closed Timelike Curves (P-CTC) versus D-CTC: Two Maps, Two m-qg Readouts and the Shot Price*
 
 
@@ -8,7 +8,7 @@
 
 ---
 
-## 17.1 Los dos mapas
+## Los dos mapas
 
 **ES.** Sea $U$ la interacción entre el qubit cronológico CR y el qubit CTC.
 $$\text{P-CTC (Lloyd):}\quad \rho\mapsto\frac{C\rho C^\dagger}{\mathrm{Tr}(C\rho C^\dagger)},\ \ C=\mathrm{Tr}_{\text{CTC}}U,\ \ p_{\text{post}}=\tfrac14\mathrm{Tr}(C\rho C^\dagger);\qquad \text{D-CTC (Deutsch):}\quad \rho_{\text{CTC}}=\mathrm{Tr}_{\text{CR}}\big[U(\rho\otimes\rho_{\text{CTC}})U^\dagger\big].$$
@@ -22,7 +22,7 @@ La formulación de D-CTC es la condición de autoconsistencia de Deutsch, $\tau=
 
 **Fuentes de la sección.** Deutsch 1991, *Phys. Rev. D* 44, 3197, DOI `10.1103/PhysRevD.44.3197`, <https://link.aps.org/doi/10.1103/PhysRevD.44.3197>: condición de autoconsistencia y regla de máxima entropía; Bennett et al. 1993, *Phys. Rev. Lett.* 70, 1895, DOI `10.1103/PhysRevLett.70.1895`: teleportación con par de Bell y correcciones; Lloyd et al. 2011, *Phys. Rev. Lett.* 106, 040403, DOI `10.1103/PhysRevLett.106.040403`, <https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.106.040403>: P-CTC por postselección y prueba experimental de consistencia; Brun y Wilde, *Simulations of closed timelike curves*, <https://arxiv.org/abs/1504.05911>: $B=\mathrm{Tr}_C U$, normalización $\mathrm{Tr}(B^\dagger B\rho)$ y discusión del evento de proyección nula; Bishop, Costa y Ralph, *Quantum state tomography on closed timelike curves using weak measurements*, <https://arxiv.org/abs/2407.14577v2>: D-CTC asigna estado definido a la curva, P-CTC no, y alternativas a la regla de máxima entropía.
 
-## 17.2 Tres interacciones, leídas en m-qg
+## Tres interacciones, leídas en m-qg
 
 | $U$ | $C=\mathrm{Tr}_{\text{CTC}}U$ | P-CTC | $p_{\text{post}}$ | D-CTC |
 | :--- | :--- | :--- | :--- | :--- |
@@ -35,7 +35,7 @@ Instancia CNOT: entrada $-980$ m-qg → P-CTC $+1000$ m-qg con $p_{\text{post}}=
 
 P-CTC y D-CTC no son dos lecturas de una misma regla: para CNOT, P-CTC proyecta CR a $|0\rangle$ y mueve $qg_Z\to+1000$ m-qg para cualquier entrada, mientras D-CTC conserva $qg_Z$ y anula $qg_X,qg_Y$. La tabla debe leerse como comparación de mapas, no como dos implementaciones de un mismo dispositivo. El precio $N\propto1/p_{\text{post}}=2/(1+qg_Z)$ es el sobregiro **medio** de una postselección ideal: supone resultado de Bell correcto, detector perfecto e intentos independientes. A $-980$ m-qg, $p_{\text{post}}=0.010$ y el promedio es $\times100$; cerca del polo $|1\rangle$ diverge. No se modelan eficiencia, oscuridad ni deriva. En SWAP, P-CTC cuesta $\times4$ disparos aunque el mapa sea identidad: ese coste es contable, no una ganancia ni una pérdida de fidelidad; D-CTC no tiene ese multiplicador porque no postselecciona, pero su punto fijo se calcula iterativamente. La fila $(X\otimes I)\,\mathrm{SWAP}$ solo afirma el mapa P-CTC $X\rho X$ con $p_{\text{post}}=1/4$; el valor D-CTC queda marcado como `—` porque el verificador no lo calcula. “1 par de Bell (2 qubits)” es el coste de **simular el mapa** P-CTC con teleportación postseleccionada, no una CTC física; el estatus `unverified` se mantiene también para los experimentos ópticos que prueban consistencia de los mapas. La etiqueta `exact` cubre la identidad algebraica de los mapas, los puntos fijos encontrados y los conteos de recursos bajo los supuestos ideales; hardware con ruido, postselección finita o resolución limitada queda fuera de ese alcance.
 
-## 17.3 Contraste operativo: Sin qang vs. Con qang
+## Contraste operativo: Sin qang vs. Con qang
 
 | Métrica / Metric | Sin qang (baseline estándar) | Con qang (`qang.qctc` + JAX) | Estatus |
 | :--- | :--- | :--- | :--- |
@@ -44,7 +44,7 @@ P-CTC y D-CTC no son dos lecturas de una misma regla: para CNOT, P-CTC proyecta 
 | Lectura discriminante | tomografía | $qg_Z$ y $qg_X$ de CR: P-CTC mueve $qg_Z$, D-CTC mata $qg_X$ | `exact` |
 | CTC físicas | — | — | `unverified` |
 
-## 17.4 Bloque JAX (`qang/qctc.py`)
+## Bloque JAX (`qang/qctc.py`)
 
 ```python
 def pctc_operator(U):                            # C = Tr_CTC(U)
@@ -63,7 +63,7 @@ def dctc_map(rho, U, iters=200):                 # punto fijo desde I/2
     return ptrace_second(U @ jnp.kron(rho, rho_ctc) @ jnp.conj(U).T), rho_ctc, k + 1
 ```
 
-## 17.5 Verificación — `tools/verify_cap17.py`
+## Verificación — `tools/verify_cap17.py`
 
 ```
 [1] U=I: P-CTC y D-CTC = identidad; p_post = 1
@@ -93,7 +93,7 @@ def test_swap_identity():
     assert np.allclose(np.asarray(bloch(op)), [0.3, -0.4, 0.5], atol=1e-14) and abs(float(p) - 0.25) < 1e-14
 ```
 
-## 17.6 Apéndice H
+## Apéndice H
 
 | id | familia | fórmula | función | estatus |
 | :--- | :--- | :--- | :--- | :--- |

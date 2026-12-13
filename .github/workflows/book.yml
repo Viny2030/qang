@@ -32,6 +32,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # evita 403 (rate limit) al resolver rstudio/tinytex-releases
 
+      # Falla antes de compilar: ```math, \[...\], \(...\), \rm, capítulos sin
+      # ancla, entradas repetidas o numeración mezclada rompen el PDF en silencio.
+      - name: Lint book sources
+        run: |
+          python tools/check_book_math.py
+          python tools/check_indices.py
+
       - name: Render enabled books
         run: |
           for lang in $(python -c "import sys; sys.path.insert(0, 'tools'); import langs; print(' '.join(langs.ENABLED))"); do

@@ -1,4 +1,4 @@
-# Chapter 44 — Quantum Agentic AI Read with qang: Born Policies, the Angle as Natural Gradient, the Decision Reading and Shot Allocation Across Tools {#sec-qjax44 .unnumbered}
+# Quantum Agentic AI Read with qang: Born Policies, the Angle as Natural Gradient, the Decision Reading and Shot Allocation Across Tools {#sec-qjax44}
 
 > **Día de análisis y actualización:** 23 de noviembre de 2026
 >
@@ -8,14 +8,14 @@
 
 ---
 
-## 44.1 Reading rules
+## Reading rules
 
 1. Every result comes with its function in `qang.qagent` and its line in `tools/verify_cap44.py`. Scales: $m\text{-qg}=1000\,qg_Z$ (reading); $\theta$ in radians, with $\pi/2$ rad $=250$ qga and 1 turn $=1000$ qga.
 2. We optimize in $\theta$, never in $qg_Z$ without regularization: the flat gradient in $qg_Z$ diverges at the poles (Ch. 34, `THEORY_CORE.md` §2.1). That negative result is respected here and explained with a formula (§44.2).
 3. Rewards, steps and the exploration floor are **parameters** of the model, not measurements. Where a number appears, it comes from the formula with that parameter.
 4. No `measured gain` in real hardware or real baselines; bounded `mixed` simulator checks in `44.6.1`. The chapter does not compare against a classical agent trained in a real environment, and does not repeat hypotheses already refuted in the book (Ch. 3, Ch. 34). The audited inventory of domains, with dataset and without-qang baseline, is in `book/en/appendix_h.qmd` (Open and rejected proposals) and `tools/check_baselines.py`.
 
-## 44.2 Theoretical foundations and mathematical formulation
+## Theoretical foundations and mathematical formulation
 
 **The minimal agent.** A two-action agent prepares $R_Y(\theta)|0\rangle$ and measures in $Z$; the action is the outcome. Then
 
@@ -68,7 +68,7 @@ with equality only if all the $\sin\theta_i$ coincide. What qang contributes is 
 
 **What is not there.** A one-qubit policy has the same distribution as a classical coin of bias $p_0$: quantum hardware changes neither the policy nor its learning. The learning advantages documented for quantum policies [@jerbi2021; @dunjko2016; @skolik2022] refer to models with several qubits and entanglement, or to quantum access to the environment, and this chapter neither reproduces nor claims them.
 
-## 44.3 Hybrid architecture and integration with `qang` v0.16
+## Hybrid architecture and integration with `qang` v0.16
 
 ```text
  environment ──obs──► [PERCEPTION: state qubit(s) → qg_Z, qg_X]            (Qiskit)
@@ -88,7 +88,7 @@ with equality only if all the $\sin\theta_i$ coincide. What qang contributes is 
 
 The quantum part happens in two boxes, perception (optional) and action; reasoning, the orchestrator and the update are classical. What qang adds to the reasoning is a *pre-check*: how much the policy trusts its action, how many steps the flow predicts, how many episodes the gradient sign costs and how to split the shots.
 
-## 44.4 Practical implementation (`qang` + Qiskit)
+## Practical implementation (`qang` + Qiskit)
 
 ```python
 import numpy as np
@@ -136,7 +136,7 @@ print(np.round(neyman_allocation(thetas, 4000)).astype(int).tolist(), round(unif
 - Qiskit was not installed in the environment where the chapter was written: the block was not executed, and its step-3 output remains to be checked in the reader's environment. The identities behind it are verified with NumPy sampling.
 - Agreement with the flow (verified): with $\eta=0.02$ and 100 steps, 400 Bernoulli runs give $\pi(\text{worse})=0.316$ against $0.310$ predicted by the closed flow.
 
-## 44.5 Use cases, limitations (NISQ versus simulators) and future directions
+## Use cases, limitations (NISQ versus simulators) and future directions
 
 **Use cases with support.**
 
@@ -152,7 +152,7 @@ print(np.round(neyman_allocation(thetas, 4000)).astype(int).tolist(), round(unif
 
 **Future directions, without result.** *Orchestration by a language model*: a ReAct-type agent [@yao2023react] could call the functions of `qang.qagent` as tools; there is no experiment in this book, `unverified`. *Multi-qubit policies and quantum Q-learning* [@skolik2022]: the qang metric for several qubits (Ch. 5, local radius) is a starting point, `unverified`. *Natural gradient with a floor*: test with a pre-registered experiment whether the optimal exploration floor $p_{\min}$ depends on $\Delta$.
 
-## 44.6 Without qang and with qang
+## Without qang and with qang
 
 | action | without qang | with qang | difference |
 |---|---|---|---|
@@ -162,7 +162,7 @@ print(np.round(neyman_allocation(thetas, 4000)).astype(int).tolist(), round(unif
 | know whether the policy already decides | sample until it shows | $qg_Z$, $qg_{SNR}$, shots for the sign | prior **check** |
 | split shots among $K$ tools | uniform | $n_i\propto\sin\theta_i$ | **up to $K\sum\sin^2/(\sum\sin)^2$** less variance (1.389 in the example) |
 
-### 44.6.1 Additional reproducible simulator experiments
+### Additional reproducible simulator experiments
 
 **Status and reproducibility.** Results verified in temporary runs with PennyLane `default.qubit` / `default.mixed`, noise-free where indicated, `n_runs=20`, `seed=44`, CRN by `seed`; `std`, `variance` with `ddof=1`; `n_invalid=0`; `NA`, not `0`, when undefined; no `n_runs<2`. `mean`, `std`, `variance`, `n_runs`. Script and JSON output **only in `C:\Users\ASUS\AppData\Local\Temp\opencode`**: `qang_rl_experiments.py`, `qang_rl_experiments_output.json`; **not committed to `tools/` or the repo**. `verify_cap44` verifies the base chapter, not these extra figures. No `ledger` change; no `measured gain`, quantum advantage, real hardware, or real environment is claimed. Hardware `unverified`.
 
@@ -206,7 +206,7 @@ n_i=0 output=NA; n_i=0 never output 0; P_w=0; no_count=NA
 
 **Balance.** qang does not make the agent smarter: it gives exact accounts of its policy (how much it trusts, how long it takes to learn, where it gets stuck, how to spend the shots). A one-qubit policy is a biased coin, and the quantum learning advantage stays outside what this book verifies. No `measured gain` in real hardware or real baselines; there are bounded `mixed`, `exact`, `no gain`, `against`, `unverified`, `NA`, `n_runs`, `n_invalid`, and conditional `mixed` positive results in simulation (`44.6.1`); `ledger` is not altered.
 
-## 44.7 Verification — `tools/verify_cap44.py`
+## Verification — `tools/verify_cap44.py`
 
 ```bash
 python tools/verify_cap44.py          # NumPy + qang only; ~1 min
@@ -217,7 +217,7 @@ Five blocks: [1] gradient, variance and Fisher information with $4\cdot10^5$ sam
 
 The reproducible validation of this review is `verify_cap44: OK`: $I(\theta)=1$ to $10^{-12}$ at four angles, closed flow $\phi_t=\phi_0+\eta\Delta t$ with $4.595/(\eta\Delta)$ versus $108.2/(\eta\Delta)$ ($23.5\times$), episodes for the sign $15$ versus $1542$ at $\theta=0.05$ ($100\times$) and escape from the pole in $200$ of $200$ runs, reading $qg_Z=0.921$ with $2$ shots and optimal allocation $1.389$; `tests/test_qagent.py` passes with `4 passed`.
 
-## 44.8 Appendix H
+## Appendix H
 
 | id | family | formula | function | status |
 |---|---|---|---|---|
@@ -234,7 +234,7 @@ The reproducible validation of this review is `verify_cap44: OK`: $I(\theta)=1$ 
 | `multiqubit_quantum_policy` | agents | entangled multi-qubit policy with the `qang` metric | — | `unverified` |
 | `agent_learning_advantage` | agents | learning advantage attributed to qang | — | `not adopted` |
 
-## 44.9 Key references
+## Key references
 
 - Williams, R. J. (1992). Simple statistical gradient-following algorithms for connectionist reinforcement learning. *Machine Learning* 8(3–4), 229–256. [@williams1992]
 - Sutton, R. S., Barto, A. G. (2018). *Reinforcement Learning: An Introduction*, 2nd ed. MIT Press. [@sutton2018]
@@ -243,7 +243,7 @@ The reproducible validation of this review is `verify_cap44: OK`: $I(\theta)=1$ 
 - Dunjko, V., Taylor, J. M., Briegel, H. J. (2016). Quantum-enhanced machine learning. *Phys. Rev. Lett.* 117, 130501. [@dunjko2016]
 - Yao, S. et al. (2023). ReAct: Synergizing reasoning and acting in language models. *ICLR 2023*; arXiv:2210.03629. [@yao2023react]
 
-## 44.10 CHANGELOG and commit
+## CHANGELOG and commit
 
 ```markdown
 ### Added

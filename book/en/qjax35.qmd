@@ -1,4 +1,4 @@
-# Chapter 35 — First Real-Hardware Runs: IQM Garnet (Neutrinos §165, Milli-qang §168, E=mc² §170) Recomputed from the Stored Files {#sec-qjax35 .unnumbered}
+# First Real-Hardware Runs: IQM Garnet (Neutrinos §165, Milli-qang §168, E=mc² §170) Recomputed from the Stored Files {#sec-qjax35}
 
 > **Día de análisis y actualización:** 23 de noviembre de 2026
 
@@ -9,13 +9,13 @@
 
 ---
 
-## 35.1 Reading rules
+## Reading rules
 
 1. Every number comes from a stored file of the run and from a function of `qang.qgarnet`. What comes only from simulations or from the notes is marked `unverified`.
 2. `m-qg` $=1000\,qg_Z$ (reading); `qga` is the angular scale (1 turn = 1000 qga). Only m-qg appears here.
 3. A failed prediction is recorded as failed.
 
-## 35.2 What is taken to the chip
+## What is taken to the chip
 
 The reading of a real qubit is that of Ch. 1: $qg_Z=2p_0-1$. What surrounds it changes: compilation to native gates, its own readout errors and per-shot credits. `qang` contributes three things, all in post-processing: the weight filter (if the circuit conserves it), the witness (fraction kept) and the reading in m-qg. The readout correction is affine:
 
@@ -23,7 +23,7 @@ $$m' = (1-e_0-e_1)\,m + 1000\,(e_1-e_0),\qquad e_0=P(1\mid 0),\ e_1=P(0\mid 1).$
 
 `predicted_raw_mqg` applies it and `correct_mqg` inverts it.
 
-## 35.3 Three-flavour neutrinos (§165)
+## Three-flavour neutrinos (§165)
 
 Circuit of Ch. 12 (ex-9): initial $\nu_\mu$, 1300 km, $\delta_{CP}=-\pi/2$, 8 energies from 0.8 to 5 GeV, 3 qubits; job `01a15b04`, 300 shots per circuit. Pre-registration `b320f51f` before sending anything.
 
@@ -37,7 +37,7 @@ Circuit of Ch. 12 (ex-9): initial $\nu_\mu$, 1300 km, $\delta_{CP}=-\pi/2$, 8 en
 - Per flavour (raw → filtered): $\nu_e$ $0.054\to0.023$; $\nu_\mu$ $0.069\to0.041$; $\nu_\tau$ $0.062\to0.052$ (barely changes).
 - At 2.6 GeV the exact survival is $0.013$, the raw $0.173$ and the filtered $0.101$: **what remains is in-sector error**, which the filter does not see (Ch. 34, §34.6).
 
-## 35.4 Milli-qang on one qubit (§168)
+## Milli-qang on one qubit (§168)
 
 Job `01a167ab`, 4000 shots per circuit, one qubit. The two poles give $e_0=0.0055$, $e_1=0.0290$ and contrast $0.9655$ (`readout_from_poles`, `contrast`).
 
@@ -53,11 +53,11 @@ Job `01a167ab`, 4000 shots per circuit, one qubit. The two poles give $e_0=0.005
 - **M2** (dispersion of the equator copies between 0.55 and 1.45 of the binomial $\sigma$): **failed**, with $0.500$. The 10 copies spread half as much as shot noise allows. It remains unexplained; none is proposed.
 - **M3/M4** (chains of $k$ X gates): the deficit goes from $-2.6$ m-qg ($k=3$) to $+63.2\pm7.7$ m-qg ($k=41$), $8.2\sigma$. The slope per X gate, fitted through the origin with $k-1$ gates, is **1.64 m-qg** ($\chi^2/\mathrm{dof}=0.81$). M3 passes, but the prediction's design makes it poorly informative beyond $k=15$ (recorded that way in the run).
 
-## 35.5 E=mc² as a reading (§170)
+## E=mc² as a reading (§170)
 
 Job `01a19c58`, 2000 shots per circuit, 24 circuits on one qubit. The poles give $e_0=0.0030$, $e_1=0.0265$ (contrast $0.9705$). The 16 corrected readings of the sweep are recomputed from the counts (`correct_mqg`) and agree with the stored analysis; they differ from the exact curve between $-78.9$ and $+38.6$ m-qg (a mix of gate error and shot noise, $\sigma$ from 4 to 17 m-qg). The stored verdict is 5 of 5. That verdict is read from the file; its thresholds are defined in `examples/iqm_zitterbewegung_qg.py`.
 
-## 35.6 Pre-registration: the hash is of the file at the commit, not of today's file
+## Pre-registration: the hash is of the file at the commit, not of today's file
 
 The current neutrino script does **not** have the pre-registration hash, because results were added to the docstring after the run. What counts is the content at the registration commit:
 
@@ -69,18 +69,18 @@ The current neutrino script does **not** have the pre-registration hash, because
 
 `blob_hash_at_commit` does the check with `git show`; it needs the full history (a shallow clone like the CI one does not have it, and the verification warns and continues).
 
-## 35.7 Credit budget
+## Credit budget
 
 Initial balance 30. Tests $0.50+0.50$; runs $0.50+16.00$ (the cost of the neutrino one is the difference of two balances, it is not written). Spent 17.50 (tests 3.3 %, runs 55.0 %), balance 12.50. The §170 run (≈7.7 credits, **estimated** with the §168 rate) leaves ≈4.8. The arithmetic is exact (`budget_summary`); the credit figures come from the notes.
 
-## 35.8 What this chapter does not claim
+## What this chapter does not claim
 
 1. **There is no replication**: each run is one day, one chip, one qubit (or 3). The 5-qubit, two-day replication is prepared (`examples/iqm_milliqang_replication_qg.py`) and not run.
 2. **"The chip was better than its model"** (raw error $0.062$ versus $0.126$ of the simulated Garnet model; factor $1.59$ versus $2.16$) uses simulations that were not re-run here: `unverified`.
 3. **`qang.iqm`** (readout correction and chain choice) was written after the runs and **was not tested on the real chip**; it requires `iqm-client`. The runs were made with the scripts of `examples/` and `qang.interop`.
 4. **IQM's compilation advantage (12 CZ versus 18 two-qubit gates on IBM)** was an optimization-level effect (3 versus 1), not a chip effect: at the same level they give the same. That count requires Qiskit and was not re-run here (`unverified`).
 
-## 35.9 Operational contrast: without `qang` versus with `qang`
+## Operational contrast: without `qang` versus with `qang`
 
 | Action | Without `qang` | With `qang` (`qang.qgarnet`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -92,7 +92,7 @@ Initial balance 30. Tests $0.50+0.50$; runs $0.50+16.00$ (the cost of the neutri
 | Equator dispersion (M2) | — | $0.50\times$ the binomial $\sigma$: prediction **failed** | `against` |
 | Replication | — | none | `unverified` |
 
-## 35.10 Block (`qang/qgarnet.py`)
+## Block (`qang/qgarnet.py`)
 
 ```python
 def readout_from_poles(c0, c1)                  # (e0, e1) from the "all |0>" and "all |1>" circuits
@@ -106,7 +106,7 @@ def blob_hash_at_commit(repo, commit, path)     # sha256 of the script at the re
 def budget_summary(steps, initial, tests)       # credit arithmetic
 ```
 
-## 35.11 Verification — `tools/verify_cap35.py`
+## Verification — `tools/verify_cap35.py`
 
 ```
 [1] raw error 0.0615 → filtered 0.0386 (×1.59); kept 0.880 (2113 of 2400 shots)
@@ -140,7 +140,7 @@ def test_stored_neutrino_run():
     assert abs(S["factor"] - 1.5929) < 1e-3 and S["emin_filtered"] == 2.6 and S["emin_raw"] == 0.8
 ```
 
-## 35.12 Appendix H
+## Appendix H
 
 | id | family | formula | function | status |
 | :--- | :--- | :--- | :--- | :--- |

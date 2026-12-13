@@ -4,188 +4,188 @@ date: "2026-12-05"
 lang: es
 ---
 
-# Capítulo 84 — Fases topológicas, anyones de Majorana, superconductividad no convencional y cQED en unidades `qg` {#sec-qjax84 .unnumbered}
+# Fases topológicas, anyones de Majorana, superconductividad no convencional y cQED en unidades `qg` {#sec-qjax84}
 
 **Simulación física estándar.** Kitaev, SSH, BCS–BEC, anyones y cQED se tratan como modelos cuantitativos con convenciones explícitas. No se inventan parámetros numéricos. Todo resultado sin datos experimentales o sin verificación numérica reproducible se marca `unverified`. **Modelado teórico exploratorio.** Lecturas `qg` de observables efectivos, extensiones no adoptadas y hipótesis no estándar se separan de la física estándar. No se mezcla `qg` con invariante topológico ni con parámetro de orden superconductor. No se repite Cap. 5 (radio de Bloch), Cap. 10 (fase geométrica), Cap. 14 (Majorana en neutrinos), Cap. 27 (`qjax27.qmd`, dinámica XY/canales afines) ni Cap. 37; se usa como base.
 
-## 84.1 Demarcación
+## Demarcación
 
 `qang` no añade física topológica; reescala observables medidos. No hay módulo topológico dedicado. `qang.qmajorana` verificado es `pmns_majorana`, `m_betabeta`, `masses_from_lightest`, `p4_vacuum`, `u4_minimal`, `sterile_sensitivity_floor`, `qz_spin_projection`, `spin_coherent_qfi_theta`; no es anyones de materia condensada. `qang.qcft` no es cQED; `qang.qstring` no es cQED; `qang.qsp` no es cQED; `qang.qnano` no es superconductividad. `qang.qgeom`, `qang.qdist`, `qang.qfisher`, `qang.qdynamics`, `qang.qec`, `qang.qecc`, `qang.qsp`, `qang.qnano`, `qang.formulation`, `qang.channels`, `qang.statistics`, `qang.interop`, `qang.sectors` sí tienen API real. `qang.integrations.qiskit_dynamics` verificado tiene `rabi_qg`, `area_error_qg`, no cQED completo; requiere `qiskit_dynamics`, `qang[dynamics]`, Qiskit Dynamics 0.6 con `qiskit<=1.3`, entorno separado.
 
-## 84.2 Esquema de transición a `qg`
+## Esquema de transición a `qg`
 
 Base computacional `{|0⟩,|1⟩}`, `p_0=P(|0⟩)`, `p_1=P(|1⟩)=1-p_0`.
 
-```math
+$$
 qg_Z=2p_0-1=p_0-p_1=\langle\sigma_z\rangle\in[-1,1],\qquad
 p_0=\frac{1+qg_Z}{2},\qquad p_1=\frac{1-qg_Z}{2}.
-```
+$$
 
-```math
+$$
 m\text{-qg}=1000qg_Z\in[-1000,1000],\qquad
 1\text{ m-qg}=10^{-3}qg_Z=5\cdot10^{-4}p_0.
-```
+$$
 
-```math
+$$
 \theta=2\arccos\sqrt{p_0}=\arccos(qg_Z)\in[0,\pi],\qquad
 |\psi\rangle=\alpha|0\rangle+\beta|1\rangle,\quad |\alpha|^2+|\beta|^2=1,\quad
 qg_Z=|\alpha|^2-|\beta|^2 .
-```
+$$
 
-```math
+$$
 qga=\frac{1000}{2\pi}\theta,\qquad \theta=\frac{2\pi}{1000}qga,\qquad
 1\text{ turno}=1000\text{ qga},\qquad p_0=\cos^2\!\left(\frac{\pi qga}{1000}\right).
-```
+$$
 
 API `qang.core`: `Qang`, `qg_s_from_qg_z`, `MILLIQANG_PER_QANG`; `Qang(value,phi=0.0,mode="polar")`, `Qang.from_milliqang(m_value,phi=0.0,mode="polar")`, `Qang.from_angles(theta,phi=0.0,unit="rad",mode="polar")`, `Qang.from_probability(p0,p1=None,mode="polar")`, `Qang.from_bloch_vector(x,y,z,atol=1e-3)`, `Qang.from_statevector(alpha,beta,atol=1e-3)`; `mode="polar"` o `mode="entropic"`. `Qang.milliqang`, `to_theta`, `to_angles`, `to_probabilities`, `to_entropic`, `to_bloch_vector`, `to_statevector`, `Qang.theta_from_entropic(qg_s,branch="lower",unit="rad")`.
 
 `qang.probability`: `amplitudes_from_p0`, `readings_from_p0`, `milliqang_from_p0`, `m_qg_from_p0`, `p0_from_milliqang`, `theta_from_milliqang`, `milliqang_from_theta`, `angle_per_milliqang`, `pole_angle`, `shot_noise_milliqang`, `sigma_m`, `shots_for_resolution`, `pulse_error_milliqang`, `statistical_angle`, `quantum_snr`, `shots_for_sign`, `information_curvature`, `dissipative_deficit`, `qg_tau`, `analyze`, `Reading`. `qang.qga`: `QGA_PER_TURN`, `MILLI_QGA_PER_QGA`, `FISHER_PER_QGA2`, `radians_from_qga`, `qga_from_radians`, `degrees_from_qga`, `qga_from_degrees`, `p0_from_qga`, `qga_from_p0`, `milliqang_from_qga`, `qga_from_milliqang`, `azimuth_qga`, `angle_sigma_qga`, `fubini_study_metric_qga`, `cone_phase_qga`.
 
-### 84.2.1 Bloch / Pauli local
+### Bloch / Pauli local
 
-```math
+$$
 \mathbf r=(qg_X,qg_Y,qg_Z),\quad
 qg_X=\langle\sigma_x\rangle,\ qg_Y=\langle\sigma_y\rangle,\ qg_Z=\langle\sigma_z\rangle,\quad
 \mathbf r\in B^3,\ \mathbf r\in S^2\ \text{si puro}.
-```
+$$
 
-```math
+$$
 qg_\tau=\sqrt{1-|\mathbf r|^2}=2\sqrt{\det\rho},\qquad
 qg_S=H_2(p_0)=-p_0\log_2p_0-(1-p_0)\log_2(1-p_0),\quad p_0=\frac{1+qg_Z}{2}.
-```
+$$
 
-```math
+$$
 qg_S=H_2\!\left(\frac{1+qg_Z}{2}\right),\qquad
 qg_\kappa=-\frac{d^2qg_S}{dqg_Z^2}=\frac1{\ln2\,(1-qg_Z^2)},\qquad
 qg_{SNR}=\frac{|qg_Z|}{\sqrt{1-qg_Z^2}} .
-```
+$$
 
 `m-qg` escala solo `qg_Z`; `qga` escala ángulo; ninguno escala `qg_X`,`qg_Y`,`qg_S`,`qg_\tau`,`C`,`ν`,`Δ`.
 
-### 84.2.2 Pauli completa, compuertas y canales
+### Pauli completa, compuertas y canales
 
-```math
+$$
 qg_P=\langle P\rangle=\mathrm{Tr}(\rho P),\qquad
 U^\dagger P U=\sum_kc_kQ_k\Rightarrow qg'_P=\sum_kc_kqg_{Q_k},\qquad
 qg'_P=qg_{U^\dagger P U}.
-```
+$$
 
 API `qang.formulation`: `pauli`, `conjugate`, `conserves_weight`, `z_parity`, `single_qg_z`, `hadamard_n`, `qg_values`, `state_from_qg`, `apply_gate`, `gate_table`, `is_clifford`, `radius2`, `radius_profile`, `radius_deficit`, `sphere_area`, `meyer_wallach`, `gate_radius_class`, `weight_sector_radius`, `direction_from_qg`, `energy_from_qg`, `maxcut_from_qg`, `product_kernel`; `qang.algebra.u3_qang`, `transition_matrix`, `householder_qg`, `grover_diffuser_qg`, `qg_vector`, `transition_probability`, `geodesic_distance`; `qang.channels.apply_kraus`, `bloch_affine`, `qg_after`, `amplitude_damping`, `phase_damping`, `depolarizing`, `thermal_relaxation`.
 
-```math
+$$
 \mathbf r\mapsto M\mathbf r+\mathbf c,\qquad \rho\mapsto\sum_kK_k\rho K_k^\dagger,\qquad
 \sum_kK_k^\dagger K_k=I .
-```
+$$
 
-### 84.2.3 Shot noise y Fisher
+### Shot noise y Fisher
 
-```math
+$$
 \mathrm{Var}(qg_Z)=\frac{1-qg_Z^2}{N},\qquad
 \mathrm{Var}(m)=10^6\frac{1-(m/1000)^2}{N},\qquad
 \sigma_\theta=\frac1{\sqrt N}\ \text{asintótico}.
-```
+$$
 
-```math
+$$
 \mathrm{Var}(\hat A)\simeq\nabla_{\mathbf r}f^\top\Sigma\,\nabla_{\mathbf r}f,\qquad
 N_\text{shots}\ge\frac{\nabla_{\mathbf r}f^\top\Sigma_N\nabla_{\mathbf r}f}{\varepsilon^2}.
-```
+$$
 
 API `qang.statistics`: `qg_estimate`, `wilson_qg_estimate`, `bayes_qg_estimate`, `delta_qg_estimate`, `qg_s_estimate`, `qg_s_from_qg_z_interval`, `radius2_estimate`, `direction_estimate`, `qg_covariance`, `delta_method_variance`, `register_witness_variance`, `var_qg_z_shot_noise`, `propagated_theta_variance`, `shots_for_resolution`, `shots_for_sign`, `qang.qgeom.shots_for_berry_latitude`, `qang.qfisher.circuits_for_metric`, `qang.qdist.shots_tv_bound`. `qang.qnano.theta_std_sqrtN`, `p_std_sqrtN`, `nv_sigma_mqg`, `nv_photons_for`, `odmr_fisher_crb_hz` son reales, no cQED.
 
-### 84.2.4 Berry/Pancharatnam sin duplicar Cap. 10
+### Berry/Pancharatnam sin duplicar Cap. 10
 
-```math
+$$
 A=i\langle\psi|d\psi\rangle=-\sin^2\frac\theta2d\phi=-\frac{1-qg_Z}{2}d\phi,\quad F=dA,\quad
 \gamma=\oint_{\partial\Sigma}A=-\iint_\Sigma F=-\frac12\Omega .
-```
+$$
 
-```math
+$$
 \gamma_\text{lat}=-\pi(1-qg_Z),\qquad N=\frac{\pi^2(1-qg_Z^2)}{\sigma_\gamma^2}.
-```
+$$
 
-```math
+$$
 \gamma_{123}=\arg(\langle\psi_2|\psi_1\rangle\langle\psi_3|\psi_2\rangle\langle\psi_1|\psi_3\rangle)=-\frac12\Omega(\triangle_{123}).
-```
+$$
 
 API `qang.qgeom`: `bloch_from_state`, `state_from_qga`, `berry_phase_latitude`, `solid_angle_triangle`, `bargmann_phase`, `solid_angle_polygon`, `ramsey_phase_fisher_qg`, `shots_for_berry_latitude`; `qang.geometric`: `pancharatnam_phase`, `solid_angle`, `berry_phase_from_solid_angle`, `geometric_phase_qg`; `qang.phase.QangPhi`, `anchor_value`. `qang.qfisher.fubini_study_metric`, `classical_fisher_z`, `natural_step`, `psd_gap`, `gradient_variance`.
 
-## 84.3 Modelo de Kitaev: cadena topológica y Majorana no local
+## Modelo de Kitaev: cadena topológica y Majorana no local
 
 Convención espinoso sin spin, bordes abiertos, `t>0`, `Δ≠0`, parámetros con unidades de energía consistentes:
 
-```math
+$$
 H_K=-\mu\sum_jc_j^\dagger c_j-t\sum_j(c_j^\dagger c_{j+1}+c_{j+1}^\dagger c_j)+\Delta\sum_j(c_jc_{j+1}+c_{j+1}^\dagger c_j^\dagger).
-```
+$$
 
-```math
+$$
 c_j=\frac{\gamma_{j,A}+i\gamma_{j,B}}2,\quad
 \gamma_{j,A}=c_j+c_j^\dagger,\quad
 \gamma_{j,B}=i(c_j^\dagger-c_j),\quad
 \{\gamma_a,\gamma_b\}=2\delta_{ab}.
-```
+$$
 
-```math
+$$
 \gamma_{j,A}=\sigma_x^\text{JW}\cdots\sigma_x^{j-1}\sigma_x^j,\qquad
 \gamma_{j,B}=-\sigma_x^\text{JW}\cdots\sigma_x^{j-1}\sigma_y^j\quad(\text{Jordan–Wigner, convención fija}).
-```
+$$
 
 Régimen topológico estándar:
 
-```math
+$$
 |\mu|<2|t|\quad(\Delta\neq0).
-```
+$$
 
 Modos cero no locales `γ_L,γ_R`, `f=(γ_L+iγ_R)/2`, `n_f=f^\dagger f`. Con convención `|0_f⟩=no par`, `|1_f⟩=par`:
 
-```math
+$$
 \mathbb P=1-2n_f=i\gamma_L\gamma_R=\sigma_z^\text{eff},\qquad
 qg_Z^{(f)}=\langle i\gamma_L\gamma_R\rangle,\quad m=1000qg_Z^{(f)}.
-```
+$$
 
-```math
+$$
 |0_f\rangle:\ qg_Z=+1,\ m=+1000;\qquad |1_f\rangle:\ qg_Z=-1,\ m=-1000;\qquad
 P(|1_f\rangle)=n_f=\frac{1-qg_Z}{2}.
-```
+$$
 
 `qg_Z` local no prueba presencia de `γ_L,γ_R`; hace falta gap, no-localidad, paridad y `qg_ZZ`/`qg_P`. Conservación de paridad total `(-1)^F` restringe operaciones físicas; no todo `σ_x` efectivo es implementable. No se reemplaza Jordan–Wigner por `qg`; se lee `qg_P` resultante.
 
-## 84.4 SSH: fase de Zak sin repetir fase geométrica
+## SSH: fase de Zak sin repetir fase geométrica
 
 SSH, convención `a_j,b_j`, `t_intra,t_inter`, simetría quiral, `a/b` y bordes explícitos:
 
-```math
+$$
 H_\text{SSH}=-\sum_j\big(t_\text{intra}a_j^\dagger b_j+\text{h.c.}\big)-\sum_j\big(t_\text{inter}b_j^\dagger a_{j+1}+\text{h.c.}\big).
-```
+$$
 
-```math
+$$
 \mathcal A(k)=i\langle u(k)|\partial_ku(k)\rangle,\qquad
 \nu_\text{Zak}=\frac1\pi\oint_\text{BZ}\mathcal A(k)dk\in\{0,1\}.
-```
+$$
 
-```math
+$$
 \nu=1\Longleftrightarrow |t_\text{inter}|>|t_\text{intra}|\quad(\text{convención estándar, simetría quiral}).
-```
+$$
 
 `qang.qgeom` integra Berry en espacio de parámetros de `|ψ(λ)⟩`, no diagonaliza una banda SSH ni calcula `ν_Zak` automáticamente. Se extraen `qg_P(k)`, `qg_Z`, `qg_X`, `qg_Y`, `qg_ZZ`, gap, paridad y `qg_S`; se integra externamente sobre BZ. `unverified` si no se verifica convención y discretización.
 
-## 84.5 Trenzado de anyones de Majorana
+## Trenzado de anyones de Majorana
 
 Braiding `γ_a,γ_b`, convención fija:
 
-```math
+$$
 U_{ab}=\exp\!\left(\frac{\pi}{4}\gamma_a\gamma_b\right),\qquad
 \gamma_a\mapsto\gamma_b,\qquad \gamma_b\mapsto-\gamma_a .
-```
+$$
 
-```math
+$$
 \text{orden}:\ U_{ab}U_{bc}\neq U_{bc}U_{ab}\ \text{(no abeliano en general)} .
-```
+$$
 
 Trenzado preserva paridad total; `qg_Z`/`m` no miden orden de braid. Es Clifford no universal; universalidad requiere compuerta no topológica, medición, magic state o recurso adicional. Trenzado físico vs simulado se etiqueta. `qang.formulation.is_clifford`, `gate_table`, `conserves_weight`, `apply_gate`, `qang.qec.syndrome_from_qg_z`, `decode_syndrome`, `apply_correction`, `qang.qecc.parity_mqg`, `recover` inspeccionan implementaciones discretas; no generan anyones.
 
 `qang.qec.encode_bit_flip`, `extract_syndrome`, `syndrome_from_qg_z`, `decode_syndrome`, `apply_correction`, `decode_bit_flip` son corrección de bits, no anyones. `qang.qecc.*` no es código topológico automático. `qang.qsp` no es braiding.
 
-## 84.6 Observables topológicos en `qg`: qué se ve y qué queda oculto
+## Observables topológicos en `qg`: qué se ve y qué queda oculto
 
 | Observable topológico | Lectura `qg` / estándar | ¿Topológico por sí mismo? |
 |---|---|---|
@@ -199,79 +199,79 @@ Trenzado preserva paridad total; `qg_Z`/`m` no miden orden de braid. Es Clifford
 | BCS–BEC | `Δ`, `μ`, `P_pair`, densidad, gap, `k_Fa_s`, `x=1/(k_Fa_s)` | no; `qg` no reemplaza parámetro de orden |
 | cQED dispersivo | `qg_Z`, `n`, `X,Y`, `χ`, `Δ`, `g`, `κ`, `γ`, `e_0,e_1`, `qg_ZZ` | no; `qg_S/qg_\tau` no son shifts de frecuencia |
 
-## 84.7 Superconductividad no convencional y transición BCS–BEC
+## Superconductividad no convencional y transición BCS–BEC
 
 BCS estándar, `V` volumen, `V_{kk'}` potencial, `σ` spin:
 
-```math
+$$
 H_\text{BCS}=\sum_{k\sigma}\varepsilon_kc_{k\sigma}^\dagger c_{k\sigma}-\frac1V\sum_{kk'}V_{kk'}c_{k\uparrow}^\dagger c_{-k\downarrow}^\dagger c_{-k'\downarrow}c_{k'\uparrow}.
-```
+$$
 
-```math
+$$
 \Delta_k=\frac1V\sum_{k'}V_{kk'}\langle c_{-k'\downarrow}c_{k'\uparrow}\rangle,\qquad
 \Delta_k=\Delta_0s_k,\qquad \varepsilon_k=\frac{k^2}{2m}-\mu .
-```
+$$
 
-```math
+$$
 s\text{-wave}:s_k=1;\quad d\text{-wave}:s_k=\cos k_x-\cos k_y;\quad p\text{-wave}:s_k\sim\sin k .
-```
+$$
 
 No convencional incluye sign-changing, nodal/full gap, fase `e^{iφ}` de `Δ`, simetría `s/d/p/f`, `Δ_0`, `μ`, `T`, `T_c`, `k_F`, `a_s`, `n`.
 
 BCS–BEC convención:
 
-```math
+$$
 x=\frac1{k_Fa_s};\qquad \text{BCS weak }x\to-\infty;\qquad \text{unitarity }x=0;\qquad \text{BEC }x\to+\infty .
-```
+$$
 
 Transición BCS–BEC no es `qg_Z=0`, no es `qg_S=1`, no es `qg_\tau=...`, no es `m=...`, no se deduce de una probabilidad local. `Δ`, `μ`, `T`, `T_c`, `k_Fa_s`, simetría `Δ_k`, gap, `P_pair`, densidad de pares, espectro de excitaciones y topología son distintos.
 
 Si se reduce a par férmionico efectivo `f=(c_\uparrow+c_\downarrow^\dagger)/\sqrt2`, `n_f=f^\dagger f`, `|0⟩=no par`:
 
-```math
+$$
 qg_Z=1-2n_f,\qquad P_\text{pair}=n_f=\frac{1-qg_Z}{2},\qquad m=1000qg_Z,
-```
+$$
 
 pero `P_\text{pair}` no es `Δ`. `qang.qnano.occupancy_qgz`, `conductance_from_qg`, `readout_affine`, `mqg_from_p0`, `theta_from_p0` son reales; no hay módulo superconductivo dedicado. `qang.qthermo.*`, `qang.qmetro.thermal_qz`, `qang.qmetro.thermal_fisher_x`, `qang.qmetro.thermal_fisher_T`, `qang.qnano.fit_kT_artanh`, `fit_kT_mle` no construyen BCS-BEC.
 
-## 84.8 Electrodinámica cuántica de cavidades (cQED)
+## Electrodinámica cuántica de cavidades (cQED)
 
 Jaynes–Cummings, `σ_±=(\sigma_x±i\sigma_y)/2`, `[a,a^\dagger]=1`, `n=a^\dagger a`, `Δ=ω_q-ω_c`, `g`, `κ`, `γ`, `T1`, `T2`, `η`, `χ`, `e_0,e_1`, `qg` readout:
 
-```math
+$$
 H_\text{JC}=\omega_ca^\dagger a+\frac{\omega_q}{2}\sigma_z+g(a^\dagger\sigma_-+a\sigma_+).
-```
+$$
 
-```math
+$$
 H_\text{Rabi}=\omega_ca^\dagger a+\frac{\omega_q}{2}\sigma_z+g(a+a^\dagger)(\sigma_++\sigma_-).
-```
+$$
 
 Dispersivo simplificado, `|Δ|≫g\sqrt n,κ,γ`, convención JC:
 
-```math
+$$
 H_\text{eff}\simeq\omega_ca^\dagger a+\frac{\omega_q+\chi}{2}\sigma_z+\chi a^\dagger a\,\sigma_z,\qquad
 \chi\simeq\frac{g^2}{\Delta}.
-```
+$$
 
 `qang` no integra `a^\dagger a`, `ω_c`, `ω_q`, `g`, `Δ`, `χ`, `κ`, `γ`, `η`, `T1`, `T2`, `e_0,e_1`; no hay módulo cQED dedicado. Se mete resultado en `qg`. Para átomo/qubit efectivo:
 
-```math
+$$
 p_0=P_\text{readout}(|0\rangle),\qquad qg_Z=2p_0-1,\qquad m=1000qg_Z .
-```
+$$
 
 Lectura afín `p'_0=e_{10}+(1-e_{01}-e_{10})p_0`:
 
-```math
+$$
 qg_Z'=2p'_0-1=a+b\,qg_Z,\qquad a=e_{10}-e_{01},\qquad b=1-e_{01}-e_{10}.
-```
+$$
 
-```math
+$$
 m'=(1-e_0-e_1)m+1000(e_1-e_0)\quad(\texttt{qang.qnano.readout\_affine},\ e_0=e_{01},e_1=e_{10}\text{ convención real}).
-```
+$$
 
 `qang.qnano.readout_affine` verificado usa `m'=(1-e0-e1)m+1000(e1-e0)`. No se confunde `σ_z` con `qg_Z` sin calibración. Número fotónico `n`, quadraturas `X,Y`, `χ`, `Δ`, `g`, `ω`, `κ`, `γ`, `q`, `e_0,e_1` son entradas externas. `qang.qsp` es quantum signal processing; no es cQED. `qang.qcft` no es cQED. `qang.qstring` no es cQED. `qang.integrations.qiskit_dynamics.rabi_qg`, `area_error_qg` son pulse-level `qg_Z=cos(area)` / `qg_Z=cos((1+eps)theta)`, no full cQED.
 
-## 84.9 `qang` + `qiskit`: bloque reproducible
+## `qang` + `qiskit`: bloque reproducible
 
 **unverified.** No se afirma lectura topológica desde un solo histograma. `p0` aquí es probabilidad de salida `0` del qubit efectivo, no `C`, `ν`, `Δ`, `χ`. `seed` fija reproducibilidad; `N` fija disparos; `backend` ideal/noisy se declara. No se usa un módulo topológico dedicado.
 
@@ -328,7 +328,7 @@ assert is_clifford(pauli("X")) and not conserves_weight(pauli("X"), 1)
 
 `qang.interop.canonical_counts`, `qg_z_profile`, `filtered_qg_z_profile`, `joint_qg_s`, `joint_qg_s_se`, `weight_filter`, `qang.sectors.filter_distribution`, `reweight_sectors`, `unmix_sector`, `qang.qdynamics.AffineChannel`, `qang.qdynamics.exact_walk`, `trotter_walk_rbs`, `qang.qdynamics.xy_sector_hamiltonian`, `qang.qdynamics.walk_qz`, `qang.qdynamics.imaginary_time_qz_exact`, `qang.qdynamics.varqte_ry_mclachlan`, `qang.qdynamics.dissipative_deficit` son reales; no se inventan nombres. `qang.qdynamics` requiere JAX `jax<0.9`. `qang.qgeom`, `qang.qfisher`, `qang.qmajorana` también requieren JAX; `qang.qnano`, `qang.qcft`, `qang.qstring`, `qang.qsp`, `qang.formulation`, `qang.channels`, `qang.statistics`, `qang.core`, `qang.probability`, `qang.qga` son NumPy/estándar según módulo. `qang.qec` requiere Qiskit opcional.
 
-## 84.10 Script de verificación numérica
+## Script de verificación numérica
 
 No se afirma resultado físico experimental. `tools/verify_cap84.py` verifica identidades `qg`, `qang.formulation`, Fisher elemental, `qang.qgeom`, `qang.qnano`. Salida resumen: `media`, `desvio`, `varianza`, `qg`, `backend`, `seed`. No se modifican datos crudos.
 
@@ -421,14 +421,14 @@ if __name__ == "__main__":
 
 `qang.probability.shots_for_resolution` no verifica superconductividad; `qang.qgeom.shots_for_berry_latitude` no verifica `C`; `qang.qfisher.circuits_for_metric` no verifica gap. `qang.qnano` no verifica cQED.
 
-## 84.11 Criterios de falsación prerregistrables
+## Criterios de falsación prerregistrables
 
 Cada hipótesis se escribe `H_0`, `H_1`, `A=f(qg_\text{obs},\theta_\text{top})`, `A_0`, `A_1`, `ε`, `N`, `Σ`, `kept`, `postselection`, `e_0,e_1`, `M,c`, `γ`, `χ`, `κ`, `Δ`, `g`, `n`, `qg_ZZ`, `I_F`, `qg_\kappa`, `q_fisher`, `qg_{SNR}`, `qg_L`, `qg_\tau`, `m`, `qga`, `seed`, `backend`.
 
-```math
+$$
 z=\frac{A_\text{obs}-A_0}{\sqrt{\nabla A^\top\Sigma_N\nabla A}},\qquad
 N\ge\frac{\nabla A^\top\Sigma_N\nabla A}{(A_1-A_0)^2/\mathcal Z^2}.
-```
+$$
 
 **H84.1 Kitaev/SSH.** Prerregistrar `t,Δ,μ,n,dt,steps,seed`, simetría quiral, bordes, Jordan–Wigner, `σ_z^eff`, lectura `qg_Z/m`, paridad, `qg_ZZ`, `qg_S`, `qg_\tau`, gap, `C/ν_Zak`, `kept`, `N`, `ε`, backend. Falsar si gap no cierra/reabre en convención, si `qg_Z` local coincide con invariante, si paridad no se conserva, si `qg` no mejora incertidumbre bajo mismo `N`, si `M,c`/`e_0,e_1` no calibran. Estatus `exact`, `unverified`, `no gain`, `sin verificar`, `simulación física estándar`, `modelado teórico exploratorio`.
 
@@ -440,7 +440,7 @@ N\ge\frac{\nabla A^\top\Sigma_N\nabla A}{(A_1-A_0)^2/\mathcal Z^2}.
 
 **No-go.** `qg_Z`, `m`, `qga`, `qg_S`, `qg_\tau`, `qg_\kappa`, `q_fisher`, `qg_L`, `qg_P` no sustituyen `C`, `ν_Zak`, `iγ_Lγ_R`, `P_total`, `Δ`, `Δ_k`, `k_Fa_s`, `χ`, `g`, `Δ`, `ω`, `n`, `κ`, `γ`, `e_0,e_1`. Si faltan parámetros físicos o convenciones, no se inventan; `unverified`.
 
-## 84.12 API `qang` verificada
+## API `qang` verificada
 
 Core: `Qang`, `qg_s_from_qg_z`, `MILLIQANG_PER_QANG`. `qang.probability`: `Reading`, `analyze`, `readings_from_p0`, `amplitudes_from_p0`, `milliqang_from_p0`, `m_qg_from_p0`, `p0_from_milliqang`, `theta_from_milliqang`, `milliqang_from_theta`, `angle_per_milliqang`, `pole_angle`, `shot_noise_milliqang`, `sigma_m`, `shots_for_resolution`, `pulse_error_milliqang`, `statistical_angle`, `quantum_snr`, `shots_for_sign`, `information_curvature`, `dissipative_deficit`, `qg_tau`. `qang.qga`: `QGA_PER_TURN`, `MILLI_QGA_PER_QGA`, `FISHER_PER_QGA2`, `radians_from_qga`, `qga_from_radians`, `degrees_from_qga`, `qga_from_degrees`, `p0_from_qga`, `qga_from_p0`, `milliqang_from_qga`, `qga_from_milliqang`, `azimuth_qga`, `angle_sigma_qga`, `fubini_study_metric_qga`, `cone_phase_qga`.
 

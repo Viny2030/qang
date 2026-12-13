@@ -1,4 +1,4 @@
-# Chapter 42 — String Theory Read with qang: Exact Counting, the Level as a Z Reading, T-Duality and the Radius of a Lattice Analogue {#sec-qjax42 .unnumbered}
+# String Theory Read with qang: Exact Counting, the Level as a Z Reading, T-Duality and the Radius of a Lattice Analogue {#sec-qjax42}
 
 > **Día de análisis y actualización:** 23 de noviembre de 2026
 
@@ -10,19 +10,19 @@
 
 ---
 
-## 42.1 Reading rules
+## Reading rules
 
 1. Each result enters with its function in `qang.qstring` and its line in `tools/verify_cap42.py`. Scales: $m\text{-qg}=1000\,qg_Z$; this chapter does not use `qga`.
 2. What is computed is an exact identity of the model (counting, spectrum) or a Z reading of a qubit analogue. No number here is a measurement of the physical string, of $D=26$ as the dimension of spacetime, or of the coupling.
 3. Ch. 33 already recorded that the local readings $qg_Z$ and $qg_S$ are flat with respect to the central charge ($\texttt{against}$). Here it is shown which readings do depend on the model parameter and which do not.
 
-## 42.2 The light-cone bosonic string: exact counting
+## The light-cone bosonic string: exact counting
 
 With $d=24$ transverse oscillators, the degeneracy of level $N$ is the coefficient of $q^N$ in $\prod_{n\ge1}(1-q^n)^{-24}$ (`colored_partitions`): $1,\,24,\,324,\,3200,\,25650,\,176256$ for $N=0,\dots,5$. The zero-point energy is $-(D-2)/24$ (`zero_point_energy`); the first excited level is massless only if $(D-2)/24=1$, that is $D=26$ (`critical_dimension`, unique in $3\le D<60$). For the open string, $\alpha' M^2=N-1$: $-1$ at $N=0$ (tachyon) and $0$ at $N=1$. In the closed string, level $N=\tilde N=1$ has $24\times24=576$ states, which decompose into $299$ (graviton, symmetric traceless) $+\,276$ (Kalb–Ramond, antisymmetric) $+\,1$ (dilaton) (`closed_massless_decomposition`).
 
 Cost in qubits to label the states of a level (only to size it, the spectrum is not encoded): $\lceil\log_2 d_N\rceil=5,\,9,\,12,\,15,\,18$ for $N=1,\dots,5$.
 
-## 42.3 The level $N$ as a linear Z reading and its filter under $T_1$
+## The level $N$ as a linear Z reading and its filter under $T_1$
 
 With one qubit per mode ($k$-th mode $=$ qubit $k-1$, occupation 0/1: this is the fermionic or "distinct parts" case, not the 24 bosonic oscillators), the level is the **weighted weight** $W(x)=\sum_k k\,x_k$. It is linear in the readings: $\langle N\rangle=\sum_k k\,(1000-m_k)/2000$, with $m_k$ the $qg_Z$ reading of qubit $k-1$ in m-qg (`level_from_z`, `level_from_readings`; difference with the histogram $7\cdot10^{-15}$). The size of the level-$N$ sector with $n=10$ modes is the number of partitions of $N$ into distinct parts: $1,1,1,2,2,3,4,5,6,8,10$ (`level_sector_size`, `distinct_partitions`).
 
@@ -32,11 +32,11 @@ With one qubit per mode ($k$-th mode $=$ qubit $k-1$, occupation 0/1: this is th
 
 **Two complementary blind spots** (`level_vs_weight_blindness`): the exchange $\{3\}\leftrightarrow\{1,2\}$ conserves the level (3) and changes the weight ($1\to2$): the level filter does not see it. The move $\{1\}\to\{2\}$ conserves the weight and changes the level ($1\to2$): the weight filter of Ch. 34 does not see it. Each filter needs to know which quantity the circuit conserves.
 
-## 42.4 T-duality of the compactified boson
+## T-duality of the compactified boson
 
 With $p_{L,R}=n/R\pm wR/\alpha'$ and $(h,\bar h)=(\alpha' p_L^2/4+N-1,\ \alpha' p_R^2/4+\tilde N-1)$, the level matching is $nw+N-\tilde N=0$ (`conformal_weights`, `closed_spectrum`). The spectrum with $h,\bar h\le2$ and 24 oscillators per side is identical at $R$ and at $\alpha'/R$ (exchange $n\leftrightarrow w$): checked at $R=0.5,\,0.7,\,1,\,1.3,\,2,\,3$ (`t_dual_equal`). Massless states ($h=\bar h=0$, `massless_states`): $R=0.7$ and $1.3$: $576$; $R=0.5$ and $2$: $580$; $R=3$: $578$; **self-dual radius $R=\sqrt{\alpha'}$: $676=576+4\cdot24+4$**, with $4\cdot24=96$ vector states at $(n,w)=(\pm1,\pm1)$ (`massless_breakdown`) and $4$ scalars at $(\pm2,0),(0,\pm2)$. The enlargement from $576$ to $676$ is the extended symmetry of the self-dual radius.
 
-## 42.5 The radius, read with a single Z basis: an XXZ chain
+## The radius, read with a single Z basis: an XXZ chain
 
 The XXZ chain $H=\sum_i S^x_iS^x_{i+1}+S^y_iS^y_{i+1}+\Delta S^z_iS^z_{i+1}$ is the lattice analogue of a compactified boson; its Luttinger parameter $K=\pi/(2(\pi-\arccos\Delta))$ (`luttinger_k_exact`; $K=1$ at $\Delta=0$, $K=1/2$ at $\Delta=1$) fixes the radius, with an identification $K\leftrightarrow R^2/\alpha'$ that depends on convention. In the ring, the variance of the Hamming weight of a block of $\ell$ qubits, read from **a single Z histogram**, grows as $(K/\pi^2)\ln[(L/\pi)\sin(\pi\ell/L)]$ (`block_weight_variance`, `luttinger_k_from_variance`; fit with even $\ell\ge4$, because odd $\ell$ oscillate).
 
@@ -51,14 +51,14 @@ The XXZ chain $H=\sum_i S^x_iS^x_{i+1}+S^y_iS^y_{i+1}+\Delta S^z_iS^z_{i+1}$ is 
 
 The error grows toward $\Delta>0$ because of logarithmic corrections near $\Delta=1$: the status is `mixed`. In the continuum, the exponents of the staggered correlations are $2K$ (ZZ) and $1/(2K)$ (XX): their product is $1$ and T-duality $K\to1/K$ exchanges them (`dual_exponents`). The pair $K=3/2$ ($\Delta=-0.5$) and $K=2/3$ ($\Delta=\cos\pi/4$) gives a read product of $1.145$ (error $14.5\%$, that of the $\Delta>0$ branch): the lattice chain is not T-dual to itself, only its continuum limit is.
 
-## 42.6 What it does not measure
+## What it does not measure
 
 - It does not measure $D=26$ as the dimension of spacetime, nor the physical mass spectrum, nor the coupling: they are identities of a model.
 - The level $W(x)$ with 0/1 occupation is not the spectrum of the 24 bosonic oscillators; it is the fermionic case. The degeneracies $d_N$ are counted, not encoded in qubits.
 - The radius of the XXZ chain is that of a finite-size lattice analogue; the identification with $R/\sqrt{\alpha'}$ depends on convention.
 - The local readings $qg_Z$ and $qg_S$ still do not measure the central charge (Ch. 33, `against`); the block variance of §42.5 does depend on $K$ because it uses the joint histogram of several qubits.
 
-## 42.7 Without qang vs with qang
+## Without qang vs with qang
 
 | aspect | without qang | with qang | difference |
 |---|---|---|---|
@@ -68,7 +68,7 @@ The error grows toward $\Delta>0$ because of logarithmic corrections near $\Delt
 | Radius of a lattice analogue | correlation exponents in 2 bases (ZZ and XX) | block variance, 1 Z basis | $-1$ basis; error $1.3\%$ ($\Delta=0$) to $13\%$ ($\Delta=0.71$) (`mixed`) |
 | Checking T-duality | by hand | same spectrum at 6 radii; 576 → 676 at the self-dual radius | (`exact`) |
 
-## 42.8 Code
+## Code
 
 ```python
 from qang.qstring import (colored_partitions, critical_dimension, closed_massless_decomposition, level_from_z,
@@ -83,7 +83,7 @@ st, p = xxz_ground_distribution(20, 0.0)
 luttinger_k_from_variance(st, p, 20)          # 1.013 (exact 1.000)
 ```
 
-## 42.9 Verification — `tools/verify_cap42.py`
+## Verification — `tools/verify_cap42.py`
 
 ```
 [1] d_N (24 oscillators), N=0..5: [1, 24, 324, 3200, 25650, 176256]; critical D = 26 (unique in 3..59); α'M²(N=0,1) = -1, 0; closed N=Ñ=1: 576 = 299 (graviton) + 276 (Kalb–Ramond) + 1 (dilaton); qubits to label level N=1..5: [5, 9, 12, 15, 18]
@@ -102,7 +102,7 @@ The reproducible validation of this review is `verify_cap42: OK`: $d_N=[1,24,324
 
 5 tests: counting and $D=26$; the level as a linear Z reading and sector sizes; retention and blind spots; T-duality and 576 → 676; Luttinger formulas and a small chain (`importorskip("scipy")`).
 
-## 42.10 Appendix H
+## Appendix H
 
 | id | family | formula | function | status |
 |---|---|---|---|---|
@@ -118,7 +118,7 @@ The reproducible validation of this review is `verify_cap42: OK`: $d_N=[1,24,324
 | `string_analogue_rerun` | strings | $d_N$, $D=26$, level in Z, T-duality at 6 radii | `tools/verify_exp33_42_1.py` | `exact` (analogue) |
 | `string_physics_claims` | strings | that `qang` measures string physics | — | `not adopted` |
 
-## 42.11 CHANGELOG and commit
+## CHANGELOG and commit
 
 ```markdown
 ### Added
@@ -129,7 +129,7 @@ The reproducible validation of this review is `verify_cap42: OK`: $d_N=[1,24,324
 feat(book): add Ch. 42 (string theory with qang) with qang.qstring
 ```
 
-## 42.12 Experiment 33/42.1 — Light-cone counting, level reading and T-duality
+## Experiment 33/42.1 — Light-cone counting, level reading and T-duality
 
 **Hypothesis.** The verifiable string analogue gives $d_N=1,24,324,3200,25650,176256$, $D=26$, $576=299+276+1$, the level as a weighted Hamming weight read in Z, and an invariant spectrum under $R\leftrightarrow\alpha'/R$ at six radii; none of this measures physical strings.
 

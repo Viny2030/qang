@@ -1,4 +1,4 @@
-# Chapter 8 — Coupling QAN to Probability Distributions: qg Moments, k-Local Truncation, Divergences and Shot Budget {#sec-qjax08 .unnumbered}
+# Coupling QAN to Probability Distributions: qg Moments, k-Local Truncation, Divergences and Shot Budget {#sec-qjax08}
 
 > **Analysis and update date:** November 22, 2026
 
@@ -6,30 +6,30 @@
 
 ---
 
-## 8.1 Every readout distribution is a vector of qg moments
+## Every readout distribution is a vector of qg moments
 
 For $n$ qubits read in $Z$, $p(x)=|\langle x|\psi\rangle|^2$ admits the exact Walsh–Hadamard expansion in qang moments:
 $$p(x)=2^{-n}\sum_{S\subseteq[n]}qg_{Z_S}\,\chi_S(x),\qquad qg_{Z_S}=\langle Z_S\rangle=\sum_x p(x)\chi_S(x),\quad \chi_S(x)=\prod_{i\in S}z_i(x),\ z_i\in\{\pm1\}.$$
 $qg_{Z_\emptyset}=1$; $|S|=1$ are the $qg_Z^{(q)}$ of Ch. 1; $|S|=2$ the $qg_{ZZ}^{(pq)}$ of Ch. 7. Parseval: $\|p-r\|_2^2=2^{-n}\sum_S(\Delta qg_{Z_S})^2$. Convention: qubit $q\leftrightarrow$ bit $n-1-q$ of $x$ and of $S$ (big-endian), identical to `qang.qan`. The $Z$-readout distribution is exactly the Walsh transform of its qang moments; first- and second-order moments are the $qg_Z$ and $qg_{ZZ}$ of Chapters 1 and 7. Parseval links the $L_2$ error in $p$ to the $L_2$ error in the moments (`exact`).
 
-## 8.2 k-local truncation and shot bound
+## k-local truncation and shot bound
 
 Keeping the $M_k=\sum_{j\le k}\binom nj$ moments of order $\le k$ gives the $L_2$ projection $p_{(k)}$ (it can be negative if $k<n$: it is an *estimator*, not a distribution). Sampling-error bound (Cauchy–Schwarz + Parseval, `exact`):
 $$\mathbb E\big[\mathrm{TV}(\hat p,p)\big]\le\tfrac12\sqrt{M/N},\qquad M=\begin{cases}2^n-1&\text{full histogram}\\ M_k&\text{moments}\le k\end{cases}$$
 Since each $\hat{qg}_{Z_S}$ has $\mathrm{Var}\le1/N$ uniformly in $S$, the budget for TV $\le\varepsilon$ is $N^\star=M/(4\varepsilon^2)$: the saving against the histogram is exactly $1-M_k/(2^n-1)$ and it is paid for with the truncation bias $\mathrm{TV}(p_{(k)},p)$, which **does** depend on the state (in `verify_cap08.py` §2: $0.126$ for a random 4-qubit QAN layer; `mixed`). Keeping only $k$-local moments trades an exact, state-independent shot saving for a state-dependent truncation bias; both are reported, neither is hidden (`exact` bound, `mixed` bias).
 
-## 8.3 Divergences in qg coordinates
+## Divergences in qg coordinates
 
 $$D(qg_Z\|qg_Z')=\sum_{s=\pm}\tfrac{1+s\,qg_Z}{2}\log_2\frac{1+s\,qg_Z}{1+s\,qg_Z'}\ \text{[bit]},\qquad H^2(qg_Z,qg_Z')=1-\sqrt{p_0p_0'}-\sqrt{p_1p_1'}=1-\cos qg_L,$$
 with $qg_L=|\theta-\theta'|/2$ the geodesic distance of Ch. 1 (common meridian, `exact`). In `m-qg` reading both are evaluated at $m/1000$; the Fisher metric of $D$ in $qg_Z$ is $qg_\kappa=1/(\ln2(1-qg_Z^2))$ (Ch. 1), which repeats the prohibition of flat descent in $qg_Z$ (THEORY_CORE §2.1): every optimization of $D$ or $H^2$ in this chapter is done in qga.
 
-## 8.4 Haar prior and Bayesian reading
+## Haar prior and Bayesian reading
 
 $p_0\sim\mathrm{Beta}(1,1)\Leftrightarrow qg_Z\sim\mathcal U[-1,1]$ (Ch. 4). Posterior after $N$ shots with $k_0$ zeros: $\mathrm{Beta}(1+k_0,\,1+N-k_0)$,
 $$\mathbb E[qg_Z]=\frac{2(1+k_0)}{N+2}-1,\qquad \mathrm{Var}[qg_Z]=\frac{4(1+k_0)(1+N-k_0)}{(N+2)^2(N+3)}.$$
 At the equator ($k_0=N/2$): $\sigma=1000/\sqrt{N+3}$ m-qg ($31.58$ m-qg at $N=1000$), with no coverage collapse at the poles (`exact`).
 
-## 8.5 Operational contrast: Without qang vs. With qang
+## Operational contrast: Without qang vs. With qang
 
 `tools/verify_cap08.py` §§4-5 instance.
 
@@ -43,7 +43,7 @@ At the equator ($k_0=N/2$): $\sigma=1000/\sqrt{N+3}$ m-qg ($31.58$ m-qg at $N=10
 
 ## 8.6
 
-## 8.7 Verification — `tools/verify_cap08.py` (reproducible output)
+## Verification — `tools/verify_cap08.py` (reproducible output)
 
 ```
 [1] Exact Walsh: 2^n=16 moments; order <=2 = 10 numbers
@@ -79,7 +79,7 @@ def test_shots_bound():
     assert abs(shots_tv_bound(8, 36, 0.05) - 3600.0) < 1e-6
 ```
 
-## 8.8 Appendix H — new entries in `qang.measures`
+## Appendix H — new entries in `qang.measures`
 
 | id | family | formula | function | status |
 | :--- | :--- | :--- | :--- | :--- |

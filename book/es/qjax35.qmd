@@ -1,4 +1,4 @@
-# Capítulo 35 — Primeras corridas en hardware real: IQM Garnet (neutrinos §165, milli-qang §168, E=mc² §170) recalculadas desde los archivos guardados {#sec-qjax35 .unnumbered}
+# Primeras corridas en hardware real: IQM Garnet (neutrinos §165, milli-qang §168, E=mc² §170) recalculadas desde los archivos guardados {#sec-qjax35}
 *Chapter 35 — First Real-Hardware Runs: IQM Garnet (Neutrinos §165, Milli-qang §168, E=mc² §170) Recomputed from the Stored Files*
 
 
@@ -9,13 +9,13 @@
 
 ---
 
-## 35.1 Reglas de lectura
+## Reglas de lectura
 
 1. Todo número sale de un archivo guardado de la corrida y de una función de `qang.qgarnet`. Lo que sólo viene de simulaciones o de las notas se marca `unverified`.
 2. `m-qg` $=1000\,qg_Z$ (lectura); `qga` es la escala angular (1 vuelta = 1000 qga). Aquí sólo hay m-qg.
 3. Una predicción fallada se registra como fallada.
 
-## 35.2 Qué se lleva al chip
+## Qué se lleva al chip
 
 La lectura de un qubit real es la del Cap. 1: $qg_Z=2p_0-1$. Cambia lo que la rodea: compilación a compuertas nativas, errores de lectura propios y créditos por disparo. `qang` aporta tres cosas, todas en posprocesamiento: el filtro de peso (si el circuito lo conserva), el testigo (fracción conservada) y la lectura en m-qg. La corrección de lectura es afín:
 
@@ -23,7 +23,7 @@ $$m' = (1-e_0-e_1)\,m + 1000\,(e_1-e_0),\qquad e_0=P(1\mid 0),\ e_1=P(0\mid 1).$
 
 `predicted_raw_mqg` la aplica y `correct_mqg` la invierte.
 
-## 35.3 Neutrinos de tres sabores (§165)
+## Neutrinos de tres sabores (§165)
 
 Circuito del Cap. 12 (ex-9): $\nu_\mu$ inicial, 1300 km, $\delta_{CP}=-\pi/2$, 8 energías de 0.8 a 5 GeV, 3 qubits; trabajo `01a15b04`, 300 disparos por circuito. Pre-registro `b320f51f` antes de enviar nada.
 
@@ -37,7 +37,7 @@ Circuito del Cap. 12 (ex-9): $\nu_\mu$ inicial, 1300 km, $\delta_{CP}=-\pi/2$, 8
 - Por sabor (crudo → filtrado): $\nu_e$ $0.054\to0.023$; $\nu_\mu$ $0.069\to0.041$; $\nu_\tau$ $0.062\to0.052$ (casi no cambia).
 - En 2.6 GeV la supervivencia exacta es $0.013$, la cruda $0.173$ y la filtrada $0.101$: **lo que queda es error dentro del sector**, que el filtro no ve (Cap. 34, §34.6).
 
-## 35.4 Milli-qang en un qubit (§168)
+## Milli-qang en un qubit (§168)
 
 Trabajo `01a167ab`, 4000 disparos por circuito, un qubit. Los dos polos dan $e_0=0.0055$, $e_1=0.0290$ y contraste $0.9655$ (`readout_from_poles`, `contrast`).
 
@@ -53,11 +53,11 @@ Trabajo `01a167ab`, 4000 disparos por circuito, un qubit. Los dos polos dan $e_0
 - **M2** (dispersión de las copias del ecuador entre 0.55 y 1.45 del $\sigma$ binomial): **falló**, con $0.500$. Las 10 copias se dispersan la mitad de lo que permite el ruido de disparo. Sigue sin explicación; no se propone una.
 - **M3/M4** (cadenas de $k$ compuertas X): el déficit va de $-2.6$ m-qg ($k=3$) a $+63.2\pm7.7$ m-qg ($k=41$), $8.2\sigma$. La pendiente por compuerta X, ajustada por el origen con $k-1$ compuertas, es **1.64 m-qg** ($\chi^2/\mathrm{gl}=0.81$). M3 pasa, pero el diseño de la predicción la vuelve poco informativa más allá de $k=15$ (registrado así en la corrida).
 
-## 35.5 E=mc² como lectura (§170)
+## E=mc² como lectura (§170)
 
 Trabajo `01a19c58`, 2000 disparos por circuito, 24 circuitos en un qubit. Los polos dan $e_0=0.0030$, $e_1=0.0265$ (contraste $0.9705$). Las 16 lecturas corregidas del barrido se recalculan de los conteos (`correct_mqg`) y coinciden con el análisis guardado; difieren de la curva exacta entre $-78.9$ y $+38.6$ m-qg (mezcla error de compuerta y ruido de disparo, $\sigma$ de 4 a 17 m-qg). El veredicto guardado es 5 de 5. Ese veredicto se lee del archivo; sus umbrales se definen en `examples/iqm_zitterbewegung_qg.py`.
 
-## 35.6 Pre-registro: el hash es del archivo en el commit, no del archivo de hoy
+## Pre-registro: el hash es del archivo en el commit, no del archivo de hoy
 
 El script actual de neutrinos **no** tiene el hash del pre-registro, porque se le agregaron resultados al docstring después de la corrida. Lo que vale es el contenido en el commit de registro:
 
@@ -69,18 +69,18 @@ El script actual de neutrinos **no** tiene el hash del pre-registro, porque se l
 
 `blob_hash_at_commit` hace la comprobación con `git show`; necesita la historia completa (un clon superficial como el del CI no la tiene, y la verificación avisa y sigue).
 
-## 35.7 Presupuesto de créditos
+## Presupuesto de créditos
 
 Saldo inicial 30. Pruebas $0.50+0.50$; corridas $0.50+16.00$ (el costo de la de neutrinos es la diferencia de dos saldos, no está escrito). Gastado 17.50 (pruebas 3.3 %, corridas 55.0 %), saldo 12.50. La corrida de §170 (≈7.7 créditos, **estimado** con la tarifa de §168) deja ≈4.8. La aritmética es exacta (`budget_summary`); las cifras de créditos vienen de las notas.
 
-## 35.8 Lo que este capítulo no afirma
+## Lo que este capítulo no afirma
 
 1. **No hay réplica**: cada corrida es un día, un chip, un qubit (o 3). La réplica en 5 qubits y dos días está preparada (`examples/iqm_milliqang_replication_qg.py`) y sin correr.
 2. **«El chip fue mejor que su modelo»** (error crudo $0.062$ contra $0.126$ del modelo simulado de Garnet; factor $1.59$ contra $2.16$) usa simulaciones que aquí no se re-ejecutaron: `unverified`.
 3. **`qang.iqm`** (corrección de lectura y elección de cadena) se escribió después de las corridas y **no se probó en el chip real**; requiere `iqm-client`. Las corridas se hicieron con los scripts de `examples/` y `qang.interop`.
 4. **La ventaja de compilación de IQM (12 CZ contra 18 compuertas de dos qubits en IBM)** era del nivel de optimización (3 contra 1), no del chip: con el mismo nivel dan lo mismo. Ese recuento requiere Qiskit y no se re-ejecutó aquí (`unverified`).
 
-## 35.9 Contraste operativo: sin `qang` frente a con `qang`
+## Contraste operativo: sin `qang` frente a con `qang`
 
 | Acción | Sin `qang` | Con `qang` (`qang.qgarnet`) | Estatus |
 | :--- | :--- | :--- | :--- |
@@ -92,7 +92,7 @@ Saldo inicial 30. Pruebas $0.50+0.50$; corridas $0.50+16.00$ (el costo de la de 
 | Dispersión del ecuador (M2) | — | $0.50\times$ el $\sigma$ binomial: predicción **fallada** | `against` |
 | Réplica | — | no hay | `unverified` |
 
-## 35.10 Bloque (`qang/qgarnet.py`)
+## Bloque (`qang/qgarnet.py`)
 
 ```python
 def readout_from_poles(c0, c1)                  # (e0, e1) desde los circuitos «todo |0>» y «todo |1>»
@@ -106,7 +106,7 @@ def blob_hash_at_commit(repo, commit, path)     # sha256 del script en el commit
 def budget_summary(steps, initial, tests)       # aritmética de créditos
 ```
 
-## 35.11 Verificación — `tools/verify_cap35.py`
+## Verificación — `tools/verify_cap35.py`
 
 ```
 [1] error crudo 0.0615 → filtrado 0.0386 (×1.59); conservado 0.880 (2113 de 2400 disparos)
@@ -140,7 +140,7 @@ def test_stored_neutrino_run():
     assert abs(S["factor"] - 1.5929) < 1e-3 and S["emin_filtered"] == 2.6 and S["emin_raw"] == 0.8
 ```
 
-## 35.12 Apéndice H
+## Apéndice H
 
 | id | familia | fórmula | función | estatus |
 | :--- | :--- | :--- | :--- | :--- |

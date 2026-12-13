@@ -1,8 +1,8 @@
-# Chapter 69 — Barren plateau: qg against global variance ratio (v022, T04)
+# Barren plateau: qg against global variance ratio (v022, T04) {#sec-qjax69}
 
 > **Status:** preregistered v022 validation program. Evidence: controlled parametric simulation with n=8 and L=2; no measured hardware gain is reported.
 
-## 69.0 Preregistered contrast
+## Preregistered contrast
 
 The `variance_ratio_qg_vs_global` metric divides the gradient variance of the `qg_local_cost` by that of the global cost `1-p0`. The `with qang` arm is the local variance; the `without qang` arm is the global variance.
 
@@ -14,7 +14,7 @@ The `variance_ratio_qg_vs_global` metric divides the gradient variance of the `q
 | control | 1.417599 | same calculation with n=4 |
 | decision | confirmada | preregistered threshold 20.0, seed 175004 |
 
-## 69.1 Circuit and derivative
+## Circuit and derivative
 
 The circuit uses 8 qubits, 2 layers and 200 parameter samples, with a phase-shift derivative on the first angle. The observed ratio, `40.917`, exceeds the `20` threshold fixed before the front ran; the bootstrap standard error is `1.251`.
 
@@ -25,14 +25,14 @@ result = fronts.t04_barren_plateau_variance_ratio()
 print(result["with_qang"], result["without_qang"], result["delta"], result["decision"])
 ```
 
-## 69.2 Concentration proxies
+## Concentration proxies
 
 The `qconcentration` family supplies two diagnostics: `qang.qconcentration.moment_ratio` on local gradients gives `1.423`, and `qang.qconcentration.tail_exponent` on global gradients gives `1.557`. They are concentration proxies, not a proof of an asymptotic barren plateau.
 
-## 69.3 Ablation
+## Ablation
 
 The coordinate ablation, `coordinate_qg=57.941`, rescales the ratio by `qang.gradients.inverse_jacobian_clipped` at the probe angle. The cost ablation is the ratio itself. The model ablation, `0.418`, is the 4-qubit ratio minus one: the control does not reach half of `delta`, so the decision remains `confirmada`.
 
-## 69.4 Verification
+## Verification
 
 `tools/verify_cap69.py` verifies the registration, runs the front and requires `decision=confirmada`. The full register and hashes are in `book/en/appendix_m.qmd`.

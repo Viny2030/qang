@@ -1,4 +1,4 @@
-# Chapter 45 — Noise Benchmark Across Five Stacks: the qga Phase Survives qecho and Sector Filtering {#sec-qjax45 .unnumbered}
+# Noise Benchmark Across Five Stacks: the qga Phase Survives qecho and Sector Filtering {#sec-qjax45}
 
 > **Día de análisis y actualización:** 24 de noviembre de 2026
 >
@@ -8,14 +8,14 @@
 
 ---
 
-## 45.1 Reading rules
+## Reading rules
 
 1. Units: $\varphi$ in qga (1 turn $=1000$ qga), azimuth $\operatorname{atan2}(qg_Y,qg_X)\cdot1000/(2\pi)$; readout biases and variances in m-qg.
 2. Every number carries a label: `exact` if it comes from a formula, `simulado` if it comes from deterministic sampling with seed 21, `unverified` if it depends on an absent SDK or on hardware not executed.
 3. `5\sigma` is an angular tolerance per estimate, not a p-value. The decision uses exact binomial tails with $\alpha=0.05$ and $p_0=2\delta/1000$ in `qang.qfalsify.binom_upper`.
 4. The hardware claim remains `unverified`: three statevectors are real, three are analytic fallbacks, and no QPU was queried.
 
-## 45.2 Hypothesis, theorem and preregistration
+## Hypothesis, theorem and preregistration
 
 **H13 (`unverified`).** With $N=65\,536$ shots, combining `qang.qecho.invert_readout` and the sector filter lowers the angular error versus raw readout under three channels: depolarizing $p=0.02$, amplitude damping $\gamma=0.05$ and readout error $e_{01}=0.02$, $e_{10}=0.06$.
 
@@ -32,7 +32,7 @@ $$
 
 **Preregistration (`exact`).** `PREDICTION` contains $\varphi=250$ qga, the three channels, $N=65\,536$, $N_{\mathrm{cal}}=65\,536$, 600 estimates, seed 21, control +50 qga and the criterion: corrected azimuth within $10^{-3}$ qga, raw error above $5\sigma$, 600/600 hits, control refuted and inverted MSE below raw MSE in all three channels. `qang.qfalsify.register` gives `ecb0dad97b5fa18e…` and `verify_registration` is checked at startup.
 
-## 45.3 Witness circuit and noisy model
+## Witness circuit and noisy model
 
 ```python
 import math
@@ -53,7 +53,7 @@ print(filter_distribution([0.40, 0.20, 0.20, 0.20], 2, 1))
 
 The state is prepared with `H` and `RZ(phi)` in the stacks with real statevectors. Depolarizing and amplitude damping are applied to the Bloch vector and the affine readout to each $qg_X,qg_Y,qg_Z$ component. The sector filter acts on a 2-qubit distribution with weights $(0.40,0.20,0.20,0.20)$: it keeps states with Hamming weight 1, which are $0.4$ of the probability (`exact`) and $0.402374268$ of 65_536 samples (`simulado`).
 
-## 45.4 Results by stack
+## Results by stack
 
 | stack | source | corrected azimuth (qga) | raw error (qga) | hits / control | status |
 |---|---|---:|---:|---|---|
@@ -66,7 +66,7 @@ The state is prepared with `H` and `RZ(phi)` in the stacks with real statevector
 
 The three real statevectors agree in corrected azimuth within $10^{-3}$ qga; the three absent rows do not claim those SDKs executed the circuit. The raw error shown corresponds to the depolarizing channel and exceeds $\delta_{5\sigma}=3.108$ qga in all six cases (`simulado`).
 
-## 45.5 MSE gain, not measured gain
+## MSE gain, not measured gain
 
 | channel | raw azimuth (qga) | raw error (qga) | raw MSE ($\mathrm{m\text{-}qg}^2$) | inverted MSE ($\mathrm{m\text{-}qg}^2$) | ratio |
 |---|---:|---:|---:|---:|---:|
@@ -76,13 +76,13 @@ The three real statevectors agree in corrected azimuth within $10^{-3}$ qga; the
 
 Every figure in this table is `simulado`; the readout biases ($40$ m-qg, $36$ m-qg and $40$ m-qg) and the deviation $\approx3.90$ m-qg are `exact`. The improvement is a consequence of correcting a known bias with 65_536-shot calibration, not a measured quantum advantage. The book still records zero `measured gain`.
 
-## 45.6 Limits and future directions
+## Limits and future directions
 
 **Limits.** (i) The noise is an analytic one-qubit model, not device characterization; `qang.qecho.invert_readout` corrects the affine part, not coherences or temporal correlations. (ii) Amplitude damping preserves the equatorial azimuth but shortens the Bloch vector; the same is not claimed near a pole. (iii) QuTiP, Braket and IonQ are not installed here; their rows are `unverified` and `tools/verify_exp_f13.py` must be rerun with the extras. (iv) An IonQ QPU was not invoked: `qiskit-ionq` is an optional extra, not evidence.
 
 **Future directions, without result.** Repeat with 5 and 20 qubits, with $p$ and $\gamma$ estimated by real characterization; compare against nonlinear readout mitigation; extend the sector filter to subspaces with weight $w>1$; and measure on hardware with same-day calibration. None of these claims is `exact` today.
 
-## 45.7 Without qang and with qang
+## Without qang and with qang
 
 | action | without qang | with qang | difference |
 |---|---|---|---|
@@ -92,7 +92,7 @@ Every figure in this table is `simulado`; the readout biases ($40$ m-qg, $36$ m-
 | postselect sector | count by hand | `qang.sectors.filter_distribution` | 0.4 kept (`exact`) |
 | declare a result | confuse simulation with hardware | labels `exact`/`simulado`/`unverified` | metrological honesty |
 
-## 45.8 Verification — `tools/verify_exp_f13.py`
+## Verification — `tools/verify_exp_f13.py`
 
 ```bash
 python tools/verify_exp_f13.py
@@ -100,7 +100,7 @@ python tools/verify_exp_f13.py
 
 The verifier checks the preregistration, computes real Bloch vectors where an SDK exists, applies the three channels, emits labelled rows, runs 600 estimates with seed 21 and launches the +50 qga control. It closes with `verify_exp_f13: OK — Qiskit/PennyLane/Cirq reales; QuTiP/Braket/IonQ unverified`.
 
-## 45.9 Appendix H
+## Appendix H
 
 | id | family | formula or test | function | status |
 |---|---|---|---|---|
@@ -114,7 +114,7 @@ The verifier checks the preregistration, computes real Bloch vectors where an SD
 | `H13_noise_benchmark` | metrology | qecho and filter lower the angular error | `tools/verify_exp_f13.py` | `unverified` |
 | `five_stack_hardware` | interoperability | Qiskit/PennyLane/Cirq/QuTiP/Braket + IonQ on QPU | — | `unverified` |
 
-## 45.10 CHANGELOG and commit
+## CHANGELOG and commit
 
 ```markdown
 ### Added

@@ -1,4 +1,4 @@
-# Capítulo 42 — La teoría de cuerdas leída con qang: conteo exacto, el nivel como lectura Z, T-dualidad y el radio de un análogo de red {#sec-qjax42 .unnumbered}
+# La teoría de cuerdas leída con qang: conteo exacto, el nivel como lectura Z, T-dualidad y el radio de un análogo de red {#sec-qjax42}
 *Chapter 42 — String Theory Read with qang: Exact Counting, the Level as a Z Reading, T-Duality and the Radius of a Lattice Analogue*
 
 > **Día de análisis y actualización:** 23 de noviembre de 2026
@@ -9,19 +9,19 @@
 
 ---
 
-## 42.1 Reglas de lectura
+## Reglas de lectura
 
 1. Cada resultado entra con su función en `qang.qstring` y su línea en `tools/verify_cap42.py`. Escalas: $m\text{-qg}=1000\,qg_Z$; este capítulo no usa `qga`.
 2. Lo que se calcula es una identidad exacta del modelo (conteo, espectro) o una lectura Z de un análogo en qubits. Ningún número de aquí es una medida de la cuerda física, de $D=26$ como dimensión del espacio-tiempo ni del acoplamiento.
 3. El Cap. 33 ya registró que las lecturas locales $qg_Z$ y $qg_S$ son planas frente a la carga central ($\texttt{against}$). Aquí se muestra qué lecturas sí dependen del parámetro del modelo y cuáles no.
 
-## 42.2 La cuerda bosónica de luz-cono: conteo exacto
+## La cuerda bosónica de luz-cono: conteo exacto
 
 Con $d=24$ osciladores transversales, la degeneración del nivel $N$ es el coeficiente de $q^N$ en $\prod_{n\ge1}(1-q^n)^{-24}$ (`colored_partitions`): $1,\,24,\,324,\,3200,\,25650,\,176256$ para $N=0,\dots,5$. La energía del punto cero es $-(D-2)/24$ (`zero_point_energy`); el primer nivel excitado es sin masa sólo si $(D-2)/24=1$, es decir $D=26$ (`critical_dimension`, única en $3\le D<60$). Para la cuerda abierta, $\alpha' M^2=N-1$: $-1$ en $N=0$ (taquión) y $0$ en $N=1$. En la cerrada, el nivel $N=\tilde N=1$ tiene $24\times24=576$ estados, que se descomponen en $299$ (gravitón, simétrico sin traza) $+\,276$ (Kalb–Ramond, antisimétrico) $+\,1$ (dilatón) (`closed_massless_decomposition`).
 
 Costo en qubits de rotular los estados de un nivel (sólo para dimensionar, no se codifica el espectro): $\lceil\log_2 d_N\rceil=5,\,9,\,12,\,15,\,18$ para $N=1,\dots,5$.
 
-## 42.3 El nivel $N$ como lectura Z lineal y su filtro bajo $T_1$
+## El nivel $N$ como lectura Z lineal y su filtro bajo $T_1$
 
 Con un qubit por modo ($k$-ésimo modo $=$ qubit $k-1$, ocupación 0/1: es el caso fermiónico o de «partes distintas», no los 24 osciladores bosónicos), el nivel es el **peso ponderado** $W(x)=\sum_k k\,x_k$. Es lineal en las lecturas: $\langle N\rangle=\sum_k k\,(1000-m_k)/2000$, con $m_k$ la lectura $qg_Z$ del qubit $k-1$ en m-qg (`level_from_z`, `level_from_readings`; diferencia con el histograma $7\cdot10^{-15}$). El tamaño del sector de nivel $N$ con $n=10$ modos es el número de particiones de $N$ en partes distintas: $1,1,1,2,2,3,4,5,6,8,10$ (`level_sector_size`, `distinct_partitions`).
 
@@ -31,11 +31,11 @@ Con un qubit por modo ($k$-ésimo modo $=$ qubit $k-1$, ocupación 0/1: es el ca
 
 **Dos puntos ciegos complementarios** (`level_vs_weight_blindness`): el intercambio $\{3\}\leftrightarrow\{1,2\}$ conserva el nivel (3) y cambia el peso ($1\to2$): el filtro de nivel no lo ve. El movimiento $\{1\}\to\{2\}$ conserva el peso y cambia el nivel ($1\to2$): el filtro de peso del Cap. 34 no lo ve. Cada filtro necesita saber qué cantidad conserva el circuito.
 
-## 42.4 T-dualidad del bosón compactado
+## T-dualidad del bosón compactado
 
 Con $p_{L,R}=n/R\pm wR/\alpha'$ y $(h,\bar h)=(\alpha' p_L^2/4+N-1,\ \alpha' p_R^2/4+\tilde N-1)$, el emparejamiento de nivel es $nw+N-\tilde N=0$ (`conformal_weights`, `closed_spectrum`). El espectro con $h,\bar h\le2$ y 24 osciladores por lado es idéntico a $R$ y a $\alpha'/R$ (intercambio $n\leftrightarrow w$): comprobado en $R=0.5,\,0.7,\,1,\,1.3,\,2,\,3$ (`t_dual_equal`). Estados sin masa ($h=\bar h=0$, `massless_states`): $R=0.7$ y $1.3$: $576$; $R=0.5$ y $2$: $580$; $R=3$: $578$; **radio autodual $R=\sqrt{\alpha'}$: $676=576+4\cdot24+4$**, con $4\cdot24=96$ estados vectoriales en $(n,w)=(\pm1,\pm1)$ (`massless_breakdown`) y $4$ escalares en $(\pm2,0),(0,\pm2)$. La ampliación de $576$ a $676$ es la simetría extendida del radio autodual.
 
-## 42.5 El radio, leído con una sola base Z: una cadena XXZ
+## El radio, leído con una sola base Z: una cadena XXZ
 
 La cadena XXZ $H=\sum_i S^x_iS^x_{i+1}+S^y_iS^y_{i+1}+\Delta S^z_iS^z_{i+1}$ es el análogo de red de un bosón compactado; su parámetro de Luttinger $K=\pi/(2(\pi-\arccos\Delta))$ (`luttinger_k_exact`; $K=1$ en $\Delta=0$, $K=1/2$ en $\Delta=1$) fija el radio, con una identificación $K\leftrightarrow R^2/\alpha'$ que depende de la convención. En el anillo, la varianza del peso de Hamming de un bloque de $\ell$ qubits, leída de **un solo histograma Z**, crece como $(K/\pi^2)\ln[(L/\pi)\sin(\pi\ell/L)]$ (`block_weight_variance`, `luttinger_k_from_variance`; ajuste con $\ell$ pares $\ge4$, porque los $\ell$ impares oscilan).
 
@@ -50,14 +50,14 @@ Anillo de 20 sitios, sector $S^z=0$ (`xxz_ground_distribution`, SciPy):
 
 El error crece hacia $\Delta>0$ por correcciones logarítmicas cerca de $\Delta=1$: el estatus es `mixed`. En el continuo, los exponentes de las correlaciones escalonadas son $2K$ (ZZ) y $1/(2K)$ (XX): su producto es $1$ y la T-dualidad $K\to1/K$ los intercambia (`dual_exponents`). El par $K=3/2$ ($\Delta=-0.5$) y $K=2/3$ ($\Delta=\cos\pi/4$) da un producto leído $1.145$ (error $14.5\%$, el de la rama $\Delta>0$): la cadena de red no es T-dual de sí misma, sólo lo es su límite al continuo.
 
-## 42.6 Qué no mide
+## Qué no mide
 
 - No mide $D=26$ como dimensión del espacio-tiempo, ni el espectro de masas físico, ni el acoplamiento: son identidades de un modelo.
 - El nivel $W(x)$ con ocupación 0/1 no es el espectro de los 24 osciladores bosónicos; es el caso fermiónico. Las degeneraciones $d_N$ se cuentan, no se codifican en qubits.
 - El radio de la cadena XXZ es el de un análogo de red de tamaño finito; la identificación con $R/\sqrt{\alpha'}$ depende de la convención.
 - Las lecturas locales $qg_Z$ y $qg_S$ siguen sin medir la carga central (Cap. 33, `against`); la varianza de bloque de §42.5 sí depende de $K$ porque usa el histograma conjunto de varios qubits.
 
-## 42.7 Sin qang vs con qang
+## Sin qang vs con qang
 
 | aspecto | sin qang | con qang | diferencia |
 |---|---|---|---|
@@ -67,7 +67,7 @@ El error crece hacia $\Delta>0$ por correcciones logarítmicas cerca de $\Delta=
 | Radio de un análogo de red | exponentes de correlación en 2 bases (ZZ y XX) | varianza de bloque, 1 base Z | $-1$ base; error $1.3\%$ ($\Delta=0$) a $13\%$ ($\Delta=0.71$) (`mixed`) |
 | Comprobar T-dualidad | a mano | espectro igual en 6 radios; 576 → 676 en el autodual | (`exact`) |
 
-## 42.8 Código
+## Código
 
 ```python
 from qang.qstring import (colored_partitions, critical_dimension, closed_massless_decomposition, level_from_z,
@@ -82,7 +82,7 @@ st, p = xxz_ground_distribution(20, 0.0)
 luttinger_k_from_variance(st, p, 20)          # 1.013 (exacto 1.000)
 ```
 
-## 42.9 Verificación — `tools/verify_cap42.py`
+## Verificación — `tools/verify_cap42.py`
 
 ```
 [1] d_N (24 osciladores), N=0..5: [1, 24, 324, 3200, 25650, 176256]; D crítica = 26 (única en 3..59); α'M²(N=0,1) = -1, 0; cerrada N=Ñ=1: 576 = 299 (gravitón) + 276 (Kalb–Ramond) + 1 (dilatón); qubits para rotular el nivel N=1..5: [5, 9, 12, 15, 18]
@@ -101,7 +101,7 @@ La validación reproducible de esta revisión es `verify_cap42: OK`: $d_N=[1,24,
 
 5 pruebas: conteo y $D=26$; el nivel como lectura Z lineal y tamaños de sector; retención y puntos ciegos; T-dualidad y 576 → 676; fórmulas de Luttinger y cadena pequeña (`importorskip("scipy")`).
 
-## 42.10 Apéndice H
+## Apéndice H
 
 | id | familia | fórmula | función | estatus |
 |---|---|---|---|---|
@@ -117,7 +117,7 @@ La validación reproducible de esta revisión es `verify_cap42: OK`: $d_N=[1,24,
 | `string_analogue_rerun` | cuerdas | $d_N$, $D=26$, nivel por Z, T-dualidad en 6 radios | `tools/verify_exp33_42_1.py` | `exact` (análogo) |
 | `string_physics_claims` | cuerdas | que `qang` mide física de cuerdas | — | `not adopted` |
 
-## 42.11 CHANGELOG y commit
+## CHANGELOG y commit
 
 ```markdown
 ### Added
@@ -128,7 +128,7 @@ La validación reproducible de esta revisión es `verify_cap42: OK`: $d_N=[1,24,
 feat(book): add Cap. 42 (string theory with qang) with qang.qstring
 ```
 
-## 42.12 Experimento 33/42.1 — Conteo de luz-cono, nivel leído y T-dualidad
+## Experimento 33/42.1 — Conteo de luz-cono, nivel leído y T-dualidad
 
 **Hipótesis.** El análogo verificable de la teoría de cuerdas da $d_N=1,24,324,3200,25650,176256$, $D=26$, $576=299+276+1$, el nivel como peso de Hamming ponderado leído en Z, y el espectro invariante bajo $R\leftrightarrow\alpha'/R$ en seis radios; nada de esto mide la cuerda física.
 

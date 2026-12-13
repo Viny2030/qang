@@ -1,8 +1,8 @@
-# Chapter 76 - qang-aware compilation validated with shots
+# qang-aware compilation validated with shots {#sec-qjax76}
 
 > **Status:** `qang.qcompile` and `qang.qshots` modules, verifier `tools/verify_cap76.py` and tests in `tests/test_qshots.py`. Evidence: 40000 Aer shots per candidate with thermal relaxation and readout confusion, plus a 400-replica bootstrap. **No** measured hardware gain is reported. No Appendix H rows.
 
-## 76.0 "Without qang vs with qang" contrast
+## "Without qang vs with qang" contrast
 
 Naive compilation picks the shortest candidate (`fast_bad_t1`, 1 µs) and ignores its relaxation time. qang compilation picks `slow_good_t1` (2 µs) because the composite cost penalizes decay and readout bias. Aer shots confirm the decision: angular bias drops from `-58.046 qga` to `-1.472 qga`, with bootstrap deviations of `0.777` and `0.840 qga` respectively.
 
@@ -13,7 +13,7 @@ Naive compilation picks the shortest candidate (`fast_bad_t1`, 1 µs) and ignore
 | Bootstrap deviation | `0.777 qga` | `0.840 qga` | finite precision of 40000 shots |
 | Deterministic cost | `154.087` | `0.354` | naive cost is `435.37` times larger |
 
-## 76.1 Compilation and readout equations
+## Compilation and readout equations
 
 `qang.qcompile` scores each candidate with a composite cost:
 
@@ -44,7 +44,7 @@ $$
 \theta=\frac{1000}{2\pi}\arccos(\mathrm{clip}(qg_Z,-1,1)).
 $$
 
-## 76.2 Aer protocol
+## Aer protocol
 
 Each candidate runs on a one-qubit circuit with `RY(theta)` and a Z-basis measurement. The initial angle is fixed by $qg_Z^{\mathrm{ideal}}=-0.7$, that is, `theta = 373.408 qga`. A `thermal_relaxation_error(T1, 2*T1, duration)` channel is applied after the gate. Readout uses asymmetric confusion with `e01=e10=0.01`.
 
@@ -62,7 +62,7 @@ Each candidate runs on a one-qubit circuit with `RY(theta)` and a Z-basis measur
 
 The naive candidate is selected by duration and simple readout error. The qang candidate is selected by minimizing the composite cost from `compare_without_vs_with_qang`.
 
-## 76.3 Verification table
+## Verification table
 
 `tools/verify_cap76.py` prints the shot audit:
 
@@ -78,6 +78,6 @@ cost_ratio_fast_over_slow = 435.373497
 
 Raw and corrected readings reproduce the `qcompile` prediction within `0.03` in $qg_Z$. The corrected qang candidate stays within `1.5 qga` of the ideal, while the naive candidate drifts by almost `58 qga`. qang selection does not remove bias: it chooses the candidate with much smaller residual bias for the same target.
 
-## 76.4 Limits
+## Limits
 
 The evidence is **simulated with shots**. The Aer model uses thermal relaxation with $T_2=2T_1$ and readout confusion; it does not include ZZ crosstalk, Rydberg blockade, atom loss or ion heating in the shot stage. Selection depends on the `qcompile` weights and parameters; with another device or calibration, the ranking can change. Deterministic cost is not a measured gain and no hardware is reported.
