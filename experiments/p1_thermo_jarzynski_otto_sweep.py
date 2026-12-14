@@ -34,22 +34,30 @@ def _stats(values: list[float]) -> dict:
     return {"n": n, "media": mean, "desvio": float(math.sqrt(var)), "varianza": var}
 
 
-def _jarzynski_mc(beta: float, omega_i: float, omega_f: float, n_shots: int, rng: np.random.Generator) -> dict:
-    # Quench repentino, misma base de energía (H = omega |1><1|).
-    # Dos medidas puntuales: n ~ p_i (térmico inicial), m = n (evolución identidad),
-    # W = omega_f*m - omega_i*n = (omega_f - omega_i)*n.
+def _jarzynski_mc(beta: float, omega_i: float, omega_f: float, n_shots: int, rng: np.random.Generator, p_readout: float = 0.0) -> dict:
+    # Quench repentino, misma base de energia (H = omega |1><1|).
+    # Dos medidas puntuales: n ~ p_i (termico inicial), m = n (evolucion identidad),
+    # W = omega_f*m - omega_i*n. p_readout: bitflip simetrico toy (declarado).
     p1_i = 1.0 / (1.0 + math.exp(beta * omega_i))
-    n = (rng.random(n_shots) < p1_i).astype(float)  # 1=excited
-    w = (omega_f - omega_i) * n
+    n_true = (rng.random(n_shots) < p1_i).astype(float)  # 1=excited
+    if p_readout > 0.0:
+        flip_n = rng.random(n_shots) < p_readout
+        flip_m = rng.random(n_shots) < p_readout
+        n_obs = np.where(flip_n, 1.0 - n_true, n_true)
+        m_obs = np.where(flip_m, 1.0 - n_true, n_true)
+    else:
+        n_obs = n_true
+        m_obs = n_true
+    w = omega_f * m_obs - omega_i * n_obs
     lhs = float(np.mean(np.exp(-beta * w)))
     z_i = 1.0 + math.exp(-beta * omega_i)
     z_f = 1.0 + math.exp(-beta * omega_f)
     delta_f = -(1.0 / beta) * math.log(z_f / z_i)
     rhs = float(math.exp(-beta * delta_f))
-    return {"jarzynski_lhs_mc": lhs, "jarzynski_rhs_exact": rhs, "residual_mc": abs(lhs - rhs), "delta_f": delta_f}
+    return {"jarzynski_lhs_mc": lhs, "jarzynski_rhs_exact": rhs, "residual_mc": abs(lhs - rhs), "delta_f": delta_f, "p_readout": p_readout}
 
 
-def run(*, seeds: list[int], n_shots: int) -> dict:
+def run(*, seeds: list[int], n_shots: int, p_readout: float = 0.0) -> dict:
     # Casos declarados (simulado). Incluye caso nulo (control) y quench no nulo.
     cases = [
         {"beta": 1.0, "omega_i": 1.0, "omega_f": 1.0, "label": "control_nulo"},
@@ -62,7 +70,7 @@ def run(*, seeds: list[int], n_shots: int) -> dict:
         lhs_vals = []
         for seed in seeds:
             rng = np.random.default_rng(seed)
-            r = _jarzynski_mc(case["beta"], case["omega_i"], case["omega_f"], n_shots, rng)
+            r = _jarzynski_mc(case["beta"], case["omega_i"], case["omega_f"], n_shots, rng, p_readout=p_readout)
             residuals.append(r["residual_mc"])
             lhs_vals.append(r["jarzynski_lhs_mc"])
         exact_front = t01_jarzynski_two_point_measurement(
@@ -72,9 +80,10 @@ def run(*, seeds: list[int], n_shots: int) -> dict:
             {
                 **case,
                 "n_shots": n_shots,
+                "p_readout_toy": p_readout,
                 "residual_mc": _stats(residuals),
                 "lhs_mc": _stats(lhs_vals),
-                "rhs_exact": _jarzynski_mc(case["beta"], case["omega_i"], case["omega_f"], n_shots, np.random.default_rng(0))["jarzynski_rhs_exact"],
+                "rhs_exact": _jarzynski_mc(case["beta"], case["omega_i"], case["omega_f"], n_shots, np.random.default_rng(0), p_readout=0.0)["jarzynski_rhs_exact"],
                 "front_t01_control": {k: exact_front[k] for k in ["value", "decision", "backend", "seed"]} if exact_front else None,
             }
         )
@@ -96,7 +105,8 @@ def run(*, seeds: list[int], n_shots: int) -> dict:
         "backend": "numpy-rng (MC) + exact-numpy (identidades)",
         "seeds": seeds,
         "n_runs": len(seeds),
-        "nota": "m-qg es lectura angular-probabilistica; no es energía (mHa/Ha).",
+        "p_readout_toy": p_readout,
+        "nota": "m-qg es lectura angular-probabilistica; no es energia (mHa/Ha). p_readout_toy es bitflip simetrico declarado (no calibracion).",
         "jarzynski": jar_rows,
         "otto_carnot_exact": {"otto": otto_row, "carnot_eta": carnot["eta"], "carnot_sigma": carnot["Sigma"]},
     }
@@ -106,12 +116,13 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", type=int, default=8)
     ap.add_argument("--shots", type=int, default=4096)
+    ap.add_argument("--p-readout", type=float, default=0.0, help="bitflip simetrico toy en lectura (declarado)")
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--out", type=Path, default=Path("experiments/results/p1_thermo_jarzynski_otto_sweep.json"))
     args = ap.parse_args()
     seeds = list(range(args.seeds if not args.smoke else 2))
     shots = 256 if args.smoke else args.shots
-    res = run(seeds=seeds, n_shots=shots)
+    res = run(seeds=seeds, n_shots=shots, p_readout=args.p_readout)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
     for row in res["jarzynski"]:
