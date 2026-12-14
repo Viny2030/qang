@@ -267,3 +267,4 @@ __all__ = [
     "qv027_fronts",
 ]
 __version__ = "0.23.0"
+from . import qmonitor
