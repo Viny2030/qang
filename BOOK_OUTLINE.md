@@ -154,12 +154,13 @@
 - **Apéndice E**: Registro de falsación: predicciones pre-registradas verificables (commits y sha256).
 - **Apéndice F**: Fundamento de análisis funcional: teorema de representación de Riesz-Fréchet.
 - **Apéndice G**: Energía relativista y antimateria como lecturas qg (propuesta sin verificar + test §170).
-- **Apéndice H**: Catálogo de submedidas qang (52 entradas en 7 familias desde `qang.measures`, generado por `tools/make_apendice_h.py`).
+- **Apéndice H**: Catálogo de submedidas qang (64 entradas en 7 familias desde `qang.measures`, generado por `tools/make_apendice_h.py`).
 - **Apéndice I**: Registro de prerregistro v0.18 (`book/en/appendix_i.qmd`, `book/es/apendice_i.qmd`): 26 cargas T01–T26 con SHA-256, hash de código y control +50 qga (`tools/verify_prereg_v018.py`).
 - **Apéndice J**: Registro de prerregistro v0.19 (`book/en/appendix_j.qmd`, `book/es/apendice_j.qmd`; capítulos 57–59).
 - **Apéndice K**: Registro de prerregistro v0.20 (`book/en/appendix_k.qmd`, `book/es/apendice_k.qmd`).
 - **Apéndice L**: Prerregistro v021 (`book/en/appendix_l.qmd`, `book/es/apendice_l.qmd`; capítulos 63–65).
 - **Apéndice M**: Prerregistro v022 (`book/en/appendix_m.qmd`, `book/es/apendice_m.qmd`; capítulos 66–69).
+- **Apéndice N**: Matriz `Measure12` construida desde `qang` (`book/en/appendix_n.qmd`, `book/es/apendice_n.qmd`).
 
 ### Nuevos capítulos 92–96 (dominios no investigados previamente)
 
