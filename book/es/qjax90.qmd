@@ -32,6 +32,10 @@ m(x).sum().backward()  # no semilla aquí; usar torch.manual_seed(175002)
 
 `tests/test_torch_hybrid.py`; `pytest.importorskip("torch")`, `pytest.importorskip("pennylane")`; `torch.manual_seed(175002)`. `n_features=3`, `N=4`, `layers=1`, `qang=True`, `t1=0`. `readout(4,4)`, `milliqang=1000*readout`, `forward(4,1)`, `backward`, `prototypes(2,4)`, `scores(4,2)`. **2 passed**. `ruff`. No `measured gain`. 
 
+## Smoke reproducible (simulado, ablación)
+
+`experiments/p2_ml_sklearn_qg_ablation.py` / notebook Colab `p2_ml_sklearn_qg_ablation.ipynb`: dataset público sklearn (`breast_cancer`), baseline `StandardScaler+LogisticRegression` vs ablación `StandardScaler -> qg_Z=cos(clip(theta)) -> LogisticRegression`. Seeds fijas, `media/desvío/varianza` (`NA` si $n<2$). **Simulado; no circuito cuántico ejecutado; no claim de ventaja; no measured gain.**
+
 ## Pipeline + auditoría
 
 Backbone clásico congelado → `qang` `qg/qga/m-qg` → `QangFewShotTorch`/`QangPrototypeTorch` → clasificador/prototipo → `qang.qfalsify`. Baselines random/clásico/no-`qang`. `N`, `N_eff`, `kept`, `σ_m`, `P(X≥k)`, Holm, `shots_for_power`. No leakage; no cherry-pick seeds. 
