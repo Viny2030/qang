@@ -28,7 +28,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from langs import ENABLED
+from langs import ENABLED  # noqa: E402
 
 FENCE = re.compile(r"^(\s*)(`{3,}|~{3,})(.*)$")
 FENCE_MATH = re.compile(r"^(\s*)(`{3,})\s*math\s*$")
@@ -39,8 +39,10 @@ TEXT_CODE = re.compile(r"\\text\{[^}]*`[^}]*\}")
 CHAPTER = re.compile(r"^# (.+)$")
 ANCHOR = re.compile(r"\{#(sec-[A-Za-z0-9_-]+)[^}]*\}")
 UNNUMBERED = re.compile(r"\{[^}]*\.unnumbered[^}]*\}")
-YAML_ENTRY = re.compile(r"^\s+- (\w+\.qmd)\s*$")
+YAML_ENTRY = re.compile(r"^\s+- (\w+\.qmd)\s*$", re.MULTILINE)
 RM = re.compile(r"\\rm(?![A-Za-z])")
+# Portada y bibliografía son `.unnumbered` por diseño: no cuentan como capítulos mezclados.
+UNNUMBERED_ALLOWED = {"index.qmd", "bibliografia.qmd", "references.qmd"}
 
 FENCE_OPEN = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
 
@@ -118,7 +120,7 @@ def numbering_mixed(directory: Path) -> list[str]:
     """Avisa si una edición mezcla capítulos numerados y `.unnumbered`."""
     numbered = unnumbered = 0
     for path in published(directory):
-        if not path.exists():
+        if path.name in UNNUMBERED_ALLOWED or not path.exists():
             continue
         open_mark: str | None = None
         for line in path.read_text(encoding="utf-8").splitlines():
