@@ -71,3 +71,18 @@ def test_invalid_inputs():
         A.speed_reading_qg(-1.0, 1.0)
     with pytest.raises(ValueError):
         A.shot_noise_milliqang_atmos(0.0, 0)
+
+
+def test_cap98_verifier():
+    import importlib.util
+    import sys
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    spec = importlib.util.spec_from_file_location(
+        "verify_cap98", root / "tools" / "verify_cap98.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    assert module.check() == []
