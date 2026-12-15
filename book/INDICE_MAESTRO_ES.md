@@ -650,6 +650,9 @@ hasta que exista una corrida real (Parte X).
 ### Capítulo 96. Termodinámica cuántica leída en unidades qg (prerregistro v0.27). `book/es/qjax96.qmd`
 96.1 Varianza de trabajo, calor/entropía, Otto/Carnot, ergotropía, frente Jarzynski T01; sin afirmación de ventaja termodinámica. `exact` modelo; `simulado`; hardware `sin_verificar`.
 
+### Capítulo 97. Propagación orbital y maniobras simplificadas leídas en unidades `qg`. `book/es/qjax97.qmd`
+97.1 Dos cuerpos circulares y J2 secular; lecturas `qg_Z`, `m-qg`, `qga`; contraste sin qang vs. con qang; presupuesto de disparo; `exact`/`simulado`; sin datos de misión ni hardware.
+
 ---
 
 ## Apéndices

@@ -651,6 +651,9 @@ devices until a real run exists (Part X).
 ### Chapter 96. Quantum thermodynamics read in `qg` units (preregistered v0.27). `book/en/qjax96.qmd`
 96.1 Work variance, heat/entropy, Otto/Carnot, ergotropy, Jarzynski T01 front; no thermodynamic-advantage claim. `exact` model; `simulated`; hardware `unverified`.
 
+### Chapter 97. Simplified orbital propagation and maneuvers read in `qg` units. `book/en/qjax97.qmd`
+97.1 Two-body circular propagation and secular J2; `qg_Z`, `m-qg`, `qga` readings; without-qang vs. with-qang contrast; shot budget; `exact`/`simulated`; no mission data or hardware.
+
 ---
 
 ## Appendices

@@ -1,0 +1,37 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-15"
+lang: en
+---
+
+# Simplified orbital propagation and maneuvers read in `qg` units {#sec-qjax97-en}
+
+**Standard physical simulation.** `qang.qorbit` implements two-body circular propagation and first-order secular J2 perturbation, and reads observables in the angular-probabilistic scale `qg_Z`, `m-qg`, `qga`. **It adds no new orbital physics, does not replace SGP4/SPICE/GMAT, uses no mission data, and claims no hardware result.** Exact NumPy; no SDK required.
+
+Full source and equations: `book/es/qjax97.qmd`. No exploratory modeling is claimed here. `m-qg` is not km, km/s or rad; `qga` is an angular unit (1000 qga = $2\pi$ rad).
+
+## Operational contrast: without qang vs. with qang
+
+Seed not applicable (analytic integration, no stochastic sampling); `N=10000` for the shot budget. Comparison between $\phi_0=0$ and $\phi(t=600\,{\rm s})$ with $a=7000$ km.
+
+| Metric | Without qang | With qang (`qang.qorbit`) | Status |
+| :--- | :--- | :--- | :--- |
+| radius | `abs_err_r_km = 0` | `radial_qg = 0`, `radial_mqg = 0` | same reading, dimensionless scale |
+| velocity | `abs_err_v_km_s = 0` | `velocity_qg = 0`, `velocity_mqg = 0` | same reading, dimensionless scale |
+| phase | `abs_err_phase_rad = 0.6468046` | `phase_err_qga = 102.9421` | exact conversion |
+| phase qubit reading | undefined | `phase_qg_z = 0.7980136` | `exact`: cosine of measured phase |
+| shot noise | `shot_budget_mqg = NaN` | `phase_shot_sigma_mqg = 6.0264` m-qg | operational gain: budget quantified |
+| cross-observable consistency | `common_scale = NaN` | `max_abs_error_mqg = 0` | `exact`: same $[-1000,1000]$ m-qg range |
+
+**Result.** `qang` does not change the orbital physics. The verified utility is in reading and auditing: it converts km/km/s/rad into a common scale, supplies the shot budget, and compares heterogeneous errors in m-qg. Without qang there is no such budget (`NaN`). No computational advantage or precision improvement is claimed.
+
+```python
+from qang import qorbit as O
+
+truth = O.propagate_circular(7000.0, 0.0)
+measured = O.propagate_circular(7000.0, 600.0)
+print(O.compare_without_qang(truth, measured))
+print(O.compare_with_qang(truth, measured, n_shots=10000))
+```
+
+Verification: `pytest -q --tb=short tests/test_qorbit.py`; `ruff check --output-format=concise`.
