@@ -1,0 +1,80 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-15"
+lang: es
+---
+
+# Dinámica atmosférica simplificada leída en unidades `qg` {#sec-qjax98}
+
+**Simulación física estándar.** `qang.qatmos` implementa advección-difusión 2D de un escalar y lee observables atmosféricos declarados por el llamante en la escala angular-probabilística `qg_Z`, `m-qg` y `qga`. **No pronostica clima, no asimila datos, no añade nueva física atmosférica ni afirma hardware.** NumPy exacto; sin SDK.
+
+**Modelado teórico exploratorio.** Ninguno en este capítulo. `m-qg` no es kelvin, m/s ni rad; `qga` es una unidad angular ($1000\,\mathrm{qga}=2\pi$ rad).
+
+## Ecuaciones y mapeo
+
+$$
+\partial_t T=-u\,\partial_x T-v\,\partial_y T+\kappa\nabla^2T,
+\qquad
+T^{n+1}_{ij}=T^n_{ij}+\Delta t\left[-u\,D_xT-v\,D_yT+\kappa(D_{xx}+D_{yy})T\right].
+$$
+
+Las derivadas son diferencias centradas (`np.gradient`, gradiente cero en frontera). El llamante debe verificar CFL/difusión; no hay estabilizador implícito.
+
+$$
+qg_Z=\frac{x-x_{\rm ref}}{x+x_{\rm ref}}\in[-1,1],\qquad
+m\text{-qg}=1000\,qg_Z,\qquad
+qga=\frac{1000}{2\pi}\,\phi,\qquad
+\sigma_m=\frac{1000\sqrt{1-qg_Z^2}}{\sqrt N}.
+$$
+
+Para la dirección del viento se usa $\phi=\operatorname{atan2}(v,u)\bmod 2\pi$, con este $=0$ y norte $=250$ qga. Referencias: `qang.probability`, `qang.qga`, Cap. 1.
+
+## Prueba rápida determinista
+
+Malla $32\times32$, $\Delta x=\Delta y=1000$ m, campo Gaussiano $A=10$ (unidades declaradas), centro $(15,15)$ km, $\sigma=(4,4)$ km; $u=8$ m/s, $v=3$ m/s, $\Delta t=60$ s, 5 pasos. Baseline: $\kappa=0$; medición: $\kappa=50$ m²/s. CFL $=(0.48,0.18)$; número de difusión $=0.012$. Sin muestreo estocástico; $N=10000$ sólo para el presupuesto de disparo.
+
+```python
+import math
+from qang import qatmos as O
+
+f0 = O.gaussian_blob_2d(
+    32, 32, 10.0, (15000.0, 15000.0), (4000.0, 4000.0),
+    dx=1000.0, dy=1000.0,
+)
+truth_f, meas_f = f0.copy(), f0.copy()
+for _ in range(5):
+    truth_f = O.advection_diffusion_step(
+        truth_f, 8.0, 3.0, 60.0, 1000.0, 1000.0, 0.0
+    )
+    meas_f = O.advection_diffusion_step(
+        meas_f, 8.0, 3.0, 60.0, 1000.0, 1000.0, 50.0
+    )
+truth = {
+    "field_mean": float(truth_f.mean()),
+    "wind_speed": math.hypot(8.0, 3.0),
+    "wind_dir_rad": math.atan2(3.0, 8.0),
+}
+measured = {
+    "field_mean": float(meas_f.mean()),
+    "wind_speed": 8.6,
+    "wind_dir_rad": 0.37,
+}
+print(O.compare_without_qang(truth, measured))
+print(O.compare_with_qang(truth, measured, 1.0, 10.0, 10000))
+```
+
+## Contraste operativo: Sin qang vs. Con qang
+
+| Métrica / criterio | Sin qang (baseline) | Con qang (`qang.qatmos`) | Delta / estatus |
+| :--- | :--- | :--- | :--- |
+| campo medio | `abs_err_field_mean = 4.5366e-06` | `field_error_mqg = -0.002311`, `field_reading_qg = -0.009416` | mismo error; `qang` conserva el signo |
+| velocidad del viento | `abs_err_wind_speed = 0.055996 m/s` | `wind_error_mqg = 3.26623`, `wind_reading_qg = -0.075269` | conversión exacta a escala común |
+| dirección | `abs_err_wind_dir_rad = 0.011229` | `wind_dir_error_qga = 1.78720`, `wind_dir_qg_z = 0.932327` | `exact`: $1000/(2\pi)$ |
+| ruido de disparo | `shot_budget_mqg = NaN` | `wind_dir_shot_sigma_mqg = 3.61615 m-qg` | **ganancia operativa**: presupuesto cuantificado |
+| consistencia entre observables | `common_scale = NaN` | `max_abs_error_mqg = 3.26623` | `exact`: mismo rango $[-1000,1000]$ m-qg |
+
+**Resultado.** `qang` no modifica la advección-difusión ni mejora la precisión numérica. La utilidad verificada es de **lectura y auditoría**: unifica tres magnitudes heterogéneas en m-qg/qga, preserva el signo del error y entrega un presupuesto de disparo. Sin qang, escala común y presupuesto son `NaN`. No se afirma ventaja computacional, pronóstico real ni resultado de hardware.
+
+## Verificación y límites
+
+`pytest -q --tb=short tests/test_qatmos.py` (6 pruebas: forma/finitud, campo uniforme, lecturas, presupuesto, contraste, entradas inválidas). `ruff check --output-format=concise` sobre módulo y tests. `exact`: conversiones y presupuesto. `simulado`: diferencias finitas deterministas. `sin_verificar`: NWP real, asimilación, turbulencia cerrada, hardware. Sin `m-qg = K`, sin ganancia cuántica.

@@ -654,6 +654,9 @@ devices until a real run exists (Part X).
 ### Chapter 97. Simplified orbital propagation and maneuvers read in `qg` units. `book/en/qjax97.qmd`
 97.1 Two-body circular propagation and secular J2; `qg_Z`, `m-qg`, `qga` readings; without-qang vs. with-qang contrast; shot budget; `exact`/`simulated`; no mission data or hardware.
 
+### Chapter 98. Simplified atmospheric dynamics read in `qg` units. `book/en/qjax98.qmd`
+98.1 2-D advection-diffusion, CFL/diffusion, `qg_Z`/`m-qg`/`qga` readings; without-qang vs. with-qang contrast; shot budget; `exact`/`simulated`; no NWP, assimilation or hardware.
+
 ---
 
 ## Appendices

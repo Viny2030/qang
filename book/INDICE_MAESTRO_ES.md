@@ -653,6 +653,9 @@ hasta que exista una corrida real (Parte X).
 ### Capítulo 97. Propagación orbital y maniobras simplificadas leídas en unidades `qg`. `book/es/qjax97.qmd`
 97.1 Dos cuerpos circulares y J2 secular; lecturas `qg_Z`, `m-qg`, `qga`; contraste sin qang vs. con qang; presupuesto de disparo; `exact`/`simulado`; sin datos de misión ni hardware.
 
+### Capítulo 98. Dinámica atmosférica simplificada leída en unidades `qg`. `book/es/qjax98.qmd`
+98.1 Advección-difusión 2D, CFL/difusión, lecturas `qg_Z`/`m-qg`/`qga`; contraste sin qang vs. con qang; presupuesto de disparo; `exact`/`simulado`; sin NWP, asimilación ni hardware.
+
 ---
 
 ## Apéndices

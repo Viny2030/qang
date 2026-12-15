@@ -1,0 +1,49 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-15"
+lang: en
+---
+
+# Simplified atmospheric dynamics read in `qg` units {#sec-qjax98-en}
+
+**Standard physical simulation.** `qang.qatmos` implements 2-D advection-diffusion of a scalar and reads caller-declared atmospheric observables in the angular-probabilistic scale `qg_Z`, `m-qg` and `qga`. **It does not forecast weather, assimilate data, add new atmospheric physics, or claim a hardware result.** Exact NumPy; no SDK required.
+
+Full source and equations: `book/es/qjax98.qmd`. No exploratory modeling is claimed here. `m-qg` is not kelvin, m/s or rad; `qga` is an angular unit (1000 qga = $2\pi$ rad).
+
+## Operational contrast: without qang vs. with qang
+
+Deterministic smoke test: $32\times32$ grid, $\Delta x=\Delta y=1000$ m, Gaussian amplitude 10 (caller-declared units), center $(15,15)$ km, $\sigma=(4,4)$ km; $u=8$ m/s, $v=3$ m/s, $\Delta t=60$ s, 5 steps. Baseline $\kappa=0$, measured $\kappa=50$ m²/s. CFL $=(0.48,0.18)$; diffusion number $=0.012$. Seed not applicable; $N=10000$ only for the shot budget.
+
+| Metric | Without qang | With qang (`qang.qatmos`) | Status |
+| :--- | :--- | :--- | :--- |
+| field mean | `abs_err_field_mean = 4.5366e-06` | `field_error_mqg = -0.002311`, `field_reading_qg = -0.009416` | same error; `qang` keeps the sign |
+| wind speed | `abs_err_wind_speed = 0.055996 m/s` | `wind_error_mqg = 3.26623`, `wind_reading_qg = -0.075269` | exact conversion to a common scale |
+| direction | `abs_err_wind_dir_rad = 0.011229` | `wind_dir_error_qga = 1.78720`, `wind_dir_qg_z = 0.932327` | `exact`: $1000/(2\pi)$ |
+| shot noise | `shot_budget_mqg = NaN` | `wind_dir_shot_sigma_mqg = 3.61615 m-qg` | operational gain: budget quantified |
+| cross-observable consistency | `common_scale = NaN` | `max_abs_error_mqg = 3.26623` | `exact`: same $[-1000,1000]$ m-qg range |
+
+**Result.** `qang` does not change the advection-diffusion dynamics or improve numerical precision. The verified utility is in reading and auditing: it unifies three heterogeneous magnitudes in m-qg/qga, preserves the sign of the error, and supplies a shot budget. Without qang, common scale and budget are `NaN`. No computational advantage, real forecast, or hardware result is claimed.
+
+```python
+import math
+from qang import qatmos as O
+
+f0 = O.gaussian_blob_2d(
+    32, 32, 10.0, (15000.0, 15000.0), (4000.0, 4000.0),
+    dx=1000.0, dy=1000.0,
+)
+truth_f, meas_f = f0.copy(), f0.copy()
+for _ in range(5):
+    truth_f = O.advection_diffusion_step(truth_f, 8.0, 3.0, 60.0, 1000.0, 1000.0, 0.0)
+    meas_f = O.advection_diffusion_step(meas_f, 8.0, 3.0, 60.0, 1000.0, 1000.0, 50.0)
+truth = {
+    "field_mean": float(truth_f.mean()),
+    "wind_speed": math.hypot(8.0, 3.0),
+    "wind_dir_rad": math.atan2(3.0, 8.0),
+}
+measured = {"field_mean": float(meas_f.mean()), "wind_speed": 8.6, "wind_dir_rad": 0.37}
+print(O.compare_without_qang(truth, measured))
+print(O.compare_with_qang(truth, measured, 1.0, 10.0, 10000))
+```
+
+Verification: `pytest -q --tb=short tests/test_qatmos.py`; `ruff check --output-format=concise`. `exact` conversions/budget; `simulated` finite differences; real NWP, assimilation, closure models and hardware `unverified`.
