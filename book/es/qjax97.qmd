@@ -1,0 +1,80 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-15"
+lang: es
+---
+
+# Propagación orbital y maniobras simplificadas leídas en unidades `qg` {#sec-qjax97}
+
+**Simulación física estándar.** `qang.qorbit` implementa propagación circular de dos cuerpos y perturbación secular J2 de primer orden, y lee los observables en la escala angular-probabilística `qg_Z`, `m-qg`, `qga`. **No añade nueva física orbital, ni reemplaza SGP4/SPICE/GMAT, ni usa datos de misión, ni afirma hardware.** NumPy exacto; no requiere SDK.
+
+**Modelado teórico exploratorio.** Ninguno en este capítulo. `m-qg` no es km, km/s ni rad; `qga` es una unidad angular (1000 qga = $2\pi$ rad).
+
+## Unidades y mapeo
+
+$$
+qg_Z=\frac{x-x_{\rm ref}}{x+x_{\rm ref}}\in[-1,1],\qquad
+m\text{-qg}=1000\,qg_Z,\qquad
+qga=\frac{1000}{2\pi}\,\phi,\qquad
+\sigma_m=\frac{1000\sqrt{1-qg_Z^2}}{\sqrt N}.
+$$
+
+ Para la fase, la lectura de qubit es $qg_Z=\cos\phi$; el error de fase se reporta en `qga` y su presupuesto de disparo en m-qg. Referencias: `qang.probability`, `qang.qga`, Cap. 1.
+
+## Propagación circular y J2 secular
+
+Movimiento medio y periodo:
+
+$$
+n=\sqrt{\mu/a^3},\qquad T=2\pi\sqrt{a^3/\mu}.
+$$
+
+Estado circular: $\phi(t)=(\phi_0+nt)\bmod 2\pi$, $\mathbf r=(a\cos\phi,a\sin\phi)$, $\mathbf v=\sqrt{\mu/a}(-\sin\phi,\cos\phi)$.
+
+J2 secular (primer orden, $p=a(1-e^2)$):
+
+$$
+\dot\Omega=-\tfrac32 J_2(R/p)^2 n\cos i,\qquad
+\dot\omega=\tfrac34 J_2(R/p)^2 n(4-5\sin^2 i),
+$$
+
+$$
+\dot M=n+\tfrac34 J_2(R/p)^2 n\sqrt{1-e^2}\,(2-3\sin^2 i).
+$$
+
+`qang.qorbit.propagate_circular(a_km,t_s,phase0_rad,mu)` y `qang.qorbit.propagate_j2_secular(a_km,e,i_rad,raan0_rad,argp0_rad,m0_rad,t_s,mu,j2,r_body_km)` devuelven dicts; `mu`, `j2`, `R` son los valores estándar terrestres del módulo y pueden declararse explícitamente por el llamante.
+
+## Contraste operativo: Sin qang vs. Con qang
+
+Semilla no aplicable (simple integración analítica, sin muestreo estocástico); `N=10000` para el presupuesto de disparo. Comparación entre $\phi_0=0$ y $\phi(t=600\,{\rm s})$ con $a=7000$ km.
+
+| Métrica / criterio | Sin qang (baseline estándar) | Con qang (`qang.qorbit`) | Delta / estatus |
+| :--- | :--- | :--- | :--- |
+| radio | `abs_err_r_km = 0` | `radial_qg = 0`, `radial_mqg = 0` | misma lectura, escala adimensional |
+| velocidad | `abs_err_v_km_s = 0` | `velocity_qg = 0`, `velocity_mqg = 0` | misma lectura, escala adimensional |
+| fase | `abs_err_phase_rad = 0.6468046` | `phase_err_qga = 102.9421` | conversión exacta; `--` (unidades distintas) |
+| lectura de fase | no definida | `phase_qg_z = 0.7980136` | `exact`: coseno de la fase medida |
+| ruido de disparo | `shot_budget_mqg = NaN` (no hay escala común) | `phase_shot_sigma_mqg = 6.0264` m-qg | **ganancia operativa**: presupuesto cuantificado |
+| consistencia entre observables | `common_scale = NaN` | `max_abs_error_mqg = 0` | `exact`: mismo rango $[-1000,1000]$ m-qg |
+
+**Resultado.** `qang` no cambia la física: la propagación es idéntica. La utilidad verificada es de **lectura y auditoría**: convierte km/km/s/rad a una escala común, entrega el presupuesto de disparo y permite comparar errores heterogéneos en m-qg. Sin qang no existe ese presupuesto (`NaN`). No se afirma ventaja computacional ni mejora de precisión.
+
+## Script reproducible
+
+```python
+from qang import qorbit as O
+
+a = 7000.0  # km
+truth = O.propagate_circular(a, 0.0)
+measured = O.propagate_circular(a, 600.0)
+print(O.compare_without_qang(truth, measured))
+print(O.compare_with_qang(truth, measured, n_shots=10000))
+```
+
+ Salida resumida: baseline `NaN` en escala común/presupuesto; con qang `phase_err_qga = 102.9421`, `phase_shot_sigma_mqg = 6.0264`, `max_abs_error_mqg = 0`.
+
+J2 (semilla no aplicable): $a=7000$ km, $e=0.01$, $i=0.9$ rad, $t=86400$ s; $\dot\Omega=-9.0362\times10^{-7}$ rad/s, $\dot\omega=+6.7741\times10^{-7}$ rad/s, $\dot M=1.07812\times10^{-3}$ rad/s; signos y magnitudes coherentes con la aproximación secular.
+
+## Verificación y límites
+
+`pytest -q --tb=short tests/test_qorbit.py` (6 pruebas: periodo, qga, J2, lecturas, contraste, entradas inválidas). `exact`: identidades de conversión y presupuesto de disparo. `simulado`: arreglos NumPy, sin SDK. `sin_verificar`: datos orbitales reales, arrastre, tercer cuerpo, maniobras, GNC/hardware. Sin `m-qg = km`, sin ganancia cuántica.
