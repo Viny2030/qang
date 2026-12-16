@@ -656,6 +656,9 @@ hasta que exista una corrida real (Parte X).
 ### Capítulo 98. Dinámica atmosférica simplificada leída en unidades `qg`. `book/es/qjax98.qmd`
 98.1 Advección-difusión 2D, CFL/difusión, lecturas `qg_Z`/`m-qg`/`qga`; contraste sin qang vs. con qang; presupuesto de disparo; `tools/verify_cap98.py`; `exact`/`simulado`; sin NWP, asimilación ni hardware.
 
+### Capítulo 99. Hidrodinámica costera simplificada leída en unidades `qg`. `book/es/qjax99.qmd`
+99.1 Agua somera lineal 1D, batimetría y CFL, lecturas `qg_Z`/`m-qg`/`qga`; contraste sin qang vs. con qang; presupuesto de disparo; `tools/verify_cap99.py`; `exact`/`simulado`; sin mareas reales, asimilación ni hardware.
+
 ---
 
 ## Apéndices

@@ -657,6 +657,9 @@ devices until a real run exists (Part X).
 ### Chapter 98. Simplified atmospheric dynamics read in `qg` units. `book/en/qjax98.qmd`
 98.1 2-D advection-diffusion, CFL/diffusion, `qg_Z`/`m-qg`/`qga` readings; without-qang vs. with-qang contrast; shot budget; `tools/verify_cap98.py`; `exact`/`simulated`; no NWP, assimilation or hardware.
 
+### Chapter 99. Simplified coastal hydrodynamics read in `qg` units. `book/en/qjax99.qmd`
+99.1 1-D linear shallow water, bathymetry and CFL, `qg_Z`/`m-qg`/`qga` readings; without-qang vs. with-qang contrast; shot budget; `tools/verify_cap99.py`; `exact`/`simulated`; no real tides, assimilation or hardware.
+
 ---
 
 ## Appendices

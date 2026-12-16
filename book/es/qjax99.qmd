@@ -1,0 +1,85 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-15"
+lang: es
+---
+
+# Hidrodinámica costera simplificada leída en unidades `qg` {#sec-qjax99}
+
+**Simulación física estándar.** `qang.qocean` implementa las ecuaciones lineales de agua somera en un transecto costero 1D con batimetría declarada por el llamante y lee tres observables (nivel en un mareógrafo, celeridad y fase de una componente lineal) en `qg_Z`, `m-qg` y `qga`. **No añade nueva física oceánica, no asimila datos, no pronostica mareas reales ni afirma hardware.** NumPy exacto; sin SDK.
+
+**Modelado teórico exploratorio.** Ninguno en este capítulo. `m-qg` no es metro, m/s ni rad; `qga` es una unidad angular ($1000\,\mathrm{qga}=2\pi$ rad).
+
+## Ecuaciones y mapeo
+
+En un canal somero de profundidad $h(x)>0$, linealizada alrededor del reposo:
+
+$$
+\partial_t\eta=-\partial_x(h u),\qquad
+\partial_t u=-g\,\partial_x\eta,\qquad
+c(x)=\sqrt{g\,h(x)}.
+$$
+
+La rejilla es escalonada: $\eta$ y $h$ en centros, $u$ en caras, con $u=0$ en las paredes (reflexión). El paso explícito es
+
+$$
+u^{n+1}_{j+1/2}=u^n_{j+1/2}-g\,\Delta t\,\frac{\eta^n_{j+1}-\eta^n_j}{\Delta x},
+\qquad
+\eta^{n+1}_j=\eta^n_j-\frac{\Delta t}{\Delta x}\left(h_{j+1/2}u^{n+1}_{j+1/2}-h_{j-1/2}u^{n+1}_{j-1/2}\right).
+$$
+
+El llamante debe verificar $\mathrm{CFL}=c_{\max}\Delta t/\Delta x\leq 1$; no hay estabilizador implícito. Las lecturas comunes son
+
+$$
+qg_Z=\frac{x-x_{\mathrm{ref}}}{x+x_{\mathrm{ref}}}\in[-1,1],\qquad
+m\text{-qg}=1000\,qg_Z,\qquad
+qga=\frac{1000}{2\pi}\,\phi,\qquad
+\sigma_m=\frac{1000\sqrt{1-qg_Z^2}}{\sqrt N}.
+$$
+
+La fase de la componente de referencia en el mareógrafo es $\phi=(\omega/c_g)x_g-\omega t_f$, con $\omega=2\pi/T$, $T=200$ s y $t_f=300$ s. Referencias: `qang.probability`, `qang.qga`, Cap. 1.
+
+## Prueba rápida determinista
+
+Transecto de $64$ celdas, $\Delta x=250$ m, profundidad lineal de $2$ m en costa a $30$ m en mar abierta; onda inicial Gaussiana de $0.5$ m centrada en $8$ km con $\sigma=1.2$ km. $\Delta t=10$ s, $30$ pasos, $\mathrm{CFL}=0.686207$. La medición usa el mismo estado inicial con batimetría sesgada $+1\%$. Sin muestreo estocástico; $N=10000$ sólo para el presupuesto de disparo.
+
+```python
+import math
+import numpy as np
+from qang import qocean as O
+
+nx, dx, dt, steps, gauge = 64, 250.0, 10.0, 30, 48
+depth = O.linear_depth(nx, 2.0, 30.0)
+
+def run(h):
+    eta = O.gaussian_surface(nx, 0.5, 8000.0, 1200.0, dx)
+    u = np.zeros(nx + 1)
+    peak = float(eta[gauge])
+    for _ in range(steps):
+        eta, u = O.shallow_water_step(eta, u, h, dt, dx)
+        peak = max(peak, float(eta[gauge]))
+    c = O.celerity_m_s(float(h[gauge]))
+    omega = 2.0 * math.pi / 200.0
+    phase = (omega * gauge * dx / c - omega * steps * dt) % (2.0 * math.pi)
+    return {"eta_gauge_m": peak, "celerity_m_s": c, "arrival_phase_rad": phase}
+
+truth, measured = run(depth), run(depth * 1.01)
+print(O.compare_without_qang(truth, measured))
+print(O.compare_with_qang(truth, measured, 1.0, 10.0, 10000))
+```
+
+## Contraste operativo: Sin qang vs. Con qang
+
+| Métrica / criterio | Sin qang (baseline) | Con qang (`qang.qocean`) | Delta / estatus |
+| :--- | :--- | :--- | :--- |
+| nivel en mareógrafo | `abs_err_eta_gauge_m = 2.3447e-05 m` | `eta_error_mqg = 0.051191`, `eta_reading_qg = -0.627303` | mismo error; `qang` conserva el signo |
+| celeridad | `abs_err_celerity_m_s = 0.075459 m/s` | `celerity_error_mqg = 2.48758`, `celerity_reading_qg = 0.206504` | conversión exacta a escala común |
+| fase de la componente | `abs_err_arrival_phase_rad = 0.123662` | `phase_error_qga = 19.6814`, `phase_qg_z = -0.943192` | `exact`: $1000/(2\pi)$ |
+| ruido de disparo | `shot_budget_mqg = NaN` | `phase_shot_sigma_mqg = 3.3225 m-qg` | **ganancia operativa**: presupuesto cuantificado |
+| consistencia entre observables | `common_scale = NaN` | `max_abs_error_mqg = 2.48758` | `exact`: mismo rango $[-1000,1000]$ m-qg |
+
+**Resultado.** `qang` no modifica las ecuaciones de agua somera ni mejora la precisión numérica. La utilidad verificada es de **lectura y auditoría**: unifica tres magnitudes heterogéneas en m-qg/qga, preserva el signo del error y entrega un presupuesto de disparo. Sin qang, escala común y presupuesto son `NaN`. No se afirma ventaja computacional, pronóstico real ni resultado de hardware.
+
+## Verificación y límites
+
+`pytest -q --tb=short tests/test_qocean.py` (8 pruebas: celeridad/CFL, paso y paredes, agua en reposo, lecturas, presupuesto, contraste, entradas inválidas y verificador). `python tools/verify_cap99.py` reproduce el contraste y resume métricas. `ruff check --output-format=concise` sobre módulo, tests y verificador. `exact`: conversiones y presupuesto. `simulado`: diferencias finitas deterministas. `sin_verificar`: mareas reales, asimilación, rompientes, sedimentos, no linealidad y hardware. Sin `m-qg = m`, sin ganancia cuántica.

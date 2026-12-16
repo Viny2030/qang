@@ -1,0 +1,85 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-15"
+lang: en
+---
+
+# Simplified coastal hydrodynamics read in `qg` units {#sec-qjax99-en}
+
+**Standard physical simulation.** `qang.qocean` implements the linear shallow-water equations on a 1-D coastal transect with caller-declared bathymetry and reads three observables (gauge level, celerity and the phase of a linear constituent) in `qg_Z`, `m-qg` and `qga`. **It adds no new ocean physics, assimilates no data, forecasts no real tides and claims no hardware result.** Exact NumPy; no SDK required.
+
+Full source and equations: `book/es/qjax99.qmd`. No exploratory modeling is claimed here. `m-qg` is not meters, m/s or rad; `qga` is an angular unit (1000 qga = $2\pi$ rad).
+
+## Equations and mapping
+
+For a shallow channel of depth $h(x)>0$, linearized about rest:
+
+$$
+\partial_t\eta=-\partial_x(h u),\qquad
+\partial_t u=-g\,\partial_x\eta,\qquad
+c(x)=\sqrt{g\,h(x)}.
+$$
+
+The grid is staggered: $\eta$ and $h$ at cell centers, $u$ at faces, with $u=0$ at both walls (reflection). The explicit step is
+
+$$
+u^{n+1}_{j+1/2}=u^n_{j+1/2}-g\,\Delta t\,\frac{\eta^n_{j+1}-\eta^n_j}{\Delta x},
+\qquad
+\eta^{n+1}_j=\eta^n_j-\frac{\Delta t}{\Delta x}\left(h_{j+1/2}u^{n+1}_{j+1/2}-h_{j-1/2}u^{n+1}_{j-1/2}\right).
+$$
+
+The caller must check $\mathrm{CFL}=c_{\max}\Delta t/\Delta x\leq 1$; there is no implicit stabilizer. The common readings are
+
+$$
+qg_Z=\frac{x-x_{\mathrm{ref}}}{x+x_{\mathrm{ref}}}\in[-1,1],\qquad
+m\text{-qg}=1000\,qg_Z,\qquad
+qga=\frac{1000}{2\pi}\,\phi,\qquad
+\sigma_m=\frac{1000\sqrt{1-qg_Z^2}}{\sqrt N}.
+$$
+
+The reference-component phase at the gauge is $\phi=(\omega/c_g)x_g-\omega t_f$, with $\omega=2\pi/T$, $T=200$ s and $t_f=300$ s. References: `qang.probability`, `qang.qga`, Ch. 1.
+
+## Deterministic smoke test
+
+A 64-cell transect, $\Delta x=250$ m, depth from 2 m at the shore to 30 m offshore; initial Gaussian surface elevation 0.5 m centered at 8 km with $\sigma=1.2$ km. $\Delta t=10$ s, 30 steps, $\mathrm{CFL}=0.686207$. The measurement uses the same initial state with a $+1\%$ bathymetry bias. Seed not applicable; $N=10000$ only for the shot budget.
+
+```python
+import math
+import numpy as np
+from qang import qocean as O
+
+nx, dx, dt, steps, gauge = 64, 250.0, 10.0, 30, 48
+depth = O.linear_depth(nx, 2.0, 30.0)
+
+def run(h):
+    eta = O.gaussian_surface(nx, 0.5, 8000.0, 1200.0, dx)
+    u = np.zeros(nx + 1)
+    peak = float(eta[gauge])
+    for _ in range(steps):
+        eta, u = O.shallow_water_step(eta, u, h, dt, dx)
+        peak = max(peak, float(eta[gauge]))
+    c = O.celerity_m_s(float(h[gauge]))
+    omega = 2.0 * math.pi / 200.0
+    phase = (omega * gauge * dx / c - omega * steps * dt) % (2.0 * math.pi)
+    return {"eta_gauge_m": peak, "celerity_m_s": c, "arrival_phase_rad": phase}
+
+truth, measured = run(depth), run(depth * 1.01)
+print(O.compare_without_qang(truth, measured))
+print(O.compare_with_qang(truth, measured, 1.0, 10.0, 10000))
+```
+
+## Operational contrast: without qang vs. with qang
+
+| Metric | Without qang | With qang (`qang.qocean`) | Status |
+| :--- | :--- | :--- | :--- |
+| gauge level | `abs_err_eta_gauge_m = 2.3447e-05 m` | `eta_error_mqg = 0.051191`, `eta_reading_qg = -0.627303` | same error; `qang` keeps the sign |
+| celerity | `abs_err_celerity_m_s = 0.075459 m/s` | `celerity_error_mqg = 2.48758`, `celerity_reading_qg = 0.206504` | exact conversion to a common scale |
+| constituent phase | `abs_err_arrival_phase_rad = 0.123662` | `phase_error_qga = 19.6814`, `phase_qg_z = -0.943192` | `exact`: $1000/(2\pi)$ |
+| shot noise | `shot_budget_mqg = NaN` | `phase_shot_sigma_mqg = 3.3225 m-qg` | operational gain: budget quantified |
+| cross-observable consistency | `common_scale = NaN` | `max_abs_error_mqg = 2.48758` | `exact`: same $[-1000,1000]$ m-qg range |
+
+**Result.** `qang` does not change the shallow-water dynamics or improve numerical precision. The verified utility is in reading and auditing: it unifies three heterogeneous magnitudes in m-qg/qga, preserves the sign of the error, and supplies a shot budget. Without qang, common scale and budget are `NaN`. No computational advantage, real forecast, or hardware result is claimed.
+
+## Verification and limits
+
+`pytest -q --tb=short tests/test_qocean.py` (8 tests: celerity/CFL, step and walls, still water, readings, budget, contrast, invalid inputs and verifier); `python tools/verify_cap99.py` reproduces the contrast and prints summary metrics; `ruff check --output-format=concise` on module, tests and verifier. `exact` conversions/budget; `simulated` deterministic finite differences; real tides, assimilation, breaking waves, sediment transport, nonlinearity and hardware `unverified`. No `m-qg = m` claim, no quantum gain.
