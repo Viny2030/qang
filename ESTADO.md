@@ -9,7 +9,7 @@
 - **Cambios ajenos intactos:** `ESTADO_SESION.md`, `qang/qarch.py`, `qang/qintegr.py`, `tools/verify_cap36.py`, `tools/verify_cap56.py`, `tools/verify_exp32_1.py`.
 
 ## Verificación
-- Suite completa (tras cap. 101): `pytest -q --tb=short` → **1948 passed, 31 skipped** en 1633 s. Tras los sweeps se relanza con timeout 1800 s (en curso al cerrar este registro).
+- Suite completa final (tras cap. 101 y los 5 sweeps): `pytest -q --tb=short` → **1948 passed, 31 skipped** en 1184.40 s (0:19:44).
 - Targeted tras sweeps: `test_qocean.py` 8 passed, `test_qorbit.py` 6 passed, `test_qseismo.py` 9 passed; `verify_cap99/100/101` OK; `ruff check --output-format=concise` limpio en todos los archivos nuevos.
 - Checkers: `check_indices` 101/101 cap., 14/14 apéndices; `check_book_parity`, `check_book_api` (0 desajustes), `check_book_math` OK. `check_translation` falla por secciones desalineadas preexistentes en caps. 7–22 (no tocados) y además choca con `cp1252` al imprimir.
 - CI: Book `49826942545` y Tests `49826942396`, `49828285977`, `49828575272`, `49828843286`, `49829166899` → todos **success**; pages `49828861718` success.
