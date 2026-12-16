@@ -660,6 +660,9 @@ devices until a real run exists (Part X).
 ### Chapter 99. Simplified coastal hydrodynamics read in `qg` units. `book/en/qjax99.qmd`
 99.1 1-D linear shallow water, bathymetry and CFL, `qg_Z`/`m-qg`/`qga` readings; without-qang vs. with-qang contrast; shot budget; `tools/verify_cap99.py`; `exact`/`simulated`; no real tides, assimilation or hardware.
 
+### Chapter 100. Simplified 1-D wave seismology read in `qg` units. `book/en/qjax100.qmd`
+100.1 Explicit elastic wave equation, CFL and Ricker source, `qg_Z`/`m-qg` readings for displacement, velocity, arrival and energy; without-qang vs. with-qang contrast; shot budget; `tools/verify_cap100.py`; `exact`/`simulated`; no seismic inversion, earthquake prediction or hardware.
+
 ---
 
 ## Appendices

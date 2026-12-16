@@ -659,6 +659,9 @@ hasta que exista una corrida real (Parte X).
 ### Capítulo 99. Hidrodinámica costera simplificada leída en unidades `qg`. `book/es/qjax99.qmd`
 99.1 Agua somera lineal 1D, batimetría y CFL, lecturas `qg_Z`/`m-qg`/`qga`; contraste sin qang vs. con qang; presupuesto de disparo; `tools/verify_cap99.py`; `exact`/`simulado`; sin mareas reales, asimilación ni hardware.
 
+### Capítulo 100. Sismología de ondas 1D simplificada leída en unidades `qg`. `book/es/qjax100.qmd`
+100.1 Onda elástica 1D explícita, CFL y fuente Ricker, lecturas `qg_Z`/`m-qg` de desplazamiento, velocidad, llegada y energía; contraste sin qang vs. con qang; presupuesto de disparo; `tools/verify_cap100.py`; `exact`/`simulado`; sin inversión sismológica, predicción de terremotos ni hardware.
+
 ---
 
 ## Apéndices

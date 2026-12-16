@@ -1,0 +1,78 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-16"
+lang: es
+---
+
+# Sismología de ondas 1D simplificada leída en unidades `qg` {#sec-qjax100}
+
+**Simulación física estándar.** `qang.qseismo` resuelve la onda elástica/acústica 1D lineal en un medio homogéneo por diferencias finitas explícitas y lee cuatro observables (pico de desplazamiento, pico de velocidad, energía relativa y llegada de fase) en `qg_Z` y `m\text{-}qg`. **No modela la Tierra real, no invierte sismogramas, no predice terremotos ni afirma hardware.** NumPy exacto; sin SDK.
+
+**Modelado teórico exploratorio.** Ninguno en este capítulo. `m\text{-}qg` no es metro, m/s ni Joule.
+
+## Ecuaciones y mapeo
+
+Onda 1D $u_{tt}=c^2 u_{xx}$ en medio homogéneo con bordes fijos ($u=0$), esquema explícito de segundo orden:
+
+$$
+u^{n+1}_j=2u^n_j-u^{n-1}_j+r^2\left(u^n_{j+1}-2u^n_j+u^n_{j-1}\right),\qquad
+r=\frac{c\,\Delta t}{\Delta x},
+$$
+
+con fuente de Ricker $s(t)=(1-2a^2)e^{-a^2}$, $a=\pi f_0(t-t_0)$, inyectada en un solo punto. El llamante debe verificar $\mathrm{CFL}=c\,\Delta t/\Delta x\leq1$; no hay absorbedor implícito y las reflexiones de borde se conservan. Las lecturas comunes son
+
+$$
+qg_Z=\frac{x-x_{\mathrm{ref}}}{x+x_{\mathrm{ref}}}\in[-1,1],\qquad
+m\text{-}qg=1000\,qg_Z,\qquad
+\sigma_m=\frac{1000\sqrt{1-qg_Z^2}}{\sqrt N}.
+$$
+
+La llegada de fase es el primer índice con $|u|\geq\tau$ ($\tau=10^{-8}$); la energía relativa es $\sum_j u_j^2$ (proxy adimensional, no Julio). Referencias: `qang.probability`, Cap. 1.
+
+## Prueba rápida determinista
+
+Rejilla de $201$ puntos, $\Delta x=10$ m, $\Delta t=0.001$ s, $c=2000$ m/s, $900$ pasos, $\mathrm{CFL}=0.2$. Fuente Ricker $f_0=8$ Hz, $t_0=0.08$ s en el índice $20$; receptor en el índice $140$ ($1200$ m, llegada en $0.564$ s). La medición usa el mismo esquema con celosía $c$ sesgada $+2\%$. Referencias $10^{-6}$ m, $10^{-5}$ m/s y $10^{-9}$; $N=10000$ sólo para el presupuesto de disparo. Sin muestreo estocástico; semilla no aplica.
+
+```python
+import numpy as np
+from qang import qseismo as S
+
+nx, dx, dt, steps = 201, 10.0, 0.001, 900
+src_i, rcv_i, f0, t0, thr = 20, 140, 8.0, 0.08, 1e-8
+
+def run(c):
+    u, up, trace = np.zeros(nx), np.zeros(nx), []
+    pu = pv = en = 0.0
+    for i in range(steps):
+        s = S.ricker_source(i * dt, f0, t0)
+        u, up = S.elastic_wave_step_1d(u, up, c, dt, dx, source=s, source_index=src_i)
+        ui = float(u[rcv_i])
+        pu = max(pu, abs(ui))
+        pv = max(pv, abs((ui - float(up[rcv_i])) / dt))
+        en += ui * ui
+        trace.append(ui)
+    idx = S.arrival_sample(np.array(trace), thr)
+    return {"peak_displacement_m": pu, "peak_velocity_m_s": pv,
+            "arrival_s": idx * dt, "energy_proxy": en}
+
+truth, measured = run(2000.0), run(2000.0 * 1.02)
+print(S.compare_without_qang(truth, measured))
+print(S.compare_with_qang(truth, measured, 1e-6, 1e-5, 1e-9, 10000))
+```
+
+## Contraste operativo: Sin qang vs. Con qang
+
+| Métrica / criterio | Sin qang (baseline) | Con qang (`qang.qseismo`) | Delta / estatus |
+| :--- | :--- | :--- | :--- |
+| pico de desplazamiento | `abs_err_peak_displacement_m = 1.0587e-06 m` | `displacement_error_mqg = -11.031094`, `displacement_reading_qg = 0.958729` | mismo error; `qang` conserva el signo |
+| pico de velocidad | `abs_err_peak_velocity_m_s = 4.2295e-05 m/s` | `velocity_error_mqg = -8.423743`, `velocity_reading_qg = 0.991998` | conversión exacta a escala común |
+| llegada de fase | `abs_err_arrival_s = 0.011 s` | `arrival_error_mqg = -9.847807` | lectura en `m-qg` del retardo relativo |
+| energía relativa | `abs_err_energy_proxy = 2.2068e-08` | `energy_error_mqg = 53.835616`, `energy_reading_qg = 0.990783` | el sesgo de $c$ se acumula en $\sum u^2$ |
+| ruido de disparo | `shot_budget_mqg = NaN` | `shot_sigma_mqg = 2.843221 m-qg` | **ganancia operativa**: presupuesto cuantificado |
+| consistencia entre observables | `common_scale = NaN` | `max_abs_error_mqg = 53.835616` | `exact`: mismo rango $[-1000,1000]$ m-qg |
+
+**Resultado.** `qang` no modifica la ecuación de onda ni mejora la precisión numérica. La utilidad verificada es de **lectura y auditoría**: unifica cuatro magnitudes heterogéneas (m, m/s, s, proxy de energía) en `m-qg`, preserva el signo del error y entrega un presupuesto de disparo. Sin qang, escala común y presupuesto son `NaN`. El mayor error (`energía`, $53.84$ m-qg) es consecuencia física del sesgo $+2\%$ en $c$ acumulado en $900$ pasos, no un defecto de la lectura. No se afirma ventaja computacional, predicción sísmica ni resultado de hardware.
+
+## Verificación y límites
+
+`pytest -q --tb=short tests/test_qseismo.py` (9 pruebas: celeridad/CFL, forma de la Ricker, paso y bordes, medio en reposo, lecturas y llegada, ruido de disparo, contraste sin/con qang, entradas inválidas y verificador). `python tools/verify_cap100.py` reproduce el contraste y resume métricas (`CFL=0.2`, valores deterministas de regresión). `ruff check --output-format=concise` sobre módulo, tests y verificador. `exact`: conversiones y presupuesto; `simulado`: diferencias finitas deterministas; `sin_verificar`: inversión sismológica, estructura de la Tierra, atenuación, dispersión, predicción de terremotos y hardware. Sin `m-qg = m`, sin ganancia cuántica.

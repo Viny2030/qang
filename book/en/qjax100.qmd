@@ -1,0 +1,78 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-16"
+lang: en
+---
+
+# Simplified 1-D wave seismology read in `qg` units {#sec-qjax100-en}
+
+**Standard physical simulation.** `qang.qseismo` solves the linear 1-D elastic/acoustic wave equation in a homogeneous medium by explicit finite differences and reads four observables (peak displacement, peak velocity, relative energy and phase arrival) in `qg_Z` and `m\text{-}qg`. **It models no real Earth, inverts no seismograms, predicts no earthquakes and claims no hardware result.** Exact NumPy; no SDK required.
+
+Full source and equations: `book/es/qjax100.qmd`. No exploratory modeling is claimed here. `m\text{-}qg` is not meters, m/s or Joules.
+
+## Equations and mapping
+
+The 1-D wave equation $u_{tt}=c^2 u_{xx}$ in a homogeneous medium with fixed boundaries ($u=0$), second-order explicit scheme:
+
+$$
+u^{n+1}_j=2u^n_j-u^{n-1}_j+r^2\left(u^n_{j+1}-2u^n_j+u^n_{j-1}\right),\qquad
+r=\frac{c\,\Delta t}{\Delta x},
+$$
+
+with a Ricker source $s(t)=(1-2a^2)e^{-a^2}$, $a=\pi f_0(t-t_0)$, injected at a single point. The caller must check $\mathrm{CFL}=c\,\Delta t/\Delta x\leq1$; there is no implicit absorber and boundary reflections are kept. The common readings are
+
+$$
+qg_Z=\frac{x-x_{\mathrm{ref}}}{x+x_{\mathrm{ref}}}\in[-1,1],\qquad
+m\text{-}qg=1000\,qg_Z,\qquad
+\sigma_m=\frac{1000\sqrt{1-qg_Z^2}}{\sqrt N}.
+$$
+
+Phase arrival is the first index with $|u|\geq\tau$ ($\tau=10^{-8}$); relative energy is $\sum_j u_j^2$ (dimensionless proxy, not Joules). References: `qang.probability`, Ch. 1.
+
+## Deterministic smoke test
+
+A 201-point grid, $\Delta x=10$ m, $\Delta t=0.001$ s, $c=2000$ m/s, 900 steps, $\mathrm{CFL}=0.2$. Ricker source $f_0=8$ Hz, $t_0=0.08$ s at index $20$; receiver at index $140$ ($1200$ m, arrival at $0.564$ s). The measurement uses the same scheme with $c$ biased $+2\%$. References $10^{-6}$ m, $10^{-5}$ m/s and $10^{-9}$; $N=10000$ only for the shot budget. No stochastic sampling; seed not applicable.
+
+```python
+import numpy as np
+from qang import qseismo as S
+
+nx, dx, dt, steps = 201, 10.0, 0.001, 900
+src_i, rcv_i, f0, t0, thr = 20, 140, 8.0, 0.08, 1e-8
+
+def run(c):
+    u, up, trace = np.zeros(nx), np.zeros(nx), []
+    pu = pv = en = 0.0
+    for i in range(steps):
+        s = S.ricker_source(i * dt, f0, t0)
+        u, up = S.elastic_wave_step_1d(u, up, c, dt, dx, source=s, source_index=src_i)
+        ui = float(u[rcv_i])
+        pu = max(pu, abs(ui))
+        pv = max(pv, abs((ui - float(up[rcv_i])) / dt))
+        en += ui * ui
+        trace.append(ui)
+    idx = S.arrival_sample(np.array(trace), thr)
+    return {"peak_displacement_m": pu, "peak_velocity_m_s": pv,
+            "arrival_s": idx * dt, "energy_proxy": en}
+
+truth, measured = run(2000.0), run(2000.0 * 1.02)
+print(S.compare_without_qang(truth, measured))
+print(S.compare_with_qang(truth, measured, 1e-6, 1e-5, 1e-9, 10000))
+```
+
+## Operational contrast: without qang vs. with qang
+
+| Metric | Without qang | With qang (`qang.qseismo`) | Status |
+| :--- | :--- | :--- | :--- |
+| peak displacement | `abs_err_peak_displacement_m = 1.0587e-06 m` | `displacement_error_mqg = -11.031094`, `displacement_reading_qg = 0.958729` | same error; `qang` keeps the sign |
+| peak velocity | `abs_err_peak_velocity_m_s = 4.2295e-05 m/s` | `velocity_error_mqg = -8.423743`, `velocity_reading_qg = 0.991998` | exact conversion to a common scale |
+| phase arrival | `abs_err_arrival_s = 0.011 s` | `arrival_error_mqg = -9.847807` | relative delay read in `m-qg` |
+| relative energy | `abs_err_energy_proxy = 2.2068e-08` | `energy_error_mqg = 53.835616`, `energy_reading_qg = 0.990783` | the $c$ bias accumulates in $\sum u^2$ |
+| shot noise | `shot_budget_mqg = NaN` | `shot_sigma_mqg = 2.843221 m-qg` | operational gain: budget quantified |
+| cross-observable consistency | `common_scale = NaN` | `max_abs_error_mqg = 53.835616` | `exact`: same $[-1000,1000]$ m-qg range |
+
+**Result.** `qang` does not change the wave equation or improve numerical precision. The verified utility is in reading and auditing: it unifies four heterogeneous magnitudes (m, m/s, s, energy proxy) into `m-qg`, preserves the sign of the error and supplies a shot budget. Without qang, common scale and budget are `NaN`. The largest error (`energy`, $53.84$ m-qg) is the physical consequence of the $+2\%$ bias in $c$ accumulated over $900$ steps, not a defect of the reading. No computational advantage, seismic prediction or hardware result is claimed.
+
+## Verification and limits
+
+`pytest -q --tb=short tests/test_qseismo.py` (9 tests: wave speed/CFL, Ricker shape, step and boundaries, still medium, readings and arrival, shot noise, without/with-qang contrast, invalid inputs and verifier); `python tools/verify_cap100.py` reproduces the contrast and prints summary metrics (`CFL=0.2`, deterministic regression values); `ruff check --output-format=concise` on module, tests and verifier. `exact` conversions/budget; `simulated` deterministic finite differences; seismic inversion, Earth structure, attenuation, dispersion, earthquake prediction and hardware `unverified`. No `m-qg = m` claim, no quantum gain.
