@@ -21,4 +21,4 @@
 - **Bloques / Datos faltantes:** sin hardware ni datos reales (etiquetado `sin_verificar`: inversión sísmica, estructura terrestre, predicción). Suite completa: **1939 passed, 31 skipped**.
 
 ## Historial Compacto
-- `[2026-12-16]`: Bloque Tierra: fix `verify_cap100` + cap. 100 ES/EN + índices/_quarto + export `qseismo`. `pytest -q --tb=short` → 1939 passed/31 skipped; `ruff` limpio en tocados; `check_indices` 100/100, `check_book_parity`, `check_book_api` (0 desajustes) OK. Archivos aún sin commit: bloque Tierra + previos (`qocean`, cap. 99 ES/EN, `qarch`/`qintegr`).
+- `[2026-12-16]`: Bloque Tierra: fix `verify_cap100` + cap. 100 ES/EN + índices/_quarto + export `qseismo`. `pytest -q --tb=short` → 1939 passed/31 skipped; `ruff` limpio en tocados; `check_indices` 100/100, `check_book_parity`, `check_book_api` (0 desajustes) OK. **Commits:** `79cb132` feat(agua) cap99 (trabajo previo separado) y `1f5a887` feat(tierra) cap100. Sin push. Quedan sin commit (ajenos): `ESTADO_SESION.md`, `qarch`, `qintegr`, `verify_cap36/56/exp32_1`.
