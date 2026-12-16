@@ -51,3 +51,7 @@ Un buen entregable sigue este ciclo corto:
 - **Diseño reproducible:** Cada Colab de demostración debe ser autocontenido, instalar/importar `qang` y dependencias mínimas, fijar `seed` explícita y correr primero un *smoke test* rápido de pocos qubits antes de cualquier barrido más largo.
 - **Claridad pedagógica y técnica:** Incluir celdas breves para: (a) mapeo/parametrización con `qg` vs. línea base sin `qang`, (b) comparación ideal vs. ruido (y hardware cuando corresponda), y (c) métricas resumen (`media`, `desvío`, `varianza`, `qg`, `backend`, `seed`), evitando salidas gigantes.
 - **Integración con el libro/repo:** Mantener alineados los ejemplos del Colab con el código real del repositorio y, si se usa botón/enlace *"Open in Colab"*, verificar que apunte a la ruta y versión actual en `main`.
+## 10. Memoria Persistente Entre Sesiones (`ESTADO.md`)
+- **Al iniciar sesión:** Leer primero `ESTADO.md` (si existe) y usar `grep`/`glob` solo en rutas específicas antes de escanear el repo.
+- **Al cerrar o completar un bloque:** Actualizar `ESTADO.md` en `main` de forma concisa (máx. ~80 líneas): fecha, dominio/módulo tocado, archivos modificados, métricas resumen (`media`, `desvío`, `varianza`, `qg`, `backend`, `seed`), estado (`simulación física estándar` vs. `modelado teórico exploratorio` / `unverified`) y próximo paso.
+- **Compactación:** Resumir entradas antiguas para mantener bajo el consumo de tokens.
