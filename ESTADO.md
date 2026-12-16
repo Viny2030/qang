@@ -16,8 +16,11 @@
 - **Valores (`verify_cap100`, sesgo c +2 %):** `displacement_error_mqg=-11.031094`, `velocity_error_mqg=-8.423743`, `arrival_error_mqg=-9.847807`, `energy_error_mqg=53.835616`, `max_abs_error_mqg=53.835616`, `shot_sigma_mqg=2.843221` (media/desvío/varianza N/A: corrida única determinista).
 
 ## Pendientes y Siguiente Paso
-- **Próximo paso exacto:** elegir segundo bloque (Aire cap. 98 ya existe / Agua cap. 99 listo sin commitear / Espacio cap. 97 / Tiempo exploratorio `qtimeloop`), o pedir commit del bloque Tierra.
-- **Bloques / Datos faltantes:** sin hardware ni datos reales (etiquetado `sin_verificar`: inversión sísmica, estructura terrestre, predicción). Suite completa: **1939 passed, 31 skipped**.
+- **Próximo paso exacto (elegir):**
+  1. **Tiempo — cap. 101 (recomendado):** único dominio sin capítulo aplicado en Partes XXI–XXV. Estándar: evolución temporal/metrología (`qmetro`/`qdynamics`/`varqte`) → *simulación física estándar*; exploratorio: `qtimeloop` → *modelado teórico exploratorio* (etiqueta obligatoria, AGENTS §6).
+  2. **Sweeps que faltan:** Agua, Espacio, Tierra (patrón `p*_qg_sweep` con media/desvío/varianza, como el de Aire).
+  3. **Cerrar CI Book** `49782470166` (fix 403 en watch) antes de abrir bloque nuevo.
+- **Bloques / Datos faltantes:** sin hardware ni datos reales (`sin_verificar`: predicción, NWP, inversión). Suite completa tierra: **1939 passed, 31 skipped**; sweep aire: 5 seeds OK. JSONs en `experiments/results/` son locales (gitignored).
 
 ## Historial Compacto
 - `[2026-12-16]`: Bloque Tierra: fix `verify_cap100` + cap. 100 ES/EN + índices/_quarto + export `qseismo`. `pytest -q --tb=short` → 1939 passed/31 skipped; `ruff` limpio en tocados; `check_indices` 100/100, `check_book_parity`, `check_book_api` (0 desajustes) OK. **Commits:** `79cb132` feat(agua) cap99 (trabajo previo separado) y `1f5a887` feat(tierra) cap100. Sin push. Quedan sin commit (ajenos): `ESTADO_SESION.md`, `qarch`, `qintegr`, `verify_cap36/56/exp32_1`.
