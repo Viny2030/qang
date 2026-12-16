@@ -3,14 +3,13 @@
 **Última actualización:** 2026-12-16 | **Rama:** `main`
 
 ## Estado Actual
-- **Dominio / Módulo activo:** **Tierra** — cap. 100 (sismología 1D en `qg`), bloque completado.
-- **Clasificación:** simulación física estándar (verificador `exact`; FD deterministas `simulado`). Sin exploratorio.
+- **Dominio / Módulo activo:** **Aire** — cap. 98 ya commiteado; sweep `p2_atmos_qg_sweep` agregado. **Tierra** cap. 100 cerrado y pusheado.
+- **Clasificación:** simulación física estándar (ambos). Sin exploratorio.
 - **Archivos clave / tocados:**
-  - `tools/verify_cap100.py` — corregido: receptor inalcanzable en 400 pasos → `N_STEPS=900` (llegada idx 564); constantes de regresión recalculadas.
-  - `book/es/qjax100.qmd`, `book/en/qjax100.qmd` — capítulos nuevos (Parte XXV).
-  - `book/{es,en}/_quarto.yml`, `book/INDICE_MAESTRO_{ES,EN}.md` — registro cap. 100.
-  - `qang/__init__.py` — exports `qseismo` (y `qocean` previo).
-  - Preexistente sin tocar: F401 `qmonitor` en `qang/__init__.py` (ya en HEAD).
+  - `experiments/p2_atmos_qg_sweep.py` — barrido 5 semillas, ruido declarado (field 1e-3, wind 0.05 m/s, dir 0.005 rad); JSON local en `experiments/results/` (gitignored).
+  - `.github/workflows/book.yml` — fix 403 `packages.microsoft.com` en paso de fuentes (Book #232 falló por runner, no por contenido).
+  - Commits: `79cb132` (agua), `1f5a887` (tierra), `f91e3c2` (ESTADO), `215d9d0` (CI fix), `5a51015` (aire sweep). Push OK.
+  - Preexistente sin tocar: F401 `qmonitor` → resuelto con `noqa` en `1f5a887`.
 
 ## Últimas Métricas Resumen
 - **Backend / Seed:** `numpy/exacto` (determinista, sin seed) | `CFL=0.2` | `n_shots=10000`
