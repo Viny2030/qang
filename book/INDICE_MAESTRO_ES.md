@@ -662,6 +662,9 @@ hasta que exista una corrida real (Parte X).
 ### Capítulo 100. Sismología de ondas 1D simplificada leída en unidades `qg`. `book/es/qjax100.qmd`
 100.1 Onda elástica 1D explícita, CFL y fuente Ricker, lecturas `qg_Z`/`m-qg` de desplazamiento, velocidad, llegada y energía; contraste sin qang vs. con qang; presupuesto de disparo; `tools/verify_cap100.py`; `exact`/`simulado`; sin inversión sismológica, predicción de terremotos ni hardware.
 
+### Capítulo 101. Metrología temporal y evolución leída en unidades `qg`. `book/es/qjax101.qmd`
+101.1 Ramsey con desfase markoviano, Fisher en qg_Z, presupuesto en `qga`, tiempo imaginario y varQTE; contraste sin qang vs. con qang; `tools/verify_cap101.py`; `exact`/`simulado`; `qang.qtimeloop` como modelado teórico exploratorio / `unverified`; sin relojes reales ni hardware.
+
 ---
 
 ## Apéndices

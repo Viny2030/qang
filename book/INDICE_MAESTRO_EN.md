@@ -663,6 +663,9 @@ devices until a real run exists (Part X).
 ### Chapter 100. Simplified 1-D wave seismology read in `qg` units. `book/en/qjax100.qmd`
 100.1 Explicit elastic wave equation, CFL and Ricker source, `qg_Z`/`m-qg` readings for displacement, velocity, arrival and energy; without-qang vs. with-qang contrast; shot budget; `tools/verify_cap100.py`; `exact`/`simulated`; no seismic inversion, earthquake prediction or hardware.
 
+### Chapter 101. Time metrology and evolution read in `qg` units. `book/en/qjax101.qmd`
+101.1 Ramsey with Markovian dephasing, Fisher from qg_Z, `qga` shot budget, imaginary time and varQTE; without-qang vs. with-qang contrast; `tools/verify_cap101.py`; `exact`/`simulated`; `qang.qtimeloop` as exploratory theoretical modeling / `unverified`; no real clocks or hardware.
+
 ---
 
 ## Appendices

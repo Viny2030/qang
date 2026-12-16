@@ -1,0 +1,71 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-16"
+lang: en
+---
+
+# Time metrology and evolution read in `qg` units {#sec-qjax101-en}
+
+**Standard physical simulation.** `qang.qchronos` implements the Ramsey reading $qg_Z=C\cos\varphi$ with contrast $C=e^{-T/T_2}$, Fisher information at the operating point, the shot budget in `qga` and the imaginary-time evolution of one qubit. The analytic identities in `qang.qmetro` (clocks, GHZ vs. product) and `qang.qdynamics` (walk and varQTE) are the verified references. **It models no real clock, uses no atomic data, claims no quantum advantage and no hardware result.** Exact NumPy; no SDK required.
+
+**Exploratory theoretical modeling (separate, unverified).** `qang.qtimeloop` simulates postselected closed-timelike-curve maps and the grandfather paradox. It is a mathematical hypothesis: **the physical existence of CTCs is `unverified` and is not asserted here**. It shares neither observables nor metrics with the standard simulation below.
+
+## Equations and mapping
+
+Ramsey with independent Markovian dephasing: $C=e^{-T/T_2}$, $\varphi=\omega T+\varphi_0$ and
+
+$$
+qg_Z=C\cos\varphi\in[-1,1],\qquad
+I_F(\varphi)=\frac{C^2-qg_Z^2}{1-qg_Z^2}=\frac{C^2\sin^2\varphi}{1-C^2\cos^2\varphi},\qquad
+I_F(\omega)=T^2 I_F(\varphi).
+$$
+
+The maximum $I_F=C^2$ occurs at $\varphi=\pi/2$ ($qg_Z=0$). Angular units are $1000$ `qga` per turn:
+
+$$
+\varphi_{\mathrm{qga}}=\frac{1000}{2\pi}\varphi,\qquad
+\sigma_{\mathrm{qga}}=\frac{1000}{2\pi\sqrt{I_F N}},\qquad
+N(\delta_{\mathrm{qga}})=\left(\frac{1000}{2\pi\delta_{\mathrm{qga}}}\right)^2\frac{1}{I_F}.
+$$
+
+`qang.qmetro` gives the analytic comparison: $I_F^{\mathrm{GHZ}}=n^2T^2e^{-2nT/T_2}$ vs. $I_F^{\mathrm{prod}}=nT^2e^{-2T/T_2}$; the gain $n e^{-2(n-1)T/T_2}$ can vanish if $T$ is not optimized. For evolution, $H=\omega Z/2$ from $|+\rangle$ gives $qg_Z(\tau)=-\tanh(\omega\tau)$ (exact), while varQTE with an $RY(\theta)$ ansatz integrates $\theta_{k+1}=\theta_k+\Delta\tau\,\omega\sin\theta_k$, $\theta_0=\pi/2$, $qg_Z=\cos\theta$ — the same scheme as `qang.qdynamics.varqte_ry_mclachlan`. The weak-field redshift between clocks separated by $\Delta h$ is $\Delta\varphi_{\mathrm{qga}}=\frac{1000}{2\pi}\,\omega T g\Delta h/c^2$ (`qang.qmetro.clock_redshift_phase`).
+
+## Deterministic smoke test
+
+$\omega=1$ rad/s, $T=\pi/2$ s, $T_2=10$ s, $\tau=1$, $+2\%$ bias in $\omega$, $N=10000$ shots. No stochastic sampling; seed not applicable. $\Delta\varphi=0{,}01\pi$ rad $=5$ qga exactly; $C=0{,}854636$.
+
+```python
+import math
+from qang import qchronos as Q
+
+omega, T, T2, tau, bias = 1.0, math.pi / 2.0, 10.0, 1.0, 0.02
+
+def state(w):
+    C = Q.contrast_ramsey(T, T2)
+    phi = w * T
+    return {"phase_rad": phi, "qg_z": C * math.cos(phi),
+            "imag_time_qz": Q.imaginary_time_qz(w, tau)}
+
+truth, measured = state(omega), state(omega * (1.0 + bias))
+C = Q.contrast_ramsey(T, T2)
+print(Q.compare_without_qang(truth, measured))
+print(Q.compare_with_qang(truth, measured, C, 10000))
+print(Q.phase_qga(measured["phase_rad"] - truth["phase_rad"]))
+```
+
+## Operational contrast: without qang vs. with qang
+
+| Metric | Without qang | With qang (`qang.qchronos`) | Status |
+| :--- | :--- | :--- | :--- |
+| accumulated phase | `abs_err_phase_rad = 0.031415927 rad` | `phase_error_qga = 5.000000 qga` | same phase, common angular scale |
+| Ramsey reading | no common scale | `qg_z_reading_mqg = -26.844765`, `qg_z_error_mqg = -26.844765` | reading and error in `m-qg` |
+| imaginary time | `abs_err_imag_time_qz = 0.008272380` | `imag_time_error_mqg = -8.272380` | conversion to the same scale |
+| Fisher information | not accounted for | `fisher_phase_per_shot = 0.730208` | `exact`: operating point quantified |
+| shot noise | `shot_budget_qga = NaN` | `shot_sigma_qga = 1.862502 qga` | operational gain: budget quantified |
+| cross-observable consistency | `common_scale = NaN` | `max_abs_error_mqg = 26.844765`, `max_abs_error_qga = 5.000000` | `exact`: two declared scales, not mixed |
+
+**Result.** `qang` does not change the dynamics or improve the model's precision: it converts a phase in radians and a dimensionless amplitude into two declared scales (`qga`, `m-qg`), preserves the sign of the error and supplies a shot budget. Without qang, common scale and budget are `NaN`. The $5$ qga error follows from the $+2\%$ bias in $\omega$, not from the reading. No computational advantage, real-clock measurement or hardware result is claimed.
+
+## Verification and limits
+
+`pytest -q --tb=short tests/test_qchronos.py` (9 tests: units, Ramsey, phase reconstruction, Fisher, budget, trajectories and varQTE, contrast, invalid inputs and verifier); `python tools/verify_cap101.py` reproduces the contrast and prints summary metrics; `python experiments/p6_chrono_qg_sweep.py` (5 seeds, declared binomial noise): `phase_error_qga` mean $4.45524$, SD $1.44920$, variance $2.10017$; `backend=numpy/exacto`; `ruff check --output-format=concise` on module, tests, verifier and sweep. `exact` analytic identities and conversions; `simulated` deterministic integration; real atomic clocks, long-term stability, 1/f noise, measured gravity and hardware `unverified`. The `qang.qtimeloop` section remains **exploratory theoretical modeling / `unverified`**, with no bearing on the numbers above.
