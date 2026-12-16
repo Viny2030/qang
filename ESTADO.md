@@ -3,24 +3,27 @@
 **Última actualización:** 2026-12-16 | **Rama:** `main`
 
 ## Estado Actual
-- **Dominio / Módulo activo:** **Aire** — cap. 98 ya commiteado; sweep `p2_atmos_qg_sweep` agregado. **Tierra** cap. 100 cerrado y pusheado.
-- **Clasificación:** simulación física estándar (ambos). Sin exploratorio.
+- **Dominio / Módulo activo:** **Tiempo** — cap. 101 cerrado: `qang.qchronos`, tests, verificador, cap. ES/EN, Parte XXVI, índices y sweep. Commit `863e1dd`.
+- **Clasificación:** simulación física estándar (Ramsey, Fisher, tiempo imaginario y varQTE). `qang.qtimeloop` queda como **modelado teórico exploratorio / `unverified`**, separado y sin consecuencias para los números.
 - **Archivos clave / tocados:**
-  - `experiments/p2_atmos_qg_sweep.py` — barrido 5 semillas, ruido declarado (field 1e-3, wind 0.05 m/s, dir 0.005 rad); JSON local en `experiments/results/` (gitignored).
-  - `.github/workflows/book.yml` — fix 403 `packages.microsoft.com` en paso de fuentes (Book #232 falló por runner, no por contenido).
-  - Commits: `79cb132` (agua), `1f5a887` (tierra), `f91e3c2` (ESTADO), `215d9d0` (CI fix), `5a51015` (aire sweep). Push OK.
-  - Preexistente sin tocar: F401 `qmonitor` → resuelto con `noqa` en `1f5a887`.
+  - `qang/qchronos.py`, `tests/test_qchronos.py` (9 pruebas), `tools/verify_cap101.py`.
+  - `book/{es,en}/qjax101.qmd`, `book/{es,en}/_quarto.yml` (Parte XXVI), `book/INDICE_MAESTRO_{ES,EN}.md`.
+  - `experiments/p6_chrono_qg_sweep.py` (5 seeds, ruido binomial declarado; JSON en `experiments/results/`, gitignored).
+  - `qang/__init__.py` exporta `qchronos`.
+- **Verificación:** `pytest -q --tb=short` → **1948 passed, 31 skipped**; `ruff check --output-format=concise` limpio (ruff global 0.9.2; `.venv` sin ruff); `check_indices` 101/101, `check_book_parity` y `check_book_api` (0 desajustes) OK; sin caracteres de control en los `.qmd`.
 
 ## Últimas Métricas Resumen
-- **Backend / Seed:** `numpy/exacto` (determinista, sin seed) | `CFL=0.2` | `n_shots=10000`
-- **Valores (`verify_cap100`, sesgo c +2 %):** `displacement_error_mqg=-11.031094`, `velocity_error_mqg=-8.423743`, `arrival_error_mqg=-9.847807`, `energy_error_mqg=53.835616`, `max_abs_error_mqg=53.835616`, `shot_sigma_mqg=2.843221` (media/desvío/varianza N/A: corrida única determinista).
+- **Backend / Seed:** `numpy/exacto` (determinista, sin seed en el cap.); sweep `numpy/exacto`, seeds `0..4`, `n_shots=10000`.
+- **Verificador (`verify_cap101`, sesgo $\omega$ +2 %):** `contrast=0.854636`, `phase_error_qga=5.000000`, `qg_z_reading_mqg=-26.844765`, `qg_z_error_mqg=-26.844765`, `imag_time_error_mqg=-8.272380`, `fisher_phase_per_shot=0.730208`, `shot_sigma_qga=1.862502`, `max_abs_error_mqg=26.844765`.
+- **Sweep 5 seeds:** `phase_error_qga` media=4.45524, desvío=1.44920, varianza=2.10017; `qg_z_error_mqg` media=-23.92, desvío=7.77895, varianza=60.512; `shot_sigma_qga` media=1.86247.
+- **CI Book:** run `49782470166` (HEAD `5a51015`) **success**; `49781038517` cancelado al pushear el fix. No existe `49782470168`.
 
 ## Pendientes y Siguiente Paso
 - **Próximo paso exacto (elegir):**
-  1. **Tiempo — cap. 101 (recomendado):** único dominio sin capítulo aplicado en Partes XXI–XXV. Estándar: evolución temporal/metrología (`qmetro`/`qdynamics`/`varqte`) → *simulación física estándar*; exploratorio: `qtimeloop` → *modelado teórico exploratorio* (etiqueta obligatoria, AGENTS §6).
-  2. **Sweeps que faltan:** Agua, Espacio, Tierra (patrón `p*_qg_sweep` con media/desvío/varianza, como el de Aire).
-  3. **Cerrar CI Book** `49782470166` (fix 403 en watch) antes de abrir bloque nuevo.
-- **Bloques / Datos faltantes:** sin hardware ni datos reales (`sin_verificar`: predicción, NWP, inversión). Suite completa tierra: **1939 passed, 31 skipped**; sweep aire: 5 seeds OK. JSONs en `experiments/results/` son locales (gitignored).
+  1. **Sweeps que faltan:** Agua, Espacio, Tierra (patrón `p*_qg_sweep`, 5 seeds, media/desvío/varianza).
+  2. Render Quarto completo del libro para validar el PDF del cap. 101 (checkers estructurales ya OK).
+- **Bloques / Datos faltantes:** sin hardware ni datos reales (`sin_verificar`: relojes atómicos, estabilidad a largo plazo, ruido 1/f, gravedad medida, CTC físicas). Cambios ajenos **sin tocar**: `ESTADO_SESION.md`, `qang/qarch.py`, `qang/qintegr.py`, `tools/verify_cap36/56.py`, `tools/verify_exp32_1.py`.
 
 ## Historial Compacto
-- `[2026-12-16]`: Bloque Tierra: fix `verify_cap100` + cap. 100 ES/EN + índices/_quarto + export `qseismo`. `pytest -q --tb=short` → 1939 passed/31 skipped; `ruff` limpio en tocados; `check_indices` 100/100, `check_book_parity`, `check_book_api` (0 desajustes) OK. **Commits:** `79cb132` feat(agua) cap99 (trabajo previo separado) y `1f5a887` feat(tierra) cap100. Sin push. Quedan sin commit (ajenos): `ESTADO_SESION.md`, `qarch`, `qintegr`, `verify_cap36/56/exp32_1`.
+- `[2026-12-16]`: Agua cap. 99 (`79cb132`), Tierra cap. 100 (`1f5a887`), Aire cap. 98 + sweep (`5a51015`), fix CI `book.yml` (`215d9d0`), ESTADO (`f91e3c2`, `9bc83ab`, `21e1182`). Suite tras Tierra: 1939 passed/31 skipped.
+- `[2026-12-16]`: **Tiempo cap. 101** — módulo, verificador, sweep y capítulos ES/EN con índices. Suite 1948 passed/31 skipped. Commit `863e1dd`.
