@@ -271,5 +271,5 @@ __all__ = [
     "qprereg_v027",
     "qv027_fronts",
 ]
-__version__ = "0.23.0"
+__version__ = "0.24.0"
 from . import qmonitor  # noqa: F401  (re-export: qang.qmonitor)
