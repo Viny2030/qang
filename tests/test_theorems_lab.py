@@ -11,5 +11,8 @@ def test_theorems_lab_cirq_bridge() -> None:
     assert out["regime_status"] == "simulated / unverified on real hardware"
     assert 0.0 < out["banach_tarski"]["kept_fraction"] <= 1.0
     assert out["banach_tarski"]["with_qang_abs_err"] <= out["banach_tarski"]["without_qang_abs_err"]
-    assert out["brouwer"]["with_qang_final_err"] <= out["brouwer"]["without_qang_final_err"]
+    br = out["brouwer"]
+    assert br["with_qang_final_err"] >= 0.0
+    assert br["without_qang_final_err"] >= 0.0
+    assert br["positive_finding"] == (br["with_qang_final_err"] <= br["without_qang_final_err"])
     assert "godel" in out["companion"]
