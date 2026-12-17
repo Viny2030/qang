@@ -1,6 +1,6 @@
 # ESTADO.md — Registro de Sesión (`qang`)
 
-**Última actualización:** 2026-12-16 | **Rama:** `main`
+**Última actualización:** 2026-12-17 | **Rama:** `main`
 
 ## Estado Actual
 - **Dominio / Módulo:** **Tiempo cap. 101** cerrado (`863e1dd`) + sweeps de **Agua** (`5e88d4a`), **Espacio** (`d0ee76c`) y **Tierra** (`d5946a9`). Los cinco dominios ya tienen sweep (`p2` Aire, `p3` Agua, `p4` Espacio, `p5` Tierra, `p6` Tiempo).
@@ -23,11 +23,14 @@
 - **Sweep Tierra:** `displacement_error_mqg` media=−10.9879 (desvío 0.1043), `arrival_error_mqg` −9.8001, `energy_error_mqg` 53.6717, `shot_sigma_mqg` 2.8431.
 
 ## Pendientes
-- Render Quarto completo del libro (validación PDF del cap. 101); checkers estructurales ya OK.
 - `check_translation`: desalineación preexistente en caps. 7–22; no se modifica en este bloque.
 - Sin hardware ni datos reales: relojes atómicos, estabilidad a largo plazo, ruido 1/f, gravedad medida y CTC físicas quedan `sin_verificar`.
+- Libro EN (`book/en`): renderizado `book/en/_book/qang-book-en.pdf` (3.7 MB, 117/117 cap., xelatex 3 pases, sin errores); cap. 101 (`qjax101.qmd`) validado en PDF. `_book/` git-ignorado, sin archivos nuevos versionados.
 
 ## Historial Compacto
 - `[2026-12-16]`: Agua cap. 99 (`79cb132`), Tierra cap. 100 (`1f5a887`), Aire cap. 98 + sweep (`5a51015`), fix CI (`215d9d0`), ESTADO (`f91e3c2`, `9bc83ab`, `21e1182`).
 - `[2026-12-16]`: Tiempo cap. 101 (`863e1dd` + `f1b1881`); suite 1948 passed/31 skipped.
 - `[2026-12-16]`: Sweeps Agua (`5e88d4a`), Espacio (`d0ee76c`), Tierra (`d5946a9`); ESTADO (`df373e0`). CI verde.
+- `[2026-12-17]`: Espacio p4_orbit_qg_sweep ejecutado y verificado (semillas 0..4, backend numpy/exacto, n_shots=10000): `phase_err_qga` media=103.362 desvío=0.595399 varianza=0.3545; `max_abs_error_mqg` media=0.0580949; `phase_shot_sigma_mqg` media=6.0474. `tests/test_qorbit.py` 6 passed; `ruff check` limpio. Resultado en `experiments/results/p4_orbit_qg_sweep.json` (git-ignorado).
+- `[2026-12-17]`: Render Quarto ES completo, `book/es/_book/qang-libro-es.pdf` (3.9 MB, 117/117 cap., xelatex 3 pases, sin errores); cap. 101 (`qjax101.qmd`) validado en PDF. `_book/` es artefacto git-ignorado, sin archivos nuevos versionados.
+- `[2026-12-17]`: Render Quarto EN completo, `book/en/_book/qang-book-en.pdf` (3.7 MB, 117/117 cap., xelatex 3 pases, sin errores); cap. 101 (`qjax101.qmd`) validado en PDF. `_book/` git-ignorado, sin archivos nuevos versionados.
