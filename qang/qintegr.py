@@ -31,9 +31,19 @@ INTEGRATIONS: Dict[str, Tuple[str, str]] = {
 }
 
 
+# `torch_hybrid` no es un adaptador de SDK: es la capa híbrida sobre el adaptador
+# `torch` (cap. 90, `tests/test_torch_hybrid.py`), por eso no entra en el catálogo.
+HYBRID_LAYERS = {"torch_hybrid"}
+
+
 def integration_modules(qang_dir: str) -> List[str]:
+    """Adaptadores de SDK de `qang.integrations` (excluye capas híbridas y módulos privados)."""
     d = os.path.join(qang_dir, "integrations")
-    return sorted(os.path.basename(f)[:-3] for f in glob.glob(os.path.join(d, "*.py")) if not os.path.basename(f).startswith("_"))
+    return sorted(
+        os.path.basename(f)[:-3]
+        for f in glob.glob(os.path.join(d, "*.py"))
+        if not os.path.basename(f).startswith("_") and os.path.basename(f)[:-3] not in HYBRID_LAYERS
+    )
 
 
 def import_levels(path: str) -> Tuple[Set[str], Set[str]]:

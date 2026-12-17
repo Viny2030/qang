@@ -93,12 +93,77 @@ def package_files(qang_dir: str) -> Dict[str, str]:
     return {os.path.basename(f)[:-3]: f for f in glob.glob(os.path.join(qang_dir, "*.py"))}
 
 
+def _guarded_try(node: ast.Try) -> bool:
+    """¿El `try` captura un fallo de importación (import opcional)?"""
+    for h in node.handlers:
+        t = h.type
+        names = [n.id for n in t.elts] if isinstance(t, ast.Tuple) else ([t.id] if isinstance(t, ast.Name) else [])
+        if t is None or set(names) & {"ImportError", "ModuleNotFoundError", "Exception", "BaseException"}:
+            return True
+    return False
+
+
+def _imports_required(nodes: Iterable[ast.stmt], top_only: bool) -> List[Tuple[str, List[str]]]:
+    """Como `_imports_in`, pero omite los imports dentro de un `try/except ImportError` (opcionales)."""
+    out: List[Tuple[str, List[str]]] = []
+    for node in nodes:
+        if isinstance(node, ast.Import):
+            out += [(a.name, []) for a in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            out.append(("." * node.level + (node.module or ""), [a.name for a in node.names]))
+        elif isinstance(node, ast.Try) and _guarded_try(node):
+            out += _imports_required(node.orelse + node.finalbody, top_only)
+        elif top_only and isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            continue
+        else:
+            for field in ("body", "orelse", "finalbody"):
+                sub = getattr(node, field, None)
+                if isinstance(sub, list):
+                    out += _imports_required(sub, top_only)
+            for h in getattr(node, "handlers", []) or []:
+                out += _imports_required(h.body, top_only)
+    return out
+
+
+def mandatory_imports(path: str, top_only: bool = True) -> List[Tuple[str, List[str]]]:
+    """Imports de nivel de módulo que no están protegidos por `try/except ImportError`."""
+    with open(path, encoding="utf-8") as fh:
+        tree = ast.parse(fh.read())
+    return _imports_required(tree.body, top_only)
+
+
+def mandatory_roots(path: str, top_only: bool = True) -> Set[str]:
+    """Paquetes de terceros que exige importar el módulo, sin contar los imports opcionales."""
+    roots = set()
+    for mod, _ in mandatory_imports(path, top_only):
+        if mod.startswith("."):
+            continue
+        r = mod.split(".")[0]
+        if r and r not in STDLIB and r != "qang":
+            roots.add(r)
+    return roots
+
+
+def mandatory_neighbors(path: str, top_only: bool = True) -> Set[str]:
+    """Módulos de `qang` que este módulo importa de forma obligatoria (sin los de `try/except ImportError`)."""
+    out: Set[str] = set()
+    for mod, names in mandatory_imports(path, top_only):
+        if mod.startswith("."):
+            base = mod.lstrip(".")
+            out.update({base.split(".")[0]} if base else set(names))
+        elif mod == "qang" or mod.startswith("qang."):
+            parts = mod.split(".")
+            out.update({parts[1]} if len(parts) > 1 else set(names))
+    return out
+
+
 def requires(qang_dir: str) -> Dict[str, Set[str]]:
     """Paquetes de terceros que exige importar cada módulo `qang.x` (imports de nivel de módulo, transitivos).
-    Importar `qang.x` importa antes `qang/__init__.py`, así que sus requisitos entran en todos."""
+    Importar `qang.x` importa antes `qang/__init__.py`, así que sus requisitos obligatorios entran en todos;
+    los que `__init__` protege con `try/except ImportError` (p. ej. `qdist`/`qfisher` con JAX) no entran."""
     files = package_files(qang_dir)
-    direct = {m: third_party_roots(f) for m, f in files.items()}
-    nbrs = {m: qang_neighbors(f) & set(files) for m, f in files.items()}
+    direct = {m: mandatory_roots(f) for m, f in files.items()}
+    nbrs = {m: mandatory_neighbors(f) & set(files) for m, f in files.items()}
     cache: Dict[str, Set[str]] = {}
 
     def rec(m: str, seen: Tuple[str, ...]) -> Set[str]:
@@ -222,9 +287,10 @@ def unguarded_tests(tests_dir: str, qang_dir: str, available: Set[str], local_di
     protegen con importorskip: error de recolección → pytest sale con código 2."""
     req = requires(qang_dir)
     local = local_modules(list(local_dirs) + [tests_dir])
+    present = set(available) | {os.path.basename(d.rstrip("\\/")) for d in local_dirs}
     bad = []
     for f in sorted(glob.glob(os.path.join(tests_dir, "test_*.py"))):
-        need = {r for r in test_requirements(f, req, local) if r not in available and r != "pytest"}
+        need = {r for r in test_requirements(f, req, local) if r not in present and r != "pytest"}
         guarded = {g.split(".")[0] for g in guarded_roots(f)}
         missing = sorted(need - guarded)
         if missing:

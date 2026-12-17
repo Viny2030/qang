@@ -4,20 +4,27 @@ from qang.qarch import *
 
 ROOT = os.environ.get("QANG_REPO", ".")
 QDIR, TDIR, EDIR = (os.path.join(ROOT, d) for d in ("qang", "tests", "examples"))
+LOCAL_DIRS = [TDIR, EDIR, os.path.join(ROOT, "tools"), os.path.join(ROOT, "experiments")]
 
-# [1] ¿de qué depende importar cada módulo? (imports de nivel de módulo, transitivos)
+# [1] ¿de qué depende importar cada módulo? (imports obligatorios de nivel de módulo, transitivos)
+files = package_files(QDIR)
 req = requires(QDIR)
-groups = group_modules(req)
+direct = group_modules(req)
 allroots = set().union(*req.values())
 extra_roots = sorted(allroots - {"numpy"})
-assert "scipy" not in allroots, "el núcleo no debe exigir SciPy"
-assert set(extra_roots) <= {"jax", "qiskit", "cirq", "pennylane"}, extra_roots
-assert "qchar" in groups["core"] and "qgarnet" in groups["core"] and "qarch" in groups["core"]
-n_mod = len(req)
+assert "scipy" not in allroots, "ningún módulo debe importar SciPy a nivel de módulo"
+assert extra_roots == ["jax"], extra_roots
+assert "qchar" in direct["core"] and "qgarnet" in direct["core"] and "qarch" in direct["core"]
+n_mod = len(req) - 1  # sin __init__
 print(f"[1] {n_mod} módulos de qang; paquetes de terceros exigidos al importar: numpy + {extra_roots}")
-for g, mods in groups.items():
-    print(f"    {g:10s} {len(mods):3d} módulos" + (f": {', '.join(mods)}" if g != "core" else ""))
-assert groups["jax"] and len(groups["core"]) >= 40
+for g, mods in sorted(direct.items(), key=lambda kv: -len(kv[1])):
+    print(f"    {g:10s} {len([m for m in mods if m != '__init__']):3d} módulos" + (f": {', '.join(m for m in mods if m != '__init__')}" if g != "core" else ""))
+assert direct["jax"] and len(direct["core"]) >= 40
+static_roots = {m: third_party_roots(f) for m, f in files.items() if m != "__init__"}
+static = group_modules(static_roots)
+optional_extra = sorted(set().union(*static_roots.values()) - {"numpy"} - set(extra_roots))
+print(f"[1b] opcionales (protegidos con try/except ImportError): {optional_extra}; importar `qang` sin JAX deja `qdist`/`qfisher` en None")
+assert optional_extra == ["cirq", "pennylane", "qiskit"], optional_extra
 
 # [2] extras de pyproject.toml
 with open(os.path.join(ROOT, "pyproject.toml"), encoding="utf-8") as fh:
@@ -29,10 +36,10 @@ print(f"[2] pyproject: {len(ex) - 1} extras; {chk}; el CI instala «.[all]» = {
 assert "jax" not in avail
 
 # [3] pruebas que fallarían al recolectar en el CI (código de salida 2)
-bad = unguarded_tests(TDIR, QDIR, avail, [EDIR])
+bad = unguarded_tests(TDIR, QDIR, avail, LOCAL_DIRS)
 n_tests = len([f for f in os.listdir(TDIR) if f.startswith("test_") and f.endswith(".py")])
 assert bad == [], bad
-need_jax = [m for m in groups["jax"]]
+need_jax = [m for m in direct["jax"]]
 print(f"[3] {n_tests} archivos de prueba; los que exigen un paquete que «.[all]» no instala y no lo protegen con importorskip: {len(bad)}")
 
 # [4] convención de qubits entre SDKs (qang.interop): leer con la convención equivocada

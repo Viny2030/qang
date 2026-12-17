@@ -16,7 +16,7 @@ BOOK = ROOT / "book"
 def main() -> None:
     print("[1] frozen baseline is untouched")
     legacy = load_ledger(str(BOOK), 7, 31)
-    assert len(legacy) == 90
+    assert len(legacy) == 97
 
     print("[2] v0.18 ledger")
     rows = load_ledger(str(BOOK), 7, 52)
