@@ -666,6 +666,9 @@ devices until a real run exists (Part X).
 ### Chapter 101. Time metrology and evolution read in `qg` units. `book/en/qjax101.qmd`
 101.1 Ramsey with Markovian dephasing, Fisher from qg_Z, `qga` shot budget, imaginary time and varQTE; without-qang vs. with-qang contrast; `tools/verify_cap101.py`; `exact`/`simulated`; `qang.qtimeloop` as exploratory theoretical modeling / `unverified`; no real clocks or hardware.
 
+### Chapter 102. Schwarzschild black holes: reading in `qg` units (theoretical frontier). `book/en/qjax102.qmd`
+102.1 Standard Schwarzschild geometry (rs, photon sphere, ISCO, z_inf, tide) read in `qg_Z`/`m-qg`/`qga`; without-qang vs. with-qang contrast; shot budget; `qang.qbh`; **theoretical exploratory modeling / `unverified`**; no real data, Kerr, Hawking or hardware.
+
 ---
 
 ## Appendices

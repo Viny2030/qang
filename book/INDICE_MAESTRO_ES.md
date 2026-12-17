@@ -665,6 +665,9 @@ hasta que exista una corrida real (Parte X).
 ### Capítulo 101. Metrología temporal y evolución leída en unidades `qg`. `book/es/qjax101.qmd`
 101.1 Ramsey con desfase markoviano, Fisher en qg_Z, presupuesto en `qga`, tiempo imaginario y varQTE; contraste sin qang vs. con qang; `tools/verify_cap101.py`; `exact`/`simulado`; `qang.qtimeloop` como modelado teórico exploratorio / `unverified`; sin relojes reales ni hardware.
 
+### Capítulo 102. Agujeros negros Schwarzschild: lectura en unidades `qg` (frontera teórica). `book/es/qjax102.qmd`
+102.1 Geometría Schwarzschild estándar (rs, esfera de fotones, ISCO, z_inf, marea) leída en `qg_Z`/`m-qg`/`qga`; contraste sin qang vs. con qang; presupuesto de disparo; `qang.qbh`; **modelado teórico exploratorio / `unverified`**; sin datos reales, Kerr, Hawking ni hardware.
+
 ---
 
 ## Apéndices

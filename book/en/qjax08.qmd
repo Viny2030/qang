@@ -41,9 +41,40 @@ At the equator ($k_0=N/2$): $\sigma=1000/\sqrt{N+3}$ m-qg ($31.58$ m-qg at $N=10
 | Fidelity/JS in qg | JS/fidelity in probabilities | $D_{JS}^{qg}$, $F_{qg}$, $D_{KL}^{qg}$ over moments | Same information, same qg scale | `exact` |
 | No-entanglement-in-Z distributions | Same informational limit | $I_Z$ is not an entanglement witness | No gain as witness | `no gain` / `against` |
 
-## 8.6
+## 8.6 JAX block (`qang/qdist.py`)
 
-## Verification — `tools/verify_cap08.py` (reproducible output)
+```python
+@partial(jax.jit, static_argnames=("n",))
+def qg_moments(p, n):               # qg_{Z_S} = Σ_x p(x) χ_S(x), 2^n moments (exact)
+    return _chi(n) @ p
+
+@partial(jax.jit, static_argnames=("n",))
+def probs_from_moments(q, n):       # exact inverse Walsh
+    return (_chi(n).T @ q) / (2 ** n)
+
+@partial(jax.jit, static_argnames=("n", "k"))
+def truncate_k_local(p, n, k):      # L2 projection onto moments of order ≤ k
+    q = jnp.where(moment_order(n) <= k, qg_moments(p, n), 0.0)
+    return probs_from_moments(q, n)
+
+@jax.jit
+def hellinger2_qg(qz, qz2):         # 1 − cos(qg_L)
+    p0, p0b = (1 + qz) / 2, (1 + qz2) / 2
+    return 1.0 - jnp.sqrt(p0 * p0b) - jnp.sqrt((1 - p0) * (1 - p0b))
+
+@jax.jit
+def haar_posterior_qz(k0, N):       # (E[qg_Z], Var[qg_Z]) with Beta(1,1) prior
+    a, b = 1.0 + k0, 1.0 + N - k0
+    return 2 * a / (a + b) - 1, 4 * a * b / ((a + b) ** 2 * (a + b + 1))
+
+def shots_tv_bound(n, M, tv):       # N* = M / (4 tv²)
+    return M / (4.0 * tv ** 2)
+
+# IQAN by moments (verify_cap08 §5): loss = Σ_{|S|≤2} (qg_S(QAN) − qg_S*)², descent in qga
+vg = jax.jit(jax.value_and_grad(lambda th: loss_moments(th)))
+```
+
+## Verificación — `tools/verify_cap08.py` (reproducible output)
 
 ```
 [1] Exact Walsh: 2^n=16 moments; order <=2 = 10 numbers

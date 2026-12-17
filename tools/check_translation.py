@@ -178,7 +178,17 @@ def build_manifest(source: str, targets: list[str]) -> dict:
     return payload
 
 
+def _safe_stdout() -> None:
+    """Fuerza UTF-8 en stdout para evitar fallos en consolas cp1252 (Windows)."""
+    if hasattr(sys.stdout, "reconfigure"):
+        try:
+            sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
+        except Exception:
+            pass
+
+
 def main() -> int:
+    _safe_stdout()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", default="es")
     parser.add_argument("--target", default="fr")

@@ -1,0 +1,79 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-17"
+lang: en
+---
+
+# Schwarzschild black holes: reading in `qg` units (theoretical frontier) {#sec-qjax102}
+
+**Theoretical exploratory modeling / `unverified`.** `qang.qbh` implements standard
+Schwarzschild geometry (non-rotating, uncharged) read in `qg_Z`/`m-qg`/`qga`:
+Schwarzschild radius, photon sphere, test-particle ISCO, gravitational
+redshift to infinity, and geodesic tidal acceleration. **It adds no new
+physics, uses no real data, claims no hardware or observational results.**
+`m-qg` is not km; `qga` is not rad readout. Backend: NumPy exact.
+
+Separated from `qang.qchronos` / `qang.qtimeloop`: it shares no observables or
+metrics with the standard physical simulation.
+
+## Equations and mapping
+
+For a mass $M$ in solar masses, with $r_s = 2GM/c^2$:
+
+$$
+r_s(M) = \frac{2 G M_\odot}{c^2}\,M \approx 2.953\,M\ \mathrm{km},\qquad
+r_{\mathrm{ph}} = \tfrac32 r_s,\qquad
+r_{\mathrm{isco}} = 3 r_s .
+$$
+
+Redshift to infinity (for $r>r_s$):
+
+$$
+z_{\infty}(r) = \left(1-\frac{r_s}{r}\right)^{-1/2} - 1 .
+$$
+
+`qg` reading of the radius (convention of this module, $qg_Z\in[-1,1]$, $-1$ at the horizon):
+
+$$
+qg_Z(r) = \frac{r-r_s}{r+r_s},\qquad
+m\text{-qg} = 1000\,qg_Z,\qquad
+\sigma_{m\text{-qg}} = \frac{1000\sqrt{1-qg_Z^2}}{\sqrt N}.
+$$
+
+Redshift readout in `qga`: $\varphi_{\mathrm{qga}}=\frac{1000}{2\pi}z_\infty$.
+
+## Deterministic example
+
+$M=1\,M_\odot$, $r=10\,r_s$, $N=10000$ shots, $+0.1\%$ bias in $M$.
+
+```python
+import math
+from qang import qbh as B
+
+M = 1.0
+rs = B.schwarzschild_radius_km(M)
+r = 10.0 * rs
+truth = {"rs_km": rs, "qg_z": B.radius_qg(r, M), "z_inf": B.gravitational_redshift_inf(r, M)}
+bias = 1.001
+meas = {"rs_km": B.schwarzschild_radius_km(M * bias),
+        "qg_z": B.radius_qg(r, M * bias),
+        "z_inf": B.gravitational_redshift_inf(r, M * bias)}
+print(B.compare_without_qang(truth, meas))
+print(B.compare_with_qang(truth, meas, n_shots=10000))
+```
+
+## Operational contrast: Without qang vs. With qang
+
+| Metric / criterion | Without qang (standard baseline) | With qang (`qang.qbh`) | Delta / status |
+| :--- | :--- | :--- | :--- |
+| Schwarzschild radius | `abs_err_rs_km` | `rs_error_mqg` | same geometry, `m-qg` scale |
+| redshift to infinity | `abs_err_z_inf` | `z_error_qga` | conversion to `qga` |
+| radius reading | no common scale | `horizon_qg_z = -1`, `qg_Z` | `exact`: horizon at $-1$ |
+| shot noise | `shot_budget_mqg = NaN` | `shot_sigma_mqg` | **operational gain**: budget quantified |
+| consistency | `common_scale = NaN` | `max_abs_error_mqg` | `exact`: common scale $[-1000,1000]$ |
+
+**Result.** `qang.qbh` does not alter Schwarzschild geometry: the physics is identical. The verified utility is **reading and audit**: converts km and redshift to a common scale (`m-qg`/`qga`), delivers the shot budget, and allows comparing heterogeneous errors on a common scale. Without qang, common scale and budget are `NaN`. No detection, horizon-event, or hardware claim is made.
+
+## Verification and limits
+
+Deterministic smoke test: `rs = 2.953339 km` for $1\,M_\odot$; `r_ph = 1.5 r_s`; `r_isco = 3 r_s`; `qg_Z(10 r_s) = 0.818182`; `z_inf(10 r_s) ≈ 0.05409`. `compare_with_qang` delivers `rs_error_mqg`, `z_error_qga`, `shot_sigma_mqg`, `max_abs_error_mqg`, and `common_scale = 1000`. `sin_verificar`: real astronomical data, rotation (Kerr), charge, Hawking radiation, information, horizon events, hardware. Classification: **theoretical exploratory modeling / `unverified`**, with no effect on standard simulation metrics.

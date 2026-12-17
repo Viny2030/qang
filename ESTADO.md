@@ -3,9 +3,9 @@
 **Última actualización:** 2026-12-17 | **Rama:** `main`
 
 ## Estado Actual
-- **Dominio / Módulo:** **Tiempo cap. 101** cerrado (`863e1dd`) + sweeps de **Agua** (`5e88d4a`), **Espacio** (`d0ee76c`) y **Tierra** (`d5946a9`). Los cinco dominios ya tienen sweep (`p2` Aire, `p3` Agua, `p4` Espacio, `p5` Tierra, `p6` Tiempo).
-- **Clasificación:** simulación física estándar. `qang.qtimeloop` sigue como **modelado teórico exploratorio / `unverified`**, separado y sin efecto en las métricas.
-- **Archivos propios tocados:** `qang/qchronos.py`, `qang/__init__.py`, `tests/test_qchronos.py`, `tools/verify_cap101.py`, `book/{es,en}/qjax101.qmd`, `book/{es,en}/_quarto.yml`, `book/INDICE_MAESTRO_{ES,EN}.md`, `experiments/p3_ocean_qg_sweep.py`, `experiments/p4_orbit_qg_sweep.py`, `experiments/p5_seismo_qg_sweep.py`, `experiments/p6_chrono_qg_sweep.py`.
+- **Dominio / Módulo:** **Tiempo cap. 101** cerrado (`863e1dd`) + sweeps de **Agua** (`5e88d4a`), **Espacio** (`d0ee76c`) y **Tierra** (`d5946a9`). Los cinco dominios ya tienen sweep (`p2` Aire, `p3` Agua, `p4` Espacio, `p5` Tierra, `p6` Tiempo). Nuevo **cap. 102 / `qang.qbh`** (agujeros negros Schwarzschild), frontera teórica.
+- **Clasificación:** simulación física estándar. `qang.qtimeloop` y `qang.qbh` siguen como **modelado teórico exploratorio / `unverified`**, separados y sin efecto en las métricas estándar.
+- **Archivos propios tocados:** `qang/qchronos.py`, `qang/qbh.py`, `qang/__init__.py`, `tests/test_qchronos.py`, `tests/test_qbh.py`, `tools/verify_cap101.py`, `tools/check_translation.py`, `book/{es,en}/qjax101.qmd`, `book/{es,en}/qjax102.qmd`, `book/{es,en}/_quarto.yml`, `book/INDICE_MAESTRO_{ES,EN}.md`, `experiments/p3_ocean_qg_sweep.py`, `experiments/p4_orbit_qg_sweep.py`, `experiments/p5_seismo_qg_sweep.py`, `experiments/p6_chrono_qg_sweep.py`.
 - **Cambios ajenos intactos:** `ESTADO_SESION.md`, `qang/qarch.py`, `qang/qintegr.py`, `tools/verify_cap36.py`, `tools/verify_cap56.py`, `tools/verify_exp32_1.py`.
 
 ## Verificación
@@ -23,9 +23,10 @@
 - **Sweep Tierra:** `displacement_error_mqg` media=−10.9879 (desvío 0.1043), `arrival_error_mqg` −9.8001, `energy_error_mqg` 53.6717, `shot_sigma_mqg` 2.8431.
 
 ## Pendientes
-- `check_translation`: desalineación preexistente en caps. 7–22; no se modifica en este bloque.
+- `check_translation`: caps. 7–22 corregidos (qjax08 restauró bloque JAX en EN); quedan 11 fallos preexistentes fuera de rango: cap06, qjax43/45/79/80/81/82/95/97/98, appendix_h. Tool arreglado para stdout UTF-8 en Windows (cp1252).
+- Frontera agujeros negros: cap. 102 / `qang.qbh` añadido como `unverified`; sin datos reales, Kerr, Hawking ni hardware.
 - Sin hardware ni datos reales: relojes atómicos, estabilidad a largo plazo, ruido 1/f, gravedad medida y CTC físicas quedan `sin_verificar`.
-- Libro EN (`book/en`): renderizado `book/en/_book/qang-book-en.pdf` (3.7 MB, 117/117 cap., xelatex 3 pases, sin errores); cap. 101 (`qjax101.qmd`) validado en PDF. `_book/` git-ignorado, sin archivos nuevos versionados.
+- Libros ES y EN renderizados con cap. 102: `book/es/_book/qang-libro-es.pdf` y `book/en/_book/qang-book-en.pdf` (118/118 cap. c/u, xelatex 3 pases, sin errores); qjax101 y qjax102 validados en PDF. `_book/` git-ignorado, sin archivos nuevos versionados.
 
 ## Historial Compacto
 - `[2026-12-16]`: Agua cap. 99 (`79cb132`), Tierra cap. 100 (`1f5a887`), Aire cap. 98 + sweep (`5a51015`), fix CI (`215d9d0`), ESTADO (`f91e3c2`, `9bc83ab`, `21e1182`).
@@ -34,3 +35,4 @@
 - `[2026-12-17]`: Espacio p4_orbit_qg_sweep ejecutado y verificado (semillas 0..4, backend numpy/exacto, n_shots=10000): `phase_err_qga` media=103.362 desvío=0.595399 varianza=0.3545; `max_abs_error_mqg` media=0.0580949; `phase_shot_sigma_mqg` media=6.0474. `tests/test_qorbit.py` 6 passed; `ruff check` limpio. Resultado en `experiments/results/p4_orbit_qg_sweep.json` (git-ignorado).
 - `[2026-12-17]`: Render Quarto ES completo, `book/es/_book/qang-libro-es.pdf` (3.9 MB, 117/117 cap., xelatex 3 pases, sin errores); cap. 101 (`qjax101.qmd`) validado en PDF. `_book/` es artefacto git-ignorado, sin archivos nuevos versionados.
 - `[2026-12-17]`: Render Quarto EN completo, `book/en/_book/qang-book-en.pdf` (3.7 MB, 117/117 cap., xelatex 3 pases, sin errores); cap. 101 (`qjax101.qmd`) validado en PDF. `_book/` git-ignorado, sin archivos nuevos versionados.
+- `[2026-12-17]`: Cap. 102 / `qang.qbh` creado (Schwarzschild en `qg_Z`/`m-qg`/`qga`, `unverified`): `tests/test_qbh.py` 12 passed en 2.94 s; `ruff check` limpio; `rs(1 M☉)=2.953339 km`, `r_ph=1.5 rs`, `r_isco=3 rs`, `qg_Z(10 rs)=0.818182`, `z_inf(10 rs)=0.054093`. `check_indices` 102/102 cap., 14/14 apéndices; `check_book_parity`, `check_book_math` OK; `check_book_api` 0 desajustes; `check_translation` qjax08/qjax102 OK. Libros ES y EN re-renderizados 118/118 cap. sin errores.
