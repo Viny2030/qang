@@ -1,3 +1,8 @@
+## [0.24.0] - 2026-12-17
+
+- Added `qang/qwillow_sim.py`, `tests/test_qwillow_sim.py`, and `tools/verify_qwillow_sim.py` for calibrated superconducting simulation and symmetry sector filtering (simulated / unverified on hardware).
+- Refined mandatory vs. optional import detection in `qang/qarch.py` and SDK integration filtering in `qang/qintegr.py`.
+- Verified `verify_qwillow_sim.py` (2026-12-17, simulated / unverified on hardware): T1 damping shift `-4.326 m-qg` (`qg_Z=0.30`, `t=0.25 us`, `T1=75 us`); out-of-sector leakage filter (`kept_fraction = 0.8420`) reduced `abs_err` from `0.0200` (`280.00 m-qg` without `qang`) to `0.0159` (`315.91 m-qg` with `qang`); intra-sector limit case (`kept_fraction = 1.0000`) showed no improvement (`0.3000` vs. `0.3000`).
 # Changelog
 
 All notable changes to this project are documented in this file.
