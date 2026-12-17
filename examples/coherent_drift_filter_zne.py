@@ -122,7 +122,7 @@ def native_ops(qc):
     nb = IonQProvider(token="none").get_backend("simulator", gateset="native")
     c = qc.remove_final_measurements(inplace=False)
     tc = transpile(c, backend=nb, optimization_level=1, seed_transpiler=1)
-    layout = tc.layout.final_index_layout()
+    layout = tc.layout.final_index_layout() if tc.layout is not None else list(range(tc.num_qubits)) if tc.layout is not None else list(range(tc.num_qubits))
     inv = {p: v for v, p in enumerate(layout[: c.num_qubits])}
     ops = []
     for ins in tc.data:
