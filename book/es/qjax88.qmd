@@ -250,26 +250,28 @@ if __name__ == "__main__":
 
 ## Inferencia causal {#sec-causal-qjax88}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): parámetro o forzante del modelo de dominio (físico/geométrico/temporal) · Desenlace ($Y$): observable resumido en $qg_Z$/m-qg/qga · Confusores principales: condiciones iniciales, supuestos de modelo y discretización · Riesgo de colisionador: condicionar en trayectorias/regímenes válidos puede sesgar la lectura comparativa · Alcance: identificación causal interna al modelo (simulación física estándar cuando el modelo está validado en el capítulo); no implica causalidad observacional en sistema natural.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): forzantes y parámetros geofísicos (`g`, `Γ_ij`, perfil `ρY_e`, `P,T` de celda, campo `B` NV) y la elección del operador de inversión · Desenlace ($Y$): `qg_Z` de canal, `qg_Z^(2)` MSW, `P_{αβ}`, testigo `W`, `qg_X/Y/Z` NV, `σ_m` y `N_eff` · Confusores principales: perfiles `PREM` no reproducidos, `ρ,Y_e,θ` no inventados, T1/T2, vibración, calibración externa y orden de neutrino · Riesgo de colisionador: condicionar en soluciones estables y en eventos/heralding válidos · Alcance: `simulación física estándar` del modelo / `unverified` en geofísica real; sin datos reales.
 
-- **Tratamiento ($T$):** variación controlada de parámetro/forzante.
-- **Desenlace ($Y$):** respuesta del observable en escala qg.
-- **Confusores ($Z$):** supuestos físicos, condiciones de borde, resolución numérica.
-- **Mediadores ($M$):** dinámica propagada por el modelo.
-- **Colisionador / sesgo de selección:** filtrar escenarios estables/visibles.
-- **Supuestos:** modelo correctamente especificado para el régimen declarado.
-- **Amenazas:** mala especificación, extrapolación fuera de dominio, ausencia de datos reales.
-- **Alcance:** `simulación física estándar` (modelo) / `sin datos reales`; no hardware.
+- **Tratamiento ($T$):** variar `g,Γ`, `A(s)` y `θ_m` (MSW), `P,T` del modelo de materia densa y `B_x,B_y,B_z` en NV.
+- **Desenlace ($Y$):** inversión `ρ(r)`, `qg_Z^(2)=cos²2θ+sin²2θ cosΔ`, testigo `W=0`, `qg_X/Y/Z` y presupuesto `σ_m`.
+- **Confusores ($Z$):** incertidumbre en `ρY_e`, orden normal/invertido, ruido T1/T2 y vibración, calibración NV y discretización del operador `G`.
+- **Mediadores ($M$):** operador gravitacional `G`, mapeo `L_q`, potencial `A=1.52e-4 Y_e ρ E`, proyección `P_N` y reconstrucción `B_NV^{-1}`.
+- **Colisionador / sesgo de selección:** filtrar perfiles/tomografías estables y eventos con suficientes disparos; no inferir geofísica real de una inversión ideal.
+- **Supuestos:** modelo directo correctamente especificado, parámetros declarados por el llamante y lectura `qg` como escala digital de salida.
+- **Amenazas:** usar `PREM` como dato, confundir `m-qg` con densidad/Tesla y extrapolar a `ε`-Fe, hidrógeno metálico o paleomagnetismo.
+- **Alcance:** `simulación física estándar` (identidades y modelos) / `unverified` (tomografía real, NV, yunque); `sin datos reales`, no hardware.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: supuestos/condiciones iniciales] --> T[T: parámetro/forzante]
-  Z --> Y[Y: observable en qg/m-qg/qga]
-  T --> M[M: dinámica del modelo]
+  Z[Z: perfiles no declarados/ruido/calibración/orden] --> T[T: g,Γ,ρY_e,P,T,B NV]
+  Z --> Y[Y: qg_Z/qg_ZZ/W/σ_m/N_eff]
+  T --> M[M: operador G + A(s) + P_N + B_NV^-1]
   M --> Y
-  S[Selección: régimen válido]:::col
-  T --> S
-  Y --> S
+  T --> Y
+  C[C: perfiles y eventos válidos]:::col
+  T --> C
+  Z --> C
+  C --> Y
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

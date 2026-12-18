@@ -1,7 +1,6 @@
 # Nanocuántica: túnel, Landauer, ruido de partición, ocupación de un nivel, espines en puntos cuánticos y centros NV leídos con la ecuación de qang {#sec-qjax37}
 *Chapter 37 — Nanoquantum Systems: Tunnelling, Landauer, Partition Noise, Level Occupation, Quantum-Dot Spins and NV Centres Read with the qang Equation*
 
-
 > **Día de análisis y actualización:** 23 de noviembre de 2026
 
 > Reescritura del capítulo de nanocuántica sobre la base de Cap. 1–36. Módulo: `qang.qnano` (NumPy; el ruido binomial se calcula con la distribución exacta, sin Monte Carlo, salvo la termometría). Verificación: `tools/verify_cap37.py`. **Todo es cálculo y simulación: ninguna cifra viene de un experimento. En el único caso en que `qang` compite como estimador (la termometría), pierde.**
@@ -182,21 +181,27 @@ Commit: `docs(cap37): nanocuántica leída con qang + qang.qnano + verify_cap37`
 
 ## Inferencia causal {#sec-causal-qjax37}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): supuesto/intervención teórica o de modelado · Desenlace ($Y$): predicción o lectura derivada en qg · Confusores principales: hipótesis de modelo y régimen de validez · Riesgo de colisionador: selección de casos favorables al supuesto · Alcance: identificación conceptual; cuando no hay intervención observable, no se afirma causalidad empírica.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): leer transmisión $T$, ocupación $f$, poblaciones de espín y ruido de partición con la ecuación de qang como $qg_Z=\cos\theta$ en m-qg · Desenlace ($Y$): $\theta_T=2\arccos\sqrt T$, conductancia $G/G_0=\sum_nT_n$, $\sqrt N\,\sigma_\theta$, sesgo del termómetro por $\operatorname{artanh}$ y visibilidad corregida · Confusores principales: ancho de barrera y $\kappa$, $N$, errores $e_0/e_1$, receta de ajuste térmico · Riesgo de colisionador: descartar puntos saturados del termómetro o reportar solo semillas con menor sesgo · Alcance: `cálculo y simulación`; ninguna cifra experimental.
 
-- **Tratamiento ($T$):** variación de supuesto/parámetro del modelo.
-- **Desenlace ($Y$):** consecuencia observable o derivada.
-- **Confusores ($Z$):** simplificaciones, parámetros ocultos, elección de régimen.
-- **Mediadores ($M$):** mecanismo teórico intermedio.
-- **Colisionador / sesgo de selección:** reportar solo regímenes consistentes.
-- **Supuestos:** validez del régimen y consistencia matemática.
-- **Alcance:** `conceptual/teórico`; `simulación física estándar` solo si el capítulo la verifica.
+- **Tratamiento ($T$):** aplicar $p_0\mapsto\theta$ y $m\text{-qg}=1000\,qg_Z$ a túnel, Landauer, ocupación, espines y NV.
+- **Desenlace ($Y$):** $\cos(\theta_T/2)=\sqrt T=|t|$, $G/G_0=N/2+\tfrac12\sum_n qg_n$, $\sqrt N\,\sigma(\hat\theta)\in[1.0005,1.0100]$, $k_BT$ estimado y corrección afín en m-qg.
+- **Confusores ($Z$):** barrera de 1 eV y $\kappa=3{,}623$ nm$^{-1}$, $N=1000$, $e_0=0{,}02/e_1=0{,}08$, elección de recta con u sin ordenada.
+- **Mediadores ($M$):** transformación arcoseno, promedio de $qg$ sobre canales y corrección $m'=(1-e_0-e_1)m+1000(e_1-e_0)$.
+- **Colisionador / sesgo de selección:** excluir los puntos saturados de $\operatorname{artanh}(qg_Z)$ y elegir semillas favorables del termómetro.
+- **Supuestos:** distribución binomial exacta y modelo de barrera; sin datos experimentales.
+- **Amenazas:** el $\operatorname{artanh}$ amplifica ruido en los polos y `qang` pierde frente a máxima verosimilitud ($-1{,}9\%$ de sesgo, $1{,}3\times$ de desvío).
+- **Alcance:** `cálculo y simulación`; termometría `simulado`, contraste experimental `unverified`.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: supuestos/régimen] --> T[T: supuesto o parámetro de modelo]
-  Z --> Y[Y: predicción/lectura derivada]
-  T --> M[M: mecanismo teórico]
+  Z[Z: ancho de barrera/N/errores de lectura/receta] --> T[T: lectura qang de p0 como theta en m-qg]
+  Z --> Y[Y: theta_T/G/sigma_theta/sesgo termico]
+  T --> M[M: arcoseno/promedio qg/correccion afin]
   M --> Y
+  T --> Y
+  C[C: puntos saturados o semillas favorables]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

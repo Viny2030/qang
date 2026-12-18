@@ -1,7 +1,6 @@
 # Caracterización de hardware en m-qg: T1 con retardo óptimo, calibración de lectura con barras de error, XEB/HOP, desplazamiento ZZ y cuantización del control {#sec-qjax30}
 *Chapter 30 — Hardware Characterization in m-qg: T1 with Optimal Delay, Read-out Calibration with Error Bars, XEB/HOP, ZZ Shift and Control Quantization*
 
-
 > **Día de análisis y actualización:** 23 de noviembre de 2026
 
 > Reescritura del antiguo Cap. 27 sobre la base de Cap. 1–29 (lectura afín de Cap. 25 y 27, presupuesto de disparos de Cap. 8, Fisher de Cap. 9). Módulo: `qang.qchar` (NumPy exacto, sin SciPy). Verificación: `tools/verify_cap30.py`. Todo es **simulación**: ningún número de este capítulo salió de un dispositivo (`tested in simulator`; hardware `unverified`).
@@ -101,25 +100,25 @@ Commit: `docs(cap30): caracterización en m-qg (T1 óptimo, lectura, HOP, ZZ, cu
 
 ## Inferencia causal {#sec-causal-qjax30}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): estrategia de mitigación/corrección/compilación/caracterización · Desenlace ($Y$): sesgo, varianza, fidelidad, tasa lógica o error en m-qg · Confusores principales: perfil de ruido (T1/T2, lectura, crosstalk), calibración y régimen de circuito · Riesgo de colisionador: condicionar en disparos sobrevivientes/postselección o en síndromes aceptados distorsiona el efecto · Alcance: identificación conceptual; simulación física estándar o evidencia de modelo según capítulo.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): elegir retardo $t$ en $T_1$, calibrar lectura por polos con barras, estimar HOP y cuantizar el control · Desenlace ($Y$): $t^\star=1.5936\,T_1$ con $qg_Z=+594$ m-qg, $\sigma_{T_1}$ $2.63\to1.39$ ($-47\%$, $\times3.6$ información), $e_{01}=0.0200\pm0.0031$, $e_{10}=0.0600\pm0.0053$, $4900$ disparos, $+592\to+600$ m-qg, HOP $0.7422\to f=0.699$, fase ZZ $260.0$ qga ($qg_Y=\pm729$, $qg_X=+684.5$ m-qg) y $\sigma=1.1251$ qga a $8$ bits · Confusores principales: modelo despolarizante, deriva, calibración, profundidad, supuesto de $T_1$ conocido y rejilla del DAC · Riesgo de colisionador: muestras de Haar y puntos de ajuste aceptados bajo el modelo · Alcance: `exact` en simulación (`tested in simulator`); hardware `unverified`; cuantización `no gain`.
 
-- **Tratamiento ($T$):** aplicar filtro, ZNE, QEC, compilación o calibración.
-- **Desenlace ($Y$):** calidad de la estimación/estado lógico.
-- **Confusores ($Z$):** tipo de ruido, deriva, asimetría hardware, profundidad.
-- **Mediadores ($M$):** tasa de aceptación, exposición, estructura de errores.
-- **Colisionador / sesgo de selección:** postselección por síndrome/sector/detección.
-- **Supuestos:** modelo de ruido pertinente; comparación con baseline controlado.
-- **Amenazas:** confusión por régimen, mejora aparente por descarte, extrapolación a hardware.
-- **Alcance:** `conceptual/simulación física estándar`; hardware `unverified` salvo dato explícito.
+- **Tratamiento ($T$):** fijar retardo, esquema de calibración, HOP y bits de control.
+- **Desenlace ($Y$):** $\sigma_{T_1}$, información de Fisher, errores de lectura, fidelidad y fase qga.
+- **Confusores ($Z$):** ruido, deriva, conocimiento previo de $T_1$, profundidad y rejilla dyádica.
+- **Mediadores ($M$):** $x=t/T_1$, contracción afín, $\mathrm{HOP}_{PT}=0.8466$ y fase relativa $\zeta t$.
+- **Colisionador / sesgo de selección:** puntos del ajuste y muestras de Haar aceptadas.
+- **Supuestos:** despolarización global, lectura afín estable, ajuste log-lineal y muestreo binomial.
+- **Amenazas:** aplicar HOP a ruido coherente; atribuir a qga la rejilla de cuantización.
+- **Alcance:** `exact` simulado; `no gain` en unidades; `unverified` en dispositivo real.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: ruido/calibración/profundidad] --> T[T: mitigación/QEC/compilación]
-  Z --> Y[Y: sesgo/fidelidad/error]
-  T --> M[M: aceptación/exposición]
+  Z[Z: ruido/deriva/calibración/profundidad/rejilla] --> T[T: retardo T1 / polos / HOP / bits]
+  Z --> Y[Y: σ T1/m-qg/HOP/fase qga/σ bits]
+  T --> M[M: x=t/T1 / afín / HOP_PT / ζt]
   M --> Y
   T --> Y
-  C[C: shot/síndrome aceptado]:::col
+  C[C: muestra/punto aceptado]:::col
   T --> C
   Z --> C
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;

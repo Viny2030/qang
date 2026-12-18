@@ -77,27 +77,28 @@ No se afirma **repeater advantage**, distillation, memorias cuánticas reales, t
 
 ## Inferencia causal {#sec-causal-qjax82}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): estrategia de mitigación/corrección/compilación/caracterización · Desenlace ($Y$): sesgo, varianza, fidelidad, tasa lógica o error en m-qg · Confusores principales: perfil de ruido (T1/T2, lectura, crosstalk), calibración y régimen de circuito · Riesgo de colisionador: condicionar en disparos sobrevivientes/postselección o en síndromes aceptados distorsiona el efecto · Alcance: identificación conceptual; simulación física estándar o evidencia de modelo según capítulo.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): medición de Bell ideal en el repetidor sobre dos pares Bell y corrección local de Pauli (`R01`, payload v026) · Desenlace ($Y$): `swapped_bell_fidelity`, `qg_Z`/correlaciones y decisión Holm · Confusores principales: entrelazamiento ideal, `seed=179001`, ausencia de pérdida de fibra, memoria, ruido y calibración · Riesgo de colisionador: condicionar en eventos heralded y en el control estructural `control_value=0.0` · Alcance: `exact/simulado`; repeater advantage y hardware `unverified`, sin datos reales.
 
-- **Tratamiento ($T$):** aplicar filtro, ZNE, QEC, compilación o calibración.
-- **Desenlace ($Y$):** calidad de la estimación/estado lógico.
-- **Confusores ($Z$):** tipo de ruido, deriva, asimetría hardware, profundidad.
-- **Mediadores ($M$):** tasa de aceptación, exposición, estructura de errores.
-- **Colisionador / sesgo de selección:** postselección por síndrome/sector/detección.
-- **Supuestos:** modelo de ruido pertinente; comparación con baseline controlado.
-- **Amenazas:** confusión por régimen, mejora aparente por descarte, extrapolación a hardware.
-- **Alcance:** `conceptual/simulación física estándar`; hardware `unverified` salvo dato explícito.
+- **Tratamiento ($T$):** medir Bell en los qubits `1,2` de `|Phi+>_01|Phi+>_23` y aplicar la corrección local que deja `|Phi+>_03`.
+- **Desenlace ($Y$):** fidelidad del par swapado, `qg_Z`/correlaciones, `value`, `delta`, `standard_error=1e-15` y ablación.
+- **Confusores ($Z$):** dos pares Bell idealizados, semilla `179001`, `n_total=654`, sin ruido de memoria, transductores ni sincronización de relojes.
+- **Mediadores ($M$):** heralding, corrección de Pauli y establecimiento del enlace entre nodos que no interactuaron directamente.
+- **Colisionador / sesgo de selección:** contar sólo pares heralded; `with_qang=1.0`/`without_qang=0.0` es una comprobación estructural, no una mejora medida.
+- **Supuestos:** mismos pares y mismo canal para ambas ramas; Holm sobre `["R01"]`, hash SHA-256 y regla preregistrada.
+- **Amenazas:** inferir ventaja de repetidor, distillation, routing o QKD de un swapping ideal; extrapolación a hardware.
+- **Alcance:** `simulación física estándar` (`exact/simulado`); memoria/destilación/hardware `unverified`; sin datos reales.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: ruido/calibración/profundidad] --> T[T: mitigación/QEC/compilación]
-  Z --> Y[Y: sesgo/fidelidad/error]
-  T --> M[M: aceptación/exposición]
+  Z[Z: pares ideales/seed/sin pérdida ni memoria] --> T[T: medición Bell + corrección Pauli]
+  Z --> Y[Y: fidelidad swapada/correlaciones]
+  T --> M[M: heralding + enlace extremo]
   M --> Y
   T --> Y
-  C[C: shot/síndrome aceptado]:::col
+  C[C: eventos heralded y control estructural]:::col
   T --> C
   Z --> C
+  C --> Y
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

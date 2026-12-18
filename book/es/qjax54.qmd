@@ -23,21 +23,27 @@ Mientras no exista `tools/verify_cap54`, este capítulo aporta cero filas al lib
 
 ## Inferencia causal {#sec-causal-qjax54}
 
-> **Inferencia causal del capítulo:** Este capítulo es principalmente metodológico/arquitectónico. No postula un efecto causal físico estimado; define reglas de decisión (prerregistro, auditoría, trazabilidad, presupuesto) que afectan la validez causal de otros resultados · Alcance: metodológico (control de sesgos y validez de inferencia).
+> **Inferencia causal del capítulo:** Tratamiento ($T$): prerregistrar T13–T16 (lazo robótico, bandido cuántico, mezclador de sector y detección de cambios) · Desenlace ($Y$): observación, actualización en qang y acción publicadas para el control +50 qga, ganancia de mezcla y fracción aceptada por separado, ventana/umbral y presupuesto de falsas alarmas · Confusores principales: recompensa del bandido, umbral y ventana, tasa de mezcla, ruido y política de control · Riesgo de colisionador: reportar solo detecciones o acciones ganadoras y ocultar falsas alarmas o disparos descartados · Alcance: `sin_verificar`; cero filas en v0.18.0.
 
-- **Tratamiento ($T$):** decisión metodológica (registrar, auditar, corregir, presupuestar).
-- **Desenlace ($Y$):** validez/robustez de inferencias reportadas.
-- **Confusores ($Z$):** flexibilidad analítica, cherry-picking, ruido no modelado.
-- **Mediadores ($M$):** transparencia, reproducibilidad, potencia estadística.
-- **Colisionador / sesgo de selección:** reportar solo resultados “significativos”.
-- **Supuestos:** aplicación honesta del protocolo.
-- **Alcance:** `metodológico`; no identificación causal física.
+- **Tratamiento ($T$):** fijar los cuatro problemas de control antes de ver datos, con semilla explícita.
+- **Desenlace ($Y$):** estimadores acotados y declaración previa de presupuesto de falsas alarmas.
+- **Confusores ($Z$):** desplazamiento de fase registrado, conjunto de acciones compartido, ruido del lazo y orden de llegada de la secuencia.
+- **Mediadores ($M$):** `qrobot_loop`, `qbandit`, `qsector_mixer` y `qchangepoint` como módulos previstos.
+- **Colisionador / sesgo de selección:** cambiar umbral o ventana después de ver la secuencia y contar solo los cambios detectados.
+- **Supuestos:** `Estado: sin_verificar`; sin módulo, verificador ni batería de pruebas.
+- **Amenazas:** declarar `measured gain` sin datos y ocultar la fracción de disparos descartados por el mezclador.
+- **Alcance:** `sin_verificar`; ninguna fila ni ganancia medida.
 
 ```{mermaid}
 flowchart LR
-  T[T: regla metodológica/prerregistro] --> M[M: transparencia/reproducibilidad]
-  M --> Y[Y: validez inferencial]
-  Z[Z: flexibilidad analítica/sesgo] --> Y
-  Z --> T
+  Z[Z: recompensa/umbral/ventana/mezcla/ruido] --> T[T: prerregistro de control T13-T16]
+  Z --> Y[Y: observacion y accion/ganancia y fraccion/falsas alarmas]
+  T --> M[M: modulos previstos qrobot qbandit qsector qchangepoint]
+  M --> Y
+  T --> Y
+  C[C: detecciones o acciones ganadoras]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

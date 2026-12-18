@@ -1,7 +1,6 @@
 # Robótica cuántica y control autónomo leídos con qang: un qubit por articulación, el presupuesto de disparos, el tiempo real y Grover para elegir trayectorias {#sec-qjax43}
 *Chapter 43 — Quantum Robotics and Autonomous Control Read with qang: One Qubit per Joint, the Shot Budget, Real Time and Grover for Trajectory Selection*
 
-
 > **Día de análisis y actualización:** 23 de noviembre de 2026
 
 > **Resumen.** ¿Qué le aporta qang a un robot, y qué no? Se codifica cada articulación como un qubit, $R_Y(\theta)|0\rangle$, y se leen sus valores qg. Resultados, todos con verificador: (i) la lectura en $Z$ da el ángulo con varianza $1/N$ para todo $\theta$, pero pierde el signo; con dos bases el signo se recupera y la varianza es $(\cos^4\theta+\sin^4\theta)/N$, por encima de la cota de Cramér–Rao $1/(2N)$ salvo a $45^\circ$; (ii) la tolerancia del efector fija los disparos, $N=\lceil z^2\,\mathrm{tr}(JJ^{\mathsf T})/\varepsilon^2\rceil$; (iii) el ciclo de control fija los disparos disponibles, y para un brazo de dos eslabones con tolerancia de $0{,}02$ hacen falta 7225 disparos por articulación: a 100 Hz y 1 ms por disparo caben 10; (iv) una articulación que deriva se sigue con un Kalman escalar cuya varianza estacionaria es cerrada; (v) Grover cuenta consultas con ahorro $\sim(2/\pi)\sqrt N$ en el modelo de oráculo. **Estado: `exact`** para las identidades y presupuestos; no hay ganancia medida. Módulo: `qang.qrobot` (NumPy). Verificación: `tools/verify_cap43.py`.
@@ -217,25 +216,25 @@ feat(book): add Cap. 43 (quantum robotics with qang) with qang.qrobot
 
 ## Inferencia causal {#sec-causal-qjax43}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): estrategia de mitigación/corrección/compilación/caracterización · Desenlace ($Y$): sesgo, varianza, fidelidad, tasa lógica o error en m-qg · Confusores principales: perfil de ruido (T1/T2, lectura, crosstalk), calibración y régimen de circuito · Riesgo de colisionador: condicionar en disparos sobrevivientes/postselección o en síndromes aceptados distorsiona el efecto · Alcance: identificación conceptual; simulación física estándar o evidencia de modelo según capítulo.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): codificar cada articulación como $R_Y(\theta)|0\rangle$ y elegir lectura en $Z$, dos bases $Z+X$, filtro de Kalman o Grover, con presupuesto $N(\varepsilon)$ · Desenlace ($Y$): $\mathrm{Var}(\hat\theta)=1/N$, $(\cos^4\theta+\sin^4\theta)/N$ frente a CRB $1/(2N)$, $N=7225$ disparos por articulación y ahorro $\sim(2/\pi)\sqrt N$ en consultas · Confusores principales: $\theta$ y trampa del signo, tolerancia $\varepsilon$, ciclo de control, deriva y costo de oráculo · Riesgo de colisionador: reportar solo trayectorias aceptadas por Grover o articulaciones sin deriva y ocultar presupuestos inviables · Alcance: `exact` identidades y presupuestos; `unverified` ganancia en hardware.
 
-- **Tratamiento ($T$):** aplicar filtro, ZNE, QEC, compilación o calibración.
-- **Desenlace ($Y$):** calidad de la estimación/estado lógico.
-- **Confusores ($Z$):** tipo de ruido, deriva, asimetría hardware, profundidad.
-- **Mediadores ($M$):** tasa de aceptación, exposición, estructura de errores.
-- **Colisionador / sesgo de selección:** postselección por síndrome/sector/detección.
-- **Supuestos:** modelo de ruido pertinente; comparación con baseline controlado.
-- **Amenazas:** confusión por régimen, mejora aparente por descarte, extrapolación a hardware.
-- **Alcance:** `conceptual/simulación física estándar`; hardware `unverified` salvo dato explícito.
+- **Tratamiento ($T$):** leer $\cos\theta$ y $\sin\theta$ de qubits de articulación y decidir disparos, seguimiento y selección de trayectoria.
+- **Desenlace ($Y$):** $\sigma_\theta=1/\sqrt N$, $\sigma_\mathrm{qga}=159{,}15/\sqrt N$ qga, $\mathrm{RMS}(\mathbf p)=\sqrt{\mathrm{tr}(JJ^{\mathsf T})/N}$, $7225$ necesarios frente a $10$ caben a 100 Hz.
+- **Confusores ($Z$):** $\theta\in[0,\pi]$ y su signo, $\varepsilon=0{,}02$, $z$, 1 ms por disparo, deriva de la articulación y tamaño del oráculo.
+- **Mediadores ($M$):** $\hat\theta=\operatorname{atan2}(\widehat{qg}_X,\widehat{qg}_Z)$, propagación por la jacobiana, Kalman escalar y conteo de consultas de Grover.
+- **Colisionador / sesgo de selección:** contar solo las trayectorias devueltas por Grover o los estados con deriva favorable, sin publicar fallos.
+- **Supuestos:** brazo plano de dos eslabones, $100$ Hz y $1$ ms/disparo como parámetros; sin robot ni controlador clásico real.
+- **Amenazas:** declarar ganancia sobre un baseline real, saturar CRB fuera de $45^\circ$ y confundir ahorro de consultas con tiempo de ciclo.
+- **Alcance:** `exact` para identidades y presupuestos; `unverified` para hardware y `measured gain`.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: ruido/calibración/profundidad] --> T[T: mitigación/QEC/compilación]
-  Z --> Y[Y: sesgo/fidelidad/error]
-  T --> M[M: aceptación/exposición]
+  Z[Z: theta/signo/tolerancia/ciclo/deriva/oraculo] --> T[T: qubit por articulacion y eleccion de lectura]
+  Z --> Y[Y: varianza angular/RMS/disparos/consultas]
+  T --> M[M: atan2/jacobiana/Kalman/Grover]
   M --> Y
   T --> Y
-  C[C: shot/síndrome aceptado]:::col
+  C[C: trayectorias aceptadas o estados sin deriva]:::col
   T --> C
   Z --> C
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;

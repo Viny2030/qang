@@ -97,26 +97,28 @@ Sin `medida de ganancia`, sin ventaja cuántica, sin `m-qg` = tasa de error lóg
 
 ## Inferencia causal {#sec-causal-qjax93}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): parámetro o forzante del modelo de dominio (físico/geométrico/temporal) · Desenlace ($Y$): observable resumido en $qg_Z$/m-qg/qga · Confusores principales: condiciones iniciales, supuestos de modelo y discretización · Riesgo de colisionador: condicionar en trayectorias/regímenes válidos puede sesgar la lectura comparativa · Alcance: identificación causal interna al modelo (simulación física estándar cuando el modelo está validado en el capítulo); no implica causalidad observacional en sistema natural.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): codificación bit-flip/surface `d=3` y decodero `T1-aware` con `qg_Z` soft por qubit frente a MW · Desenlace ($Y$): `Δp_L=p_L^MW-p_L^T1aware`, `qg_Z^(estab)`, `m-qg^(estab)` y valor lógico decodificado · Confusores principales: ruido T1, síndrome de 2 bits, T1 por qubit y ausencia de MWPM/umbral/cirugía de redes · Riesgo de colisionador: condicionar en síndromes/disparos aceptados por la decodificación · Alcance: `simulación física estándar` (`exact`/`simulado`); `sin datos reales`; QEC real y hardware `sin_verificar`.
 
-- **Tratamiento ($T$):** variación controlada de parámetro/forzante.
-- **Desenlace ($Y$):** respuesta del observable en escala qg.
-- **Confusores ($Z$):** supuestos físicos, condiciones de borde, resolución numérica.
-- **Mediadores ($M$):** dinámica propagada por el modelo.
-- **Colisionador / sesgo de selección:** filtrar escenarios estables/visibles.
-- **Supuestos:** modelo correctamente especificado para el régimen declarado.
-- **Amenazas:** mala especificación, extrapolación fuera de dominio, ausencia de datos reales.
-- **Alcance:** `simulación física estándar` (modelo) / `sin datos reales`; no hardware.
+- **Tratamiento ($T$):** codificar con `bit_flip_encode`, extraer síndromes y decodificar con `t1_aware_decode(syndrome, qg_z_per_qubit, t1_per_qubit)`.
+- **Desenlace ($Y$):** ganancia `logical_error_gain_mw_minus_t1aware`, mayoría de 3 bits, correlaciones `qg_ZZ` y lectura de estabilizador por autovalor `λ_estab`.
+- **Confusores ($Z$):** tasa T1 por qubit, síndrome `[0,1]` del ejemplo, semilla del smoke, sin calibración de dispositivo ni decodificador MWPM real.
+- **Mediadores ($M$):** síndrome, confianza soft `qg_Z`, ponderación por T1 y corrección local del error lógico.
+- **Colisionador / sesgo de selección:** aceptar sólo decodificaciones/síndromes válidos y reportar la ganancia en ese subconjunto.
+- **Supuestos:** mismo código y mismo ruido para MW y T1-aware; `λ_estab∈{+1,-1}` y aritmética `exacta` de las identidades.
+- **Amenazas:** presentar `Δp_L>0` como umbral de superficie o ventaja cuántica, y extender a lattice surgery/destilación.
+- **Alcance:** `simulación física estándar` (identidades y NumPy); `sin datos reales`, hardware y QEC real `sin_verificar`.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: supuestos/condiciones iniciales] --> T[T: parámetro/forzante]
-  Z --> Y[Y: observable en qg/m-qg/qga]
-  T --> M[M: dinámica del modelo]
+  Z[Z: T1/síndrome/seed/sin MWPM] --> T[T: codificación + decodero T1-aware vs MW]
+  Z --> Y[Y: Δp_L/qg_Z^estab/valor lógico]
+  T --> M[M: síndrome + confianza soft + corrección]
   M --> Y
-  S[Selección: régimen válido]:::col
-  T --> S
-  Y --> S
+  T --> Y
+  C[C: síndromes aceptados]:::col
+  T --> C
+  Z --> C
+  C --> Y
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

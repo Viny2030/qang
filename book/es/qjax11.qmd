@@ -1,7 +1,6 @@
 # Metrología en qga: punto de operación Ramsey, GHZ bajo desfase, termometría tanh y comparación de relojes {#sec-qjax11}
 *Chapter 11 — Metrology in qga: Ramsey Operating Point, GHZ under Dephasing, tanh Thermometry and Clock Comparison*
 
-
 > **Día de análisis y actualización:** 22 de noviembre de 2026
 
 > Reescritura del antiguo Cap. 8 sobre la base de Cap. 1–9 (la Fisher general vive ahora en Cap. 9; aquí sólo aplicaciones). Módulo: `qang.qmetro` (JAX, `jax<0.9`; alineado con `qang.fisher`, `qang.clock_comparison`, ejemplos §25, §36, §58, §126). Verificación: `tools/verify_cap11.py`.
@@ -162,27 +161,27 @@ N=20000: σ_m=7.0711 m-qg; σ_qga≈1.1254; resolución 1 m-qg → 1000000 shots
 
 ## Inferencia causal {#sec-causal-qjax11}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): diseño de medición/parámetro de circuito o esquema de estimación · Desenlace ($Y$): información de Fisher, error de estimación, sesgo o varianza en lectura qg/qga · Confusores principales: ruido, calibración, elección de punto de operación y modelo de likelihood · Riesgo de colisionador: condicionar en corridas con alta fidelidad/postselección puede sesgar la métrica · Alcance: identificación conceptual; evidencia por simulación física estándar salvo indicación explícita de hardware.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): fijar el punto Ramsey por $qg_Z=0$ (250 qga) frente a $\phi$ nominal, elegir GHZ o producto y calibrar el sensor térmico a $qg_Z^\star=834$ m-qg · Desenlace ($Y$): $I_F(\phi)$ y su pérdida (90 %/95 %), $I_F/T$, $x^\star=2.399$ y $N(3\sigma)=1.04\cdot10^6$ disparos · Confusores principales: contraste $C=e^{-T/T_2}$, tipo de desfase (markoviano frente a desintegración), estimador delta vs Bayes-Haar, tiempo muerto y priors · Riesgo de colisionador: comparar GHZ y producto a $T=T_2/2$ fijo, donde GHZ rinde $0.092\times$, o fijar $\phi$ nominal en lugar de leer $qg_Z$ · Alcance: `exact` en la planificación y el verificador; `no gain` GHZ bajo desfase markoviano; hardware `unverified`.
 
-- **Tratamiento ($T$):** intervención en parámetros/arquitectura de medición.
-- **Desenlace ($Y$):** precisión/sesgo de la estimación en unidades qg/qga.
-- **Confusores ($Z$):** ruido del canal, deriva, modelo mal especificado, presupuesto de disparos.
-- **Mediadores ($M$):** estado cuántico efectivo, visibilidad, curvatura de información.
-- **Colisionador / sesgo de selección:** selección por umbral de calidad/fidelidad.
-- **Supuestos:** modelo de medición correcto, independencia aproximada de disparos, soporte paramétrico suficiente.
-- **Amenazas:** confusión por ruido, sobreajuste de modelo, extrapolación fuera de régimen.
-- **Alcance:** `identificación conceptual` + `simulación física estándar` cuando hay verificador; `empírico pendiente` en hardware.
+- **Tratamiento ($T$):** elegir punto de operación, estado sensor y tiempo de interrogación $T^\star$.
+- **Desenlace ($Y$):** Fisher por disparo y por tiempo, pérdida de información y presupuesto de disparos.
+- **Confusores ($Z$):** $C=e^{-T/T_2}$, ruido markoviano, estimador, tiempo muerto y ancho del prior.
+- **Mediadores ($M$):** $qg_Z=C\cos\phi$, $n$, $\phi=\omega T$ y $x=\hbar\omega/k_BT$.
+- **Colisionador / sesgo de selección:** fijar $T=T_2/2$ para comparar GHZ contra producto.
+- **Supuestos:** desfase markoviano independiente, lectura de paridad, $N$ disparos independientes.
+- **Amenazas:** extender el `no gain` a otros modelos de ruido; usar el método delta cerca de $p_1\simeq0.083$.
+- **Alcance:** `exact` en el modelo; `no gain` documentado; redshift planificado, no reproducido; hardware `unverified`.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: ruido/calibración/modelo] --> T[T: diseño de medición/parámetro]
-  Z --> Y[Y: Fisher/error en qg]
-  T --> M[M: estado/visibilidad]
+  Z[Z: C/T2/desfase/estimador/prior] --> T[T: qg_Z=0 / GHZ-producto / T*]
+  Z --> Y[Y: I_F / pérdida % / N]
+  T --> M[M: qg_Z=C cosφ / n / x*]
   M --> Y
   T --> Y
-  S[Selección: postselección/fidelidad]:::col
-  T --> S
-  Z --> S
+  C[C: comparación a T=T2/2]:::col
+  T --> C
+  Z --> C
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

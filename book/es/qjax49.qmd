@@ -100,21 +100,27 @@ ruff check --output-format=concise qang/sectors.py tests/test_sectors.py
 
 ## Inferencia causal {#sec-causal-qjax49}
 
-> **Inferencia causal del capítulo:** Este capítulo es principalmente metodológico/arquitectónico. No postula un efecto causal físico estimado; define reglas de decisión (prerregistro, auditoría, trazabilidad, presupuesto) que afectan la validez causal de otros resultados · Alcance: metodológico (control de sesgos y validez de inferencia).
+> **Inferencia causal del capítulo:** Tratamiento ($T$): filtrar distribuciones por peso de Hamming fijo, recalibrar con eco y asignar presupuesto de estabilizadores · Desenlace ($Y$): distribución normalizada, fracción `kept`, `echo_transfer_matrix`, `unmix_sector` y `stabilizer_shot_budget` · Confusores principales: ruido dentro/fuera de sector, elección del sector, tasa de aceptación y calibración del eco · Riesgo de colisionador: condicionar en disparos retenidos y presentar ganancia sin la fracción descartada · Alcance: `exact` en el filtro y la calibración; `sin_verificar` en optimización de estabilizadores.
 
-- **Tratamiento ($T$):** decisión metodológica (registrar, auditar, corregir, presupuestar).
-- **Desenlace ($Y$):** validez/robustez de inferencias reportadas.
-- **Confusores ($Z$):** flexibilidad analítica, cherry-picking, ruido no modelado.
-- **Mediadores ($M$):** transparencia, reproducibilidad, potencia estadística.
-- **Colisionador / sesgo de selección:** reportar solo resultados “significativos”.
-- **Supuestos:** aplicación honesta del protocolo.
-- **Alcance:** `metodológico`; no identificación causal física.
+- **Tratamiento ($T$):** aplicar `filter_distribution`, `reweight_sectors` y la calibración eco de `qang.sectors`.
+- **Desenlace ($Y$):** fracción conservada, exposición corregida y reparto de disparos entre sectores.
+- **Confusores ($Z$):** peso de Hamming elegido, errores intra-sector que el filtro no corrige, deriva del eco, tasa de aceptación.
+- **Mediadores ($M$):** conservación de la cantidad, matriz de transferencia del eco y reponderación de sectores.
+- **Colisionador / sesgo de selección:** reportar solo los resultados aceptados por el sector sin informar `kept`.
+- **Supuestos:** operaciones definidas en `qang.sectors` y comprobadas en `tools/verify_cap49.py`; sin modelo de ruido de dispositivo.
+- **Amenazas:** atribuir corrección de errores intra-sector al filtro y promover `sin_verificar` a ganancia medida.
+- **Alcance:** `exact` en filtro y eco; `sin_verificar` en la optimización de estabilizadores.
 
 ```{mermaid}
 flowchart LR
-  T[T: regla metodológica/prerregistro] --> M[M: transparencia/reproducibilidad]
-  M --> Y[Y: validez inferencial]
-  Z[Z: flexibilidad analítica/sesgo] --> Y
-  Z --> T
+  Z[Z: peso/ruido intra-sector/deriva del eco/aceptacion] --> T[T: filtro de simetria y calibracion eco]
+  Z --> Y[Y: distribucion/kept/exposicion/presupuesto]
+  T --> M[M: conservacion de peso/matriz de transferencia/reweight]
+  M --> Y
+  T --> Y
+  C[C: disparos retenidos por el sector]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

@@ -87,21 +87,27 @@ Ejecutar `python tools/verify_cap52.py` y `python -m pytest tests/test_qresearch
 
 ## Inferencia causal {#sec-causal-qjax52}
 
-> **Inferencia causal del capítulo:** Este capítulo es principalmente metodológico/arquitectónico. No postula un efecto causal físico estimado; define reglas de decisión (prerregistro, auditoría, trazabilidad, presupuesto) que afectan la validez causal de otros resultados · Alcance: metodológico (control de sesgos y validez de inferencia).
+> **Inferencia causal del capítulo:** Tratamiento ($T$): extrapolar Richardson a ruido cero con nodos $\lambda_i=1+\gamma\,\mathrm{order}_i$, aparear por curvatura, mezclar sectores y auditar el sesgo de lectura · Desenlace ($Y$): pesos $(3,-3,1)$ y $(5253,-10403,5151)$, varianza $1\to19{,}3$, curvatura $2$, reparto $(4,3,3)$ y cota $e_{01}e_{10}$ · Confusores principales: órdenes de ruido, $\gamma$, perfiles heterogéneos de fuga, tasa de lectura y grupos · Riesgo de colisionador: reportar solo asignaciones que bajan la varianza o resultados con lectura aceptada y ocultar el control +50 qga · Alcance: `exact` pesos y cotas; control +50 qga `sin_verificar` en hardware.
 
-- **Tratamiento ($T$):** decisión metodológica (registrar, auditar, corregir, presupuestar).
-- **Desenlace ($Y$):** validez/robustez de inferencias reportadas.
-- **Confusores ($Z$):** flexibilidad analítica, cherry-picking, ruido no modelado.
-- **Mediadores ($M$):** transparencia, reproducibilidad, potencia estadística.
-- **Colisionador / sesgo de selección:** reportar solo resultados “significativos”.
-- **Supuestos:** aplicación honesta del protocolo.
-- **Alcance:** `metodológico`; no identificación causal física.
+- **Tratamiento ($T$):** elegir pesos `w` con $A^T w=e_0$, reescalar nodos y repartir disparos entre grupos.
+- **Desenlace ($Y$):** varianza extrapolada, curvatura estimada, ganancia y sesgo residual de lectura de sector.
+- **Confusores ($Z$):** $\gamma=0{,}01$, órdenes $(1,2,3)$, fuga heterogénea, $e_{01}$/$e_{10}$ y tamaño de cada grupo.
+- **Mediadores ($M$):** pesos de Richardson, reescalado $\lambda_i$, curvatura desde $(0,1,4)$ y mezcla de sectores.
+- **Colisionador / sesgo de selección:** presentar solo el reparto $(4,3,3)$ y los resultados con lectura aceptada, sin el control registrado.
+- **Supuestos:** `tools/verify_cap52.py` y `tests/test_qresearch_v018_ch52.py`; control +50 qga registrado pero no ejecutado.
+- **Amenazas:** transferir pesos a otro perfil de ruido y declarar `measured gain` sin dispositivo.
+- **Alcance:** `exact` en pesos y cotas; `sin_verificar` en hardware y control +50 qga.
 
 ```{mermaid}
 flowchart LR
-  T[T: regla metodológica/prerregistro] --> M[M: transparencia/reproducibilidad]
-  M --> Y[Y: validez inferencial]
-  Z[Z: flexibilidad analítica/sesgo] --> Y
-  Z --> T
+  Z[Z: ordenes/gamma/fuga/errores de lectura/grupos] --> T[T: Richardson reescalado y asignacion de disparos]
+  Z --> Y[Y: pesos/varianza/curvatura/sesgo residual]
+  T --> M[M: A^T w=e0/lambda_i/curvatura y mezcla de sectores]
+  M --> Y
+  T --> Y
+  C[C: asignaciones favorables o lecturas aceptadas]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

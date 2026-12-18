@@ -1,7 +1,6 @@
 # Doble carril, pérdida como borrado anunciado y fidelidad a larga distancia: tasa y fidelidad se separan tras el filtro de sector {#sec-qjax16}
 *Chapter 16 — Dual Rail, Loss as Heralded Erasure and Long-Distance Fidelity: Rate and Fidelity Decouple after the Sector Filter*
 
-
 > **Día de análisis y actualización:** 23 de noviembre de 2026
 
 > Reescritura del antiguo Cap. 13 sobre la base de Cap. 1–15. Módulo: `qang.qdualrail` (JAX, `jax<0.9`; alineado con `qang.qpon`, `qang.sectors`, §158). Verificación: `tools/verify_cap16.py`.
@@ -90,25 +89,25 @@ Commit: `docs(cap16): doble carril y filtro de sector reescritos sobre Cap. 1–
 
 ## Inferencia causal {#sec-causal-qjax16}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): protocolo/intervención (canal, teleportación, evolución, decodificación) · Desenlace ($Y$): fidelidad, tasa de éxito, correlación o lectura en m-qg · Confusores principales: ruido de canal, pérdida, calibración y preparación inicial · Riesgo de colisionador: condicionar en eventos detectados/aceptados (p. ej. heraldo o postselección) induce sesgo de selección · Alcance: identificación conceptual; simulación física estándar cuando el capítulo la reporta.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): qubit de doble carril con pérdida $\eta=10^{-\alpha L/10}$, distancia $L$, par de Werner $V$ y lector naive frente a filtro de sector · Desenlace ($Y$): sesgo $(1-\eta)(1-qg_Z)$, $qg_Z'=\eta qg_Z+(1-\eta)$, $qg_X/qg_Y$, tasa $\eta$, fidelidad $\bar F=(1+V)/2$, shots $\times1/\eta$ y $qg_{ZZ}>333$ m-qg · Confusores principales: cuentas oscuras, detectores no ideales, pérdida dependiente del modo, fuentes multiphotónicas y modelo Werner · Riesgo de colisionador: condicionar en borrados anunciados y disparos aceptados por sector de peso 1 · Alcance: `exact` para borrado puro y conteo; hardware `mixed` (§158).
 
-- **Tratamiento ($T$):** elección/parametrización del protocolo.
-- **Desenlace ($Y$):** desempeño observable del protocolo.
-- **Confusores ($Z$):** ruido, pérdida, desajuste de modelo, condiciones iniciales.
-- **Mediadores ($M$):** estado intermedio/canal efectivo.
-- **Colisionador / sesgo de selección:** aceptación por detección, síndrome o éxito anunciado.
-- **Supuestos:** implementación fiel del protocolo, contabilidad completa de eventos.
-- **Amenazas:** sesgo por postselección, leaking de hipótesis, dependencia temporal.
-- **Alcance:** `conceptual/simulación física estándar`; sin generalización a hardware no validado.
+- **Tratamiento ($T$):** variar $\alpha,L,V$ y activar o no el filtro de sector.
+- **Desenlace ($Y$):** lectura en m-qg corregida, tasa de anuncio, fidelidad media y presupuesto de disparos.
+- **Confusores ($Z$):** oscuridad, eficiencia de detector, pérdida de modo, multiphotones y desviación de Werner.
+- **Mediadores ($M$):** borrado anunciado, postselección de peso 1 y canal depolarizante efectivo.
+- **Colisionador / sesgo de selección:** eventos anunciados y aceptados por el filtro de sector.
+- **Supuestos:** pérdida independiente del modo, flips de lectura modelados, fuente Werner bajo control.
+- **Amenazas:** separar pérdida de error sin muestreo justo; extrapolar el sector filtrado a hardware no calibrado.
+- **Alcance:** `exact` en el modelo de borrado; `mixed` en hardware según §158.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: ruido/pérdida/preparación] --> T[T: protocolo/intervención]
-  Z --> Y[Y: fidelidad/tasa/lectura qg]
-  T --> M[M: canal/estado intermedio]
+  Z[Z: oscuridad/detectores/modo/multifotón/V] --> T[T: doble carril η / naive vs filtro]
+  Z --> Y[Y: sesgo m-qg/tasa/Fbar/shots]
+  T --> M[M: borrado anunciado / peso 1]
   M --> Y
   T --> Y
-  C[C: evento aceptado/heraldado]:::col
+  C[C: evento anunciado y filtrado]:::col
   T --> C
   Z --> C
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;

@@ -1,7 +1,6 @@
 # Geometría de la información aplicada: núcleos cuánticos en espacio qg, concentración exponencial y el núcleo unario de sector que no se concentra {#sec-qjax26}
 *Chapter 26 — Applied Information Geometry: Quantum Kernels in qg Space, Exponential Concentration and the Non-Concentrating Unary Sector Kernel*
 
-
 > **Día de análisis y actualización:** 23 de noviembre de 2026
 
 > Reescritura del antiguo Cap. 23 sobre la base de Cap. 1–25 (la Fisher/QNG vive en Cap. 9; aquí núcleos y mesetas). Módulo: `qang.qkernels` (JAX, `jax<0.9`; usa `qang.qweightqnn`). Verificación: `tools/verify_cap26.py`.
@@ -97,26 +96,25 @@ Commit: `docs(cap26): núcleos en qg, concentración y núcleo unario sobre Cap.
 
 ## Inferencia causal {#sec-causal-qjax26}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): elección de ansatz, costo, codificación o filtro de simetría · Desenlace ($Y$): energía, gradiente, error de estimación o generalización en unidades qg · Confusores principales: barren plateaus, ruido, inicialización, estructura del Hamiltoniano/datos · Riesgo de colisionador: seleccionar corridas por convergencia o por aceptación de sector sesga comparaciones · Alcance: identificación conceptual + simulación física estándar cuando hay verificación.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): mapa producto aleatorio con $\alpha,\varphi$ en qga frente al cargador unario de sector, y estimación por test SWAP o inversión · Desenlace ($Y$): $k=\prod_q(1+\mathbf r_q\cdot\mathbf r'_q)/2$, $\mathbb E[k]\approx(1/4)^{n/2}$, $\mathrm{Var}[k]$ de $5.5\cdot10^{-2}$ a $2.1\cdot10^{-5}$, disparos $3\cdot10^2\to10^5$, $k_u=(x\cdot x')^2$, $\mathbb E[k_u]=1/n$, $\mathrm{Var}\sim2/n^2$ y $507$ frente a $6.4\cdot10^3$ disparos ($-92\%$) · Confusores principales: $n$, expresividad/entrelazamiento del embedding, ruido y elección de estimador; qga es adimensional · Riesgo de colisionador: reportar el núcleo unario sólo en sector de peso 1 · Alcance: `exact` en forma cerrada y conteo; `against` como mitigación por unidad; `no gain` en expresividad; hardware `unverified`.
 
-- **Tratamiento ($T$):** diseño del circuito/objetivo/regla de entrenamiento.
-- **Desenlace ($Y$):** desempeño de optimización o estimación.
-- **Confusores ($Z$):** ruido, paisaje de optimización, datos/calibración, presupuesto de shots.
-- **Mediadores ($M$):** expresividad, varianza del gradiente, tasa de postselección.
-- **Colisionador / sesgo de selección:** filtrar por convergencia/sector válido.
-- **Supuestos:** implementación correcta del costo y comparación controlada.
-- **Amenazas:** mala especificación, fuga de datos, ruido no modelado.
-- **Alcance:** `conceptual/simulación física estándar`; `unverified` en hardware salvo evidencia.
+- **Tratamiento ($T$):** elegir embedding producto/unario y método de estimación.
+- **Desenlace ($Y$):** valor del kernel, varianza, disparos y compatibilidad con filtro $T_1$.
+- **Confusores ($Z$):** dimensión $n$, aleatoriedad de $\alpha,\varphi$, ruido y estimador.
+- **Mediadores ($M$):** feature space, $qg_X,qg_Y$ omitidos en el kernel $Z$-only, proyección a peso 1.
+- **Colisionador / sesgo de selección:** núcleo polinomial evaluado dentro del sector de peso 1.
+- **Supuestos:** mapas producto, vectores unitarios, $T_1$ uniforme para el filtro de sector.
+- **Amenazas:** reescalar unidades para mitigar concentración; reclamar ventaja de expresividad.
+- **Alcance:** `exact`/`advantage` en recursos; `no gain` expresividad; `unverified` hardware.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: ruido/paisaje/datos] --> T[T: ansatz/costo/filtro]
-  Z --> Y[Y: energía/gradiente/error]
-  T --> M[M: expresividad/varianza/postselección]
+  Z[Z: n/α,φ/ruido/estimador] --> T[T: mapa producto vs unario / SWAP-inversión]
+  Z --> Y[Y: k/Var/shots/qga adimensional]
+  T --> M[M: feature space / qg_X,qg_Y / peso 1]
   M --> Y
   T --> Y
-  C[C: corrida convergente/aceptada]:::col
-  T --> C
+  C[C: sector peso 1 reportado]:::col
   Y --> C
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```

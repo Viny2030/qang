@@ -68,27 +68,28 @@ Este frente **no** demuestra tolerancia a fallos completa ni supera umbral en ha
 
 ## Inferencia causal {#sec-causal-qjax79}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): estrategia de mitigación/corrección/compilación/caracterización · Desenlace ($Y$): sesgo, varianza, fidelidad, tasa lógica o error en m-qg · Confusores principales: perfil de ruido (T1/T2, lectura, crosstalk), calibración y régimen de circuito · Riesgo de colisionador: condicionar en disparos sobrevivientes/postselección o en síndromes aceptados distorsiona el efecto · Alcance: identificación conceptual; simulación física estándar o evidencia de modelo según capítulo.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): decodero `T1-aware` con información soft `qg_Z` por qubit frente a MW bajo payload v025 congelado · Desenlace ($Y$): `logical_error_gain_mw_minus_t1aware` y decisión Holm · Confusores principales: ruido T1 simplificado, `seed=178001`, control con `control_offset_qga=50`, `n_total=4096` y ausencia de MWPM/calibración reales · Riesgo de colisionador: condicionar en síndromes/disparos aceptados y en el control de bajo ruido · Alcance: `exact/simulado`; sin datos reales ni hardware; tolerancia a fallos `unverified`.
 
-- **Tratamiento ($T$):** aplicar filtro, ZNE, QEC, compilación o calibración.
-- **Desenlace ($Y$):** calidad de la estimación/estado lógico.
-- **Confusores ($Z$):** tipo de ruido, deriva, asimetría hardware, profundidad.
-- **Mediadores ($M$):** tasa de aceptación, exposición, estructura de errores.
-- **Colisionador / sesgo de selección:** postselección por síndrome/sector/detección.
-- **Supuestos:** modelo de ruido pertinente; comparación con baseline controlado.
-- **Amenazas:** confusión por régimen, mejora aparente por descarte, extrapolación a hardware.
-- **Alcance:** `conceptual/simulación física estándar`; hardware `unverified` salvo dato explícito.
+- **Tratamiento ($T$):** sustituir el decodero MW naive por ponderación T1-aware de `qg_Z` soft en `d=3` (9 qubits de dato, memoria Z).
+- **Desenlace ($Y$):** `p_MW - p_T1-aware`, `value`, `standard_error`, `delta`, `decision`, ablación `coordinate_qg/cost_filter/model`.
+- **Confusores ($Z$):** T1 simplificado, semilla fija `178001`, control `seed+50`, conteo fijo de disparos, sin leakage/crosstalk ni calibración de hardware.
+- **Mediadores ($M$):** síndrome de 2 bits, confianza soft por qubit, corrección de Pauli y exposición al ruido antes de la decodificación.
+- **Colisionador / sesgo de selección:** síndromes y disparos que sobreviven al filtro/control de bajo ruido; no se cuentan pares no heralded.
+- **Supuestos:** mismo ruido y mismo número de disparos para MW y T1-aware; regla Holm y hash SHA-256 inmutables.
+- **Amenazas:** mejora aparente por descarte, extrapolación a hardware y confundir el frente S01 con umbral/tolerancia a fallos.
+- **Alcance:** `simulación física estándar` (`exact/simulado`); hardware y tolerancia a fallos `unverified`; sin datos reales.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: ruido/calibración/profundidad] --> T[T: mitigación/QEC/compilación]
-  Z --> Y[Y: sesgo/fidelidad/error]
-  T --> M[M: aceptación/exposición]
+  Z[Z: ruido T1/seed/control/disparos] --> T[T: decodero T1-aware vs MW]
+  Z --> Y[Y: ganancia de error lógico/decisión]
+  T --> M[M: síndrome + qg_Z soft + corrección]
   M --> Y
   T --> Y
-  C[C: shot/síndrome aceptado]:::col
+  C[C: síndromes y disparos aceptados]:::col
   T --> C
   Z --> C
+  C --> Y
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

@@ -37,25 +37,25 @@ Simulación estadística; no reemplaza certificación de hardware RNG ni campañ
 
 ## Inferencia causal {#sec-causal-qjax65}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): elección de protocolo/parámetros de seguridad o aleatoriedad · Desenlace ($Y$): tasa de bits/clave, QBER, entropía mínima o carga útil · Confusores principales: ruido de canal, ataque/modelo de adversario, pérdidas y calibración · Riesgo de colisionador: condicionar en eventos detectados o rondas aceptadas sesga la estimación de seguridad/tasa · Alcance: identificación conceptual; simulación física estándar cuando aplique.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): entropía certificada frente a puntual, test de deriva por bloques `block_drift_chi2`, extractor `toeplitz_extract` y reporte CHSH (v021, P3) · Desenlace ($Y$): `gap_bits` > 0.0001 (T09), `detection_rate` > 0.1 (T10), `bias_pp` ≤ 5 (T11), `abs_error` ≤ 1e-9 (T12) · Confusores principales: deriva por bloques, muestreo estadístico, supuestos de fuente y dispositivo · Riesgo de colisionador: bloques o rondas retenidos para certificar · Alcance: `simulación estadística` preregistrada; no certifica RNG físico ni hardware.
 
-- **Tratamiento ($T$):** configuración del protocolo (BB84/QRNG/batería/red).
-- **Desenlace ($Y$):** métrica de seguridad, aleatoriedad o rendimiento.
-- **Confusores ($Z$):** ruido físico, estrategia adversaria, deriva, supuestos de fuente.
-- **Mediadores ($M$):** tasa de descarte, error observado, canal efectivo.
-- **Colisionador / sesgo de selección:** aceptación por detección/sifting/postselección.
-- **Supuestos:** modelo de adversario y dispositivo dentro del alcance declarado.
-- **Amenazas:** side channels, no-i.i.d., filtrado selectivo.
-- **Alcance:** `conceptual/simulación física estándar`; no certificación de seguridad de dispositivo real.
+- **Tratamiento ($T$):** separar entropía certificada de puntual, detectar deriva y auditar el extractor.
+- **Desenlace ($Y$):** brecha de entropía, tasa de detección, sesgo de uniformidad y error CHSH.
+- **Confusores ($Z$):** deriva por bloques, muestreo y supuestos de fuente/dispositivo.
+- **Mediadores ($M$):** brecha de entropía, detección de deriva, uniformidad Toeplitz y consistencia CHSH.
+- **Colisionador / sesgo de selección:** bloques/rondas conservados para la certificación.
+- **Supuestos:** fuente y dispositivo dentro del alcance declarado; estadística de bloques.
+- **Amenazas:** la entropía puntual sobreestima certeza; no reemplaza certificación de hardware.
+- **Alcance:** `simulación estadística` (v021); no certifica RNG físico ni dispositivo cuántico.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: ruido/ataque/pérdida] --> T[T: protocolo/parámetros]
-  Z --> Y[Y: QBER/entropía/tasa]
-  T --> M[M: descarte/canal efectivo]
+  Z[Z: deriva bloques/muestreo/supuestos fuente] --> T[T: entropía certificada + chi2 + Toeplitz + CHSH]
+  Z --> Y[Y: gap_bits/detección/bias_pp/abs_error]
+  T --> M[M: brecha entropía/uniformidad/CHSH]
   M --> Y
   T --> Y
-  C[C: ronda aceptada/detectada]:::col
+  C[C: bloque/ronda retenida para certificar]:::col
   T --> C
   Z --> C
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;

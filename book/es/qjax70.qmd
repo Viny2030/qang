@@ -45,27 +45,27 @@ El registro y los hashes están en `examples/data/v023.prereg` y `examples/data/
 
 ## Inferencia causal {#sec-causal-qjax70}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): elección de ansatz, costo, codificación o filtro de simetría · Desenlace ($Y$): energía, gradiente, error de estimación o generalización en unidades qg · Confusores principales: barren plateaus, ruido, inicialización, estructura del Hamiltoniano/datos · Riesgo de colisionador: seleccionar corridas por convergencia o por aceptación de sector sesga comparaciones · Alcance: identificación conceptual + simulación física estándar cuando hay verificación.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): máscara espectral sobre amplitudes antes del cuadrado de Born frente a truncación Walsh posterior, n=4, k=1, `retained_count=5` (v023, F01) · Desenlace ($Y$): `tv_gain_mask_vs_walsh` = 0.074489 (TV 0.133980 vs 0.208468), control n=2 = 0.037072 · Confusores principales: fases aleatorias del espectro, cinco semillas, dimensión de retención k y ruido no modelado · Riesgo de colisionador: retener coeficientes de peso 0 y 1 como ventana espectral · Alcance: `simulación controlada` de 4 qubits (v023); `simulado`, sin hardware.
 
-- **Tratamiento ($T$):** diseño del circuito/objetivo/regla de entrenamiento.
-- **Desenlace ($Y$):** desempeño de optimización o estimación.
-- **Confusores ($Z$):** ruido, paisaje de optimización, datos/calibración, presupuesto de shots.
-- **Mediadores ($M$):** expresividad, varianza del gradiente, tasa de postselección.
-- **Colisionador / sesgo de selección:** filtrar por convergencia/sector válido.
-- **Supuestos:** implementación correcta del costo y comparación controlada.
-- **Amenazas:** mala especificación, fuga de datos, ruido no modelado.
-- **Alcance:** `conceptual/simulación física estándar`; `unverified` en hardware salvo evidencia.
+- **Tratamiento ($T$):** enmascarar frecuencias antes de Born en lugar de truncar momentos Walsh.
+- **Desenlace ($Y$):** distancia total de variación y su ganancia sobre la truncación clásica.
+- **Confusores ($Z$):** fases aleatorias, semillas, dimensión retenida y ausencia de ruido hardware.
+- **Mediadores ($M$):** compresión a igual dimensión (5 coeficientes) y preservación de la forma de la distribución.
+- **Colisionador / sesgo de selección:** coeficientes de peso 0 y 1 retenidos por `retained_count`.
+- **Supuestos:** distribución band-limited de cuatro frecuencias bajas e igual dimensión de compresión.
+- **Amenazas:** la ganancia no se atribuye sólo al tamaño del registro (control n=2).
+- **Alcance:** `simulación controlada` de 4 qubits (v023, F01); `simulado`, sin hardware.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: ruido/paisaje/datos] --> T[T: ansatz/costo/filtro]
-  Z --> Y[Y: energía/gradiente/error]
-  T --> M[M: expresividad/varianza/postselección]
+  Z[Z: fases aleatorias/semilla/k retenido] --> T[T: máscara espectral pre-Born vs Walsh]
+  Z --> Y[Y: tv_gain_mask_vs_walsh]
+  T --> M[M: retención 5 coeficientes/forma distribución]
   M --> Y
   T --> Y
-  C[C: corrida convergente/aceptada]:::col
+  C[C: coeficientes peso 0 y 1 retenidos]:::col
   T --> C
-  Y --> C
+  Z --> C
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

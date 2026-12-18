@@ -76,27 +76,28 @@ Comando: `python tools/verify_v024.py`. Con una familia de dos hipótesis la reg
 
 ## Inferencia causal {#sec-causal-qjax78}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): estrategia de mitigación/corrección/compilación/caracterización · Desenlace ($Y$): sesgo, varianza, fidelidad, tasa lógica o error en m-qg · Confusores principales: perfil de ruido (T1/T2, lectura, crosstalk), calibración y régimen de circuito · Riesgo de colisionador: condicionar en disparos sobrevivientes/postselección o en síndromes aceptados distorsiona el efecto · Alcance: identificación conceptual; simulación física estándar o evidencia de modelo según capítulo.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): congelar el payload y el hash SHA-256 (`qang.qfalsify.register`) y aplicar la corrección de lectura afín bajo regla preregistrada · Desenlace ($Y$): `raw_bias`/`corrected_bias`, `delta_observed` y `decision` con Holm · Confusores principales: backend fake (Aer), parámetros reales pendientes de verificar, `shots_per_circuit=4096`, colas, deriva y crosstalk no modelados · Riesgo de colisionador: exclusiones `job_failed`, `incomplete_counts`, `calibration_missing`, `layout_mismatch` y reajuste de métricas post hoc · Alcance: `simulación física estándar` fake; IQM Garnet real `unverified`, sin datos reales.
 
-- **Tratamiento ($T$):** aplicar filtro, ZNE, QEC, compilación o calibración.
-- **Desenlace ($Y$):** calidad de la estimación/estado lógico.
-- **Confusores ($Z$):** tipo de ruido, deriva, asimetría hardware, profundidad.
-- **Mediadores ($M$):** tasa de aceptación, exposición, estructura de errores.
-- **Colisionador / sesgo de selección:** postselección por síndrome/sector/detección.
-- **Supuestos:** modelo de ruido pertinente; comparación con baseline controlado.
-- **Amenazas:** confusión por régimen, mejora aparente por descarte, extrapolación a hardware.
-- **Alcance:** `conceptual/simulación física estándar`; hardware `unverified` salvo dato explícito.
+- **Tratamiento ($T$):** prerregistrar `theta_qga=80`, `e01=0.06`, `e10=0.02`, `alpha=0.05` y ejecutar el hook con corrección afín frente a `raw_counts`/`ideal_sim`.
+- **Desenlace ($Y$):** `raw_qg_z`, `corrected_qg_z`, `|bias_qg_z|`, `delta_observed >= 0.05`, decisión confirmada y Holm.
+- **Confusores ($Z$):** modo fake, calibración y layout pendientes de verificar, ausencia de colas/crosstalk/deriva, `seed` y reparto de disparos.
+- **Mediadores ($M$):** hash congelado, regla `decide`, exclusions declaradas y multiplicidad Holm sobre C01/C02.
+- **Colisionador / sesgo de selección:** descartar trabajos fallidos o incompletos y condicionar en calibración/layout disponibles; el prerregistro bloquea cambiar la métrica después de ver los datos.
+- **Supuestos:** mismo circuito y presupuesto para raw/corrected; la corrida fake sustituye al backend real sólo como auditoría.
+- **Amenazas:** deriva de calibración, cambios de layout, sobreinterpretación de `confirmada` como evidencia hardware.
+- **Alcance:** `simulación física estándar` (fake/local); hardware `unverified`; sin datos de IQM ni ganancia medida.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: ruido/calibración/profundidad] --> T[T: mitigación/QEC/compilación]
-  Z --> Y[Y: sesgo/fidelidad/error]
-  T --> M[M: aceptación/exposición]
+  Z[Z: backend fake/calibración/deriva/shots] --> T[T: prerregistro + corrección afín]
+  Z --> Y[Y: bias qg_Z/delta/decisión Holm]
+  T --> M[M: hash + exclusiones + regla decide]
   M --> Y
   T --> Y
-  C[C: shot/síndrome aceptado]:::col
+  C[C: trabajos y calibraciones aceptadas]:::col
   T --> C
   Z --> C
+  C --> Y
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

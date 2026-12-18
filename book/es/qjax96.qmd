@@ -104,26 +104,28 @@ Sin `medida de ganancia`, sin ventaja cuántica, sin `m-qg` = energía.
 
 ## Inferencia causal {#sec-causal-qjax96}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): parámetro o forzante del modelo de dominio (físico/geométrico/temporal) · Desenlace ($Y$): observable resumido en $qg_Z$/m-qg/qga · Confusores principales: condiciones iniciales, supuestos de modelo y discretización · Riesgo de colisionador: condicionar en trayectorias/regímenes válidos puede sesgar la lectura comparativa · Alcance: identificación causal interna al modelo (simulación física estándar cuando el modelo está validado en el capítulo); no implica causalidad observacional en sistema natural.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): quench repentino `ω_i→ω_f`, `β` y dos medidas puntuales de energía (T01), con `p_readout` toy bitflip y ciclos Otto/Carnot · Desenlace ($Y$): residuo Jarzynski, `Var(W)=Δω²(1-qg_Z²)/4`, `qg_S`, `Σ`, `η_O` y `W_erg` · Confusores principales: estado térmico inicial, `seed=177001`, `n_shots`, `p_readout` declarado y ausencia de ciclos reales/hardware · Riesgo de colisionador: condicionar en `ω_i=ω_f` (residual exacto) y en realizaciones válidas del frente · Alcance: `simulación física estándar` (identidades y frente preregistrado); `sin datos reales`; motores reales y hardware `sin_verificar`.
 
-- **Tratamiento ($T$):** variación controlada de parámetro/forzante.
-- **Desenlace ($Y$):** respuesta del observable en escala qg.
-- **Confusores ($Z$):** supuestos físicos, condiciones de borde, resolución numérica.
-- **Mediadores ($M$):** dinámica propagada por el modelo.
-- **Colisionador / sesgo de selección:** filtrar escenarios estables/visibles.
-- **Supuestos:** modelo correctamente especificado para el régimen declarado.
-- **Amenazas:** mala especificación, extrapolación fuera de dominio, ausencia de datos reales.
-- **Alcance:** `simulación física estándar` (modelo) / `sin datos reales`; no hardware.
+- **Tratamiento ($T$):** cambiar `ω_i` a `ω_f`, medir energía dos veces y ejecutar `t01_jarzynski_two_point_measurement(seed=177001)`.
+- **Desenlace ($Y$):** `⟨exp(-βW)⟩ - exp(-βΔF)`, varianza de trabajo, momentos de calor/entropía, eficiencia `1-ω_c/ω_h` y ergotropía `ω(r-qg_Z)/2`.
+- **Confusores ($Z$):** `β`, `ω_i,ω_f`, `p_readout` toy, `n_shots`, semilla y supuesto de reinicio térmico en `heat_entropy_qg`.
+- **Mediadores ($M$):** particiones `Z_i,Z_f`, `ΔF=-(1/β)log(Z_f/Z_i)`, histograma `W`, `qg_Z^th=tanh(βω/2)` y ablación del frente.
+- **Colisionador / sesgo de selección:** usar `ω_i=ω_f` como caso exacto y filtrar semillas/realizaciones; no reportar sólo ciclos favorables.
+- **Supuestos:** equilibrio térmico inicial, quench repentino, dos medidas puntuales y preregistro/manifiesto inmutables.
+- **Amenazas:** confundir `m-qg` con energía (`mHa`/`Ha`), declarar ventaja termodinámica y extrapolar a demonio de Maxwell o motores reales.
+- **Alcance:** `simulación física estándar` (`exact`/`simulado`); `sin datos reales`, ciclos reales y hardware `sin_verificar`.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: supuestos/condiciones iniciales] --> T[T: parámetro/forzante]
-  Z --> Y[Y: observable en qg/m-qg/qga]
-  T --> M[M: dinámica del modelo]
+  Z[Z: β/ω_i,ω_f/seed/p_readout] --> T[T: quench + dos medidas T01]
+  Z --> Y[Y: residuo Jarzynski/Var(W)/η/W_erg]
+  T --> M[M: Z_i,Z_f + ΔF + P(W) + qg_Z^th]
   M --> Y
-  S[Selección: régimen válido]:::col
-  T --> S
-  Y --> S
+  T --> Y
+  C[C: ω_i=ω_f y realizaciones válidas]:::col
+  T --> C
+  Z --> C
+  C --> Y
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

@@ -197,21 +197,28 @@ print("qg clock:", qg_z_profile(canon))                                        #
 
 ## Inferencia causal {#sec-causal-qjax86}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): supuesto/intervención teórica o de modelado · Desenlace ($Y$): predicción o lectura derivada en qg · Confusores principales: hipótesis de modelo y régimen de validez · Riesgo de colisionador: selección de casos favorables al supuesto · Alcance: identificación conceptual; cuando no hay intervención observable, no se afirma causalidad empírica.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): orden de los canales (QS coherente frente a secuencial `B∘A`/`A∘B`), intensidad `λ` de despolarización y condicionamiento al reloj Page–Wootters · Desenlace ($Y$): QFI SLD y razón QS/seq, `qg_Z(c)`, `m-qg`, cota `1000/|⟨Φ|Ψ⟩|` y `‖Ĥ|Ψ⟩‖` · Confusores principales: `A,B` conmutan, control rastreado o no, `seed=175002`, T1/despolarización y QFI mixta no nativa en `qang` · Riesgo de colisionador: postselección TSVF (`p_post→0`) y elección del escenario `λ` · Alcance: `simulación física estándar` (CPTP, QFI, PW discreto) / `modelado teórico exploratorio`; hardware y ventaja universal `unverified`.
 
-- **Tratamiento ($T$):** variación de supuesto/parámetro del modelo.
-- **Desenlace ($Y$):** consecuencia observable o derivada.
-- **Confusores ($Z$):** simplificaciones, parámetros ocultos, elección de régimen.
-- **Mediadores ($M$):** mecanismo teórico intermedio.
-- **Colisionador / sesgo de selección:** reportar solo regímenes consistentes.
-- **Supuestos:** validez del régimen y consistencia matemática.
-- **Alcance:** `conceptual/teórico`; `simulación física estándar` solo si el capítulo la verifica.
+- **Tratamiento ($T$):** conmutar entre `B∘A`, `A∘B` y el mapa CPTP del *Quantum Switch*, variar `λ` y alternar medición fuerte/postselección/condicionamiento de reloj.
+- **Desenlace ($Y$):** QFI secuencial y QS (control no rastreado), razón QS/seq, `qg_Z(c)`, `m-qg^w`, cota y norma `Ĥ|Ψ⟩`.
+- **Confusores ($Z$):** canales que conmutan, `D_λ∘U=U∘D_λ`, semilla `175002`, ruido y ausencia de QFI SLD nativa en `qang.qfisher`.
+- **Mediadores ($M$):** coherencia de orden del control, `p_post=|⟨Φ|Ψ⟩|²`, `N_eff=Np_post` y estado condicional `⟨t|Ψ⟩`.
+- **Colisionador / sesgo de selección:** anomalía de valor débil ligada a `p_post→0`, `kept` y selección del escenario `λ`; sin `×1/p_post` en QS.
+- **Supuestos:** mapa QS CPTP verificado, control `c=|+⟩`, mismos `A,B,λ` en ambas ramas y PW con `[Ĥ_c,Ĥ_S]=0`.
+- **Amenazas:** declarar ventaja metrológica universal, leer causalidad en `qg` y tratar TSVF/PW como física confirmada.
+- **Alcance:** `simulación física estándar` (QS, QFI numérico, PW discreto) / `modelado teórico exploratorio`; hardware, CTC y datos reales `unverified`.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: supuestos/régimen] --> T[T: supuesto o parámetro de modelo]
-  Z --> Y[Y: predicción/lectura derivada]
-  T --> M[M: mecanismo teórico]
+  Z[Z: λ/conmutación/control/ruido/seed] --> T[T: QS vs secuencial + postselección/PW]
+  Z --> Y[Y: QFI/qg_Z(c)/m-qg^w/norma H]
+  T --> M[M: coherencia orden + p_post + reloj]
   M --> Y
+  T --> Y
+  C[C: p_post→0 y escenario λ elegido]:::col
+  T --> C
+  Z --> C
+  C --> Y
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

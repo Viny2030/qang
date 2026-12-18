@@ -205,26 +205,28 @@ Rechazar promover la propuesta si ocurre cualquiera de los siguientes. No conver
 
 ## Inferencia causal {#sec-causal-qjax91}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): parámetro o forzante del modelo de dominio (físico/geométrico/temporal) · Desenlace ($Y$): observable resumido en $qg_Z$/m-qg/qga · Confusores principales: condiciones iniciales, supuestos de modelo y discretización · Riesgo de colisionador: condicionar en trayectorias/regímenes válidos puede sesgar la lectura comparativa · Alcance: identificación causal interna al modelo (simulación física estándar cuando el modelo está validado en el capítulo); no implica causalidad observacional en sistema natural.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): arquitectura del autoencoder (`n_latent=4`, `n_trash=4`, `L=2`, `R_y`, `IsingXX`) y uso de `D` más `qg_Z`/m-qg frente a `classical_dense` · Desenlace ($Y$): `D_t=1-P0000`, `FPR`, `FPR_event`, `event_recall`, `F1`, `AUPRC`, `AUROC`, `event_onset` y `detection_latency` · Confusores principales: normalización con train normal, `dt`, `n_shots`, `seed`, backend/version/provenance y distribution shift NPPAD/PCTRAN · Riesgo de colisionador: calibración sólo con normales, split temporal y descartes `n_invalid`/`n_kept` · Alcance: propuesta `unverified`; smoke sintético `simulado`; sin NPPAD/PCTRAN reales ni hardware.
 
-- **Tratamiento ($T$):** variación controlada de parámetro/forzante.
-- **Desenlace ($Y$):** respuesta del observable en escala qg.
-- **Confusores ($Z$):** supuestos físicos, condiciones de borde, resolución numérica.
-- **Mediadores ($M$):** dinámica propagada por el modelo.
-- **Colisionador / sesgo de selección:** filtrar escenarios estables/visibles.
-- **Supuestos:** modelo correctamente especificado para el régimen declarado.
-- **Amenazas:** mala especificación, extrapolación fuera de dominio, ausencia de datos reales.
-- **Alcance:** `simulación física estándar` (modelo) / `sin datos reales`; no hardware.
+- **Tratamiento ($T$):** entrenar/congelar `weights.shape=(2,15)` y comparar el score de descarte cuántico con el baseline clásico a costo, shots y seed igualados.
+- **Desenlace ($Y$):** `P0000`, `D`, `qg_Z^a=1-2D`, `m-qg^a`, `qg_S^a`, `σ_D`, `σ_m^a`, métricas de detección y umbral `Q95`.
+- **Confusores ($Z$):** `μ_i,s_i` estimados sólo en train normal, `k=3` de persistencia, ruido de disparo, semilla `175002`, LOCA y regímenes normales vs eventos.
+- **Mediadores ($M$):** probabilidad de trash `0000`, persistencia `persistent_alarm`, lecturas `qg` auxiliares y `N_eff` por disparos/kept.
+- **Colisionador / sesgo de selección:** `labels[calibration_mask]=False`, test único y descarte de `n_invalid`; `Q95` no es `FPR=5%`.
+- **Supuestos:** mismo orden de muestras y esquema para ambas ramas; `n_shots=None` en el smoke no es medición de disparos.
+- **Amenazas:** leakage desde test/anomalías, convertir `NA` en resultado, reclamar seguridad de reactor, `measured gain` o reemplazo de protección clásica.
+- **Alcance:** `unverified` como propuesta; `simulado` el smoke sintético (`5 passed`); `sin datos reales` NPPAD/PCTRAN/LOCA ni hardware.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: supuestos/condiciones iniciales] --> T[T: parámetro/forzante]
-  Z --> Y[Y: observable en qg/m-qg/qga]
-  T --> M[M: dinámica del modelo]
+  Z[Z: normalización/dt/shots/seed/backend] --> T[T: autoencoder + D,qg vs classical_dense]
+  Z --> Y[Y: D/FPR/recall/AUPRC/latencia]
+  T --> M[M: P0000 + persistencia + qg_Z^a]
   M --> Y
-  S[Selección: régimen válido]:::col
-  T --> S
-  Y --> S
+  T --> Y
+  C[C: calibración normal, kept y test único]:::col
+  T --> C
+  Z --> C
+  C --> Y
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

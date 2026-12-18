@@ -55,21 +55,27 @@ Ejecutar `python tools/verify_cap57.py` y `python -m pytest tests/test_qresearch
 
 ## Inferencia causal {#sec-causal-qjax59}
 
-> **Inferencia causal del capítulo:** Este capítulo es principalmente metodológico/arquitectónico. No postula un efecto causal físico estimado; define reglas de decisión (prerregistro, auditoría, trazabilidad, presupuesto) que afectan la validez causal de otros resultados · Alcance: metodológico (control de sesgos y validez de inferencia).
+> **Inferencia causal del capítulo:** Tratamiento ($T$): registrar dirección adversa o nula (T12 `against`; T20/T24/T26 `no_gain`) y cerrar los gates de publicación de v019 · Desenlace ($Y$): validez de la decisión de publicación (`verify_v019`, `check_indices`, `check_arch`, `check_book_api`), sin métrica física · Confusores principales: expectativa de mejora no falsada, cherry-picking, flexibilidad analítica · Riesgo de colisionador: promover `gain` y descartar frentes `against`/`no_gain` · Alcance: `metodológico`; no identificación causal física. `against`/`no_gain` en frentes; `exact` en gates.
 
-- **Tratamiento ($T$):** decisión metodológica (registrar, auditar, corregir, presupuestar).
-- **Desenlace ($Y$):** validez/robustez de inferencias reportadas.
-- **Confusores ($Z$):** flexibilidad analítica, cherry-picking, ruido no modelado.
-- **Mediadores ($M$):** transparencia, reproducibilidad, potencia estadística.
-- **Colisionador / sesgo de selección:** reportar solo resultados “significativos”.
-- **Supuestos:** aplicación honesta del protocolo.
-- **Alcance:** `metodológico`; no identificación causal física.
+- **Tratamiento ($T$):** fijar dirección `against`/`no_gain` y ejecutar los gates de cierre.
+- **Desenlace ($Y$):** validez/robustez de la decisión editorial y de publicación.
+- **Confusores ($Z$):** expectativa de mejora, cherry-picking, flexibilidad analítica.
+- **Mediadores ($M$):** límites analíticos (`eta_upper=ln 2`, brecha afín cero, pérdida, resolución) y gates ejecutados.
+- **Colisionador / sesgo de selección:** promover sólo resultados `gain`, descartando `against`/`no_gain`.
+- **Supuestos:** límites analíticos correctamente especificados y gates ejecutados.
+- **Amenazas:** leer un límite como fallo del esquema; publicar sin pasar gates.
+- **Alcance:** `metodológico`; no identificación causal física. `against`/`no_gain` en frentes; `exact` en gates.
 
 ```{mermaid}
 flowchart LR
-  T[T: regla metodológica/prerregistro] --> M[M: transparencia/reproducibilidad]
-  M --> Y[Y: validez inferencial]
-  Z[Z: flexibilidad analítica/sesgo] --> Y
-  Z --> T
+  Z[Z: expectativa mejora/cherry-picking] --> T[T: direccion against/no_gain + gates]
+  Z --> Y[Y: validez decision publicacion]
+  T --> M[M: limites ln2/brecha cero/perdida/resolucion]
+  M --> Y
+  T --> Y
+  C[C: promover solo gain]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

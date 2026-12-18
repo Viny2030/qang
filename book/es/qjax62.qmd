@@ -50,27 +50,27 @@ python tools/verify_cap62.py
 
 ## Inferencia causal {#sec-causal-qjax62}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): diseño de medición/parámetro de circuito o esquema de estimación · Desenlace ($Y$): información de Fisher, error de estimación, sesgo o varianza en lectura qg/qga · Confusores principales: ruido, calibración, elección de punto de operación y modelo de likelihood · Riesgo de colisionador: condicionar en corridas con alta fidelidad/postselección puede sesgar la métrica · Alcance: identificación conceptual; evidencia por simulación física estándar salvo indicación explícita de hardware.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): filtro de sector `readout_sector_filtered` (T09/T10) e inversión depol-aware `qg_Z/depol` (T11), con IC Wilson (T12) · Desenlace ($Y$): `bias_gain_mqg` > 50 (T09), `acceptance_rate` > 0.6 (T10), `bias_gain_mqg` > 5 (T11), `coverage_gain` > 0.02 (T12) · Confusores principales: modelo de pérdida dual-rail, `depol` desconocido, semillas `173009-173012` · Riesgo de colisionador: el propio filtro de sector postselecciona los disparos retenidos · Alcance: `exact` en simulación preregistrada v020; sin `measured gain` ni hardware.
 
-- **Tratamiento ($T$):** intervención en parámetros/arquitectura de medición.
-- **Desenlace ($Y$):** precisión/sesgo de la estimación en unidades qg/qga.
-- **Confusores ($Z$):** ruido del canal, deriva, modelo mal especificado, presupuesto de disparos.
-- **Mediadores ($M$):** estado cuántico efectivo, visibilidad, curvatura de información.
-- **Colisionador / sesgo de selección:** selección por umbral de calidad/fidelidad.
-- **Supuestos:** modelo de medición correcto, independencia aproximada de disparos, soporte paramétrico suficiente.
-- **Amenazas:** confusión por ruido, sobreajuste de modelo, extrapolación fuera de régimen.
-- **Alcance:** `identificación conceptual` + `simulación física estándar` cuando hay verificador; `empírico pendiente` en hardware.
+- **Tratamiento ($T$):** filtrar por sector y corregir la polarización mediante inversión depol-aware.
+- **Desenlace ($Y$):** sesgo en mqg, tasa de aceptación y cobertura de intervalos.
+- **Confusores ($Z$):** modelo de pérdida dual-rail, `depol` mal calibrado, semillas y presupuesto.
+- **Mediadores ($M$):** tasa de aceptación del filtro, canal efectivo post-filtro y `qg_Z` corregido.
+- **Colisionador / sesgo de selección:** postselección por filtro de sector en T09/T10 y control `+50 qga`.
+- **Supuestos:** modelo de pérdida dual-rail y `depol` conocidos, `alpha=0.05`.
+- **Amenazas:** sin calibración la ganancia no se promueve a `measured gain`; sesgo por filtrar.
+- **Alcance:** `exact` en simulación preregistrada; sin `measured gain` ni hardware.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: ruido/calibración/modelo] --> T[T: diseño de medición/parámetro]
-  Z --> Y[Y: Fisher/error en qg]
-  T --> M[M: estado/visibilidad]
+  Z[Z: perdida dual-rail/depol/semilla] --> T[T: filtro sector + inversion depol-aware]
+  Z --> Y[Y: bias_gain mqg/aceptacion/cobertura]
+  T --> M[M: tasa aceptacion/canal efectivo/qg_Z corregido]
   M --> Y
   T --> Y
-  S[Selección: postselección/fidelidad]:::col
-  T --> S
-  Z --> S
+  C[C: postseleccion filtro sector]:::col
+  T --> C
+  Z --> C
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

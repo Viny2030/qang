@@ -1,7 +1,6 @@
 # Fases geométricas y el teorema de Stokes en la esfera: holonomía en qga, invariante de Bargmann y lectura con una sola base {#sec-qjax10}
 *Chapter 10 — Geometric Phases and Stokes' Theorem on the Sphere: Holonomy in qga, Bargmann Invariant and Single-Basis Readout*
 
-
 > **Día de análisis y actualización:** 22 de noviembre de 2026
 
 > Reescritura del antiguo Cap. 7 sobre la base de Cap. 1–9. Módulo: `qang.qgeom` (JAX, `jax<0.9`; alineado con `qang.geometric`, `qang.phase`). Verificación: `tools/verify_cap10.py`.
@@ -138,27 +137,27 @@ Commit: `docs(cap10): fases geométricas y Stokes reescritos sobre Cap. 1–9 + 
 
 ## Inferencia causal {#sec-causal-qjax10}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): diseño de medición/parámetro de circuito o esquema de estimación · Desenlace ($Y$): información de Fisher, error de estimación, sesgo o varianza en lectura qg/qga · Confusores principales: ruido, calibración, elección de punto de operación y modelo de likelihood · Riesgo de colisionador: condicionar en corridas con alta fidelidad/postselección puede sesgar la métrica · Alcance: identificación conceptual; evidencia por simulación física estándar salvo indicación explícita de hardware.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): elegir lazo en qga (latitud de $1000$ qga, polígono de $K$ vértices) y estrategia para $R_Z(\Omega)$ (virtual $0$ / física $39.4$ / geométrica $376.8$ qga) · Desenlace ($Y$): $\gamma=-\pi(1-qg_Z)$ [rad], $\gamma_{123}=-\Omega/2$, error $O(K^{-2})$ y presupuesto $N=\pi^2(1-qg_Z^2)/\sigma_\gamma^2$ · Confusores principales: gauge y orientación del lazo, convención de signo de $A$ frente a $F$, estados antipodales en `atan2`, conversión qga↔rad, ruido no modelado · Riesgo de colisionador: comparar áreas dentro de la familia de un parámetro y sin modelo de ruido; la robustez holonómica queda fuera de la comparación · Alcance: `exact` en identidades y cotas; `no gain` en área; `unverified` robustez en hardware.
 
-- **Tratamiento ($T$):** intervención en parámetros/arquitectura de medición.
-- **Desenlace ($Y$):** precisión/sesgo de la estimación en unidades qg/qga.
-- **Confusores ($Z$):** ruido del canal, deriva, modelo mal especificado, presupuesto de disparos.
-- **Mediadores ($M$):** estado cuántico efectivo, visibilidad, curvatura de información.
-- **Colisionador / sesgo de selección:** selección por umbral de calidad/fidelidad.
-- **Supuestos:** modelo de medición correcto, independencia aproximada de disparos, soporte paramétrico suficiente.
-- **Amenazas:** confusión por ruido, sobreajuste de modelo, extrapolación fuera de régimen.
-- **Alcance:** `identificación conceptual` + `simulación física estándar` cuando hay verificador; `empírico pendiente` en hardware.
+- **Tratamiento ($T$):** cambiar $\alpha,\varphi$ en qga y el tipo de compuerta $Z$.
+- **Desenlace ($Y$):** holonomía en radián, ángulo sólido, área en qga y disparos.
+- **Confusores ($Z$):** convención y gauge, $K$, orientación del lazo, ruido transverso no simulado.
+- **Mediadores ($M$):** $\Omega(\Sigma)$, $qg_Z=\cos\theta$ como coordenada de lectura, 1 base frente a $\ge9$ configuraciones.
+- **Colisionador / sesgo de selección:** seleccionar el lazo de latitud, donde la lectura es de una sola base.
+- **Supuestos:** familia parametrizada por $\theta,\phi$, $N$ disparos independientes, límite $K\to\infty$.
+- **Amenazas:** el área geométrica no compensa automáticamente el coste; la robustez no está verificada.
+- **Alcance:** `exact` en el modelo descrito; `no gain` y `unverified` según sección.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: ruido/calibración/modelo] --> T[T: diseño de medición/parámetro]
-  Z --> Y[Y: Fisher/error en qg]
-  T --> M[M: estado/visibilidad]
+  Z[Z: gauge/orientación/K/ruido] --> T[T: lazo qga / Z virtual-física-geométrica]
+  Z --> Y[Y: γ rad/Ω/área qga/N]
+  T --> M[M: qg_Z / ángulo sólido / bases]
   M --> Y
   T --> Y
-  S[Selección: postselección/fidelidad]:::col
-  T --> S
-  Z --> S
+  C[C: lazo de latitud sin modelo de ruido]:::col
+  T --> C
+  Z --> C
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

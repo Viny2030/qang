@@ -280,26 +280,28 @@ print({"P_S": P_S, "P_T": P_T, "P_S+P_T": P_S + P_T, "m-qg_model": mqg_model, "q
 
 ## Inferencia causal {#sec-causal-qjax89}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): parámetro o forzante del modelo de dominio (físico/geométrico/temporal) · Desenlace ($Y$): observable resumido en $qg_Z$/m-qg/qga · Confusores principales: condiciones iniciales, supuestos de modelo y discretización · Riesgo de colisionador: condicionar en trayectorias/regímenes válidos puede sesgar la lectura comparativa · Alcance: identificación causal interna al modelo (simulación física estándar cuando el modelo está validado en el capítulo); no implica causalidad observacional en sistema natural.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): restricción de cardinalidad `K`, mixer `XY`/RBS con ángulo `θ`, T1 con filtro `P_K`, parámetro de entrelazamiento `J` del juego y campo `B` en pares radicales · Desenlace ($Y$): `qg_Z`, `m-qg`, `qga`, `qg_ZZ`, testigo `W`, `kept`, `N_eff`, `Φ_S` y `P(X≥k)`/Holm · Confusores principales: `c_i,c_ij`, payoffs, `k_S,k_T` y `B~50 μT` declarados pero no medidos, T1, semilla y elección de oráculo/medición · Riesgo de colisionador: postselección `P_K` y condicionar en resultados significativos · Alcance: `simulación física estándar` de los modelos / `modelado teórico exploratorio`; sin datos reales, hardware `unverified`.
 
-- **Tratamiento ($T$):** variación controlada de parámetro/forzante.
-- **Desenlace ($Y$):** respuesta del observable en escala qg.
-- **Confusores ($Z$):** supuestos físicos, condiciones de borde, resolución numérica.
-- **Mediadores ($M$):** dinámica propagada por el modelo.
-- **Colisionador / sesgo de selección:** filtrar escenarios estables/visibles.
-- **Supuestos:** modelo correctamente especificado para el régimen declarado.
-- **Amenazas:** mala especificación, extrapolación fuera de dominio, ausencia de datos reales.
-- **Alcance:** `simulación física estándar` (modelo) / `sin datos reales`; no hardware.
+- **Tratamiento ($T$):** imponer `w=K` con penalización y mixer `XY`, aplicar `RBS(θ)` y `P_K`, y variar `J`, `γ` y `B` en los bloques B/C.
+- **Desenlace ($Y$):** lectura `qg`/`m-qg`/`qga`, conservación `W=0`, fracción conservada y auditoría `P(X≥k)` con Holm.
+- **Confusores ($Z$):** QUBO y payoffs como inputs, rendimientos `k_S/k_T` no inventados, T1 amplitude damping, semilla y normalización del estado.
+- **Mediadores ($M$):** conservación de peso, sector `K`, entrelazamiento inicial (no implica ventaja) y rendimiento singlete→`qg_Z=1-2P_S`.
+- **Colisionador / sesgo de selección:** disparos que pasan `P_K` (`kept`, `N_eff`), umbrales Holm y no revelar valoraciones privadas `v_i`.
+- **Supuestos:** sectores y oráculos declarados, comparación con parámetros clásicos con el mismo presupuesto y prerregistro `qang.qfalsify`.
+- **Amenazas:** convertir `m-qg` en precio/utilidad/Tesla, atribuir ventaja económica o biológica a `qang` y generalizar un juego ideal a mercados reales.
+- **Alcance:** `simulación física estándar` de los modelos / `modelado teórico exploratorio` (mercados, Nash/Vickrey, magnetorrecepción); `sin datos reales`.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: supuestos/condiciones iniciales] --> T[T: parámetro/forzante]
-  Z --> Y[Y: observable en qg/m-qg/qga]
-  T --> M[M: dinámica del modelo]
+  Z[Z: QUBO/payoffs/k_S,k_T/T1/seed] --> T[T: K + RBS/P_K + J + B]
+  Z --> Y[Y: qg_Z/m-qg/qg_ZZ/W/kept/Holm]
+  T --> M[M: sector peso + entrelazamiento + Φ_S]
   M --> Y
-  S[Selección: régimen válido]:::col
-  T --> S
-  Y --> S
+  T --> Y
+  C[C: disparos P_K y resultados Holm]:::col
+  T --> C
+  Z --> C
+  C --> Y
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

@@ -1,7 +1,6 @@
 # `qang.integrations`: doce librerías, un solo contrato de lectura, auditado con código {#sec-qjax39}
 *Chapter 39 — `qang.integrations`: Twelve Libraries, One Reading Contract, Audited with Code*
 
-
 > **Día de análisis y actualización:** 23 de noviembre de 2026
 
 > Reescritura del capítulo de integraciones sobre la base de Cap. 1–38. Módulos: `qang.integrations.*` (12 adaptadores) y `qang.qintegr` (auditoría, NumPy + biblioteca estándar). Verificación: `tools/verify_cap39.py`. **Estado: `exact` para la auditoría y el filtro bajo T1; `unverified` para toda cifra que exige un SDK** (mitiq, qiskit-experiments, Qiskit Dynamics, QuTiP, Stim, scikit-learn, JAX, PyTorch, Qibo, pytket, Braket, CUDA-Q), porque ninguno se instala en el entorno de verificación de este capítulo. Los resultados numéricos del capítulo anterior se citan, con su fuente, como `unverified` y se reproducen con `pytest` en el entorno de cada extra.
@@ -122,21 +121,27 @@ semilla 13: raw=+646.7±5.39, filt=+350.611±8.978, kept=0.54405 (k=10881)
 
 ## Inferencia causal {#sec-causal-qjax39}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): supuesto/intervención teórica o de modelado · Desenlace ($Y$): predicción o lectura derivada en qg · Confusores principales: hipótesis de modelo y régimen de validez · Riesgo de colisionador: selección de casos favorables al supuesto · Alcance: identificación conceptual; cuando no hay intervención observable, no se afirma causalidad empírica.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): auditar los 12 adaptadores de `qang.integrations` y aplicar el filtro de peso bajo $T_1` con contrato de lectura canónica en m-qg · Desenlace ($Y$): 12/12 guardas, extras y tests, lectura W de $+333{,}333$ m-qg frente a $+634{,}1$ cruda, fracción retenida $e^{-0{,}6}=0{,}5488$ y cero conversiones manuales · Confusores principales: SDK ausente, convenciones de unidades y orden de qubits, $t/T_1$, layout lógico/físico · Riesgo de colisionador: condicionar en disparos retenidos por el filtro y en adaptadores con SDK instalado al contar éxitos · Alcance: `exact` auditoría y filtro bajo $T_1`; `unverified` toda cifra que exige SDK.
 
-- **Tratamiento ($T$):** variación de supuesto/parámetro del modelo.
-- **Desenlace ($Y$):** consecuencia observable o derivada.
-- **Confusores ($Z$):** simplificaciones, parámetros ocultos, elección de régimen.
-- **Mediadores ($M$):** mecanismo teórico intermedio.
-- **Colisionador / sesgo de selección:** reportar solo regímenes consistentes.
-- **Supuestos:** validez del régimen y consistencia matemática.
-- **Alcance:** `conceptual/teórico`; `simulación física estándar` solo si el capítulo la verifica.
+- **Tratamiento ($T$):** verificar importación lazily/`require()`, un extra por adaptador y el contrato $R_Y(\arccos qg_Z)$ con lectura canónica.
+- **Desenlace ($Y$):** `integration_modules=12`, `lazy_report` sin guardas, `w_state_t1_readings(0.6)` con error residual $<10^{-9}$ y 54,88% de disparos conservados.
+- **Confusores ($Z$):** pytket en medias vueltas (500 qga), Qiskit little-endian frente a Cirq/PennyLane/Braket/pytket big-endian, $\gamma=1-e^{-t/T_1}$.
+- **Mediadores ($M$):** normalización SDK→m-qg, filtro de peso de Hamming y mensaje `pip install "qang[extra]"`.
+- **Colisionador / sesgo de selección:** reportar la lectura filtrada sin declarar la fracción $e^{-0{,}6}$ descartada, o contar solo tests con SDK disponible.
+- **Supuestos:** ningún SDK instalado en el entorno de verificación; QuTiP solo reproduce el cálculo en el extra `qutip`.
+- **Amenazas:** atribuir ganancia de exactitud al filtro (0.833 ± 0.083 frente a 0.842 ± 0.081 sin él, sin diferencia) o a un SDK no ejecutado.
+- **Alcance:** `exact` para auditoría y filtro bajo $T_1`; `unverified` para cifras con SDK y hardware.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: supuestos/régimen] --> T[T: supuesto o parámetro de modelo]
-  Z --> Y[Y: predicción/lectura derivada]
-  T --> M[M: mecanismo teórico]
+  Z[Z: SDK ausente/unidades/orden de qubits/t sobre T1] --> T[T: auditar 12 adaptadores y filtrar peso]
+  Z --> Y[Y: guardas/extras/lectura m-qg/fraccion retenida]
+  T --> M[M: require/contracto RY/normalizacion SDK]
   M --> Y
+  T --> Y
+  C[C: disparos retenidos o tests con SDK]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

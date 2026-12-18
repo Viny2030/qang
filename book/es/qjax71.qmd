@@ -45,27 +45,27 @@ La ablación de coordenada es el control en `cos(2 pi x)`, donde la ventaja de F
 
 ## Inferencia causal {#sec-causal-qjax71}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): elección de ansatz, costo, codificación o filtro de simetría · Desenlace ($Y$): energía, gradiente, error de estimación o generalización en unidades qg · Confusores principales: barren plateaus, ruido, inicialización, estructura del Hamiltoniano/datos · Riesgo de colisionador: seleccionar corridas por convergencia o por aceptación de sector sesga comparaciones · Alcance: identificación conceptual + simulación física estándar cuando hay verificación.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): base de Chebyshev desde `arccos(x)` (`chebyshev_features(x,8)`) frente a base coseno de Fourier (`fourier_cosine_features(x,8)`), objetivo `cos(8πx)` (v023, F02) · Desenlace ($Y$): `mse_gain_fourier_over_qg` = 0.456257 (MSE qg 0.456257 vs Fourier ≈0), control `cos(2πx)` = 0.000184 · Confusores principales: frecuencia alta del objetivo, malla de 257 puntos, grado polinómico bajo y bootstrap · Riesgo de colisionador: elegir frecuencia alta deliberada frente al control `cos(2πx)` · Alcance: `ajuste lineal determinista` sobre 257 puntos (v023); `simulado`, sin hardware.
 
-- **Tratamiento ($T$):** diseño del circuito/objetivo/regla de entrenamiento.
-- **Desenlace ($Y$):** desempeño de optimización o estimación.
-- **Confusores ($Z$):** ruido, paisaje de optimización, datos/calibración, presupuesto de shots.
-- **Mediadores ($M$):** expresividad, varianza del gradiente, tasa de postselección.
-- **Colisionador / sesgo de selección:** filtrar por convergencia/sector válido.
-- **Supuestos:** implementación correcta del costo y comparación controlada.
-- **Amenazas:** mala especificación, fuga de datos, ruido no modelado.
-- **Alcance:** `conceptual/simulación física estándar`; `unverified` en hardware salvo evidencia.
+- **Tratamiento ($T$):** codificar con la base qg/Chebyshev frente a la base coseno de Fourier.
+- **Desenlace ($Y$):** MSE de ajuste y ganancia de Fourier sobre qg.
+- **Confusores ($Z$):** frecuencia del objetivo, grado polinómico, malla y bootstrap.
+- **Mediadores ($M$):** nueve funciones por base y proxies `moment_ratio=2.176058`, `tail_exponent=9.822513`.
+- **Colisionador / sesgo de selección:** frecuencia alta deliberada y control `cos(2πx)`.
+- **Supuestos:** ajuste lineal por mínimos cuadrados e igual número de funciones.
+- **Amenazas:** no es ventaja de qang sino el límite de la codificación qg en frecuencia alta.
+- **Alcance:** `ajuste lineal determinista` (v023, F02); `simulado`, sin hardware.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: ruido/paisaje/datos] --> T[T: ansatz/costo/filtro]
-  Z --> Y[Y: energía/gradiente/error]
-  T --> M[M: expresividad/varianza/postselección]
+  Z[Z: frecuencia objetivo/grado polinómico/malla] --> T[T: base Chebyshev(qg) vs coseno Fourier]
+  Z --> Y[Y: mse_gain_fourier_over_qg]
+  T --> M[M: 9 funciones/moment_ratio/tail_exponent]
   M --> Y
   T --> Y
-  C[C: corrida convergente/aceptada]:::col
+  C[C: frecuencia alta / control cos(2πx)]:::col
   T --> C
-  Y --> C
+  Z --> C
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

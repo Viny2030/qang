@@ -1,7 +1,6 @@
 # Calibración por eco y el sesgo de ruido: el arrastre de lectura como mapa afín en m-qg, cuándo **no** invertir (§108) y la lectura sin arrastre {#sec-qjax25}
 *Chapter 25 — Echo Calibration and Noise Bias: Readout Drag as an Affine Map in m-qg, When **Not** to Invert (§108) and Drag-Free Readout*
 
-
 > **Día de análisis y actualización:** 23 de noviembre de 2026
 
 > Reescritura del antiguo Cap. 22 (F7) sobre la base de Cap. 1–24. Módulo: `qang.qecho` (NumPy; compatible con el core). Verificación: `tools/verify_cap25.py`. Prohibición THEORY_CORE §2.2 incorporada como criterio cuantitativo.
@@ -98,26 +97,25 @@ Commit: `docs(cap25): arrastre de lectura, criterio §108 y lectura sin arrastre
 
 ## Inferencia causal {#sec-causal-qjax25}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): elección de ansatz, costo, codificación o filtro de simetría · Desenlace ($Y$): energía, gradiente, error de estimación o generalización en unidades qg · Confusores principales: barren plateaus, ruido, inicialización, estructura del Hamiltoniano/datos · Riesgo de colisionador: seleccionar corridas por convergencia o por aceptación de sector sesga comparaciones · Alcance: identificación conceptual + simulación física estándar cuando hay verificación.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): calibración por eco de $(e_{01},e_{10})$ con $N_{\text{cal}}$ y decisión MSE de invertir el mapa afín (criterio §108), con o sin filtro de sector de peso 1 · Desenlace ($Y$): $m'=(1-e_{01}-e_{10})m+1000(e_{10}-e_{01})$, punto fijo $m^\star=+500$ m-qg, $-1000\to-880$ y $0\to+40$ m-qg, MSE $3312$ frente a $3872$ m-qg$^2$ ($-14\%$), $-900$: $12923\to689$ ($-95\%$) y sesgo filtrado $0.0013$ frente a $0.060$ ($\times46$) · Confusores principales: $N$, $N_{\text{cal}}$, deriva temporal, condicionamiento de $R$, flips correlacionados, crosstalk y leakage · Riesgo de colisionador: disparos que sobreviven al filtro de sector y calibración aceptada · Alcance: `exact` en el modelo de flips independientes; §168 `tested on hardware` para el mapa y $X=1.64$ m-qg; orden en hardware `unverified`.
 
-- **Tratamiento ($T$):** diseño del circuito/objetivo/regla de entrenamiento.
-- **Desenlace ($Y$):** desempeño de optimización o estimación.
-- **Confusores ($Z$):** ruido, paisaje de optimización, datos/calibración, presupuesto de shots.
-- **Mediadores ($M$):** expresividad, varianza del gradiente, tasa de postselección.
-- **Colisionador / sesgo de selección:** filtrar por convergencia/sector válido.
-- **Supuestos:** implementación correcta del costo y comparación controlada.
-- **Amenazas:** mala especificación, fuga de datos, ruido no modelado.
-- **Alcance:** `conceptual/simulación física estándar`; `unverified` en hardware salvo evidencia.
+- **Tratamiento ($T$):** medir los polos con eco y elegir inversión, no inversión o filtro.
+- **Desenlace ($Y$):** arrastre en m-qg, MSE crudo/corregido, punto sin arrastre y sesgo residual.
+- **Confusores ($Z$):** presupuesto, calidad de calibración, deriva, correlación de flips y leakage.
+- **Mediadores ($M$):** contracción $0.92$, desplazamiento $+40$ m-qg, proyección a peso 1 y $\mathrm{Var}_{\text{cal}}$.
+- **Colisionador / sesgo de selección:** eventos aceptados por el filtro de sector.
+- **Supuestos:** flips independientes, matriz estable entre calibración y uso y presupuesto de eco fijo.
+- **Amenazas:** invertir cuando $b\lesssim\sigma_m$; declarar $O(e_{01}e_{10})$ sin medir crosstalk.
+- **Alcance:** `exact` en el criterio y el modelo; `tested on hardware` sólo para §168; resto `unverified`.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: ruido/paisaje/datos] --> T[T: ansatz/costo/filtro]
-  Z --> Y[Y: energía/gradiente/error]
-  T --> M[M: expresividad/varianza/postselección]
+  Z[Z: N/Ncal/deriva/R/flips/crosstalk] --> T[T: eco e01,e10 / invertir o filtrar]
+  Z --> Y[Y: arrastre m-qg/MSE/punto fijo]
+  T --> M[M: contracción 0.92 / +40 / peso 1]
   M --> Y
   T --> Y
-  C[C: corrida convergente/aceptada]:::col
-  T --> C
+  C[C: disparo aceptado por sector]:::col
   Y --> C
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```

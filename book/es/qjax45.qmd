@@ -124,25 +124,25 @@ El verificador comprueba el prerregistro, calcula los blochs reales donde hay SD
 
 ## Inferencia causal {#sec-causal-qjax45}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): estrategia de mitigación/corrección/compilación/caracterización · Desenlace ($Y$): sesgo, varianza, fidelidad, tasa lógica o error en m-qg · Confusores principales: perfil de ruido (T1/T2, lectura, crosstalk), calibración y régimen de circuito · Riesgo de colisionador: condicionar en disparos sobrevivientes/postselección o en síndromes aceptados distorsiona el efecto · Alcance: identificación conceptual; simulación física estándar o evidencia de modelo según capítulo.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): aplicar qecho, filtro de sector e inversión afín a $\varphi=250$ qga bajo despolarización, amortiguamiento y error de lectura en cinco stacks · Desenlace ($Y$): $\sigma=0{,}621699$ qga, $\delta_{5\sigma}=3{,}108$ qga, recuperación $250{,}0$ qga, retención $0{,}4$, cruda $243{,}24302$ qga y MSE $1615{,}234375\to19{,}369143$ m-qg$^2$ ($83{,}39\times$) · Confusores principales: stack, tipo de ruido, calibración/lectura y semilla · Riesgo de colisionador: condicionar en disparos retenidos por el sector y en los 600/600 aciertos sin declarar la fracción descartada · Alcance: `exact` identidades; `simulado` benchmark; QuTiP/Braket/IonQ `unverified`.
 
-- **Tratamiento ($T$):** aplicar filtro, ZNE, QEC, compilación o calibración.
-- **Desenlace ($Y$):** calidad de la estimación/estado lógico.
-- **Confusores ($Z$):** tipo de ruido, deriva, asimetría hardware, profundidad.
-- **Mediadores ($M$):** tasa de aceptación, exposición, estructura de errores.
-- **Colisionador / sesgo de selección:** postselección por síndrome/sector/detección.
-- **Supuestos:** modelo de ruido pertinente; comparación con baseline controlado.
-- **Amenazas:** confusión por régimen, mejora aparente por descarte, extrapolación a hardware.
-- **Alcance:** `conceptual/simulación física estándar`; hardware `unverified` salvo dato explícito.
+- **Tratamiento ($T$):** mitigar la fase con qecho, filtro de peso de Hamming e inversión afín bajo tres canales de ruido.
+- **Desenlace ($Y$):** fase media, error en qga, $\mathrm{MSE}$ en m-qg$^2$, fracción conservada y decisión del control binomial +50 qga.
+- **Confusores ($Z$):** despolarización, amortiguamiento de amplitud, error de lectura, stack y semilla de los 600 estimadores.
+- **Mediadores ($M$):** tasa de aceptación del sector, matriz de transferencia del eco y linealidad de la inversión $k^{-2}$.
+- **Colisionador / sesgo de selección:** informar el acierto 600/600 solo sobre la distribución filtrada y ocultar el 60% descartado.
+- **Supuestos:** $|\psi\rangle=(|0\rangle+e^{i\varphi}|1\rangle)/\sqrt2$, $65\,536$ disparos por estimación; Qiskit 2.6.2, PennyLane 0.45.1 y Cirq 1.7.0 con statevector real.
+- **Amenazas:** extender el resultado a QuTiP, Braket o IonQ ausentes y confundir corrección de sesgo con ganancia sin publicar retención.
+- **Alcance:** `exact` en identidades; `simulado` en el benchmark B3; `unverified` en los stacks ausentes y en hardware.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: ruido/calibración/profundidad] --> T[T: mitigación/QEC/compilación]
-  Z --> Y[Y: sesgo/fidelidad/error]
-  T --> M[M: aceptación/exposición]
+  Z[Z: stack/despolarizacion/amortiguamiento/lectura/semilla] --> T[T: qecho y filtro de sector e inversion afin]
+  Z --> Y[Y: fase qga/MSE m-qg2/retencion/decision]
+  T --> M[M: aceptacion del sector/matriz del eco/inversion]
   M --> Y
   T --> Y
-  C[C: shot/síndrome aceptado]:::col
+  C[C: disparos retenidos por el sector]:::col
   T --> C
   Z --> C
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;

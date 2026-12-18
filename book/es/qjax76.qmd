@@ -84,25 +84,25 @@ La evidencia es **simulada con disparos**. El modelo Aer usa relajación térmic
 
 ## Inferencia causal {#sec-causal-qjax76}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): estrategia de mitigación/corrección/compilación/caracterización · Desenlace ($Y$): sesgo, varianza, fidelidad, tasa lógica o error en m-qg · Confusores principales: perfil de ruido (T1/T2, lectura, crosstalk), calibración y régimen de circuito · Riesgo de colisionador: condicionar en disparos sobrevivientes/postselección o en síndromes aceptados distorsiona el efecto · Alcance: identificación conceptual; simulación física estándar o evidencia de modelo según capítulo.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): selección por coste compuesto `C=Σ w_k C_k` de `qang.qcompile` frente a selección naive por duración (`fast_bad_t1 → slow_good_t1`) · Desenlace ($Y$): sesgo angular `−58.046 → −1.472 qga`, `cost_ratio_fast_over_slow=435.373497`, desviación bootstrap 0.777/0.840 qga · Confusores principales: relajación térmica `T1=5 µs/5 ms`, `T2=2 T1`, confusión `e01=e10=0.01`, semilla 176601 y 40000 disparos · Riesgo de colisionador: la propia selección de candidata por coste · Alcance: `simulado con disparos` en Aer; no `measured gain` ni hardware.
 
-- **Tratamiento ($T$):** aplicar filtro, ZNE, QEC, compilación o calibración.
-- **Desenlace ($Y$):** calidad de la estimación/estado lógico.
-- **Confusores ($Z$):** tipo de ruido, deriva, asimetría hardware, profundidad.
-- **Mediadores ($M$):** tasa de aceptación, exposición, estructura de errores.
-- **Colisionador / sesgo de selección:** postselección por síndrome/sector/detección.
-- **Supuestos:** modelo de ruido pertinente; comparación con baseline controlado.
-- **Amenazas:** confusión por régimen, mejora aparente por descarte, extrapolación a hardware.
-- **Alcance:** `conceptual/simulación física estándar`; hardware `unverified` salvo dato explícito.
+- **Tratamiento ($T$):** elegir la candidata minimizando el coste compuesto de `qcompile`.
+- **Desenlace ($Y$):** sesgo angular, coste determinista y desviación bootstrap.
+- **Confusores ($Z$):** relajación térmica, confusión de lectura, pesos del coste y semilla.
+- **Mediadores ($M$):** penalización por decaimiento `γ1=1-e^{-t/T1}`, `qg_Z^físico` e inversión de lectura.
+- **Colisionador / sesgo de selección:** candidata seleccionada por el coste, no por duración.
+- **Supuestos:** convención Aer `qg_Z^ideal=-0.7`, pesos declarados y sin crosstalk ni heating en disparos.
+- **Amenazas:** el ranking depende de pesos y calibración; el coste determinista no es ganancia medida.
+- **Alcance:** `simulado con disparos` (Aer, 40000/candidata); hardware `unverified`, sin `measured gain`.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: ruido/calibración/profundidad] --> T[T: mitigación/QEC/compilación]
-  Z --> Y[Y: sesgo/fidelidad/error]
-  T --> M[M: aceptación/exposición]
+  Z[Z: T1/T2/lectura/pesos qcompile/semilla] --> T[T: selección por coste compuesto]
+  Z --> Y[Y: bias_qga/cost_ratio/boot_std]
+  T --> M[M: decaimiento γ1/qg_Z físico/inversión]
   M --> Y
   T --> Y
-  C[C: shot/síndrome aceptado]:::col
+  C[C: candidata seleccionada por coste]:::col
   T --> C
   Z --> C
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;

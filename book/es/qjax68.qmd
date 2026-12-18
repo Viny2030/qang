@@ -39,27 +39,27 @@ La ablación de coordenada, `coordinate_qg=0.139205`, compara el error del ángu
 
 ## Inferencia causal {#sec-causal-qjax68}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): elección de ansatz, costo, codificación o filtro de simetría · Desenlace ($Y$): energía, gradiente, error de estimación o generalización en unidades qg · Confusores principales: barren plateaus, ruido, inicialización, estructura del Hamiltoniano/datos · Riesgo de colisionador: seleccionar corridas por convergencia o por aceptación de sector sesga comparaciones · Alcance: identificación conceptual + simulación física estándar cuando hay verificación.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): `kernel_from_counts` con categoría `other_w1` como denominador control y normalización frente a lectura directa `e0/w1` (v022, T03) · Desenlace ($Y$): `gram_error_gain` = 0.061621 = 61.621 m-qg (0.006807 filtrado vs 0.068429 crudo) · Confusores principales: ruido de lectura `gamma=0.20`, conteos categóricos, 8 muestras/100 réplicas, semilla 175003 · Riesgo de colisionador: retención de categorías `other_w1`/`other_w0` como denominador · Alcance: `simulación de ruido de lectura` preregistrada; no ganancia en hardware.
 
-- **Tratamiento ($T$):** diseño del circuito/objetivo/regla de entrenamiento.
-- **Desenlace ($Y$):** desempeño de optimización o estimación.
-- **Confusores ($Z$):** ruido, paisaje de optimización, datos/calibración, presupuesto de shots.
-- **Mediadores ($M$):** expresividad, varianza del gradiente, tasa de postselección.
-- **Colisionador / sesgo de selección:** filtrar por convergencia/sector válido.
-- **Supuestos:** implementación correcta del costo y comparación controlada.
-- **Amenazas:** mala especificación, fuga de datos, ruido no modelado.
-- **Alcance:** `conceptual/simulación física estándar`; `unverified` en hardware salvo evidencia.
+- **Tratamiento ($T$):** filtrar y normalizar el Gram estimado desde conteos categóricos.
+- **Desenlace ($Y$):** error del Gram y su ganancia en m-qg.
+- **Confusores ($Z$):** ruido de lectura, categorías de conteo, semilla y tamaño de muestra.
+- **Mediadores ($M$):** denominador control `other_w1`, normalización por diagonales y ablación `alignment`.
+- **Colisionador / sesgo de selección:** categorías `other_w1`/`other_w0` retenidas como denominador.
+- **Supuestos:** codificación unaria de 4 características y denominador control válido.
+- **Amenazas:** reparar el Gram no implica mejora predictiva (`model=-0.001112`).
+- **Alcance:** `simulación de ruido de lectura` (v022); `unverified` en hardware.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: ruido/paisaje/datos] --> T[T: ansatz/costo/filtro]
-  Z --> Y[Y: energía/gradiente/error]
-  T --> M[M: expresividad/varianza/postselección]
+  Z[Z: ruido lectura gamma/conteos/semilla] --> T[T: kernel_from_counts filtrado+normalizado]
+  Z --> Y[Y: gram_error_gain m-qg]
+  T --> M[M: denominador other_w1/normalización]
   M --> Y
   T --> Y
-  C[C: corrida convergente/aceptada]:::col
+  C[C: categoría other_w1 retenida]:::col
   T --> C
-  Y --> C
+  Z --> C
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

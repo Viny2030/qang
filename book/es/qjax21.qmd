@@ -1,7 +1,6 @@
 # Números aleatorios certificados y auditoría de canal: entropía mínima con intervalo creíble y deriva por bloques en m-qg {#sec-qjax21}
 *Chapter 21 — Certified Random Numbers and Channel Audit: Min-Entropy with a Credible Interval and Block Drift in m-qg*
 
-
 > **Día de análisis y actualización:** 23 de noviembre de 2026
 
 > Reescritura del antiguo Cap. 18 sobre la base de Cap. 1–20 (§31, §41, §42). Módulo: `qang.qrng` (NumPy/SciPy opcional; compatible con el core). Verificación: `tools/verify_cap21.py`.
@@ -91,25 +90,25 @@ Commit: `docs(cap21): QRNG certificado y auditoría de canal reescritos sobre Ca
 
 ## Inferencia causal {#sec-causal-qjax21}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): elección de protocolo/parámetros de seguridad o aleatoriedad · Desenlace ($Y$): tasa de bits/clave, QBER, entropía mínima o carga útil · Confusores principales: ruido de canal, ataque/modelo de adversario, pérdidas y calibración · Riesgo de colisionador: condicionar en eventos detectados o rondas aceptadas sesga la estimación de seguridad/tasa · Alcance: identificación conceptual; simulación física estándar cuando aplique.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): estimación puntual frente a certificada con intervalo creíble $\mathrm{Beta}(1+k_0,1+N-k_0)$ (cola $0.1\%$ por lado) y auditoría $\chi^2$ por bloques de $10^4$ · Desenlace ($Y$): $H_{\min}^{\text{cert}}=0.866,0.956,0.986,0.9955$ bit para $N=10^3\ldots10^6$, $N\approx1.97\cdot10^5$ para $0.99$, sesgo $30$ m-qg (punto $0.9528$, certificado $0.9431$, verdadero $0.9574$) y $\chi^2\,27.1\to130.7$ · Confusores principales: no-i.i.d. y deriva, previa Bayes-Haar, aproximación normal en colas, etiqueta $q=0.999$ y Trevisan/DI referidos pero no reproducidos · Riesgo de colisionador: aceptar bloques estacionarios tras health tests y elegir el peor extremo del intervalo · Alcance: `exact` dentro del modelo i.i.d.; DI y Trevisan `unverified`; sin acreditación normativa.
 
-- **Tratamiento ($T$):** configuración del protocolo (BB84/QRNG/batería/red).
-- **Desenlace ($Y$):** métrica de seguridad, aleatoriedad o rendimiento.
-- **Confusores ($Z$):** ruido físico, estrategia adversaria, deriva, supuestos de fuente.
-- **Mediadores ($M$):** tasa de descarte, error observado, canal efectivo.
-- **Colisionador / sesgo de selección:** aceptación por detección/sifting/postselección.
-- **Supuestos:** modelo de adversario y dispositivo dentro del alcance declarado.
-- **Amenazas:** side channels, no-i.i.d., filtrado selectivo.
-- **Alcance:** `conceptual/simulación física estándar`; no certificación de seguridad de dispositivo real.
+- **Tratamiento ($T$):** cambiar $N$, el estimador (punto/certificado) y el bloque auditado.
+- **Desenlace ($Y$):** $H_{\min}$, presupuesto de disparos, $\chi^2$, deriva en m-qg y extracción.
+- **Confusores ($Z$):** deriva, dependencia temporal, previa, colas y supuesto de fuente ideal.
+- **Mediadores ($M$):** posterior Beta, cuantiles de $|qg_Z|$, matriz Toeplitz y CHSH aritmético.
+- **Colisionador / sesgo de selección:** bloques que pasan el test de homogeneidad y cola extrema elegida.
+- **Supuestos:** muestreo independiente, Beta-Bernoulli con previa uniforme, $z=3.09$.
+- **Amenazas:** declarar aleatoriedad criptográfica desde un intervalo ideal; usar el punto con sesgo oculto.
+- **Alcance:** `exact` aritmético/modelo i.i.d.; `unverified` en certificación independiente del dispositivo.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: ruido/ataque/pérdida] --> T[T: protocolo/parámetros]
-  Z --> Y[Y: QBER/entropía/tasa]
-  T --> M[M: descarte/canal efectivo]
+  Z[Z: deriva/no-iid/previa/colas/fuente] --> T[T: punto vs certificado / bloques]
+  Z --> Y[Y: Hmin cert/N/χ2/m-qg]
+  T --> M[M: posterior Beta / Toeplitz / CHSH]
   M --> Y
   T --> Y
-  C[C: ronda aceptada/detectada]:::col
+  C[C: bloque estacionario aceptado]:::col
   T --> C
   Z --> C
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;

@@ -39,27 +39,27 @@ El umbral `0.0016 Ha` es la precisión química registrada en la familia `qchem`
 
 ## Inferencia causal {#sec-causal-qjax67}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): elección de ansatz, costo, codificación o filtro de simetría · Desenlace ($Y$): energía, gradiente, error de estimación o generalización en unidades qg · Confusores principales: barren plateaus, ruido, inicialización, estructura del Hamiltoniano/datos · Riesgo de colisionador: seleccionar corridas por convergencia o por aceptación de sector sesga comparaciones · Alcance: identificación conceptual + simulación física estándar cuando hay verificación.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): `filtered_energy` con `sector_projector` al sector N=2 frente a energía cruda bajo T1 `gamma=0.05` (v022, T02) · Desenlace ($Y$): `bias_gain_ha` = 0.120517 Ha (−1.236068 filtrada vs −1.115551 cruda), umbral 0.0016 Ha · Confusores principales: ruido T1, estado inicial N=3 mal especificado, semilla 175002, 8192 disparos · Riesgo de colisionador: postselección por sector N=2 · Alcance: `modelo de ruido T1 simulado` en el dímero de Hubbard; no corrida VQE en hardware.
 
-- **Tratamiento ($T$):** diseño del circuito/objetivo/regla de entrenamiento.
-- **Desenlace ($Y$):** desempeño de optimización o estimación.
-- **Confusores ($Z$):** ruido, paisaje de optimización, datos/calibración, presupuesto de shots.
-- **Mediadores ($M$):** expresividad, varianza del gradiente, tasa de postselección.
-- **Colisionador / sesgo de selección:** filtrar por convergencia/sector válido.
-- **Supuestos:** implementación correcta del costo y comparación controlada.
-- **Amenazas:** mala especificación, fuga de datos, ruido no modelado.
-- **Alcance:** `conceptual/simulación física estándar`; `unverified` en hardware salvo evidencia.
+- **Tratamiento ($T$):** proyectar el estado ruidoso sobre el sector de peso N=2.
+- **Desenlace ($Y$):** error de energía en Ha y ganancia de sesgo sobre el nulo.
+- **Confusores ($Z$):** ruido T1, referencia N=3 mal especificada, semilla y shots.
+- **Mediadores ($M$):** proyección al sector, testigo `per_qubit_qg_z` (50.0 m-qg) y error de réplica 0.000199 Ha.
+- **Colisionador / sesgo de selección:** filtrar por pertenencia al sector N=2.
+- **Supuestos:** canal `apply_t1_all`, Hamiltoniano Hubbard y muestreo multinomial sobre la diagonal.
+- **Amenazas:** un modelo mal especificado invierte la ganancia (control −0.283333 Ha).
+- **Alcance:** `modelo de ruido T1 simulado` (v022); `unverified` en hardware.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: ruido/paisaje/datos] --> T[T: ansatz/costo/filtro]
-  Z --> Y[Y: energía/gradiente/error]
-  T --> M[M: expresividad/varianza/postselección]
+  Z[Z: ruido T1/estado N=3/semilla] --> T[T: filtered_energy sector N=2]
+  Z --> Y[Y: bias_gain_ha/energía]
+  T --> M[M: proyección sector/per_qubit_qg_z/varianza]
   M --> Y
   T --> Y
-  C[C: corrida convergente/aceptada]:::col
+  C[C: disparo en sector N=2]:::col
   T --> C
-  Y --> C
+  Z --> C
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

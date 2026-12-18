@@ -51,21 +51,27 @@ Ejecutar `python -m pytest tests/test_qv019_fronts.py` y `python tools/check_arc
 
 ## Inferencia causal {#sec-causal-qjax58}
 
-> **Inferencia causal del capítulo:** Este capítulo es principalmente metodológico/arquitectónico. No postula un efecto causal físico estimado; define reglas de decisión (prerregistro, auditoría, trazabilidad, presupuesto) que afectan la validez causal de otros resultados · Alcance: metodológico (control de sesgos y validez de inferencia).
+> **Inferencia causal del capítulo:** Tratamiento ($T$): cerrar cada frente en una función de `qv019_fronts.FRONT_FUNCS` reutilizando módulos v018 auditados · Desenlace ($Y$): verificabilidad y trazabilidad de la métrica del frente en `verify_v019`/tests (T03–T25), sin medición física nueva · Confusores principales: frente narrativo sin helper, módulo base no auditado, ruido no modelado · Riesgo de colisionador: reportar sólo brazos `gain` y ocultar los `no_gain` de T22/T24 · Alcance: `metodológico`; no identificación causal física. `exact` en helpers; T10 `unverified`, T22/T24 `no gain`.
 
-- **Tratamiento ($T$):** decisión metodológica (registrar, auditar, corregir, presupuestar).
-- **Desenlace ($Y$):** validez/robustez de inferencias reportadas.
-- **Confusores ($Z$):** flexibilidad analítica, cherry-picking, ruido no modelado.
-- **Mediadores ($M$):** transparencia, reproducibilidad, potencia estadística.
-- **Colisionador / sesgo de selección:** reportar solo resultados “significativos”.
-- **Supuestos:** aplicación honesta del protocolo.
-- **Alcance:** `metodológico`; no identificación causal física.
+- **Tratamiento ($T$):** cerrar el frente como helper auditable en `qv019_fronts`.
+- **Desenlace ($Y$):** validez/robustez de la métrica reportada en el registro v019.
+- **Confusores ($Z$):** frente narrativo sin helper, módulo base no auditado, ruido no modelado.
+- **Mediadores ($M$):** reutilización de `qgeom_sector`/`qconcentration`/`qmitigation_alloc` y conservación del estatus negativo.
+- **Colisionador / sesgo de selección:** reportar sólo resultados `gain`, ocultando T22/T24 `no gain`.
+- **Supuestos:** aplicación honesta del contrato v019 y comparador declarado.
+- **Amenazas:** pérdida de trazabilidad sin módulo auditado; `gain` sin integridad de hash.
+- **Alcance:** `metodológico`; no identificación causal física. `exact` en helpers; T10 `unverified`, T22/T24 `no gain`.
 
 ```{mermaid}
 flowchart LR
-  T[T: regla metodológica/prerregistro] --> M[M: transparencia/reproducibilidad]
-  M --> Y[Y: validez inferencial]
-  Z[Z: flexibilidad analítica/sesgo] --> Y
-  Z --> T
+  Z[Z: frente narrativo/modulo no auditado] --> T[T: helper cerrado FRONT_FUNCS]
+  Z --> Y[Y: verificabilidad/trazabilidad de la metrica]
+  T --> M[M: reutilizacion v018/estatus negativo]
+  M --> Y
+  T --> Y
+  C[C: reporte solo gain]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

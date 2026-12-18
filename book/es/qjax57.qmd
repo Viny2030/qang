@@ -60,21 +60,27 @@ Ejecutar `python tools/verify_cap57.py` y `python -m pytest tests/test_qresearch
 
 ## Inferencia causal {#sec-causal-qjax57}
 
-> **Inferencia causal del capítulo:** Este capítulo es principalmente metodológico/arquitectónico. No postula un efecto causal físico estimado; define reglas de decisión (prerregistro, auditoría, trazabilidad, presupuesto) que afectan la validez causal de otros resultados · Alcance: metodológico (control de sesgos y validez de inferencia).
+> **Inferencia causal del capítulo:** Tratamiento ($T$): campo `direction` (`gain`/`no_gain`/`against`) y hash de carga y código en `qprereg_v019.py`, con control `+50 qga` declarado · Desenlace ($Y$): integridad y validez del contrato de falsación (umbral, `alpha=0.05`, semilla `172000+T`, `n_total`), sin métrica física · Confusores principales: flexibilidad analítica, cherry-picking, ruido no modelado, control no ejecutado · Riesgo de colisionador: promover `gain` sin correr el control o reportar sólo resultados significativos · Alcance: `metodológico`; no identificación causal física. `exact` en hashes; `sin_verificar` en hardware.
 
-- **Tratamiento ($T$):** decisión metodológica (registrar, auditar, corregir, presupuestar).
-- **Desenlace ($Y$):** validez/robustez de inferencias reportadas.
-- **Confusores ($Z$):** flexibilidad analítica, cherry-picking, ruido no modelado.
-- **Mediadores ($M$):** transparencia, reproducibilidad, potencia estadística.
-- **Colisionador / sesgo de selección:** reportar solo resultados “significativos”.
-- **Supuestos:** aplicación honesta del protocolo.
-- **Alcance:** `metodológico`; no identificación causal física.
+- **Tratamiento ($T$):** declarar `direction` y fijar hash de carga y código antes de medir.
+- **Desenlace ($Y$):** validez/robustez de las inferencias reportadas.
+- **Confusores ($Z$):** flexibilidad analítica, cherry-picking, ruido no modelado, control `+50 qga` sin ejecutar.
+- **Mediadores ($M$):** hashes verificados, doce artefactos de manifiesto, transparencia y reproducibilidad.
+- **Colisionador / sesgo de selección:** reportar sólo resultados “significativos”.
+- **Supuestos:** aplicación honesta del protocolo preregistrado.
+- **Amenazas:** un `gain` preregistrado promovido a evidencia sin ejecutar el control queda `sin_verificar`.
+- **Alcance:** `metodológico`; no identificación causal física. `exact` en hashes; `sin_verificar` en hardware.
 
 ```{mermaid}
 flowchart LR
-  T[T: regla metodológica/prerregistro] --> M[M: transparencia/reproducibilidad]
-  M --> Y[Y: validez inferencial]
-  Z[Z: flexibilidad analítica/sesgo] --> Y
-  Z --> T
+  Z[Z: flexibilidad analítica/cherry-picking] --> T[T: prerregistro v019 direction/hash]
+  Z --> Y[Y: validez inferencial/contrato falsación]
+  T --> M[M: hash verificado/manifiesto 12 artefactos]
+  M --> Y
+  T --> Y
+  C[C: reporte solo significativo]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

@@ -1,7 +1,6 @@
 # IA agéntica cuántica leída con qang: políticas de Born, el ángulo como gradiente natural, la lectura de decisión y el reparto de disparos entre herramientas {#sec-qjax44}
 *Chapter 44 — Quantum Agentic AI Read with qang: Born Policies, the Angle as Natural Gradient, the Decision Reading and Shot Allocation Across Tools*
 
-
 > **Día de análisis y actualización:** 23 de noviembre de 2026
 
 > **Resumen.** ¿Qué le aporta qang a un agente autónomo híbrido, y qué no? Se toma el agente mínimo: dos acciones cuya política es la medida de un qubit, $\pi(0)=\cos^2(\theta/2)$. Resultados, todos con verificador: (i) la información de Fisher de la política es 1 para todo $\theta$, y el flujo del gradiente en $\theta$ es *exactamente* el gradiente natural del logit, $\phi_t=\phi_0+\eta\Delta t$ con $\Delta=r_0-r_1$: la acción peor baja a $1\%$ en $4{,}6/(\eta\Delta)$ pasos, frente a $108/(\eta\Delta)$ con el gradiente plano en el logit ($23{,}5\times$); (ii) cerca de un polo el gradiente se anula y la varianza no, de modo que el signo del gradiente cuesta 100 veces más episodios a $\theta=0{,}05$ que en el ecuador y un agente en el polo no se mueve nunca sin un piso de exploración; (iii) la lectura de decisión ($qg_Z$, $qg_S$, $qg_{SNR}$, disparos para el signo) se calcula antes de actuar; (iv) repartir los disparos entre $K$ lecturas con $n_i\propto\sin\theta_i$ baja la suma de varianzas por el factor $K\sum\sin^2\theta_i/(\sum\sin\theta_i)^2$. **Estado: `exact`**; no hay `measured gain` en hardware real ni baseline real; hay mediciones `mixed` en simulador (`44.6.1`); una política de un solo qubit es indistinguible de una moneda clásica sesgada. Módulo: `qang.qagent` (NumPy). Verificación: `tools/verify_cap44.py`.
@@ -258,25 +257,25 @@ feat(book): add Cap. 44 (quantum agentic AI with qang) with qang.qagent
 
 ## Inferencia causal {#sec-causal-qjax44}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): estrategia de mitigación/corrección/compilación/caracterización · Desenlace ($Y$): sesgo, varianza, fidelidad, tasa lógica o error en m-qg · Confusores principales: perfil de ruido (T1/T2, lectura, crosstalk), calibración y régimen de circuito · Riesgo de colisionador: condicionar en disparos sobrevivientes/postselección o en síndromes aceptados distorsiona el efecto · Alcance: identificación conceptual; simulación física estándar o evidencia de modelo según capítulo.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): usar la política de Born de un qubit para dos acciones, optimizar en $\theta$ (gradiente natural en el logit) y repartir disparos $n_i\propto\sin\theta_i$ · Desenlace ($Y$): $I(\theta)=1$, $4{,}6/(\eta\Delta)$ frente a $108/(\eta\Delta)$ pasos ($23{,}5\times$), $100\times$ más episodios para el signo en $\theta=0{,}05$ y factor $K\sum\sin^2\theta_i/(\sum\sin\theta_i)^2$ · Confusores principales: recompensas $r_0,r_1$, proximidad a polos, piso de exploración y reparto entre $K$ herramientas · Riesgo de colisionador: condicionar en episodios con signo correcto o herramientas seleccionadas y ocultar el piso de exploración · Alcance: `exact` identidades; `mixed` en simulador (44.6.1); hardware `unverified`.
 
-- **Tratamiento ($T$):** aplicar filtro, ZNE, QEC, compilación o calibración.
-- **Desenlace ($Y$):** calidad de la estimación/estado lógico.
-- **Confusores ($Z$):** tipo de ruido, deriva, asimetría hardware, profundidad.
-- **Mediadores ($M$):** tasa de aceptación, exposición, estructura de errores.
-- **Colisionador / sesgo de selección:** postselección por síndrome/sector/detección.
-- **Supuestos:** modelo de ruido pertinente; comparación con baseline controlado.
-- **Amenazas:** confusión por régimen, mejora aparente por descarte, extrapolación a hardware.
-- **Alcance:** `conceptual/simulación física estándar`; hardware `unverified` salvo dato explícito.
+- **Tratamiento ($T$):** preparar $R_Y(\theta)|0\rangle$, medir en $Z$ y decidir acción, con $\phi=\log[\pi(0)/\pi(1)]$ y reparto de disparos.
+- **Desenlace ($Y$):** $\partial_\theta J=-\Delta\sin\theta/2$, $\phi_t=\phi_0+\eta\Delta t$, lectura de decisión $qg_Z/qg_S/qg_{SNR}$ y varianza sumada tras el reparto.
+- **Confusores ($Z$):** $\Delta=r_0-r_1$, $\theta\to0$ o $\pi$, recompensa estocástica, número $K$ de lecturas y semilla.
+- **Mediadores ($M$):** métrica de Fubini–Study en el meridiano, flujo cerrado $\tan(\theta_t/2)=\tan(\theta_0/2)e^{-\eta\Delta t/2}$ y cálculo previo del signo.
+- **Colisionador / sesgo de selección:** entrenar solo sobre episodios donde el gradiente tuvo el signo correcto o donde la herramienta elegida devolvió recompensa.
+- **Supuestos:** agente mínimo de dos acciones; recompensas, pasos y piso de exploración son parámetros del modelo.
+- **Amenazas:** atribuir ventaja sobre una moneda sesgada, perder el signo en polos sin piso y mezclar comprobaciones `mixed` con hardware.
+- **Alcance:** `exact` identidades y flujos; `mixed` en simulador; `unverified` ganancia en hardware o baseline real.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: ruido/calibración/profundidad] --> T[T: mitigación/QEC/compilación]
-  Z --> Y[Y: sesgo/fidelidad/error]
-  T --> M[M: aceptación/exposición]
+  Z[Z: recompensas/polos/piso exploracion/reparto K] --> T[T: politica Born dos acciones y optimizacion en theta]
+  Z --> Y[Y: Fisher/pasos/episodios para signo/varianza]
+  T --> M[M: logit y flujo natural/lectura de decision]
   M --> Y
   T --> Y
-  C[C: shot/síndrome aceptado]:::col
+  C[C: episodios con signo correcto o herramienta elegida]:::col
   T --> C
   Z --> C
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;

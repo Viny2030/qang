@@ -50,27 +50,27 @@ python tools/verify_cap61.py
 
 ## Inferencia causal {#sec-causal-qjax61}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): diseño de medición/parámetro de circuito o esquema de estimación · Desenlace ($Y$): información de Fisher, error de estimación, sesgo o varianza en lectura qg/qga · Confusores principales: ruido, calibración, elección de punto de operación y modelo de likelihood · Riesgo de colisionador: condicionar en corridas con alta fidelidad/postselección puede sesgar la métrica · Alcance: identificación conceptual; evidencia por simulación física estándar salvo indicación explícita de hardware.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): intervalos binomiales exactos (T05), alarma 3-sigma por lote (T06) y estimadores Wilson frente a Wald (T07/T08) · Desenlace ($Y$): FPR ≤ 0.06, `speed_gain_batches` > 30, `coverage_gain` > 0.02 y `mae_qg` ≤ 0.02 · Confusores principales: violaciones IID, ruido gaussiano por lote mal especificado, semillas `173005-173008`, `n_total=65536` · Riesgo de colisionador: umbral FPR de dos colas y control `+50 qga` declarado · Alcance: `exact` en simulación preregistrada; contraste estadístico/operacional, sin hardware y sin `measured gain`.
 
-- **Tratamiento ($T$):** intervención en parámetros/arquitectura de medición.
-- **Desenlace ($Y$):** precisión/sesgo de la estimación en unidades qg/qga.
-- **Confusores ($Z$):** ruido del canal, deriva, modelo mal especificado, presupuesto de disparos.
-- **Mediadores ($M$):** estado cuántico efectivo, visibilidad, curvatura de información.
-- **Colisionador / sesgo de selección:** selección por umbral de calidad/fidelidad.
-- **Supuestos:** modelo de medición correcto, independencia aproximada de disparos, soporte paramétrico suficiente.
-- **Amenazas:** confusión por ruido, sobreajuste de modelo, extrapolación fuera de régimen.
-- **Alcance:** `identificación conceptual` + `simulación física estándar` cuando hay verificador; `empírico pendiente` en hardware.
+- **Tratamiento ($T$):** sustituir umbral ad hoc por `binom_lower/upper` y Wilson; alarmar por lote.
+- **Desenlace ($Y$):** FPR, rapidez de detección, cobertura de intervalos y MAE del efecto qg.
+- **Confusores ($Z$):** violación IID, modelo de ruido por lote, semillas y tamaño de muestra.
+- **Mediadores ($M$):** conteos convertidos a `qg_Z`, escala mqg de la alarma, estimador Wilson de efecto.
+- **Colisionador / sesgo de selección:** umbral de dos colas y control `+50 qga`; sin postselección física.
+- **Supuestos:** Bernoulli nulo (T05), ruido gaussiano por lote (T06), independencia aproximada.
+- **Amenazas:** violación IID cambia la cobertura; FPR calibrada sólo bajo `alpha` declarado.
+- **Alcance:** `exact` en simulación preregistrada; estadístico/operacional, sin hardware.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: ruido/calibración/modelo] --> T[T: diseño de medición/parámetro]
-  Z --> Y[Y: Fisher/error en qg]
-  T --> M[M: estado/visibilidad]
+  Z[Z: violacion IID/ruido lote/semilla] --> T[T: binom exacto/alarma 3sigma/Wilson]
+  Z --> Y[Y: FPR/speed_gain/cobertura/MAE qg]
+  T --> M[M: conteo a qg_Z/escala mqg/Wilson]
   M --> Y
   T --> Y
-  S[Selección: postselección/fidelidad]:::col
-  T --> S
-  Z --> S
+  C[C: umbral dos colas + control +50 qga]:::col
+  T --> C
+  Z --> C
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

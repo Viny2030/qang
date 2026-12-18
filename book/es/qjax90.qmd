@@ -44,26 +44,28 @@ Backbone clásico congelado → `qang` `qg/qga/m-qg` → `QangFewShotTorch`/`Qan
 
 ## Inferencia causal {#sec-causal-qjax90}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): parámetro o forzante del modelo de dominio (físico/geométrico/temporal) · Desenlace ($Y$): observable resumido en $qg_Z$/m-qg/qga · Confusores principales: condiciones iniciales, supuestos de modelo y discretización · Riesgo de colisionador: condicionar en trayectorias/regímenes válidos puede sesgar la lectura comparativa · Alcance: identificación causal interna al modelo (simulación física estándar cuando el modelo está validado en el capítulo); no implica causalidad observacional en sistema natural.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): capa `WeightQNNTorch` (RBS peso-1, `unary_state`, filtro peso) y ablación `qg_Z=cos(clip(theta))` frente a `StandardScaler+LogisticRegression` · Desenlace ($Y$): `readout`, `milliqang`, `forward`, `scores` y `media/desvío/varianza` de la ablación · Confusores principales: `seed=175002`, `t1` amplitude damping, versiones de `torch`/PennyLane, dataset público `breast_cancer` y ausencia de circuito ejecutado/CUDA no probado · Riesgo de colisionador: elegir semillas, `N_eff`/`kept` y el split del dataset · Alcance: `simulación física estándar` (integración y ablación) / `sin datos reales` propios; hardware `unverified`.
 
-- **Tratamiento ($T$):** variación controlada de parámetro/forzante.
-- **Desenlace ($Y$):** respuesta del observable en escala qg.
-- **Confusores ($Z$):** supuestos físicos, condiciones de borde, resolución numérica.
-- **Mediadores ($M$):** dinámica propagada por el modelo.
-- **Colisionador / sesgo de selección:** filtrar escenarios estables/visibles.
-- **Supuestos:** modelo correctamente especificado para el régimen declarado.
-- **Amenazas:** mala especificación, extrapolación fuera de dominio, ausencia de datos reales.
-- **Alcance:** `simulación física estándar` (modelo) / `sin datos reales`; no hardware.
+- **Tratamiento ($T$):** activar/desactivar el filtro `filtered_qg_z` frente a `qg_z_from_probs`, variar `t1` y comparar con la ablación sklearn sin circuito cuántico.
+- **Desenlace ($Y$):** `readout(4,4)`, `milliqang=1000*readout`, `forward(4,1)`, `backward`, `prototypes(2,4)`, métricas resumen de la ablación.
+- **Confusores ($Z$):** `torch.manual_seed(175002)`, `t1`, dependencias opcionales (`qang[torch]`, `torch>=2.0`, PennyLane), escalado y composición del dataset.
+- **Mediadores ($M$):** `unary_state`, `qml.probs`, filtro de peso, cabeza `torch.nn.Linear` y prototipos clásicos.
+- **Colisionador / sesgo de selección:** `kept`/`N_eff` y la criba de semillas; `P(X≥k)`, Holm y `shots_for_power` sin cherry-picking.
+- **Supuestos:** comparación controlada con el mismo split y preprocesamiento; no se interpreta `qg` como probabilidad de rendimiento ni se afirma ventaja.
+- **Amenazas:** atribuir la ablación a un circuito cuántico, extrapolar a CUDA/hardware y presentar `media/desvío` como `measured gain`.
+- **Alcance:** `simulación física estándar` de la integración; hardware `unverified`, sin datos propios ni ganancia medida.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: supuestos/condiciones iniciales] --> T[T: parámetro/forzante]
-  Z --> Y[Y: observable en qg/m-qg/qga]
-  T --> M[M: dinámica del modelo]
+  Z[Z: seed=175002/t1/versiones/dataset] --> T[T: WeightQNN + filtro vs ablación sklearn]
+  Z --> Y[Y: readout/milliqang/forward/métricas]
+  T --> M[M: unary_state + probs + filtro + Linear]
   M --> Y
-  S[Selección: régimen válido]:::col
-  T --> S
-  Y --> S
+  T --> Y
+  C[C: semillas, kept y split elegidos]:::col
+  T --> C
+  Z --> C
+  C --> Y
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

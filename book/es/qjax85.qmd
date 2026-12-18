@@ -161,21 +161,28 @@ Verificación: `python tools/verify_cap85.py`, `pytest -q --tb=short`, `ruff che
 
 ## Inferencia causal {#sec-causal-qjax85}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): supuesto/intervención teórica o de modelado · Desenlace ($Y$): predicción o lectura derivada en qg · Confusores principales: hipótesis de modelo y régimen de validez · Riesgo de colisionador: selección de casos favorables al supuesto · Alcance: identificación conceptual; cuando no hay intervención observable, no se afirma causalidad empírica.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): coordenadas `Q_t,Q_c` y acoplos `κ,λ` de la intersección cónica, canal T1 con tasa `γ` y filtro de sector `P_N` · Desenlace ($Y$): `Δqg_Z`, testigo `W` en m-qg, `kept`, `N_eff` y `σ_m` · Confusores principales: T1 amplitude damping, `seed_simulator=175002`, `shots=8192`, elección de trayectoria en la seam y parámetros químicos no inventados · Riesgo de colisionador: postselección `w=N` y reportar solamente regímenes consistentes · Alcance: `simulación física estándar` del modelo CI / `modelado teórico exploratorio`; hardware `unverified`.
 
-- **Tratamiento ($T$):** variación de supuesto/parámetro del modelo.
-- **Desenlace ($Y$):** consecuencia observable o derivada.
-- **Confusores ($Z$):** simplificaciones, parámetros ocultos, elección de régimen.
-- **Mediadores ($M$):** mecanismo teórico intermedio.
-- **Colisionador / sesgo de selección:** reportar solo regímenes consistentes.
-- **Supuestos:** validez del régimen y consistencia matemática.
-- **Alcance:** `conceptual/teórico`; `simulación física estándar` solo si el capítulo la verifica.
+- **Tratamiento ($T$):** mover `Q_t,Q_c` alrededor de la seam, aplicar T1 y proyectar con `P_N` (`filtered_qg_z_profile`).
+- **Desenlace ($Y$):** `Δqg_Z=qg_Z(q_0)-qg_Z(q_1)`, `W=1000(qg_Z-(1-2N/n))` m-qg, fracción conservada y coste de disparos.
+- **Confusores ($Z$):** relajación T1 que saca `w` del sector, semilla y `shots`, decaimiento de `eigh` en `gap=0`, ansatz y `T_ref`-equivalentes no declarados.
+- **Mediadores ($M$):** población diabática `n_0-n_1`, pérdida de peso por T1, proyección `P_N` y `N_eff=kept·N`.
+- **Colisionador / sesgo de selección:** condicionar en disparos que pasan el filtro `w=N`; el filtro no ve errores intra-sector ni corrige T2/lectura/ansatz.
+- **Supuestos:** modelo vibrónico de dos superficies, sector `N` conservado en el ideal y `(e01,e10)`/γ declarados.
+- **Amenazas:** confundir m-qg con mHa, atribuir exactitud a FeMoco/bandas/2D-ES y usar `kept` sin reporting del sobrecoste.
+- **Alcance:** `simulación física estándar` (modelo CI y ruido T1 simulado) / `modelado teórico exploratorio`; hardware y datos reales `unverified`.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: supuestos/régimen] --> T[T: supuesto o parámetro de modelo]
-  Z --> Y[Y: predicción/lectura derivada]
-  T --> M[M: mecanismo teórico]
+  Z[Z: T1/seed/shots/seam/ansatz] --> T[T: Q_t,Q_c + T1 + filtro P_N]
+  Z --> Y[Y: Δqg_Z/W/kept/σ_m]
+  T --> M[M: población + pérdida peso + proyección]
   M --> Y
+  T --> Y
+  C[C: disparos que pasan w=N]:::col
+  T --> C
+  Z --> C
+  C --> Y
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

@@ -105,26 +105,28 @@ Sin `medida de ganancia`, sin ventaja cuántica, sin `m-qg` = Tesla/m/s².
 
 ## Inferencia causal {#sec-causal-qjax95}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): parámetro o forzante del modelo de dominio (físico/geométrico/temporal) · Desenlace ($Y$): observable resumido en $qg_Z$/m-qg/qga · Confusores principales: condiciones iniciales, supuestos de modelo y discretización · Riesgo de colisionador: condicionar en trayectorias/regímenes válidos puede sesgar la lectura comparativa · Alcance: identificación causal interna al modelo (simulación física estándar cuando el modelo está validado en el capítulo); no implica causalidad observacional en sistema natural.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): inversión de lectura afín `(e01,e10)`, resta de sesgo NV, fase `Φ` del interferómetro y tasa `γ` de T1 con fracción `kept` · Desenlace ($Y$): `qg_X/Y/Z`, `r`, `m_verdadero` en m-qg, `qg_Z=cos Φ`, `σ_m` y `K` · Confusores principales: sesgo de lectura, `γ,k,d`, `N` disparos, semilla, calibración por eco y parámetros inerciales no declarados · Riesgo de colisionador: condicionar en disparos conservados (`kept`) y en calibraciones válidas · Alcance: `simulación física estándar` de identidades y escalares NumPy; `sin datos reales`; hardware `unverified`.
 
-- **Tratamiento ($T$):** variación controlada de parámetro/forzante.
-- **Desenlace ($Y$):** respuesta del observable en escala qg.
-- **Confusores ($Z$):** supuestos físicos, condiciones de borde, resolución numérica.
-- **Mediadores ($M$):** dinámica propagada por el modelo.
-- **Colisionador / sesgo de selección:** filtrar escenarios estables/visibles.
-- **Supuestos:** modelo correctamente especificado para el régimen declarado.
-- **Amenazas:** mala especificación, extrapolación fuera de dominio, ausencia de datos reales.
-- **Alcance:** `simulación física estándar` (modelo) / `sin datos reales`; no hardware.
+- **Tratamiento ($T$):** aplicar `nv_magnetometer_bias_qg`, `inertial_phase_to_qg`, `readout_affine_invert` y `kept_fraction_t1_sensor`.
+- **Desenlace ($Y$):** `(qg_X,qg_Y,qg_Z,r)`, m-qg corregido, lectura de gradiómetro y `σ_m=1000√(1-qg_Z²)/√N`.
+- **Confusores ($Z$):** `e01=0.02`, `e10=0.03` del ejemplo, `γ=0.01`, `k=2`, `d=10`, `N=10000` y semilla del smoke.
+- **Mediadores ($M$):** canal T1, inversión afín (varianza amplificada), `N_eff=kept·N` y resta de sesgo de campo.
+- **Colisionador / sesgo de selección:** descartar disparos por `kept` y usar sólo calibraciones con eco válido; no imprimir `m_crudo` como corregido.
+- **Supuestos:** `(e01,e10)` y `γ` conocidos, mismo conjunto de datos para crudo/corregido y lectura `qg` adimensional.
+- **Amenazas:** leer m-qg como Tesla o m/s², extrapolar a sensores reales/paleomagnetismo y ocultar el coste de `N_eff`.
+- **Alcance:** `simulación física estándar` (identidades); `sin datos reales`, hardware y parámetros orbitales `unverified`.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: supuestos/condiciones iniciales] --> T[T: parámetro/forzante]
-  Z --> Y[Y: observable en qg/m-qg/qga]
-  T --> M[M: dinámica del modelo]
+  Z[Z: e01,e10/γ,k,d/N/seed] --> T[T: inversión afín + fase + T1 kept]
+  Z --> Y[Y: qg_X/Y/Z/m-qg/σ_m/K]
+  T --> M[M: sesgo corregido + N_eff + eco]
   M --> Y
-  S[Selección: régimen válido]:::col
-  T --> S
-  Y --> S
+  T --> Y
+  C[C: disparos kept y calibraciones válidas]:::col
+  T --> C
+  Z --> C
+  C --> Y
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

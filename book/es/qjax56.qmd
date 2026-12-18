@@ -55,21 +55,27 @@ Ejecutar `python tools/verify_cap56.py` y `python -m pytest tests/test_qresearch
 
 ## Inferencia causal {#sec-causal-qjax56}
 
-> **Inferencia causal del capítulo:** Este capítulo es principalmente metodológico/arquitectónico. No postula un efecto causal físico estimado; define reglas de decisión (prerregistro, auditoría, trazabilidad, presupuesto) que afectan la validez causal de otros resultados · Alcance: metodológico (control de sesgos y validez de inferencia).
+> **Inferencia causal del capítulo:** Tratamiento ($T$): leer el libro v0.18 con `load_ledger(book,7,52)` y congelar el Cap. 32 como retrato 0.17.0 · Desenlace ($Y$): 26 hashes de carga y un hash de código verificados contra `v018.prereg`, ocho filas nuevas de los Caps. 51–52 y `len(CV)=19`/`len(CE)=64`/90 submedidas sin editar · Confusores principales: versión del ledger, rango de capítulos, referencia heredada a Mitiq, matiz `simulado` del Cap. 45 y control +50 qga no ejecutado · Riesgo de colisionador: contar solo filas con verificador o función resoluble y excluir el prerregistro sin evidencia · Alcance: `exact` hashes y filas; `sin_verificar` en hardware.
 
-- **Tratamiento ($T$):** decisión metodológica (registrar, auditar, corregir, presupuestar).
-- **Desenlace ($Y$):** validez/robustez de inferencias reportadas.
-- **Confusores ($Z$):** flexibilidad analítica, cherry-picking, ruido no modelado.
-- **Mediadores ($M$):** transparencia, reproducibilidad, potencia estadística.
-- **Colisionador / sesgo de selección:** reportar solo resultados “significativos”.
-- **Supuestos:** aplicación honesta del protocolo.
-- **Alcance:** `metodológico`; no identificación causal física.
+- **Tratamiento ($T$):** auditar el ledger prerregistrado y resolver cada fila a función y verificador existentes.
+- **Desenlace ($Y$):** recuento de 26 frentes, ocho submedidas implementadas y ausencia de `measured gain`.
+- **Confusores ($Z$):** `load_ledger(book, 7, 52)`, inclusión de los Caps. 51–52, referencia a Mitiq del Cap. 39 y control +50 qga registrado.
+- **Mediadores ($M$):** hashes SHA-256, resolución de funciones y verificadores y congelación del recuento 0.17.0.
+- **Colisionador / sesgo de selección:** excluir filas prerregistradas sin verificador y tratar el control +50 qga como evidencia.
+- **Supuestos:** `tools/verify_cap56.py` en entorno sin hardware; no se adjunta evidencia de dispositivo.
+- **Amenazas:** mezclar el recuento 0.17 con v0.18 o afirmar ganancia por el control no ejecutado.
+- **Alcance:** `exact` en hashes y filas; `sin_verificar` en hardware y `measured gain`.
 
 ```{mermaid}
 flowchart LR
-  T[T: regla metodológica/prerregistro] --> M[M: transparencia/reproducibilidad]
-  M --> Y[Y: validez inferencial]
-  Z[Z: flexibilidad analítica/sesgo] --> Y
-  Z --> T
+  Z[Z: version del ledger/rango/Mitiq/control +50] --> T[T: load_ledger y auditoria de hashes]
+  Z --> Y[Y: 26 frentes/8 filas/recuento sin measured gain]
+  T --> M[M: SHA-256/resolucion de funciones y verificadores]
+  M --> Y
+  T --> Y
+  C[C: filas con verificador o funcion resoluble]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

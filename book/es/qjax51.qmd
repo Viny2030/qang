@@ -91,21 +91,27 @@ Ejecutar `python tools/verify_cap51.py` y `python -m pytest tests/test_qresearch
 
 ## Inferencia causal {#sec-causal-qjax51}
 
-> **Inferencia causal del capítulo:** Este capítulo es principalmente metodológico/arquitectónico. No postula un efecto causal físico estimado; define reglas de decisión (prerregistro, auditoría, trazabilidad, presupuesto) que afectan la validez causal de otros resultados · Alcance: metodológico (control de sesgos y validez de inferencia).
+> **Inferencia causal del capítulo:** Tratamiento ($T$): modelar un flujo AR(1) no IID, corregir el sesgo de segundo orden del método delta, inducir una métrica de sector y muestrear una cola de Lévy · Desenlace ($Y$): $n_\mathrm{eff}=333{,}778371$ para $\rho=0{,}5,n=1000$, $+4$ m-qg de sesgo por deriva, $P(X>1)=\operatorname{erfc}(1/\sqrt2)=0{,}3173105$ e información azimutal nula de $Z$ · Confusores principales: $\rho$, deriva por lote, escala de Lévy, semilla y control +50 qga · Riesgo de colisionador: condicionar en trayectorias del control desplazado o descartar lotes con deriva desfavorable · Alcance: `exact` verificador; `simulado` control +50 qga; hardware `sin_verificar`.
 
-- **Tratamiento ($T$):** decisión metodológica (registrar, auditar, corregir, presupuestar).
-- **Desenlace ($Y$):** validez/robustez de inferencias reportadas.
-- **Confusores ($Z$):** flexibilidad analítica, cherry-picking, ruido no modelado.
-- **Mediadores ($M$):** transparencia, reproducibilidad, potencia estadística.
-- **Colisionador / sesgo de selección:** reportar solo resultados “significativos”.
-- **Supuestos:** aplicación honesta del protocolo.
-- **Alcance:** `metodológico`; no identificación causal física.
+- **Tratamiento ($T$):** sustituir el promedio IID por tamaño efectivo de muestra y propagar no linealidades de `qg`.
+- **Desenlace ($Y$):** $n_\mathrm{eff}$, sesgo acumulado en cinco lotes, exponente de cola y Fisher azimutal de $Z$.
+- **Confusores ($Z$):** $\rho=0{,}5$, $n=1000$, $2$ m-qg por lote, escala de Lévy 1 y desplazamiento $+50$ qga.
+- **Mediadores ($M$):** correlación AR(1), delta de segundo orden, métrica inducida por sector de peso fijo y ley de cola.
+- **Colisionador / sesgo de selección:** usar la trayectoria del control desplazado como si fuera evidencia de ganancia y ocultar lotes con deriva.
+- **Supuestos:** `tools/verify_cap51.py` y `tests/test_qresearch_v018_ch51.py`; sin corrida en hardware ni `measured gain`.
+- **Amenazas:** aplicar el delta fuera de segundo orden o confundir correlación con más información efectiva.
+- **Alcance:** `exact` en el verificador; `simulado` el control +50 qga; `sin_verificar` en hardware.
 
 ```{mermaid}
 flowchart LR
-  T[T: regla metodológica/prerregistro] --> M[M: transparencia/reproducibilidad]
-  M --> Y[Y: validez inferencial]
-  Z[Z: flexibilidad analítica/sesgo] --> Y
-  Z --> T
+  Z[Z: rho/n/deriva/escala de Levy/control +50] --> T[T: Bayes no IID y delta no lineal]
+  Z --> Y[Y: n_eff/sesgo en m-qg/cola/Fisher azimutal]
+  T --> M[M: correlacion AR1/segundo orden/metrica de sector]
+  M --> Y
+  T --> Y
+  C[C: trayectorias del control desplazado]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

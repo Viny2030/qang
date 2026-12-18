@@ -39,25 +39,25 @@ La ablación separa tres palancas: `coordinate_qg=0.333333` (coordenada), `cost_
 
 ## Inferencia causal {#sec-causal-qjax66}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): elección de protocolo/parámetros de seguridad o aleatoriedad · Desenlace ($Y$): tasa de bits/clave, QBER, entropía mínima o carga útil · Confusores principales: ruido de canal, ataque/modelo de adversario, pérdidas y calibración · Riesgo de colisionador: condicionar en eventos detectados o rondas aceptadas sesga la estimación de seguridad/tasa · Alcance: identificación conceptual; simulación física estándar cuando aplique.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): coordenada qg filtrada al sector N=3 (`fisher_qg(q*)`) frente a coordenada θ sin filtro (`fisher_theta(theta*)`), con `q*=-0.5` (v022, T01) · Desenlace ($Y$): `fisher_ratio_qg_over_theta` = 1.333333 frente a 1.000000, delta 0.333333 = 333.333 m-qg · Confusores principales: fuga T1 `gamma=0.05`, sector N≠3, semilla 175001, control N=2 con q=0 · Riesgo de colisionador: conservar sólo disparos con N=3 · Alcance: `identidad exacta + simulación determinista` preregistrada; no ganancia en hardware.
 
-- **Tratamiento ($T$):** configuración del protocolo (BB84/QRNG/batería/red).
-- **Desenlace ($Y$):** métrica de seguridad, aleatoriedad o rendimiento.
-- **Confusores ($Z$):** ruido físico, estrategia adversaria, deriva, supuestos de fuente.
-- **Mediadores ($M$):** tasa de descarte, error observado, canal efectivo.
-- **Colisionador / sesgo de selección:** aceptación por detección/sifting/postselección.
-- **Supuestos:** modelo de adversario y dispositivo dentro del alcance declarado.
-- **Amenazas:** side channels, no-i.i.d., filtrado selectivo.
-- **Alcance:** `conceptual/simulación física estándar`; no certificación de seguridad de dispositivo real.
+- **Tratamiento ($T$):** leer la Fisher en coordenada qg filtrada al sector N=3.
+- **Desenlace ($Y$):** razón de Fisher qg/θ y su exceso en m-qg.
+- **Confusores ($Z$):** fuga T1, ocupación de sector errónea, semilla y control sin señal.
+- **Mediadores ($M$):** filtro de sector N=3 (74.8547 m-qg de supresión de fuga) e identidad `1/(1-q²)`.
+- **Colisionador / sesgo de selección:** retener sólo los disparos con N=3 en la ablación de filtro.
+- **Supuestos:** identidad exacta, fuga T1 simulada y `gamma` conocido.
+- **Amenazas:** sesgo de fuga no corregido puede invertir la ganancia; sin hardware.
+- **Alcance:** `identidad exacta + simulación determinista` (v022); no ganancia medida en hardware.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: ruido/ataque/pérdida] --> T[T: protocolo/parámetros]
-  Z --> Y[Y: QBER/entropía/tasa]
-  T --> M[M: descarte/canal efectivo]
+  Z[Z: fuga T1 gamma/sector N/semilla] --> T[T: coordenada qg filtrada N=3 vs θ]
+  Z --> Y[Y: fisher_ratio/delta m-qg]
+  T --> M[M: filtro sector N=3/identidad 1/(1-q²)]
   M --> Y
   T --> Y
-  C[C: ronda aceptada/detectada]:::col
+  C[C: disparo retenido con N=3]:::col
   T --> C
   Z --> C
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;

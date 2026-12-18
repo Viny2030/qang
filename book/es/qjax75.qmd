@@ -88,25 +88,25 @@ La evidencia es **simulada con disparos**. El canal depolarizante hace que $qg_Z
 
 ## Inferencia causal {#sec-causal-qjax75}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): estrategia de mitigación/corrección/compilación/caracterización · Desenlace ($Y$): sesgo, varianza, fidelidad, tasa lógica o error en m-qg · Confusores principales: perfil de ruido (T1/T2, lectura, crosstalk), calibración y régimen de circuito · Riesgo de colisionador: condicionar en disparos sobrevivientes/postselección o en síndromes aceptados distorsiona el efecto · Alcance: identificación conceptual; simulación física estándar o evidencia de modelo según capítulo.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): extrapolación de Richardson con pesos `(3,-3,1)` sobre tres niveles de ruido `λ_i=1+γ o_i` y asignación de Neyman frente a uniforme · Desenlace ($Y$): sesgo angular `+13.130 → +0.161 qga`, MSE `172.860 → 29.460 qga²`, `variance_ratio_uniform_over_optimal=1.191` · Confusores principales: canal depolarizante `γ=0.05`, órdenes `o=(1,2,3)`, semilla 176501 y 60000 disparos por nivel · Riesgo de colisionador: reparto del presupuesto entre niveles y remuestreo bootstrap · Alcance: `simulado con disparos` en Aer; no `measured gain`, hardware `unverified`.
 
-- **Tratamiento ($T$):** aplicar filtro, ZNE, QEC, compilación o calibración.
-- **Desenlace ($Y$):** calidad de la estimación/estado lógico.
-- **Confusores ($Z$):** tipo de ruido, deriva, asimetría hardware, profundidad.
-- **Mediadores ($M$):** tasa de aceptación, exposición, estructura de errores.
-- **Colisionador / sesgo de selección:** postselección por síndrome/sector/detección.
-- **Supuestos:** modelo de ruido pertinente; comparación con baseline controlado.
-- **Amenazas:** confusión por régimen, mejora aparente por descarte, extrapolación a hardware.
-- **Alcance:** `conceptual/simulación física estándar`; hardware `unverified` salvo dato explícito.
+- **Tratamiento ($T$):** mitigar por ZNE con pesos de Richardson y asignación óptima del presupuesto.
+- **Desenlace ($Y$):** sesgo, desviación y MSE angulares en qga.
+- **Confusores ($Z$):** canal depolarizante, órdenes de ruido, semilla y presupuesto por nivel.
+- **Mediadores ($M$):** linealidad de `qg_Z` en `p`, pesos `(3,-3,1)` y asignación `N_i∝√(v_i/c_i)`.
+- **Colisionador / sesgo de selección:** reparto de disparos entre los tres niveles de ruido.
+- **Supuestos:** modelo de ruido lineal conocido, coste `c_i=1` y 400 réplicas bootstrap.
+- **Amenazas:** la extrapolación es lineal casi por construcción; la varianza puede dominar si el sesgo es pequeño.
+- **Alcance:** `simulado con disparos` (Aer, 60000/nivel); no `measured gain`, hardware `unverified`.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: ruido/calibración/profundidad] --> T[T: mitigación/QEC/compilación]
-  Z --> Y[Y: sesgo/fidelidad/error]
-  T --> M[M: aceptación/exposición]
+  Z[Z: canal depolarizante gamma/orden/semilla] --> T[T: ZNE Richardson (3,-3,1)+Neyman]
+  Z --> Y[Y: bias_qga/MSE qga²/variance_ratio]
+  T --> M[M: linealidad qg_Z/pesos/asignación N_i]
   M --> Y
   T --> Y
-  C[C: shot/síndrome aceptado]:::col
+  C[C: reparto presupuesto niveles]:::col
   T --> C
   Z --> C
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;

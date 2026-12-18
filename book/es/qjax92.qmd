@@ -107,26 +107,28 @@ Sin `medida de ganancia`, sin ventaja cuántica, sin `m-qg` = unidad física de 
 
 ## Inferencia causal {#sec-causal-qjax92}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): parámetro o forzante del modelo de dominio (físico/geométrico/temporal) · Desenlace ($Y$): observable resumido en $qg_Z$/m-qg/qga · Confusores principales: condiciones iniciales, supuestos de modelo y discretización · Riesgo de colisionador: condicionar en trayectorias/regímenes válidos puede sesgar la lectura comparativa · Alcance: identificación causal interna al modelo (simulación física estándar cuando el modelo está validado en el capítulo); no implica causalidad observacional en sistema natural.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): viscosidad `ν`, paso `dt`, malla `dx,dy`, condición inicial `omega` y referencias `T_ref,p_ref`, además de `α` en calor y `c` en onda acústica · Desenlace ($Y$): energía cinética `K`, enstrofia `Ω`, `qg_Z^(T)`, `qg_Z^(p)`, `σ_m` y `N_δ` · Confusores principales: condiciones iniciales/de borde, estabilidad CFL no garantizada, diferencias finitas y referencias declaradas por el llamante · Riesgo de colisionador: filtrar escenarios numéricamente estables y elegir `T_ref,p_ref` · Alcance: `simulación física estándar` del modelo; `sin datos reales`; hardware y turbulencia `sin_verificar`.
 
-- **Tratamiento ($T$):** variación controlada de parámetro/forzante.
-- **Desenlace ($Y$):** respuesta del observable en escala qg.
-- **Confusores ($Z$):** supuestos físicos, condiciones de borde, resolución numérica.
-- **Mediadores ($M$):** dinámica propagada por el modelo.
-- **Colisionador / sesgo de selección:** filtrar escenarios estables/visibles.
-- **Supuestos:** modelo correctamente especificado para el régimen declarado.
-- **Amenazas:** mala especificación, extrapolación fuera de dominio, ausencia de datos reales.
-- **Alcance:** `simulación física estándar` (modelo) / `sin datos reales`; no hardware.
+- **Tratamiento ($T$):** aplicar `navier_stokes_2d_step`, `heat_equation_step` y `acoustic_wave_step`, variando `ν,dt,dx,dy` y forzantes.
+- **Desenlace ($Y$):** `K=0.5ρ⟨u²+v²⟩`, `Ω=⟨ω²⟩`, `qg_Z=(T-T_ref)/(T+T_ref)`, presión equivalente y presupuesto de disparo.
+- **Confusores ($Z$):** condición inicial `omega[3,3]=1.0`, proyección de incompresibilidad, resolución de Poisson, `seed=175002` y ausencia de validación CFL.
+- **Mediadores ($M$):** advección y difusión de vorticidad, proyección libre de divergencia y mapeo escalar a `qg_Z`.
+- **Colisionador / sesgo de selección:** quedarse con pasos estables y con valores de `T_ref,p_ref` favorables; no filtrar fallos numéricos.
+- **Supuestos:** fluido 2D incompresible, diferencias centradas y escala `qg` como salida adimensional, no presión/temperatura física.
+- **Amenazas:** mala especificación de borde, extrapolación a meteorología/oceanografía y leer `m-qg` como unidad de fluido.
+- **Alcance:** `simulación física estándar` (identidades y arreglos NumPy); `sin datos reales`, sin hardware ni `measured gain`.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: supuestos/condiciones iniciales] --> T[T: parámetro/forzante]
-  Z --> Y[Y: observable en qg/m-qg/qga]
-  T --> M[M: dinámica del modelo]
+  Z[Z: condición inicial/borde/CFL/malla] --> T[T: ν,dt,dx,dy + calor/onda]
+  Z --> Y[Y: K/Ω/qg_T/qg_p/σ_m]
+  T --> M[M: vorticidad + proyección incompresible]
   M --> Y
-  S[Selección: régimen válido]:::col
-  T --> S
-  Y --> S
+  T --> Y
+  C[C: pasos estables y referencias elegidas]:::col
+  T --> C
+  Z --> C
+  C --> Y
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

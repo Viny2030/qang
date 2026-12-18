@@ -52,21 +52,27 @@ $0$, respectivamente. Reutilizar la resolución polar $159{,}1549/\sqrt N$ qga p
 
 ## Inferencia causal {#sec-causal-qjax48}
 
-> **Inferencia causal del capítulo:** Este capítulo es principalmente metodológico/arquitectónico. No postula un efecto causal físico estimado; define reglas de decisión (prerregistro, auditoría, trazabilidad, presupuesto) que afectan la validez causal de otros resultados · Alcance: metodológico (control de sesgos y validez de inferencia).
+> **Inferencia causal del capítulo:** Tratamiento ($T$): elegir observable de lectura —solo $Z$ frente a $X/Y$— para estimar amplitud, azimut $\varphi=\arg(\beta/\alpha)$ y fase de cono $\gamma$, fijando la fase global · Desenlace ($Y$): $\theta$ desde $Z$, escala $1/|\sin\theta|$ del azimut, $(\sqrt{p_0},\sqrt{1-p_0})$ e indefinición en polos · Confusores principales: proximidad a polos, fase global, base de medida y normalización · Riesgo de colisionador: descartar estados polares donde el azimut no existe o reportar solo estimaciones con $X/Y$ disponibles · Alcance: `exact` fórmulas en statevector; `unverified` asignación a muestra real sin $X$ e $Y`.
 
-- **Tratamiento ($T$):** decisión metodológica (registrar, auditar, corregir, presupuestar).
-- **Desenlace ($Y$):** validez/robustez de inferencias reportadas.
-- **Confusores ($Z$):** flexibilidad analítica, cherry-picking, ruido no modelado.
-- **Mediadores ($M$):** transparencia, reproducibilidad, potencia estadística.
-- **Colisionador / sesgo de selección:** reportar solo resultados “significativos”.
-- **Supuestos:** aplicación honesta del protocolo.
-- **Alcance:** `metodológico`; no identificación causal física.
+- **Tratamiento ($T$):** usar `amplitudes_from_p0`, `azimuth_qga` y `cone_phase_qga` en lugar de una sola lectura $qg_Z$.
+- **Desenlace ($Y$):** separación de $\theta$, $\varphi$ y $\gamma$ en qga, con $\sigma_\varphi\propto1/|\sin\theta|$ y fase del cono con prefijo $500$.
+- **Confusores ($Z$):** $\theta\to0$ o $\pi$, fase global arbitraria, elección de base y escala `qga` frente a `qg`.
+- **Mediadores ($M$):** $p_0\mapsto(\sqrt{p_0},\sqrt{1-p_0})$, métrica `fubini_study_metric_qga` y fase geométrica a altura constante $qg_Z$.
+- **Colisionador / sesgo de selección:** excluir los polos donde $\varphi$ es indefinido y usar el mismo número qga para tres ángulos distintos.
+- **Supuestos:** statevector exacto; fase global fijada por convención; sin medición real de $X$ e $Y$.
+- **Amenazas:** estimar azimut con una lectura $Z$, confundir periodicidad de `qga` con `qg` y perder la fase en los polos.
+- **Alcance:** `exact` en las fórmulas de statevector; `unverified` para muestra real sin componentes transversales.
 
 ```{mermaid}
 flowchart LR
-  T[T: regla metodológica/prerregistro] --> M[M: transparencia/reproducibilidad]
-  M --> Y[Y: validez inferencial]
-  Z[Z: flexibilidad analítica/sesgo] --> Y
-  Z --> T
+  Z[Z: polos/fase global/base/escala qga] --> T[T: elegir lectura Z frente a X/Y para amplitudes]
+  Z --> Y[Y: theta/azimut/fase de cono/sigma_phi]
+  T --> M[M: amplitudes desde p0 y metrica Fubini-Study]
+  M --> Y
+  T --> Y
+  C[C: estados polares sin azimut definido]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

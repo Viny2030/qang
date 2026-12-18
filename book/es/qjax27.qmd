@@ -1,7 +1,6 @@
 # Dinámica de muchos cuerpos en el sector de peso 1: XY como caminata cuántica de compuertas RBS, canales afines de Bloch y varQTE de un parámetro {#sec-qjax27}
 *Chapter 27 — Many-Body Dynamics in the Weight-1 Sector: XY as a Quantum Walk of RBS Gates, Affine Bloch Channels and One-Parameter varQTE*
 
-
 > **Día de análisis y actualización:** 23 de noviembre de 2026
 
 > Reescritura del antiguo Cap. 24 sobre la base de Cap. 1–26 (`qang.channels`, `qang.varqte`; Hubbard/RBM quedan referenciados como `unverified` en este capítulo). Módulo: `qang.qdynamics` (JAX, `jax<0.9`). Verificación: `tools/verify_cap27.py`.
@@ -220,26 +219,25 @@ Commit: `docs(cap27): XY/caminata con RBS, canales afines y varQTE sobre Cap. 1-
 
 ## Inferencia causal {#sec-causal-qjax27}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): elección de ansatz, costo, codificación o filtro de simetría · Desenlace ($Y$): energía, gradiente, error de estimación o generalización en unidades qg · Confusores principales: barren plateaus, ruido, inicialización, estructura del Hamiltoniano/datos · Riesgo de colisionador: seleccionar corridas por convergencia o por aceptación de sector sesga comparaciones · Alcance: identificación conceptual + simulación física estándar cuando hay verificación.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): Trotter par-impar de $H_{XY}$ con RBS de ángulo $Jt$, composición de canales afines $(M,\mathbf c)$ y varQTE con $R_Y(\theta)$ en qga · Desenlace ($Y$): $\Sigma p=1$ exacto, error Trotter $0.317\to0.0073$ ($64$ pasos, RBS $5.0$ qga), lectura por sitio $[998,735,168,366,787,947]$ m-qg, $+500\to+592$ m-qg, error varQTE $9.20\cdot10^{-5}$, $qg_Z=-\tanh(\omega\tau)$, separación $71.94484$ qga, FMO $35.975$ qga y DTC $500$ qga · Confusores principales: $\gamma$ de $T_1$, desfase $p$, $e_{01},e_{10}$, número de pasos, deriva no modelada y parámetros FMO/DTC · Riesgo de colisionador: filtro de simetría de sector y aceptación de hipótesis físicas no verificadas · Alcance: `exact` en dinámica, canales y varQTE simulados; Hubbard/RBM, flecha temporal, APC y DTC físico `unverified`.
 
-- **Tratamiento ($T$):** diseño del circuito/objetivo/regla de entrenamiento.
-- **Desenlace ($Y$):** desempeño de optimización o estimación.
-- **Confusores ($Z$):** ruido, paisaje de optimización, datos/calibración, presupuesto de shots.
-- **Mediadores ($M$):** expresividad, varianza del gradiente, tasa de postselección.
-- **Colisionador / sesgo de selección:** filtrar por convergencia/sector válido.
-- **Supuestos:** implementación correcta del costo y comparación controlada.
-- **Amenazas:** mala especificación, fuga de datos, ruido no modelado.
-- **Alcance:** `conceptual/simulación física estándar`; `unverified` en hardware salvo evidencia.
+- **Tratamiento ($T$):** cambiar pasos de Trotter, canales y parámetro varQTE.
+- **Desenlace ($Y$):** error de simulación, pesos en m-qg, fase en qga y punto fijo $\tanh$.
+- **Confusores ($Z$):** $T_1$, desfase, lectura, pasos, deriva y parámetros del modelo de juguete.
+- **Mediadores ($M$):** conservación de peso de Hamming, RBS, matriz afín y métrica de McLachlan.
+- **Colisionador / sesgo de selección:** disparos filtrados al sector de peso 1/2.
+- **Supuestos:** Trotter par-impar, ruido markoviano, $A$ no singular, `seed=21` en falsación.
+- **Amenazas:** inferir flecha del tiempo de dinámica unitaria; identificar FMO con APC.
+- **Alcance:** `exact` en el verificador; `unverified` en afirmaciones físicas y hardware.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: ruido/paisaje/datos] --> T[T: ansatz/costo/filtro]
-  Z --> Y[Y: energía/gradiente/error]
-  T --> M[M: expresividad/varianza/postselección]
+  Z[Z: T1/desfase/lectura/pasos/deriva/modelo] --> T[T: RBS XY / canales afines / varQTE]
+  Z --> Y[Y: error/pesos m-qg/fase qga/tanh]
+  T --> M[M: peso de Hamming / RBS / A de McLachlan]
   M --> Y
   T --> Y
-  C[C: corrida convergente/aceptada]:::col
-  T --> C
+  C[C: disparo filtrado por sector]:::col
   Y --> C
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```

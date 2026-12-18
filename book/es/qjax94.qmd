@@ -87,26 +87,28 @@ Sin `medida de ganancia`, sin ventaja cuántica, sin `m-qg` = métrica de red.
 
 ## Inferencia causal {#sec-causal-qjax94}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): parámetro o forzante del modelo de dominio (físico/geométrico/temporal) · Desenlace ($Y$): observable resumido en $qg_Z$/m-qg/qga · Confusores principales: condiciones iniciales, supuestos de modelo y discretización · Riesgo de colisionador: condicionar en trayectorias/regímenes válidos puede sesgar la lectura comparativa · Alcance: identificación causal interna al modelo (simulación física estándar cuando el modelo está validado en el capítulo); no implica causalidad observacional en sistema natural.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): medición de Bell sobre `(C,B)` de dos pares `|Phi+⟩` y corrección local de Pauli, con `p_success` de heralding y ruido depolarizante por segmento · Desenlace ($Y$): `F=|⟨Phi+|psi_AD⟩|²`, `qg_ZZ=⟨Z⊗Z⟩`, `kept=p_success N` y fidelidad del sweep · Confusores principales: pares idealizados, canal CPTP declarado, seeds Monte Carlo y ausencia de memoria/destilación/enrutamiento · Riesgo de colisionador: condicionar en eventos heralded y en semillas favorables · Alcance: `simulación física estándar`; `sin datos reales`; ventaja de repetidor y hardware `sin_verificar`.
 
-- **Tratamiento ($T$):** variación controlada de parámetro/forzante.
-- **Desenlace ($Y$):** respuesta del observable en escala qg.
-- **Confusores ($Z$):** supuestos físicos, condiciones de borde, resolución numérica.
-- **Mediadores ($M$):** dinámica propagada por el modelo.
-- **Colisionador / sesgo de selección:** filtrar escenarios estables/visibles.
-- **Supuestos:** modelo correctamente especificado para el régimen declarado.
-- **Amenazas:** mala especificación, extrapolación fuera de dominio, ausencia de datos reales.
-- **Alcance:** `simulación física estándar` (modelo) / `sin datos reales`; no hardware.
+- **Tratamiento ($T$):** ejecutar `entanglement_swapping(psi_ac, psi_bd)` y variar `p_success` y la depolarización del modelo de segmento.
+- **Desenlace ($Y$):** `swapped_bell_fidelity`, `qg_zz_correlator` (`+1` para `|Phi+⟩`) y fracción mantenida.
+- **Confusores ($Z$):** dos pares Bell puros, sin pérdida de fibra ni ruido de memoria, semillas del barrido y parámetros del canal CPTP declarados por el llamante.
+- **Mediadores ($M$):** heralding, corrección de Pauli y establecimiento del enlace `(A,D)`.
+- **Colisionador / sesgo de selección:** contar únicamente pares heralded (`kept`) y promediar sobre las seeds del sweep.
+- **Supuestos:** mismos pares y mismo canal para la comparación; identidades `exactas` y MC `simulada`.
+- **Amenazas:** inferir ventaja de repetidor, memoria cuántica, destilación o sincronización de un modelo ideal; extrapolación a hardware.
+- **Alcance:** `simulación física estándar` (álgebra y barrido); `sin datos reales`, sin hardware ni `measured gain`.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: supuestos/condiciones iniciales] --> T[T: parámetro/forzante]
-  Z --> Y[Y: observable en qg/m-qg/qga]
-  T --> M[M: dinámica del modelo]
+  Z[Z: pares ideales/ruido CPTP/seeds] --> T[T: medición Bell + corrección + p_success]
+  Z --> Y[Y: fidelidad/qg_ZZ/kept]
+  T --> M[M: heralding + enlace A-D]
   M --> Y
-  S[Selección: régimen válido]:::col
-  T --> S
-  Y --> S
+  T --> Y
+  C[C: pares heralded y seeds válidas]:::col
+  T --> C
+  Z --> C
+  C --> Y
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

@@ -39,27 +39,27 @@ La ablación de coordenada, `coordinate_qg=57.941`, reescala la razón por `qang
 
 ## Inferencia causal {#sec-causal-qjax69}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): elección de ansatz, costo, codificación o filtro de simetría · Desenlace ($Y$): energía, gradiente, error de estimación o generalización en unidades qg · Confusores principales: barren plateaus, ruido, inicialización, estructura del Hamiltoniano/datos · Riesgo de colisionador: seleccionar corridas por convergencia o por aceptación de sector sesga comparaciones · Alcance: identificación conceptual + simulación física estándar cuando hay verificación.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): costo `qg_local_cost` frente al global `1-p0` en circuito n=8, L=2 con derivada de desplazamiento de fase (v022, T04) · Desenlace ($Y$): `variance_ratio_qg_vs_global` = 40.917 (delta 39.916711), control n=4 = 1.417599 · Confusores principales: paisaje de optimización, inicialización, 200 muestras de parámetros, semilla 175004 · Riesgo de colisionador: malla de 200 puntos de parámetros y control n=4 · Alcance: `simulación paramétrica controlada` (v022, n=8 L=2); no ganancia en hardware.
 
-- **Tratamiento ($T$):** diseño del circuito/objetivo/regla de entrenamiento.
-- **Desenlace ($Y$):** desempeño de optimización o estimación.
-- **Confusores ($Z$):** ruido, paisaje de optimización, datos/calibración, presupuesto de shots.
-- **Mediadores ($M$):** expresividad, varianza del gradiente, tasa de postselección.
-- **Colisionador / sesgo de selección:** filtrar por convergencia/sector válido.
-- **Supuestos:** implementación correcta del costo y comparación controlada.
-- **Amenazas:** mala especificación, fuga de datos, ruido no modelado.
-- **Alcance:** `conceptual/simulación física estándar`; `unverified` en hardware salvo evidencia.
+- **Tratamiento ($T$):** sustituir el costo global por el costo local en qg.
+- **Desenlace ($Y$):** razón de varianzas del gradiente y su exceso sobre el nulo.
+- **Confusores ($Z$):** paisaje, inicialización, muestreo de parámetros y semilla.
+- **Mediadores ($M$):** varianza del gradiente y proxies `moment_ratio=1.423`, `tail_exponent=1.557`.
+- **Colisionador / sesgo de selección:** muestra de 200 puntos de parámetros frente al control n=4.
+- **Supuestos:** modelo n=8 L=2, derivada de desplazamiento y comparación controlada.
+- **Amenazas:** los proxies no prueban una meseta estéril asintótica.
+- **Alcance:** `simulación paramétrica controlada` (v022); `unverified` en hardware.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: ruido/paisaje/datos] --> T[T: ansatz/costo/filtro]
-  Z --> Y[Y: energía/gradiente/error]
-  T --> M[M: expresividad/varianza/postselección]
+  Z[Z: paisaje/inicialización/malla parámetros] --> T[T: costo qg-local vs global]
+  Z --> Y[Y: variance_ratio/delta]
+  T --> M[M: varianza gradiente/moment_ratio/tail_exponent]
   M --> Y
   T --> Y
-  C[C: corrida convergente/aceptada]:::col
+  C[C: muestra 200 parámetros / control n=4]:::col
   T --> C
-  Y --> C
+  Z --> C
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

@@ -1,7 +1,6 @@
 # Acoplamiento QAN ↔ distribuciones de probabilidad: momentos qg, truncación k-local, divergencias y presupuesto de disparos {#sec-qjax08}
 *Chapter 8 — Coupling QAN to Probability Distributions: qg Moments, k-Local Truncation, Divergences and Shot Budget*
 
-
 > **Día de análisis y actualización:** 22 de noviembre de 2026
 
 > Módulo: `qang.qdist` (JAX, `jax<0.9`; depende de `qang.qan`). Verificación: `tools/verify_cap08.py`. Continúa Cap. 7 (QAN/MI/IQAN); Fisher pasa al Cap. 9 y las fases geométricas al Cap. 10 en `BOOK_OUTLINE.md`.
@@ -138,27 +137,27 @@ Commit: `feat(qdist): momentos Walsh qg, truncación k-local y presupuesto de di
 
 ## Inferencia causal {#sec-causal-qjax08}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): diseño de medición/parámetro de circuito o esquema de estimación · Desenlace ($Y$): información de Fisher, error de estimación, sesgo o varianza en lectura qg/qga · Confusores principales: ruido, calibración, elección de punto de operación y modelo de likelihood · Riesgo de colisionador: condicionar en corridas con alta fidelidad/postselección puede sesgar la métrica · Alcance: identificación conceptual; evidencia por simulación física estándar salvo indicación explícita de hardware.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): truncación $k$-local de momentos $qg_{Z_S}$ ($|S|\le k$, $k=2$) e inversión IQAN en qga frente al histograma completo · Desenlace ($Y$): $\mathbb E[\mathrm{TV}]$, cota $\tfrac12\sqrt{M/N}$, presupuesto $N^\star=M/(4\varepsilon^2)$, sesgo $\mathrm{TV}(p_{(k)},p)$ y $\|\Delta\theta\|<0.05$ qga · Confusores principales: estado subyacente (fija el sesgo de truncación), presupuesto $N$, muestreo binomial, convención big-endian y previa Beta$(1,1)$ · Riesgo de colisionador: reportar el ahorro $1-M_k/(2^n-1)$ condicionado a la familia truncada, omitiendo el sesgo de truncación · Alcance: `exact` en identidades y cotas; `mixed` en el sesgo; `exact` sim. / hardware `unverified` en la inversión; `against` como testigo de entrelazamiento.
 
-- **Tratamiento ($T$):** intervención en parámetros/arquitectura de medición.
-- **Desenlace ($Y$):** precisión/sesgo de la estimación en unidades qg/qga.
-- **Confusores ($Z$):** ruido del canal, deriva, modelo mal especificado, presupuesto de disparos.
-- **Mediadores ($M$):** estado cuántico efectivo, visibilidad, curvatura de información.
-- **Colisionador / sesgo de selección:** selección por umbral de calidad/fidelidad.
-- **Supuestos:** modelo de medición correcto, independencia aproximada de disparos, soporte paramétrico suficiente.
-- **Amenazas:** confusión por ruido, sobreajuste de modelo, extrapolación fuera de régimen.
-- **Alcance:** `identificación conceptual` + `simulación física estándar` cuando hay verificador; `empírico pendiente` en hardware.
+- **Tratamiento ($T$):** retener momentos de orden $\le k$ y reconstruir por inversa de Walsh/IQAN en qga.
+- **Desenlace ($Y$):** TV y su cota, $N^\star$, MSE/KL de la inversión, $\sigma=31.58$ m-qg en el ecuador.
+- **Confusores ($Z$):** dependencia del sesgo con el estado, $N$, ruido de disparos, orden $k$, elección de previa.
+- **Mediadores ($M$):** número de momentos $M_k$ frente a $2^n-1$, proyección $L_2$, varianza $\le1/N$ por momento.
+- **Colisionador / sesgo de selección:** fijar $k$ y reportar sólo la familia truncada que reduce disparos.
+- **Supuestos:** Walsh exacta, disparos independientes, soporte paramétrico suficiente.
+- **Amenazas:** el ahorro de disparos no implica menor error; el estimador $p_{(k)}$ puede ser negativo.
+- **Alcance:** `exact`/`mixed` según métrica en `verify_cap08`; hardware `unverified`.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: ruido/calibración/modelo] --> T[T: diseño de medición/parámetro]
-  Z --> Y[Y: Fisher/error en qg]
-  T --> M[M: estado/visibilidad]
+  Z[Z: estado/N/k/previa] --> T[T: truncación k-local + IQAN]
+  Z --> Y[Y: TV/N*/MSE m-qg]
+  T --> M[M: momentos M_k/varianza 1/N]
   M --> Y
   T --> Y
-  S[Selección: postselección/fidelidad]:::col
-  T --> S
-  Z --> S
+  C[C: familia truncada reportada]:::col
+  T --> C
+  Z --> C
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

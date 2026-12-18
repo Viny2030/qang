@@ -60,27 +60,28 @@ No se presenta **GST**, randomized compiling, Pauli twirling, cycle benchmarking
 
 ## Inferencia causal {#sec-causal-qjax81}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): estrategia de mitigación/corrección/compilación/caracterización · Desenlace ($Y$): sesgo, varianza, fidelidad, tasa lógica o error en m-qg · Confusores principales: perfil de ruido (T1/T2, lectura, crosstalk), calibración y régimen de circuito · Riesgo de colisionador: condicionar en disparos sobrevivientes/postselección o en síndromes aceptados distorsiona el efecto · Alcance: identificación conceptual; simulación física estándar o evidencia de modelo según capítulo.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): lectura `qg` dentro de RB 1-qubit (`use_qg=True/False`) y estimación con sombras clásicas frente a lectura directa, bajo payload S03 · Desenlace ($Y$): `error_estimation_gain_naive_minus_qg` (MSE de RB y de sombras) · Confusores principales: depolarización `p_true=0.02`, longitudes `[1,5,10,20]`, `seed=178003`, control `seed+10+i`, bases Pauli y `n_total=2048` · Riesgo de colisionador: elegir bases/trials y el control `-abs(mse_shadow-mse_direct)` · Alcance: `exact/simulado`; GST, hardware y ventaja medida `unverified`, sin datos reales.
 
-- **Tratamiento ($T$):** aplicar filtro, ZNE, QEC, compilación o calibración.
-- **Desenlace ($Y$):** calidad de la estimación/estado lógico.
-- **Confusores ($Z$):** tipo de ruido, deriva, asimetría hardware, profundidad.
-- **Mediadores ($M$):** tasa de aceptación, exposición, estructura de errores.
-- **Colisionador / sesgo de selección:** postselección por síndrome/sector/detección.
-- **Supuestos:** modelo de ruido pertinente; comparación con baseline controlado.
-- **Amenazas:** confusión por régimen, mejora aparente por descarte, extrapolación a hardware.
-- **Alcance:** `conceptual/simulación física estándar`; hardware `unverified` salvo dato explícito.
+- **Tratamiento ($T$):** activar/desactivar `use_qg` en RB y comparar shadow estimation con lectura directa `qg_Z`.
+- **Desenlace ($Y$):** `error_naive - error_qg`, MSE por longitud y por base, `value`, `delta`, `decision`, ablación.
+- **Confusores ($Z$):** depolarización `p_true=0.02`, longitudes de secuencia, `reps=40`, `n_trials=200`, `shots=256`, semilla `178003` y control con seed desplazada.
+- **Mediadores ($M$):** decaimiento de la fidelidad RB, bases Pauli aleatorias y estimador `3*outcome` en Z (`0` en X/Y).
+- **Colisionador / sesgo de selección:** selección de bases y trials, y el control de sombras definido como `-abs(mse_shadow-mse_direct)`.
+- **Supuestos:** mismo modelo de ruido y presupuesto para ambas ramas; Holm sobre `[0.01,0.02,0.20]` y hashes inmutables.
+- **Amenazas:** mezclar caracterización de hardware con estimación finita, atribuir la mejora a mejor backend y extrapolación a GST/cycles.
+- **Alcance:** `simulación física estándar` (`exact/simulado`); GST, hardware y datos reales `unverified`.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: ruido/calibración/profundidad] --> T[T: mitigación/QEC/compilación]
-  Z --> Y[Y: sesgo/fidelidad/error]
-  T --> M[M: aceptación/exposición]
+  Z[Z: depolarización/longitudes/seed/bases] --> T[T: RB use_qg + sombras vs directa]
+  Z --> Y[Y: ganancia de estimación/MSE]
+  T --> M[M: decaimiento RB + bases Pauli]
   M --> Y
   T --> Y
-  C[C: shot/síndrome aceptado]:::col
+  C[C: bases, trials y control elegidos]:::col
   T --> C
   Z --> C
+  C --> Y
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

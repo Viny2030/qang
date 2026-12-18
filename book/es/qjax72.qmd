@@ -43,27 +43,27 @@ La ablación de coordenada es `qg_Z=600` m-qg. La ablación de costo es la mejor
 
 ## Inferencia causal {#sec-causal-qjax72}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): elección de ansatz, costo, codificación o filtro de simetría · Desenlace ($Y$): energía, gradiente, error de estimación o generalización en unidades qg · Confusores principales: barren plateaus, ruido, inicialización, estructura del Hamiltoniano/datos · Riesgo de colisionador: seleccionar corridas por convergencia o por aceptación de sector sesga comparaciones · Alcance: identificación conceptual + simulación física estándar cuando hay verificación.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): inversión del canal afín `invert_readout` seguida de reconstrucción `k`-local frente a truncación directa del histograma crudo (v023, F03) · Desenlace ($Y$): `mse_gain_inverted_vs_raw` = 1920.391865 m-qg² (184.276104 vs 2104.667969), control simétrico 1272.702026 · Confusores principales: canal asimétrico `e01=0.03`, `e10=0.01`, N=4096, `N_cal=65536`, semilla · Riesgo de colisionador: calibración y reconstrucción sobre conteos retenidos · Alcance: `simulación analítica` de canal de lectura asimétrico (v023); `simulado`, sin hardware.
 
-- **Tratamiento ($T$):** diseño del circuito/objetivo/regla de entrenamiento.
-- **Desenlace ($Y$):** desempeño de optimización o estimación.
-- **Confusores ($Z$):** ruido, paisaje de optimización, datos/calibración, presupuesto de shots.
-- **Mediadores ($M$):** expresividad, varianza del gradiente, tasa de postselección.
-- **Colisionador / sesgo de selección:** filtrar por convergencia/sector válido.
-- **Supuestos:** implementación correcta del costo y comparación controlada.
-- **Amenazas:** mala especificación, fuga de datos, ruido no modelado.
-- **Alcance:** `conceptual/simulación física estándar`; `unverified` en hardware salvo evidencia.
+- **Tratamiento ($T$):** invertir el canal de lectura antes de truncar momentos `k`-locales.
+- **Desenlace ($Y$):** MSE en m-qg² y mejora de TV de la reconstrucción.
+- **Confusores ($Z$):** asimetría `e01/e10`, presupuesto de calibración, shots y semilla.
+- **Mediadores ($M$):** amplificación de varianza `(1-e01-e10)^-2`, `qg_Z=600` m-qg y mejora TV de 0.003.
+- **Colisionador / sesgo de selección:** calibración `N_cal` y conteos retenidos en la reconstrucción.
+- **Supuestos:** canal afín conocido y calibrado, distribución de producto.
+- **Amenazas:** conclusión limitada a separar sesgos, no a superioridad universal de la inversión.
+- **Alcance:** `simulación analítica` (v023, F03); `simulado`, sin hardware.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: ruido/paisaje/datos] --> T[T: ansatz/costo/filtro]
-  Z --> Y[Y: energía/gradiente/error]
-  T --> M[M: expresividad/varianza/postselección]
+  Z[Z: e01/e10 asimétricos/N_cal/semilla] --> T[T: inversión afín + truncación k-local]
+  Z --> Y[Y: mse_gain_inverted_vs_raw m-qg²]
+  T --> M[M: amplificación varianza/qg_Z=600/mejora TV]
   M --> Y
   T --> Y
-  C[C: corrida convergente/aceptada]:::col
+  C[C: calibración y conteos retenidos]:::col
   T --> C
-  Y --> C
+  Z --> C
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

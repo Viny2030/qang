@@ -43,25 +43,25 @@ Simulación con `e01,e10` conocidos; hardware real requiere calibración y deriv
 
 ## Inferencia causal {#sec-causal-qjax63}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): elección de protocolo/parámetros de seguridad o aleatoriedad · Desenlace ($Y$): tasa de bits/clave, QBER, entropía mínima o carga útil · Confusores principales: ruido de canal, ataque/modelo de adversario, pérdidas y calibración · Riesgo de colisionador: condicionar en eventos detectados o rondas aceptadas sesga la estimación de seguridad/tasa · Alcance: identificación conceptual; simulación física estándar cuando aplique.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): inversión afín `invert_readout`, filtro por sector `sector_readout_error_order` y punto drag-free `drag_free_point` (v021, P1) · Desenlace ($Y$): `bias_gain_mqg` (T01/T04), `mse_ratio` (T02), `residual_gain_mqg` (T03) · Confusores principales: errores asimétricos `e01,e10`, calibración y deriva temporal, semillas fijas v021 · Riesgo de colisionador: conservar sólo disparos en el sector correcto · Alcance: `simulación determinista/controlada` preregistrada; no ventaja cuántica general ni hardware.
 
-- **Tratamiento ($T$):** configuración del protocolo (BB84/QRNG/batería/red).
-- **Desenlace ($Y$):** métrica de seguridad, aleatoriedad o rendimiento.
-- **Confusores ($Z$):** ruido físico, estrategia adversaria, deriva, supuestos de fuente.
-- **Mediadores ($M$):** tasa de descarte, error observado, canal efectivo.
-- **Colisionador / sesgo de selección:** aceptación por detección/sifting/postselección.
-- **Supuestos:** modelo de adversario y dispositivo dentro del alcance declarado.
-- **Amenazas:** side channels, no-i.i.d., filtrado selectivo.
-- **Alcance:** `conceptual/simulación física estándar`; no certificación de seguridad de dispositivo real.
+- **Tratamiento ($T$):** corregir el readout asimétrico, filtrar por sector y fijar el punto drag-free.
+- **Desenlace ($Y$):** ganancia de sesgo en mqg, razón de MSE y residuo de sector.
+- **Confusores ($Z$):** `e01,e10` asimétricos, deriva y calibración en hardware, semillas.
+- **Mediadores ($M$):** inversión del sesgo conocido, supresión a orden par y punto fijo del mapa afín.
+- **Colisionador / sesgo de selección:** retener sólo disparos con peso de sector correcto.
+- **Supuestos:** `e01,e10` conocidos en simulación y comparación con estimación cruda.
+- **Amenazas:** hardware requiere calibración y modelado de deriva temporal.
+- **Alcance:** `simulación determinista/controlada` (v021); no ventaja cuántica general ni hardware.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: ruido/ataque/pérdida] --> T[T: protocolo/parámetros]
-  Z --> Y[Y: QBER/entropía/tasa]
-  T --> M[M: descarte/canal efectivo]
+  Z[Z: e01/e10 asimétricos/deriva/calibración] --> T[T: inversión afín + filtro sector + drag-free]
+  Z --> Y[Y: bias_gain/mse_ratio/residual_gain mqg]
+  T --> M[M: inversión sesgo/orden par/punto fijo]
   M --> Y
   T --> Y
-  C[C: ronda aceptada/detectada]:::col
+  C[C: disparo en sector retenido]:::col
   T --> C
   Z --> C
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;

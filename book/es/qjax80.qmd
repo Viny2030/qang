@@ -60,27 +60,28 @@ No se desarrolla aquí **Shor completo**, factorización, estimación de orden, 
 
 ## Inferencia causal {#sec-causal-qjax80}
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): estrategia de mitigación/corrección/compilación/caracterización · Desenlace ($Y$): sesgo, varianza, fidelidad, tasa lógica o error en m-qg · Confusores principales: perfil de ruido (T1/T2, lectura, crosstalk), calibración y régimen de circuito · Riesgo de colisionador: condicionar en disparos sobrevivientes/postselección o en síndromes aceptados distorsiona el efecto · Alcance: identificación conceptual; simulación física estándar o evidencia de modelo según capítulo.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): estimador marginal `qg` de los bits del registro de conteo frente a `argmax` del histograma, con payload S02 congelado · Desenlace ($Y$): `phase_mse_gain_naive_minus_qg` y error circular de fase · Confusores principales: QPE de 3 bits sobre `phi=0.34375` no representable, `seed=178002`, control `phi_c=0.375`, `trials=64` y `shots=4096` · Riesgo de colisionador: elegir el control representable y los trials que entran en la media · Alcance: `exact/simulado`; Shor completo y hardware `unverified`, sin datos reales.
 
-- **Tratamiento ($T$):** aplicar filtro, ZNE, QEC, compilación o calibración.
-- **Desenlace ($Y$):** calidad de la estimación/estado lógico.
-- **Confusores ($Z$):** tipo de ruido, deriva, asimetría hardware, profundidad.
-- **Mediadores ($M$):** tasa de aceptación, exposición, estructura de errores.
-- **Colisionador / sesgo de selección:** postselección por síndrome/sector/detección.
-- **Supuestos:** modelo de ruido pertinente; comparación con baseline controlado.
-- **Amenazas:** confusión por régimen, mejora aparente por descarte, extrapolación a hardware.
-- **Alcance:** `conceptual/simulación física estándar`; hardware `unverified` salvo dato explícito.
+- **Tratamiento ($T$):** sustituir `argmax` por probabilidades marginales por bit y `_phase_from_qg` en QPE/QFT de 3 bits.
+- **Desenlace ($Y$):** `MSE_naive - MSE_qg`, error circular, `value`, `delta`, `decision` y ablación del payload S02.
+- **Confusores ($Z$):** fase conocida no representable en 3 bits, semilla `178002`, control `seed+1000+t`, número de trials/disparos y amplitudes QPE/QFT exactas.
+- **Mediadores ($M$):** marginales `qg_Z` por bit, conversión `qg`→fase y control con fase representable.
+- **Colisionador / sesgo de selección:** condicionar en el control `phi_c=3/8` y en realizaciones con fase recuperable; no se reportan trials favorables sueltos.
+- **Supuestos:** comparación naive/qg con la misma fase, presupuesto y seed; Holm y SHA-256 sin reescritura post hoc.
+- **Amenazas:** atribuir la ganancia a QFT en hardware, confundir el núcleo QPE con Shor/factorización y extrapolación fuera del régimen de 3 bits.
+- **Alcance:** `simulación física estándar` del frente QPE/QFT; Shor, hardware y ventaja medida `unverified`; sin datos reales.
 
 ```{mermaid}
 flowchart LR
-  Z[Z: ruido/calibración/profundidad] --> T[T: mitigación/QEC/compilación]
-  Z --> Y[Y: sesgo/fidelidad/error]
-  T --> M[M: aceptación/exposición]
+  Z[Z: fase no representable/seed/trials/control] --> T[T: lectura marginal qg vs argmax]
+  Z --> Y[Y: MSE de fase/error circular]
+  T --> M[M: marginales qg_Z + conversión de fase]
   M --> Y
   T --> Y
-  C[C: shot/síndrome aceptado]:::col
+  C[C: control representable y trials válidos]:::col
   T --> C
   Z --> C
+  C --> Y
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 

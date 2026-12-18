@@ -56,21 +56,27 @@ ni garantizan que la meseta observada sea física.
 
 ## Inferencia causal {#sec-causal-qjax50}
 
-> **Inferencia causal del capítulo:** Este capítulo es principalmente metodológico/arquitectónico. No postula un efecto causal físico estimado; define reglas de decisión (prerregistro, auditoría, trazabilidad, presupuesto) que afectan la validez causal de otros resultados · Alcance: metodológico (control de sesgos y validez de inferencia).
+> **Inferencia causal del capítulo:** Tratamiento ($T$): diagnosticar mesetas con `gradient_variance`, separar QFI de CFI$_Z$ y regularizar el jacobiano inverso con clip o Tikhonov · Desenlace ($Y$): varianza de $\partial L/\partial\theta_0$, $F_q=1/(1-q^2)$, cotas de Hoeffding/entropía y sesgo introducido por la regularización · Confusores principales: rango $[0,1000)$ qga, proximidad a polos, elección de regularización y seed · Riesgo de colisionador: reportar solo semillas o regímenes sin meseta y ocultar el coste de disparos · Alcance: `exact` en diagnóstico y cotas; extrapolación a hardware `sin_verificar`.
 
-- **Tratamiento ($T$):** decisión metodológica (registrar, auditar, corregir, presupuestar).
-- **Desenlace ($Y$):** validez/robustez de inferencias reportadas.
-- **Confusores ($Z$):** flexibilidad analítica, cherry-picking, ruido no modelado.
-- **Mediadores ($M$):** transparencia, reproducibilidad, potencia estadística.
-- **Colisionador / sesgo de selección:** reportar solo resultados “significativos”.
-- **Supuestos:** aplicación honesta del protocolo.
-- **Alcance:** `metodológico`; no identificación causal física.
+- **Tratamiento ($T$):** sustituir el optimizador en $qg_Z$ por coordenada angular y cotas de muestreo.
+- **Desenlace ($Y$):** detección de varianza cercana a cero, coste relativo de `circuits_for_metric` y número de disparos requerido.
+- **Confusores ($Z$):** $\theta$ uniforme en $[0,1000)$ qga, $q=\pm1$, $\lambda$ de Tikhonov, clip del inverso y semilla.
+- **Mediadores ($M$):** $q=qg_Z=\cos\theta$, $dq/d\theta=-\sin\theta$, $F_q=1/(1-q^2)$ y regularización del inverso.
+- **Colisionador / sesgo de selección:** filtrar las semillas donde no aparece la meseta y presentar el diagnóstico como propiedad del problema.
+- **Supuestos:** cálculos verificables en parámetros uniformes; ninguna extrapolación contrastada en dispositivo.
+- **Amenazas:** confundir diagnóstico de entrenamiento con física del problema y divergencia del inverso en polos.
+- **Alcance:** `exact` en diagnóstico, jacobiano y cotas; hardware `sin_verificar`.
 
 ```{mermaid}
 flowchart LR
-  T[T: regla metodológica/prerregistro] --> M[M: transparencia/reproducibilidad]
-  M --> Y[Y: validez inferencial]
-  Z[Z: flexibilidad analítica/sesgo] --> Y
-  Z --> T
+  Z[Z: rango qga/polos/regularizacion/semilla] --> T[T: diagnostico de meseta y cotas de disparos]
+  Z --> Y[Y: varianza del gradiente/Fq/disparos/sesgo]
+  T --> M[M: q=cos theta/jacobiano clip o Tikhonov]
+  M --> Y
+  T --> Y
+  C[C: semillas sin meseta reportadas]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
 
