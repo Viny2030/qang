@@ -1,10 +1,11 @@
 # ESTADO.md — Registro de Sesión (`qang`)
 
-**Última actualización:** 2026-12-17 | **Rama:** `main`
+**Última actualización:** 2026-12-18 | **Rama:** `main`
 
 ## Estado Actual
 - **Dominio / Módulo:** **Tiempo cap. 101** cerrado (`863e1dd`) + sweeps de **Agua** (`5e88d4a`), **Espacio** (`d0ee76c`) y **Tierra** (`d5946a9`). Los cinco dominios ya tienen sweep (`p2` Aire, `p3` Agua, `p4` Espacio, `p5` Tierra, `p6` Tiempo). Nuevo **cap. 102 / `qang.qbh`** (agujeros negros Schwarzschild), frontera teórica.
 - **Clasificación:** simulación física estándar. `qang.qtimeloop` y `qang.qbh` siguen como **modelado teórico exploratorio / `unverified`**, separados y sin efecto en las métricas estándar.
+- **Bloque causal (2026-12-18):** `## Inferencia causal` en 108 capítulos ES (`cap01–06`, `qjax07–103`) con DAG Mermaid cuando hay cadena no trivial; cap. 103 nuevo (`book/{es,en}/qjax103.qmd`) con marco T/Y/Z/M/C, 4 DAGs transversales y matriz de aplicabilidad. Parte XXVIII en `_quarto.yml` ES/EN; entrada 103 en `INDICE_MAESTRO_{ES,EN}.md`. Sin resultados empíricos nuevos. `qjax102` permanece `unverified`.
 - **Archivos propios tocados:** `qang/qchronos.py`, `qang/qbh.py`, `qang/__init__.py`, `tests/test_qchronos.py`, `tests/test_qbh.py`, `tools/verify_cap101.py`, `tools/check_translation.py`, `book/{es,en}/qjax101.qmd`, `book/{es,en}/qjax102.qmd`, `book/{es,en}/_quarto.yml`, `book/INDICE_MAESTRO_{ES,EN}.md`, `experiments/p3_ocean_qg_sweep.py`, `experiments/p4_orbit_qg_sweep.py`, `experiments/p5_seismo_qg_sweep.py`, `experiments/p6_chrono_qg_sweep.py`.
 - **Cambios ajenos intactos:** `ESTADO_SESION.md`, `qang/qarch.py`, `qang/qintegr.py`, `tools/verify_cap36.py`, `tools/verify_cap56.py`, `tools/verify_exp32_1.py`.
 
@@ -12,7 +13,7 @@
 - Suite completa final (tras cap. 101 y los 5 sweeps): `pytest -q --tb=short` → **1948 passed, 31 skipped** en 1184.40 s (0:19:44).
 - Targeted tras sweeps: `test_qocean.py` 8 passed, `test_qorbit.py` 6 passed, `test_qseismo.py` 9 passed; `verify_cap99/100/101` OK; `ruff check --output-format=concise` limpio en todos los archivos nuevos.
 - Checkers: `check_indices` 101/101 cap., 14/14 apéndices; `check_book_parity`, `check_book_api` (0 desajustes), `check_book_math` OK. `check_translation` falla por secciones desalineadas preexistentes en caps. 7–22 (no tocados) y además choca con `cp1252` al imprimir.
-- CI: Book `49826942545` y Tests `49826942396`, `49828285977`, `49828575272`, `49828843286`, `49829166899` → todos **success**; pages `49828861718` success.
+- CI: Book `49826942545` y Tests `49826942396`, `49828285977`, `49828575272`, `49828843286`, `49829166899` → todos **success**; pages `49828861718` success. Bloque causal: commits `5dab85c` + `ea4fc69`; Book `50293671949` y Tests `50293671931` **success**; pages `50295525969` success. `check_indices` 103/103 cap., 14/14 apéndices; `check_book_math` OK; `check_book_api` 0 desajustes; render ES 120/120 → `_book/index.html`. `check_translation` con desalineaciones preexistentes (no gate de CI); `qjax103` no aparece en ellas.
 
 ## Métricas Resumen
 - **Backend / seeds:** `numpy/exacto`; verifies deterministas sin seed; sweeps con seeds `0..4`, `n_shots=10000`.
@@ -36,3 +37,4 @@
 - `[2026-12-17]`: Render Quarto ES completo, `book/es/_book/qang-libro-es.pdf` (3.9 MB, 117/117 cap., xelatex 3 pases, sin errores); cap. 101 (`qjax101.qmd`) validado en PDF. `_book/` es artefacto git-ignorado, sin archivos nuevos versionados.
 - `[2026-12-17]`: Render Quarto EN completo, `book/en/_book/qang-book-en.pdf` (3.7 MB, 117/117 cap., xelatex 3 pases, sin errores); cap. 101 (`qjax101.qmd`) validado en PDF. `_book/` git-ignorado, sin archivos nuevos versionados.
 - `[2026-12-17]`: Cap. 102 / `qang.qbh` creado (Schwarzschild en `qg_Z`/`m-qg`/`qga`, `unverified`): `tests/test_qbh.py` 12 passed en 2.94 s; `ruff check` limpio; `rs(1 M☉)=2.953339 km`, `r_ph=1.5 rs`, `r_isco=3 rs`, `qg_Z(10 rs)=0.818182`, `z_inf(10 rs)=0.054093`. `check_indices` 102/102 cap., 14/14 apéndices; `check_book_parity`, `check_book_math` OK; `check_book_api` 0 desajustes; `check_translation` qjax08/qjax102 OK. Libros ES y EN re-renderizados 118/118 cap. sin errores.
+- `[2026-12-18]`: Auditoría ES y bloques de inferencia causal (`5dab85c`); cap. 103 de análisis causal transversal + paridad ES/EN (`ea4fc69`). CI Book/Tests/pages verdes. Ediciones `fr/pt/it` sin tocar.
