@@ -98,10 +98,10 @@ LINKS, TARGET = (1.0, 0.8), (1.2, 0.9)
 theta_ref = two_link_ik(TARGET, *LINKS)                   # (0.1279, 1.1796) rad: classical reference
 
 # 1. Pre-check, before touching the environment (illustrative parameters: 1 ms per shot)
-fast = preflight(theta_ref, LINKS, eps=0.02, rate_hz=100, t_shot_s=1e-3)
-slow = preflight(theta_ref, LINKS, eps=0.02, rate_hz=0.1, t_shot_s=1e-3)
-print(fast["shots_required"], fast["shots_available"], fast["feasible"])   # 7225.0 10.0 0.0
-print(slow["feasible"], round(slow["sigma_theta_qga"], 2))                  # 1.0 1.59
+rapido = preflight(theta_ref, LINKS, eps=0.02, rate_hz=100, t_shot_s=1e-3)
+lento = preflight(theta_ref, LINKS, eps=0.02, rate_hz=0.1, t_shot_s=1e-3)
+print(rapido["shots_required"], rapido["shots_available"], rapido["feasible"])   # 7225.0 10.0 0.0
+print(lento["feasible"], round(lento["sigma_theta_qga"], 2))                  # 1.0 1.59
 
 # 2. Reading per joint: R_Y(θ)|0>, two bases to recover the sign
 sampler = StatevectorSampler(seed=43)
@@ -118,7 +118,7 @@ def read_joint(theta, n):
         qg.append(2 * counts.get("0", 0) / n - 1)
     return joint_from_readings(*qg)                       # atan2(qg_X, qg_Z)
 
-n = int(slow["shots_required"])
+n = int(lento["shots_required"])
 theta_hat = [read_joint(t, n) for t in theta_ref]
 err = np.linalg.norm(planar_fk(theta_hat, LINKS) - planar_fk(theta_ref, LINKS))
 print(round(err, 3), "versus tolerance 0.02")              # a single run: of the order of 0.02 or less
