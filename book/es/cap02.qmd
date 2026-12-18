@@ -265,6 +265,32 @@ probability.dissipative_deficit(0.0, -r * math.sin(th), r * math.cos(th))   # 0.
   donde la lectura en m-qg no se corre.
 - La exposición fuera del sector, calculada sin ruido, ordena compilaciones según cuánto T1 dejará pasar el filtro.
 
+## Inferencia causal {#sec-causal-cap02}
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): elección de representante de compuerta (ángulo/área de pulso) y compilación por mínima área · Desenlace ($Y$): corrimiento de lectura $qg_Z$ en m-qg y déficit disipativo $qg_\tau$ · Confusores principales: tipo de plataforma (fraccional vs. $R_Z$ virtual), calibración de amplitud, modelo de ruido · Riesgo de colisionador: seleccionar solo compilaciones que preservan unitaria/fase global al comparar fuga (sesgo de selección de diseño) · Alcance: identificación conceptual + simulación física estándar (modelo de error de amplitud); sin hardware real.
+
+- **Tratamiento ($T$):** reducir ángulo al representante de mínima área (`minimal_area_circuit`, período $2\pi$/$\pi$); exposición fuera de sector como criterio de compilación.
+- **Desenlace ($Y$):** $\Delta m$ (m-qg), $qg_\tau$, fuga T1 / error de sector.
+- **Confusores ($Z$):** plataforma de pulsos, duración real de compuerta, correlación temporal de ruido, calibración $\sigma/\varepsilon$.
+- **Mediadores ($M$):** área de pulso efectiva; tiempo fuera de sector (exposición).
+- **Colisionador / sesgo de selección:** condicionar en "compilaciones equivalentes por fase global" excluye rutas no equivalentes pero usadas en práctica; la comparación de T1 condicionada en compilaciones de exposición nula puede sobreestimar beneficio fuera del régimen probado.
+- **Supuestos:** equivalencia unitaria (consistencia de tratamiento); modelo de error proporcional al área; independencia de disparos en simulación.
+- **Amenazas:** extrapolación a hardware con $R_Z$ virtual (beneficio nulo previsto), confusión por plataforma, predicción de mediana fallida (§registro).
+- **Alcance:** `simulación física estándar`/`exact` algebraico; ganancia de área mínima `hardware unverified` dependiente de plataforma.
+
+```{mermaid}
+flowchart LR
+  Z[Confusores Z: plataforma/calibración/ruido] --> T[Tratamiento T: representante mínima área]
+  Z --> Y[Desenlace Y: error m-qg / fuga T1]
+  T --> M[Mediador M: área de pulso / exposición]
+  M --> Y
+  T --> Y
+  S[Selección S: compilaciones equivalentes]:::col
+  T --> S
+  Y --> S
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```
+
 ## Notas bibliográficas {.unnumbered}
 
 La universalidad de las compuertas de un qubit más un entrelazador está en @barenco1995 y @nielsen2010; la

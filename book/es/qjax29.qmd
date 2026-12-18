@@ -121,3 +121,28 @@ def test_zne_cost(): assert abs(zne_variance_factor([1, 2, 3]) - 19.0) < 1e-12 a
 
 `CHANGELOG.md [Unreleased]`: `qang.qecc`; `tools/verify_cap29.py`; `tests/test_qecc.py`.
 Commit: `docs(cap29): código AD con síndrome qg_ZZZZ, borrado vs bit, rango de Schmidt y coste ZNE sobre Cap. 1–28 + qang.qecc + verify_cap29`.
+
+## Inferencia causal {#sec-causal-qjax29}
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): filtro/mitigación por simetría o postselección · Desenlace ($Y$): sesgo y varianza del observable en m-qg · Confusores principales: T1/T2/lectura, deriva, calibración, estructura del circuito · Riesgo de colisionador: aceptar shots por simetría crea sesgo si la violación depende de ruido no modelado · Alcance: `simulación física estándar`.
+
+- **Tratamiento ($T$):** filtrar por sector/simetría vs. no filtrar.
+- **Desenlace ($Y$):** error absoluto, MSE, tasa de aceptación.
+- **Confusores ($Z$):** perfil de ruido, profundidad, asimetría por qubit.
+- **Mediadores ($M$):** fracción de disparos descartados.
+- **Colisionador:** aceptación por simetría.
+- **Supuestos:** simetría del estado ideal bien definida.
+- **Amenazas:** ruido intra-sector invisible al filtro; mejora aparente por descarte.
+
+```{mermaid}
+flowchart LR
+  Z[Z: T1/T2/lectura/calibración] --> T[T: filtro de simetría]
+  Z --> Y[Y: sesgo/varianza en m-qg]
+  T --> M[M: tasa de descarte]
+  M --> Y
+  T --> Y
+  C[C: shot aceptado]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

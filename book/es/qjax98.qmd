@@ -78,3 +78,25 @@ print(O.compare_with_qang(truth, measured, 1.0, 10.0, 10000))
 ## Verificación y límites
 
 `pytest -q --tb=short tests/test_qatmos.py` (7 pruebas: forma/finitud, campo uniforme, lecturas, presupuesto, contraste, entradas inválidas y verificador). `python tools/verify_cap98.py` reproduce el contraste y resume métricas. `ruff check --output-format=concise` sobre módulo y tests. `exact`: conversiones y presupuesto. `simulado`: diferencias finitas deterministas. `sin_verificar`: NWP real, asimilación, turbulencia cerrada, hardware. Sin `m-qg = K`, sin ganancia cuántica.
+
+## Inferencia causal {#sec-causal-qjax98}
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): forzante atmosférico/difusión/advección en modelo 1D simplificado · Desenlace ($Y$): variable atmosférica en $qg_Z$/m-qg/qga · Confusores principales: CI/frontera, discretización, parámetros asumidos · Riesgo de colisionador: selección de corridas estables · Alcance: `simulación física estándar` (modelo simplificado); sin datos reales.
+
+- **Tratamiento ($T$):** modificar difusión/viento/forzante.
+- **Desenlace ($Y$):** campo simulado en escala qg.
+- **Confusores ($Z$):** supuestos de modelo, malla temporal/espacial.
+- **Mediadores ($M$):** evolución PDE/discretización.
+- **Colisionador:** retener corridas estables/no divergentes.
+
+```{mermaid}
+flowchart LR
+  Z[Z: CI/frontera/discretización] --> T[T: forzante o coeficiente]
+  Z --> Y[Y: observable atmosférico en qg]
+  T --> M[M: dinámica 1D simulada]
+  M --> Y
+  S[Selección: corrida estable]:::col
+  M --> S
+  Y --> S
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

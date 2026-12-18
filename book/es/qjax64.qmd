@@ -33,3 +33,30 @@ La estimación de QBER debe respetar límites físicos y reportar incertidumbre.
 ## Amenazas a la validez
 
 Modelo BB84 simplificado; no sustituye prueba de seguridad completa ni análisis de dispositivos.
+
+## Inferencia causal {#sec-causal-qjax64}
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): elección de protocolo/parámetros de seguridad o aleatoriedad · Desenlace ($Y$): tasa de bits/clave, QBER, entropía mínima o carga útil · Confusores principales: ruido de canal, ataque/modelo de adversario, pérdidas y calibración · Riesgo de colisionador: condicionar en eventos detectados o rondas aceptadas sesga la estimación de seguridad/tasa · Alcance: identificación conceptual; simulación física estándar cuando aplique.
+
+- **Tratamiento ($T$):** configuración del protocolo (BB84/QRNG/batería/red).
+- **Desenlace ($Y$):** métrica de seguridad, aleatoriedad o rendimiento.
+- **Confusores ($Z$):** ruido físico, estrategia adversaria, deriva, supuestos de fuente.
+- **Mediadores ($M$):** tasa de descarte, error observado, canal efectivo.
+- **Colisionador / sesgo de selección:** aceptación por detección/sifting/postselección.
+- **Supuestos:** modelo de adversario y dispositivo dentro del alcance declarado.
+- **Amenazas:** side channels, no-i.i.d., filtrado selectivo.
+- **Alcance:** `conceptual/simulación física estándar`; no certificación de seguridad de dispositivo real.
+
+```{mermaid}
+flowchart LR
+  Z[Z: ruido/ataque/pérdida] --> T[T: protocolo/parámetros]
+  Z --> Y[Y: QBER/entropía/tasa]
+  T --> M[M: descarte/canal efectivo]
+  M --> Y
+  T --> Y
+  C[C: ronda aceptada/detectada]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```
+

@@ -306,6 +306,32 @@ Las figuras se generan con `tools/make_cap05_figures.py`.
   $qg_\tau$ es la desviación de un disparo, con $qg_{SNR}=r/qg_\tau$ y $qg_\kappa=1/(\ln2\,qg_\tau^2)$; $qg_L$ en $Z$ es
   una cota inferior del ángulo de Bures, ciega en el ecuador.
 
+## Inferencia causal {#sec-causal-cap05}
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): elección de lectura (3 bases vs. $Z$ en peso definido), aplicación de filtro de simetría y separación dirección/radio · Desenlace ($Y$): error del déficit/radio, error angular y falsos positivos de entrelazamiento · Confusores principales: tipo de ruido (despolarizante, desfase, T1 desigual), pureza global, ocupación/polo, calibración · Riesgo de colisionador: condicionar en disparos que pasan el filtro de sector (postselección) puede sesgar el déficit cuando T1 es desigual o hay errores intra-sector · Alcance: identificación conceptual + simulación física estándar; evidencia en modelos de dispositivo `simulado`, no hardware real.
+
+- **Tratamiento ($T$):** medir $Z$ únicamente en peso definido; aplicar filtro qg; estimar $\theta$ como $\arccos(qg_Z)$ vs. $\arccos(qg_Z/r)$.
+- **Desenlace ($Y$):** error en $1-r^2$, $Q$, $\theta$; tasa de “entrelazamiento falso”.
+- **Confusores ($Z$):** canal de ruido dominante, pureza global real, cercanía a polos, asimetría T1, compilación.
+- **Mediadores ($M$):** tasa de supervivencia al filtro; radio efectivo $r$; leakage dentro/fuera de sector.
+- **Colisionador / sesgo de selección:** el filtro condiciona en pertenencia al sector; si la pertenencia está afectada por T1 desigual, el estimador filtrado hereda sesgo (observado: 0.013–0.045).
+- **Supuestos:** peso definido para lectura en $Z$; estado global puro para interpretar déficit como entrelazamiento; ruido despolarizante isotrópico para exactitud de separación dirección/radio.
+- **Amenazas:** desfase puro (rompe ventaja de separación), estados globales mixtos (confunden ruido con entrelazamiento), calibración insuficiente cerca de polos.
+- **Alcance:** `exact` en identidades; `simulación física estándar` para tablas de ruido; `hardware unverified`.
+
+```{mermaid}
+flowchart LR
+  Z[Confusores Z: ruido, pureza global, polo, calibración] --> T[Tratamiento T: base Z / filtro / separación r]
+  Z --> Y[Desenlace Y: error déficit/ángulo]
+  T --> M[Mediador M: postselección de sector / r efectivo]
+  M --> Y
+  T --> Y
+  F[Colisionador F: pasa filtro de sector]:::col
+  T --> F
+  Z --> F
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```
+
 ## Notas bibliográficas {.unnumbered}
 
 El *one-tangle* y la concurrencia son de @coffman2000, y el entrelazamiento global, de @meyer2002. La dualidad

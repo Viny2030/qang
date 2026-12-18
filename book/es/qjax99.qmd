@@ -83,3 +83,25 @@ print(O.compare_with_qang(truth, measured, 1.0, 10.0, 10000))
 ## Verificación y límites
 
 `pytest -q --tb=short tests/test_qocean.py` (8 pruebas: celeridad/CFL, paso y paredes, agua en reposo, lecturas, presupuesto, contraste, entradas inválidas y verificador). `python tools/verify_cap99.py` reproduce el contraste y resume métricas. `ruff check --output-format=concise` sobre módulo, tests y verificador. `exact`: conversiones y presupuesto. `simulado`: diferencias finitas deterministas. `sin_verificar`: mareas reales, asimilación, rompientes, sedimentos, no linealidad y hardware. Sin `m-qg = m`, sin ganancia cuántica.
+
+## Inferencia causal {#sec-causal-qjax99}
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): parámetros de oleaje/propagación oceánica (modelo simplificado) · Desenlace ($Y$): fase/amplitud/celeridad en qg/m-qg/qga · Confusores principales: batimetría/frontera asumidas, linealización, discretización · Riesgo de colisionador: filtrar escenarios estables/lineales · Alcance: `simulación física estándar` (modelo); sin datos reales.
+
+- **Tratamiento ($T$):** variar parámetros de onda/medio.
+- **Desenlace ($Y$):** observables oceánicos en escala qg.
+- **Confusores ($Z$):** supuestos físicos y numéricos.
+- **Mediadores ($M$):** propagación/modelo de onda.
+- **Colisionador:** selección por estabilidad/rango válido.
+
+```{mermaid}
+flowchart LR
+  Z[Z: supuestos/batimetría/discretización] --> T[T: parámetro de onda/medio]
+  Z --> Y[Y: fase/celeridad en qg]
+  T --> M[M: propagación simulada]
+  M --> Y
+  S[Selección: régimen lineal/estable]:::col
+  T --> S
+  Y --> S
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

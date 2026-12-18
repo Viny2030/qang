@@ -162,3 +162,28 @@ def test_delta_variance_positive():
 - `tools/verify_cap07.py`, `tests/test_qan.py`; Apéndice H: `mi_z`, `mi_z_shot_var`, `qan_pair_prune`, `iqan_min_area`.
 ```
 Commit: `feat(qan): QAN/MI/IQAN en qga con backend JAX + verify_cap07`.
+
+## Inferencia causal {#sec-causal-qjax07}
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): parámetros qga del mapa QAN ($\alpha,\beta,\gamma$) y regularización de inversión IQAN · Desenlace ($Y$): $qg_Z^{(q)}$, $qg_{ZZ}^{(pq)}$ y error de inversión en m-qg · Confusores principales: shot noise, topología $E$, calibración de ángulos, escalamiento · Riesgo de colisionador: seleccionar soluciones por residuo bajo oculta no-identificabilidad · Alcance: `simulación física estándar`/conceptual.
+
+- **Tratamiento ($T$):** variar parámetros y regularizador $\lambda$/truncación.
+- **Desenlace ($Y$):** fidelidad de mapa y error de inversión.
+- **Confusores ($Z$):** muestreo finito, multicolinealidad, base de lectura.
+- **Mediadores ($M$):** covarianza qg y condicionamiento.
+- **Colisionador / sesgo:** filtrar por “inversión estable”.
+- **Supuestos:** modelo QAN correcto, diferenciabilidad local, presupuesto de disparos suficiente.
+- **Alcance:** conceptual/simulación; no identificabilidad causal experimental.
+
+```{mermaid}
+flowchart LR
+  Z[Z: shot noise/topología/calibración] --> T[T: parámetros qga + regularización]
+  Z --> Y[Y: qg_Z/qg_ZZ y error de inversión]
+  T --> M[M: covarianza/condicionamiento]
+  M --> Y
+  T --> Y
+  S[Selección: residuo bajo]:::col
+  M --> S
+  Y --> S
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

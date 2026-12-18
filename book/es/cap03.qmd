@@ -319,6 +319,32 @@ algebra.geodesic_distance(qg_2, -1.0)                # 0.038 rad (6.04 qga) hast
   ventaja se mantiene si el ruido entra en la verosimilitud, y termina cerca de la profundidad $1/p$, donde el déficit
   disipativo de la bandera, $qg_\tau=\sqrt{1-V^{2k}}$, pasa de $0{,}93$.
 
+## Inferencia causal {#sec-causal-cap03}
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): número de iteraciones/profundidad $m=2k+1$ de Grover y elección de estimador (lectura qg por signos vs. histograma/MLE) · Desenlace ($Y$): probabilidad de éxito $P_k$, error de estimación de amplitud y costo por éxito · Confusores principales: fracción marcada $a=M/N$, ruido de compuerta $p$, profundidad de compilación, presupuesto de disparos · Riesgo de colisionador: condicionar en corridas con “éxito verificado” o en salidas postseleccionadas sesga la estimación de $P_k$ · Alcance: identificación conceptual + simulación física estándar (ruido despolarizante/modelo IonQ); sin hardware real.
+
+- **Tratamiento ($T$):** variar $k$ (iteraciones) y/o usar MLE con modelo de ruido vs. MLE sin ruido / lectura qg.
+- **Desenlace ($Y$):** $P_k$, MSE de amplitud, consultas por éxito verificado.
+- **Confusores ($Z$):** $a=M/N$ (ángulo grueso), ruido por iteración $p$, estructura de compilación (CNOT por oráculo), número de disparos.
+- **Mediadores ($M$):** visibilidad efectiva $V^k$; déficit disipativo $qg_\tau=\sqrt{1-V^{2k}}$; profundidad efectiva.
+- **Colisionador / sesgo de selección:** condicionar en cadenas “marcadas” observadas para calibrar la lectura qg crea dependencia tratamiento–ruido en el subconjunto analizado.
+- **Supuestos:** modelo de oráculo/iteración bien especificado; ruido aproximadamente estacionario por iteración para el modelo de visibilidad; independencia entre disparos.
+- **Amenazas:** confusión por ruido de compuerta (adelanta $k^\ast$), mal especificación del modelo de ruido (MLE sin ruido falla), extrapolación más allá de $k\approx1/p$.
+- **Alcance:** `exact` para identidades de Chebyshev/Fisher; `simulación física estándar` para resultados con ruido; lectura qg por qubit **desfavorable** bajo ruido (evidencia negativa).
+
+```{mermaid}
+flowchart LR
+  Z[Confusores Z: a=M/N, ruido p, compilación, shots] --> T[Tratamiento T: iteraciones k / estimador]
+  Z --> Y[Desenlace Y: Pk / MSE / costo]
+  T --> M[Mediador M: visibilidad V^k / qg_tau]
+  M --> Y
+  T --> Y
+  S[Selección S: éxito verificado/postselección]:::col
+  T --> S
+  Z --> S
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```
+
 ## Notas bibliográficas {.unnumbered}
 
 El reflector es el de @householder1958. La búsqueda de Grover es @grover1996, y la amplificación y estimación de

@@ -302,6 +302,32 @@ probability.shots_for_resolution(20, math.pi / 2)   # 2500 disparos para 20 m-qg
 - $qg_Z$, y con él el mili-qang, es la lectura lineal canónica por el teorema de Riesz–Fréchet; $qg_S$ y el ángulo no
   son lineales y no tienen representante.
 
+## Inferencia causal {#sec-causal-cap04}
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): elección de estimador/intervalo y corrección de sesgo (delta, Wilson, Bayes-Haar, corrección cuadrática) · Desenlace ($Y$): cobertura, error cuadrático medio y sesgo del estimador · Confusores principales: valor real de $qg_Z$ (proximidad a polos), número de disparos $N$, distribución de estados (Haar/puros/mixtos) · Riesgo de colisionador: seleccionar casos por estimaciones extremas ($|\widehat{qg}_Z|=1$ o colapso delta) distorsiona la evaluación de cobertura · Alcance: identificación conceptual + simulación/derivación estadística; no es inferencia causal física sobre hardware.
+
+- **Tratamiento ($T$):** método de intervalo (Wald/delta, Wilson, Bayes-Haar), uso de estimador insesgado de $qg^2$, regla de planificación de disparos.
+- **Desenlace ($Y$):** cobertura nominal, MSE, sesgo, ancho de intervalo en m-qg.
+- **Confusores ($Z$):** localización del estado (ecuador vs. polo), $N$, modelo generativo de estados, ruido real vs. binomial ideal.
+- **Mediadores ($M$):** varianza binomial efectiva $p_0(1-p_0)/N$; tasa de descarte del filtro (en planificación).
+- **Colisionador / sesgo de selección:** evaluar cobertura solo en corridas donde el intervalo delta “no colapsó” induce sesgo de selección favorable al delta.
+- **Supuestos:** disparos i.i.d. Bernoulli (violado en evidencia de batching de cap. 1); especificación correcta del modelo binomial; para Haar, previa geométricamente justificada.
+- **Amenazas:** no-i.i.d. por lotes, deriva de dispositivo, extrapolación del plan por qubit cerca de polos (subestimación 1.4–1.6×).
+- **Alcance:** `exact`/derivación estadística; `simulación` Monte Carlo; inferencia causal aplicada a **decisiones metodológicas**, no a mecanismos físicos.
+
+```{mermaid}
+flowchart LR
+  Z[Confusores Z: qg real, N, distribución de estados] --> T[Tratamiento T: estimador/intervalo/corrección]
+  Z --> Y[Desenlace Y: cobertura/MSE/sesgo]
+  T --> M[Mediador M: varianza efectiva / descarte]
+  M --> Y
+  T --> Y
+  S[Selección S: casos no colapsados/extremos]:::col
+  T --> S
+  Y --> S
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```
+
 ## Notas bibliográficas {.unnumbered}
 
 La cota de Cramér–Rao está en @cramer1946 y @rao1945, y la previa invariante, en @jeffreys1946. El intervalo de puntaje

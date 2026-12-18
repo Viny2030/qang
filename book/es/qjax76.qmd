@@ -81,3 +81,30 @@ Las lecturas crudas y corregidas reproducen la predicción de `qcompile` dentro 
 ## Límites
 
 La evidencia es **simulada con disparos**. El modelo Aer usa relajación térmica con $T_2=2T_1$ y confusión de lectura; no incluye crosstalk ZZ, bloqueo Rydberg, pérdida de átomos ni heating iónico en la parte de disparos. La selección depende de los pesos y parámetros de `qcompile`; con otro dispositivo o calibración, el ranking puede cambiar. El coste determinista no es una ganancia medida y no se reporta hardware.
+
+## Inferencia causal {#sec-causal-qjax76}
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): estrategia de mitigación/corrección/compilación/caracterización · Desenlace ($Y$): sesgo, varianza, fidelidad, tasa lógica o error en m-qg · Confusores principales: perfil de ruido (T1/T2, lectura, crosstalk), calibración y régimen de circuito · Riesgo de colisionador: condicionar en disparos sobrevivientes/postselección o en síndromes aceptados distorsiona el efecto · Alcance: identificación conceptual; simulación física estándar o evidencia de modelo según capítulo.
+
+- **Tratamiento ($T$):** aplicar filtro, ZNE, QEC, compilación o calibración.
+- **Desenlace ($Y$):** calidad de la estimación/estado lógico.
+- **Confusores ($Z$):** tipo de ruido, deriva, asimetría hardware, profundidad.
+- **Mediadores ($M$):** tasa de aceptación, exposición, estructura de errores.
+- **Colisionador / sesgo de selección:** postselección por síndrome/sector/detección.
+- **Supuestos:** modelo de ruido pertinente; comparación con baseline controlado.
+- **Amenazas:** confusión por régimen, mejora aparente por descarte, extrapolación a hardware.
+- **Alcance:** `conceptual/simulación física estándar`; hardware `unverified` salvo dato explícito.
+
+```{mermaid}
+flowchart LR
+  Z[Z: ruido/calibración/profundidad] --> T[T: mitigación/QEC/compilación]
+  Z --> Y[Y: sesgo/fidelidad/error]
+  T --> M[M: aceptación/exposición]
+  M --> Y
+  T --> Y
+  C[C: shot/síndrome aceptado]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```
+

@@ -298,3 +298,29 @@ fair = run_fair_benchmark(D, score_classical, labels, calibration_mask, test_mas
 8. **Seguridad.** No reclamar reactor safety, `SIL`, regulación, `PWR`, `PCTRAN`, `NPPAD`, `LOCA`, hardware, quantum advantage. Defense in depth; `protection systems`; human operators; independent verification; plant-specific `V&V`; margins; failure modes; incident response. No reemplazar protección clásica por QNN.
 
 **Conclusión.** `qautoencoder_qang`, `D=1-P(0000_trash)`, `P0000`, `qg_Z`, `m-qg`, `qg_S`, `σ_D`, `σ_m`, `k=3`, `Q95`. No ventaja cuántica infundada.
+
+## Inferencia causal {#sec-causal-qjax23}
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): arquitectura QNN que conserva peso (cargador unario + RBS en qga) y filtro de simetría/postselección bajo $T_1$ · Desenlace ($Y$): exactitud/margen, $qg_Z$ leído, costo en disparos y sesgo bajo ruido no uniforme · Confusores principales: asimetría $T_1$, desajuste train/test, inicialización, ruido de muestreo · Riesgo de colisionador: condicionar en disparos aceptados mejora muestra pero sesga cuando el ruido es intra-sector/no uniforme · Alcance: `simulación física estándar` (verificador JAX/capítulo); `unverified` en hardware.
+
+- **Tratamiento ($T$):** activar filtro de sector; elegir ansatz RBS/QSP y parámetros.
+- **Desenlace ($Y$):** exactitud, MSE, disparos requeridos, error en m-qg.
+- **Confusores ($Z$):** $T_1$ no uniforme, barren plateaus (fuera de esta instancia), calibración, seed.
+- **Mediadores ($M$):** tasa de aceptación $(1-\gamma)$, conservación de peso de Hamming.
+- **Colisionador:** aceptación por sector de peso 1.
+- **Supuestos:** ruido de amortiguamiento modelado; comparación con mismo presupuesto.
+- **Amenazas:** ganancia de disparos no implica ganancia de exactitud (caso no uniforme).
+- **Alcance:** `exact` en identidades/instancia verificada; generalización `unverified`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: T1 no uniforme/calibración/seed] --> T[T: RBS/QSP + filtro de simetría]
+  Z --> Y[Y: exactitud/margen/error m-qg]
+  T --> M[M: conservación de peso / aceptación]
+  M --> Y
+  T --> Y
+  C[C: disparo en sector aceptado]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

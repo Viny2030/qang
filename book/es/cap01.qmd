@@ -726,6 +726,32 @@ Las figuras de este capítulo se generan con `tools/make_cap01_figures.py`, que 
 
 **Fuentes.** Born 1926 [@born1926]: regla de Born; Bloch 1946 [@bloch1946]: esfera de Bloch; la transformación arcoseno y su varianza estabilizada, @bartlett1947, @anscombe1948 y @freeman1950; la información de Fisher y la distancia de Wootters, @braunstein1994. El resto de la sección es `exact` en el modelo de un qubit; el comportamiento en hardware ruidoso queda `unverified`.
 
+## Inferencia causal {#sec-causal-cap01}
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): número de compuertas $X$ acumuladas / perturbación de amplitud de pulso ($\sigma$) · Desenlace ($Y$): déficit de lectura en m-qg (sesgo $qg_Z$ corregido) · Confusores principales: error de lectura SPAM, deriva temporal del dispositivo, calibración de polos · Riesgo de colisionador: condicionar en subconjunto corregido por calibración de polos (la corrección usa mediciones del mismo dispositivo) · Alcance: identificación conceptual + evidencia empírica puntual (IQM Garnet, 1 qubit, 1 corrida; `hardware unverified` para generalización).
+
+- **Tratamiento ($T$):** (i) $k$ compuertas $X$ encadenadas; (ii) error relativo de amplitud $\sigma$ en $R_x(\theta)$.
+- **Desenlace ($Y$):** corrimiento $\Delta m$ en m-qg respecto de la lectura ideal/corregida.
+- **Confusores ($Z$):** sesgo de lectura (SPAM), deriva de calibración, temperatura/ruido del dispositivo, efectos de lote/orden de ejecución.
+- **Mediadores ($M$):** relajación incoherente acumulada durante la duración total de pulso; área de pulso efectiva.
+- **Colisionador / sesgo de selección:** el análisis condicionado en "lectura corregida por polos" puede inducir sesgo si la calibración de polos comparte fuente de error con la medición intermedia.
+- **Supuestos de identificabilidad:** consistencia de la intervención (misma compuerta lógica); independencia aproximada entre circuitos (cuestionada por la predicción M1 fallida); no interferencia entre corridas; identificación por modelo físico/simulación para la fórmula analítica, no por randomización experimental.
+- **Amenazas:** deriva temporal, artefacto de batching (dispersión menor a binomial), diseño de extrapolación débil (M4), tamaño $n=1$ qubit/corrida.
+- **Alcance:** `simulación física estándar` para las identidades; `evidencia empírica puntual` para §168/§170; sin inferencia causal contrafactual generalizada.
+
+```{mermaid}
+flowchart LR
+  Z[Confusores Z: SPAM/deriva/lote] --> T[Tratamiento T: k compuertas X o sigma]
+  Z --> Y[Desenlace Y: deficit m-qg]
+  T --> M[Mediador M: relajación/área de pulso]
+  M --> Y
+  T --> Y
+  C[Colisionador C: corrección por polos]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```
+
 ## Notas bibliográficas {.unnumbered}
 
 La regla de Born [@born1926] y la esfera de Bloch [@bloch1946] son el punto de partida; para estados, mediciones y

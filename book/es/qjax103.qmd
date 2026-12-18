@@ -1,0 +1,110 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-18"
+lang: es
+---
+
+# Análisis causal transversal del libro {#sec-qjax103}
+
+**Alcance.** Este capítulo sintetiza las cadenas causales transversales del libro Qang. No introduce resultados empíricos nuevos: organiza, en lenguaje de inferencia causal, relaciones ya declaradas en capítulos previos. La clasificación sigue la regla del repositorio: `simulación física estándar` cuando hay modelo/simulación verificable; `modelado teórico exploratorio / unverified` cuando no hay validación empírica cerrada (p. ej. frontera de agujeros negros).
+
+## Inferencia causal {#sec-causal-qjax103}
+
+Este capítulo es el mapa causal transversal del libro; no agrega evidencia empírica nueva. Clasifica aplicabilidad por capítulo y distingue `simulación física estándar`, `metodológico` y `modelado teórico exploratorio / unverified`.
+
+## Marco mínimo de identificación
+
+Para cada cadena causal se usa, cuando aplica, la tupla $(T, Y, Z, M, C)$:
+
+- $T$: tratamiento/intervención (parámetro, compuerta, filtro, compilación, forzante físico).
+- $Y$: desenlace observable (lectura $qg_Z$, error en m-qg, fidelidad, MSE, cobertura, costo por éxito).
+- $Z$: confusores (calibración, deriva, ruido de dispositivo, modelo físico, selección de régimen).
+- $M$: mediadores (área de pulso, visibilidad, exposición fuera de sector, postselección, propagación dinámica).
+- $C$: colisionadores/riesgos de selección (condicionar en detección, en disparos que pasan filtro, en ejecuciones exitosas).
+
+Supuestos de identificación (solo donde se invoca efecto causal): consistencia de la intervención, independencia/aproximación i.i.d. cuando se asume, positividad/soporte de parámetros, y ausencia de confusión no modelada dado el diseño (simulación controlada) o dado el protocolo experimental. Cuando estos supuestos no se sostienen, el resultado se interpreta como asociación o sensibilidad de modelo.
+
+## Cadenas causales transversales
+
+### 1) Control cuántico → lectura qg
+
+Cadena central (caps. 1–6, 47–52): la intervención de control $T$ (ángulo, compuerta, secuencia) modifica el estado; el desenlace $Y$ se observa como $p_0$, $qg_Z$, m-qg o qga. El ruido y la calibración actúan como confusores $Z$; el área de pulso/relajación como mediador $M$.
+
+```{mermaid}
+flowchart LR
+  Z[Z: calibración/SPAM/deriva] --> T[T: control/compuerta/parámetro]
+  Z --> Y[Y: lectura qg / error m-qg]
+  T --> M[M: estado físico / área de pulso]
+  M --> Y
+```
+
+### 2) Mitigación/filtro/compilación → calidad de estimación
+
+Cadena metodológica (caps. 23–30, 73–78, 83): $T$ es aplicar filtro de simetría, compilación mínima, mitigación o postselección; $Y$ es sesgo/varianza/fidelidad. El riesgo principal es de selección: condicionar en disparos aceptados ($C$) puede mejorar precisión aparente e inducir sesgo si la aceptación depende de ruido no conmutativo.
+
+```{mermaid}
+flowchart LR
+  Z[Z: ruido, T1/T2, asimetría hardware] --> T[T: filtro/mitigación/compilación]
+  Z --> Y[Y: sesgo, varianza, fidelidad]
+  T --> M[M: tasa de aceptación / exposición]
+  M --> Y
+  T --> C[C: disparos aceptados]:::col
+  Z --> C
+  C --> Y
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```
+
+### 3) Dominio físico simulado → observable en qg
+
+Cadena de dominios aplicados (caps. 87–91, 97–101): $T$ son parámetros/forzantes del modelo de dominio (órbita, viento/difusión, campo oceánico, fuente sísmica, evolución temporal); $Y$ es una lectura resumida en qg/m-qg/qga. La validez causal es interna al modelo: identifica sensibilidad del modelo, no causalidad en el sistema natural sin calibración/identificación externa.
+
+```{mermaid}
+flowchart LR
+  Z[Z: supuestos de modelo / condiciones iniciales] --> T[T: parámetro o forzante físico]
+  Z --> Y[Y: observable de dominio en qg]
+  T --> M[M: dinámica simulada]
+  M --> Y
+```
+
+### 4) Frontera teórica (no identificada empíricamente)
+
+Cap. 102 (agujeros negros) y otras extensiones marcadas `unverified`: el grafo es conceptual. No se afirma identificación causal empírica ni validez observacional.
+
+```{mermaid}
+flowchart LR
+  T[T conceptual: parámetro geométrico/hipótesis] --> M[M: modelo teórico]
+  M --> Y[Y: lectura qg hipotética]
+  Z[Z: supuestos no validados] -.-> T
+  Z -.-> Y
+```
+
+## Matriz de aplicabilidad por capítulo
+
+| Bloque | Capítulos | Aplica inferencia causal | Tipo | Nota |
+|---|---|---|---|---|
+| Fundamentos y control | 1–6 | Sí | conceptual + evidencia puntual | Causalidad de control/medición; hardware limitado. |
+| Geometría/Fisher/metrología | 7–11, 60–62 | Sí | conceptual/simulación | $T$=diseño de medición/parámetro; $Y$=Fisher/error. |
+| Neutrinos/teleportación/canales | 12–18 | Parcial/Sí | según modelo | Identificabilidad depende de protocolo y ruido. |
+| Cripto/aleatoriedad/baterías | 19–22, 63–66 | Sí | conceptual/simulación | $T$=protocolo/ataque/ruido; $Y$=tasa/seguridad/carga. |
+| QML/simetría/química | 23–28, 67–72 | Sí | simulación estándar | $T$=ansatz/costo/filtro; $Y$=gradiente/energía/error. |
+| QEC/caracterización/ruido | 29–30, 43–46, 79–83, 92–96 | Sí | simulación estándar | Riesgo de colisionador por postselección. |
+| Falsación/método/prerregistro | 31–32, 47–59, 73–78 | Parcial | metodológica | Causalidad sobre decisiones de inferencia, no siempre física. |
+| Dominios aplicados Tierra/Aire/Agua/Espacio/Tiempo | 87–91, 97–101 | Sí | simulación estándar (modelo) | Identificación interna al modelo; no observacional sin datos reales. |
+| Agujeros negros (frontera) | 102 | Solo conceptual | exploratorio `unverified` | Sin identificación empírica/observacional. |
+| Apéndices/definiciones | A–N, bibliografía | No/limitado | definicional | Mapas de dependencia, no DAG causal empírico. |
+
+## Amenazas transversales
+
+- **Confusión por calibración/deriva:** afecta casi todo resultado experimental.
+- **Sesgo de selección/postselección:** filtros y aceptación de disparos.
+- **Mala especificación de modelo:** dominios físicos y simuladores de ruido.
+- **Extrapolación de régimen:** de simulación ideal/ruido simulado a hardware real.
+- **No i.i.d.:** batching, deriva temporal, correlaciones no modeladas.
+
+## Criterio de reporte mínimo (plantilla)
+
+Cada capítulo con inferencia causal debe declarar, como mínimo: $T$, $Y$, $Z$ principales, posible colisionador/mediador, supuestos de identificación y alcance (`conceptual`, `simulación física estándar`, `empírico pendiente`, `exploratorio unverified`).
+
+## Resumen
+
+La inferencia causal es aplicable en Qang cuando hay intervención y desenlace medible; en capítulos definicionales o exploratorios no identificados se limita a mapas conceptuales. El uso de DAGs sirve para explicitar supuestos y evitar lecturas causales indebidas de asociaciones producidas por simulación, postselección o confusión de dispositivo.

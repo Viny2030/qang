@@ -83,3 +83,30 @@ La desviación bootstrap cruda (`1.721 qga`) es compatible con $\sigma_\theta(81
 ## Límites
 
 La evidencia es **simulada con disparos**: el circuito es ideal y el error de lectura se inyecta como canal afín clásico, no como un modelo completo de hardware. No se afirma `measured gain`. La corrección depende de conocer `e01` y `e10`; con parámetros mal calibrados puede invertir el signo del sesgo. La varianza de la lectura invertida crece cerca de $e01+e10\to1$ y el intervalo Wilson corregido debe interpretarse con esa amplificación. La extensión a QPU real queda como pre-registro separado.
+
+## Inferencia causal {#sec-causal-qjax74}
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): estrategia de mitigación/corrección/compilación/caracterización · Desenlace ($Y$): sesgo, varianza, fidelidad, tasa lógica o error en m-qg · Confusores principales: perfil de ruido (T1/T2, lectura, crosstalk), calibración y régimen de circuito · Riesgo de colisionador: condicionar en disparos sobrevivientes/postselección o en síndromes aceptados distorsiona el efecto · Alcance: identificación conceptual; simulación física estándar o evidencia de modelo según capítulo.
+
+- **Tratamiento ($T$):** aplicar filtro, ZNE, QEC, compilación o calibración.
+- **Desenlace ($Y$):** calidad de la estimación/estado lógico.
+- **Confusores ($Z$):** tipo de ruido, deriva, asimetría hardware, profundidad.
+- **Mediadores ($M$):** tasa de aceptación, exposición, estructura de errores.
+- **Colisionador / sesgo de selección:** postselección por síndrome/sector/detección.
+- **Supuestos:** modelo de ruido pertinente; comparación con baseline controlado.
+- **Amenazas:** confusión por régimen, mejora aparente por descarte, extrapolación a hardware.
+- **Alcance:** `conceptual/simulación física estándar`; hardware `unverified` salvo dato explícito.
+
+```{mermaid}
+flowchart LR
+  Z[Z: ruido/calibración/profundidad] --> T[T: mitigación/QEC/compilación]
+  Z --> Y[Y: sesgo/fidelidad/error]
+  T --> M[M: aceptación/exposición]
+  M --> Y
+  T --> Y
+  C[C: shot/síndrome aceptado]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```
+

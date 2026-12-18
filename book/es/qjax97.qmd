@@ -78,3 +78,25 @@ J2 (semilla no aplicable): $a=7000$ km, $e=0.01$, $i=0.9$ rad, $t=86400$ s; $\do
 ## Verificación y límites
 
 `pytest -q --tb=short tests/test_qorbit.py` (6 pruebas: periodo, qga, J2, lecturas, contraste, entradas inválidas). `exact`: identidades de conversión y presupuesto de disparo. `simulado`: arreglos NumPy, sin SDK. `sin_verificar`: datos orbitales reales, arrastre, tercer cuerpo, maniobras, GNC/hardware. Sin `m-qg = km`, sin ganancia cuántica.
+
+## Inferencia causal {#sec-causal-qjax97}
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): elementos orbitales/perturbación (J2) y horizonte temporal · Desenlace ($Y$): fase/orbital en $qg_Z$/m-qg y error de fase en qga · Confusores principales: aproximación 2-cuerpos, truncación J2 secular, discretización · Riesgo de colisionador: seleccionar ventanas donde la aproximación circular/secular es válida · Alcance: `simulación física estándar` interna al modelo; sin datos de misión ni hardware.
+
+- **Tratamiento ($T$):** variar $a,e,i,t$, activar/desactivar J2.
+- **Desenlace ($Y$):** $\phi(t)$, $qg_Z=\cos\phi$, error en qga/m-qg.
+- **Confusores ($Z$):** simplificaciones orbitales, paso numérico.
+- **Mediadores ($M$):** propagación de estado orbital.
+- **Colisionador:** filtrado por régimen de validez.
+
+```{mermaid}
+flowchart LR
+  Z[Z: aproximación 2-cuerpos/J2/discretización] --> T[T: elementos orbitales + t]
+  Z --> Y[Y: fase qg_Z / error qga]
+  T --> M[M: propagación orbital]
+  M --> Y
+  S[Selección: régimen válido]:::col
+  T --> S
+  Z --> S
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

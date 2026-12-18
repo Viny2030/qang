@@ -69,3 +69,25 @@ print(Q.phase_qga(measured["phase_rad"] - truth["phase_rad"]))
 ## Verificación y límites
 
 `pytest -q --tb=short tests/test_qchronos.py` (9 pruebas: unidades, Ramsey, reconstrucción de fase, Fisher, presupuesto, trayectorias y varQTE, contraste, entradas inválidas y verificador). `python tools/verify_cap101.py` reproduce el contraste y resume métricas. `python experiments/p6_chrono_qg_sweep.py` (5 semillas, ruido binomial declarado): `phase_error_qga` media $4{,}45524$, desvío $1{,}44920$, varianza $2{,}10017$; `backend=numpy/exacto`. `ruff check --output-format=concise` sobre módulo, tests, verificador y sweep. `exact`: identidades analíticas y conversiones; `simulado`: integración determinista; `sin_verificar`: relojes atómicos reales, estabilidad a largo plazo, ruido 1/f, gravedad medida y hardware. La sección `qang.qtimeloop` queda como **modelado teórico exploratorio / `unverified`**, sin consecuencias para los números de arriba.
+
+## Inferencia causal {#sec-causal-qjax101}
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): evolución temporal/intervalo y codificación de fase (metrología temporal) · Desenlace ($Y$): fase y error en qga/m-qg, sensibilidad Fisher por disparo · Confusores principales: deriva, ruido de fase, calibración, resolución temporal · Riesgo de colisionador: seleccionar ventanas con coherencia alta · Alcance: `simulación física estándar` (modelo temporal); sin hardware de reloj real ni gravedad medida.
+
+- **Tratamiento ($T$):** variar $\Delta t$/fase acumulada o esquema de medición.
+- **Desenlace ($Y$):** error de fase/lectura qg y precisión estimada.
+- **Confusores ($Z$):** ruido, deriva, calibración.
+- **Mediadores ($M$):** acumulación de fase y canal efectivo.
+- **Colisionador:** selección por coherencia/supervivencia de señal.
+
+```{mermaid}
+flowchart LR
+  Z[Z: deriva/ruido/calibración] --> T[T: evolución temporal Δt/fase]
+  Z --> Y[Y: error de fase en qga/m-qg]
+  T --> M[M: acumulación de fase]
+  M --> Y
+  S[Selección: ventana coherente]:::col
+  M --> S
+  Y --> S
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

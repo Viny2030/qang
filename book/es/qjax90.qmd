@@ -40,4 +40,30 @@ m(x).sum().backward()  # no semilla aquí; usar torch.manual_seed(175002)
 
 Backbone clásico congelado → `qang` `qg/qga/m-qg` → `QangFewShotTorch`/`QangPrototypeTorch` → clasificador/prototipo → `qang.qfalsify`. Baselines random/clásico/no-`qang`. `N`, `N_eff`, `kept`, `σ_m`, `P(X≥k)`, Holm, `shots_for_power`. No leakage; no cherry-pick seeds. 
 
-`pytest -q --tb=short tests/test_torch_hybrid.py`, `ruff check --output-format=concise qang/integrations/torch_hybrid.py tests/test_torch_hybrid.py`, `python tools/check_book_api.py`, `python tools/check_baselines.py`. 
+`pytest -q --tb=short tests/test_torch_hybrid.py`, `ruff check --output-format=concise qang/integrations/torch_hybrid.py tests/test_torch_hybrid.py`, `python tools/check_book_api.py`, `python tools/check_baselines.py`.
+
+## Inferencia causal {#sec-causal-qjax90}
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): parámetro o forzante del modelo de dominio (físico/geométrico/temporal) · Desenlace ($Y$): observable resumido en $qg_Z$/m-qg/qga · Confusores principales: condiciones iniciales, supuestos de modelo y discretización · Riesgo de colisionador: condicionar en trayectorias/regímenes válidos puede sesgar la lectura comparativa · Alcance: identificación causal interna al modelo (simulación física estándar cuando el modelo está validado en el capítulo); no implica causalidad observacional en sistema natural.
+
+- **Tratamiento ($T$):** variación controlada de parámetro/forzante.
+- **Desenlace ($Y$):** respuesta del observable en escala qg.
+- **Confusores ($Z$):** supuestos físicos, condiciones de borde, resolución numérica.
+- **Mediadores ($M$):** dinámica propagada por el modelo.
+- **Colisionador / sesgo de selección:** filtrar escenarios estables/visibles.
+- **Supuestos:** modelo correctamente especificado para el régimen declarado.
+- **Amenazas:** mala especificación, extrapolación fuera de dominio, ausencia de datos reales.
+- **Alcance:** `simulación física estándar` (modelo) / `sin datos reales`; no hardware.
+
+```{mermaid}
+flowchart LR
+  Z[Z: supuestos/condiciones iniciales] --> T[T: parámetro/forzante]
+  Z --> Y[Y: observable en qg/m-qg/qga]
+  T --> M[M: dinámica del modelo]
+  M --> Y
+  S[Selección: régimen válido]:::col
+  T --> S
+  Y --> S
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```
+

@@ -76,3 +76,25 @@ print(S.compare_with_qang(truth, measured, 1e-6, 1e-5, 1e-9, 10000))
 ## Verificación y límites
 
 `pytest -q --tb=short tests/test_qseismo.py` (9 pruebas: celeridad/CFL, forma de la Ricker, paso y bordes, medio en reposo, lecturas y llegada, ruido de disparo, contraste sin/con qang, entradas inválidas y verificador). `python tools/verify_cap100.py` reproduce el contraste y resume métricas (`CFL=0.2`, valores deterministas de regresión). `ruff check --output-format=concise` sobre módulo, tests y verificador. `exact`: conversiones y presupuesto; `simulado`: diferencias finitas deterministas; `sin_verificar`: inversión sismológica, estructura de la Tierra, atenuación, dispersión, predicción de terremotos y hardware. Sin `m-qg = m`, sin ganancia cuántica.
+
+## Inferencia causal {#sec-causal-qjax100}
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): fuente/velocidad/atenuación en modelo sismológico 1D simplificado · Desenlace ($Y$): desplazamiento/llegada/energía en qg/m-qg/qga · Confusores principales: medio asumido, discretización, condiciones de frontera · Riesgo de colisionador: seleccionar trazas con llegada clara · Alcance: `simulación física estándar` (modelo); sin datos reales.
+
+- **Tratamiento ($T$):** variar fuente o propiedades del medio.
+- **Desenlace ($Y$):** observables sísmicos en escala qg.
+- **Confusores ($Z$):** simplificación 1D, malla, frontera.
+- **Mediadores ($M$):** propagación de onda.
+- **Colisionador:** selección por señal detectable.
+
+```{mermaid}
+flowchart LR
+  Z[Z: medio 1D/frontera/discretización] --> T[T: fuente/parámetro del medio]
+  Z --> Y[Y: llegada/desplazamiento en qg]
+  T --> M[M: propagación de onda]
+  M --> Y
+  S[Selección: llegada detectable]:::col
+  Y --> S
+  T --> S
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```
