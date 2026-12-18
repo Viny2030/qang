@@ -669,6 +669,9 @@ devices until a real run exists (Part X).
 ### Chapter 102. Schwarzschild black holes: reading in `qg` units (theoretical frontier). `book/en/qjax102.qmd`
 102.1 Standard Schwarzschild geometry (rs, photon sphere, ISCO, z_inf, tide) read in `qg_Z`/`m-qg`/`qga`; without-qang vs. with-qang contrast; shot budget; `qang.qbh`; **theoretical exploratory modeling / `unverified`**; no real data, Kerr, Hawking or hardware.
 
+### Chapter 103. Cross-chapter causal analysis of the book. `book/en/qjax103.qmd`
+103.1 T/Y/Z/M/C framework, four transversal DAGs, applicability matrix by block and threats; no new results; classification `standard physical simulation`, `methodological` and `exploratory theoretical modeling / unverified`.
+
 ---
 
 ## Appendices

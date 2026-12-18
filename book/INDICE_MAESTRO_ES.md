@@ -668,6 +668,9 @@ hasta que exista una corrida real (Parte X).
 ### Capítulo 102. Agujeros negros Schwarzschild: lectura en unidades `qg` (frontera teórica). `book/es/qjax102.qmd`
 102.1 Geometría Schwarzschild estándar (rs, esfera de fotones, ISCO, z_inf, marea) leída en `qg_Z`/`m-qg`/`qga`; contraste sin qang vs. con qang; presupuesto de disparo; `qang.qbh`; **modelado teórico exploratorio / `unverified`**; sin datos reales, Kerr, Hawking ni hardware.
 
+### Capítulo 103. Análisis causal transversal del libro. `book/es/qjax103.qmd`
+103.1 Marco T/Y/Z/M/C, cuatro DAGs transversales, matriz de aplicabilidad por bloques y amenazas; sin resultados nuevos; clasificación `simulación física estándar`, `metodológico` y `modelado teórico exploratorio / unverified`.
+
 ---
 
 ## Apéndices
