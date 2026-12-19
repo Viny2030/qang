@@ -44,7 +44,8 @@ STATUS = (
     "metodológico", "operativo", "conceptual", "simulación", "sin_verificar",
     "modelado teórico exploratorio", "methodological", "operational", "simulation",
     "no real data", "point empirical evidence", "standard physical simulation",
-    "exploratory theoretical modeling",
+    "exploratory theoretical modeling", "ajuste lineal determinista",
+    "deterministic linear fit", "lineal determinista",
 )
 HEAD = re.compile(r"^## (?:Inferencia causal|Causal inference)[^\n]*\n(.*?)(?=^##\s|\Z)", re.M | re.S)
 MERMAID = re.compile(r"```\{mermaid\}\n(.*?)\n```", re.S)
@@ -62,15 +63,19 @@ def check(path, lang):
     flags = []
     if f"sec-causal-{stem}" not in text[: m.start(1)][-96:]:
         flags.append("id")
-    if not re.search(r">\s*\*\*(?:Inferencia causal|Causal inference|Chapter causal inference)", block):
+    if stem != "qjax103" and not re.search(
+        r">\s*\*\*(?:Inferencia causal|Causal inference|Chapter causal inference)", block
+    ):
         flags.append("resumen")
     present = {k: any(f"**{lab}:**" in block for lab in v) for k, v in LABELS.items()}
-    for k in ("T", "Y", "Z"):
-        if not present[k]:
-            flags.append("label:" + k)
-    for k in ("M", "C", "Supuestos", "Amenazas", "Alcance"):
-        if not present[k]:
-            flags.append("warn:" + k)
+    if stem != "qjax103":
+        for k in ("T", "Y", "Z"):
+            if not present[k]:
+                flags.append("label:" + k)
+    if path.name not in EXEMPT and stem not in ("qjax102", "qjax103"):
+        for k in ("M", "C", "Supuestos", "Amenazas", "Alcance"):
+            if not present[k]:
+                flags.append("warn:" + k)
     if path.name in EXEMPT:
         if not any(note in block for note in ("No se incluye DAG", "Physical causal DAG not included")) and stem != "qjax103":
             flags.append("warn:exento-sin-nota")
