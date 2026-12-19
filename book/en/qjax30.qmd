@@ -96,3 +96,31 @@ def test_zz_qga(): assert abs(zz_phase_qga(2 * np.pi * 0.2, 1.3) - 260.0) < 1e-9
 
 `CHANGELOG.md [Unreleased]`: `qang.qchar`; `tools/verify_cap30.py`; `tests/test_qchar.py`.
 Commit: `docs(cap30): characterization in m-qg (optimal T1, readout, HOP, ZZ, quantization) rewritten on Ch. 1–29 + qang.qchar + verify_cap30`.
+
+## Causal inference {#sec-causal-qjax30}
+
+![Causal DAG](figuras/causal/dag_qjax30.svg)
+
+> **Chapter causal inference:** Treatment ($T$): choose delay $t$ in $T_1$, calibrate reading by poles with bars, estimate HOP and quantize control · Outcome ($Y$): $t^\star=1.5936\,T_1$ with $qg_Z=+594$ m-qg, $\sigma_{T_1}$ $2.63\to1.39$ ($-47\%$, $\times3.6$ information), $e_{01}=0.0200\pm0.0031$, $e_{10}=0.0600\pm0.0053$, $4900$ shots, $+592\to+600$ m-qg, HOP $0.7422\to f=0.699$, ZZ phase $260.0$ qga ($qg_Y=\pm729$, $qg_X=+684.5$ m-qg) and $\sigma=1.1251$ qga to $8$ bits · Major confounders: depolarizing model, drift, calibration, depth, known $T_1$ assumption and DAC grid · Risk of collider: Haar samples and set points accepted under the · model Scope: `exact` in simulation (`tested in simulator`); hardware `unverified`; `no gain` quantization.
+
+- **Treatment ($T$):** set delay, calibration scheme, HOP and control bits.
+- **Outcome ($Y$):** $\sigma_{T_1}$, Fisher information, read errors, fidelity and qga phase.
+- **Confounders ($Z$):** noise, drift, prior knowledge of $T_1$, depth and dyadic grid.
+- **Mediators ($M$):** $x=t/T_1$, affine contraction, $\mathrm{HOP}_{PT}=0.8466$ and relative phase $\zeta t$.
+- **Collider / selection bias:** fit points and Haar samples accepted.
+- **Assumptions:** global depolarization, stable affine reading, log-linear fit and binomial sampling.
+- **Threats:** apply HOP to coherent noise; attribute to qga the quantization grid.
+- **Scope:** `exact` simulated; `no gain` in units; `unverified` on real device.
+
+```{mermaid}
+flowchart LR
+  Z[Z: noise/drift/calibration/depth/grid] --> T[T: T1 delay / poles / HOP / bits]
+  Z --> Y[Y: σ T1/m-qg/HOP/qga phase/σ bits]
+  T --> M[M: x=t/T1 / affine / HOP_PT / ζt]
+  M --> Y
+  T --> Y
+  C[C: sample/accepted point]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

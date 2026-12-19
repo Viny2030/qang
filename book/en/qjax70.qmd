@@ -42,3 +42,31 @@ The coordinate ablation is the Walsh truncation alone, `0.208468`. The cost abla
 ## Verification
 
 The register and hashes are in `examples/data/v023.prereg` and `examples/data/v023.manifest`. `tools/verify_v023.py` checks the preregistration and all fronts; `tools/verify_cap70.py` checks this chapter. Definitions live in `qang/qprereg_v023.py` and `qang/qv023_fronts.py`.
+
+## Causal inference {#sec-causal-qjax70}
+
+![Causal DAG](figuras/causal/dag_qjax70.svg)
+
+> **Chapter causal inference:** Treatment ($T$): spectral mask on amplitudes before Born square versus posterior Walsh truncation, n=4, k=1, `retained_count=5` (v023, F01) · Outcome ($Y$): `tv_gain_mask_vs_walsh` = 0.074489 (TV 0.133980 vs 0.208468), control n=2 = 0.037072 · Confounders main: random spectrum phases, five seeds, retention dimension k and unmodeled noise · Collider risk: retain weight coefficients 0 and 1 as spectral window · Scope: 4-qubit `simulación controlada` (v023); `simulated`, no hardware.
+
+- **Treatment ($T$):** mask frequencies before Born instead of truncating Walsh moments.
+- **Outcome ($Y$):** total variation distance and its gain over classical truncation.
+- **Confounders ($Z$):** random phases, seeds, retained dimension and absence of hardware noise.
+- **Mediators ($M$):** equal dimension compression (5 coefficients) and preservation of the shape of the distribution.
+- **Collider / selection bias:** weight coefficients 0 and 1 retained by `retained_count`.
+- **Assumptions:** band-limited distribution of four low frequencies and equal compression dimension.
+- **Threats:** gain is not attributed only to the register size (control n=2). 4-qubit
+- **Scope:** `simulación controlada` (v023, F01); `simulated`, no hardware.
+
+```{mermaid}
+flowchart LR
+  Z[Z: random phases/seed/retained k] --> T[T: pre-Born vs Walsh spectral mask]
+  Z --> Y[Y: tv_gain_mask_vs_walsh]
+  T --> M[M: retention 5 coefficients/shape distribution]
+  M --> Y
+  T --> Y
+  C[C: retained weight 0 and 1 coefficients]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

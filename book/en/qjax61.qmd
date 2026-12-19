@@ -47,3 +47,31 @@ Verification: `python tools/verify_v020.py` and `python tools/verify_cap61.py`.
 python tools/verify_v020.py
 python tools/verify_cap61.py
 ```
+
+## Causal inference {#sec-causal-qjax61}
+
+![Causal DAG](figuras/causal/dag_qjax61.svg)
+
+> **Chapter causal inference:** Treatment ($T$): exact binomial intervals (T05), batch 3-sigma alarm (T06) and Wilson versus Wald estimators (T07/T08) · Outcome ($Y$): FPR ≤ 0.06, `speed_gain_batches` > 30, `coverage_gain` > 0.02 and `mae_qg` ≤ 0.02 · Major confounders: IID violations, misspecified batch Gaussian noise, `173005-173008` seeds, `n_total=65536` · Collider risk: Two-tailed FPR threshold and declared `+50 qga` control · Scope: `exact` in preregistered simulation; statistical/operational contrast, without hardware and without `measured gain`.
+
+- **Treatment ($T$):** replace ad hoc threshold with `binom_lower/upper` and Wilson; batch alarm.
+- **Outcome ($Y$):** FPR, detection speed, interval coverage and MAE of the qg effect.
+- **Confounders ($Z$):** IID violation, batch noise model, seeds and sample size.
+- **Mediators ($M$):** counts converted to `qg_Z`, alarm mqg scale, Wilson effect estimator.
+- **Collider / selection bias:** two-tailed threshold and control `+50 qga`; without physical post-selection.
+- **Assumptions:** Bernoulli null (T05), batch Gaussian noise (T06), approximate independence.
+- **Threats:** IID violation changes coverage; FPR calibrated only under declared `alpha`.
+- **Scope:** `exact` in pre-registered simulation; statistical/operational, without hardware.
+
+```{mermaid}
+flowchart LR
+  Z[Z: IID violation/batch noise/seed] --> T[T: exact binom/3sigma alarm/Wilson]
+  Z --> Y[Y: FPR/speed_gain/coverage/MAE qg]
+  T --> M[M: qg_Z count/mqg scale/Wilson]
+  M --> Y
+  T --> Y
+  C[C: two-tailed threshold + control +50 qga]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

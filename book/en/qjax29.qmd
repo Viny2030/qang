@@ -119,3 +119,30 @@ def test_zne_cost(): assert abs(zne_variance_factor([1, 2, 3]) - 19.0) < 1e-12 a
 
 `CHANGELOG.md [Unreleased]`: `qang.qecc`; `tools/verify_cap29.py`; `tests/test_qecc.py`.
 Commit: `docs(cap29): AD code with qg_ZZZZ syndrome, erasure vs bit, Schmidt rank and ZNE cost rewritten on Ch. 1–28 + qang.qecc + verify_cap29`.
+
+## Causal inference {#sec-causal-qjax29}
+
+![Causal DAG](figuras/causal/dag_qjax29.svg)
+
+> **Chapter causal inference:** Treatment ($T$): filter/mitigation by symmetry or postselection · Outcome ($Y$): bias and variance of observable in m-qg · Primary confounders: T1/T2/readout, drift, calibration, circuit structure · Collider risk: accepting shots for symmetry creates bias if violation depends on unmodeled noise · Scope: `standard physical simulation`.
+
+- **Treatment ($T$):** filter by sector/symmetry vs. do not filter.
+- **Outcome ($Y$):** absolute error, MSE, acceptance rate.
+- **Confounders ($Z$):** noise profile, depth, asymmetry per qubit.
+- **Mediators ($M$):** fraction of shots discarded.
+- **Collider:** acceptance by symmetry.
+- **Assumptions:** well-defined ideal state symmetry.
+- **Threats:** intra-sector noise invisible to the filter; Apparent improvement by discard.
+
+```{mermaid}
+flowchart LR
+  Z[Z: T1/T2/reading/calibration] --> T[T: symmetry filter]
+  Z --> Y[Y: bias/variance in m-qg]
+  T --> M[M: discard rate]
+  M --> Y
+  T --> Y
+  C[C: shot accepted]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

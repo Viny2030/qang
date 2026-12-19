@@ -84,3 +84,32 @@ Verification: `python tools/verify_cap94.py` (identities and qg readouts of this
 `simulated`: NumPy arrays, fixed seed, no SDK.
 `unverified`: repeater advantage, quantum memory, distillation, routing, hardware.
 No `measured gain`, no quantum advantage, no `m-qg` = network metric.
+
+## Causal inference {#sec-causal-qjax94}
+
+![Causal DAG](figuras/causal/dag_qjax94.svg)
+
+> **Chapter causal inference:** Treatment ($T$): Bell measurement on Two-pair `(C,B)` `|Phi+⟩` and local Pauli correction, with heralding `p_success` and depolarizing noise per segment · Outcome ($Y$): `F=|⟨Phi+|psi_AD⟩|²`, `qg_ZZ=⟨Z⊗Z⟩`, `kept=p_success N` and sweep fidelity · Main confounders: idealized pairs, declared CPTP channel, Monte Carlo seeds and absence of memory/distillation/routing · Collider risk: condition on heralded events and favorable seeds · Scope: `standard physical simulation`; `no real data`; repeater and hardware advantage `unverified`.
+
+- **Treatment ($T$):** run `entanglement_swapping(psi_ac, psi_bd)` and vary `p_success` and the depolarization of the segment model.
+- **Outcome ($Y$):** `swapped_bell_fidelity`, `qg_zz_correlator` (`+1` for `|Phi+⟩`) and maintained fraction.
+- **Confounders ($Z$):** two pure Bell pairs, without fiber loss or memory noise, sweep seeds and CPTP channel parameters declared by the caller.
+- **Mediators ($M$):** heralding, Pauli correction and establishment of the `(A,D)` link.
+- **Collider / selection bias:** count only heralded pairs (`kept`) and average over the sweep seeds.
+- **Assumptions:** same pairs and same channel for comparison; identities `exactas` and MC `simulada`.
+- **Threats:** infer repeater advantage, quantum memory, distillation or synchronization from an ideal model; extrapolation to hardware.
+- **Scope:** `standard physical simulation` (algebra and sweep); `no real data`, no hardware or `measured gain`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: ideal pairs/CPTP noise/seeds] --> T[T: Bell measurement + correction + p_success]
+  Z --> Y[Y: fidelity/qg_ZZ/kept]
+  T --> M[M: heralding + A-D link]
+  M --> Y
+  T --> Y
+  C[C: heralded pairs and valid seeds]:::col
+  T --> C
+  Z --> C
+  C --> Y
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

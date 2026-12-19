@@ -78,3 +78,31 @@ def test_unary(): x = jnp.array([0.6, 0.8, 0., 0.]); y = jnp.array([0., 0., 1., 
 
 `CHANGELOG.md [Unreleased]`: `qang.qkernels`; `tools/verify_cap26.py`; `tests/test_qkernels.py`.
 Commit: `docs(cap26): qg kernels, concentration and unary kernel rewritten on Ch. 1–25 + qang.qkernels + verify_cap26`.
+
+## Causal inference {#sec-causal-qjax26}
+
+![Causal DAG](figuras/causal/dag_qjax26.svg)
+
+> **Chapter causal inference:** Treatment ($T$): random product map with $\alpha,\varphi$ in qga versus the unary sector charger, and estimation by SWAP test or inversion · Outcome ($Y$): $k=\prod_q(1+\mathbf r_q\cdot\mathbf r'_q)/2$, $\mathbb Ek\approx(1/4)^{n/2}$, $\mathrm{Var}k$ from $5.5\cdot10^{-2}$ to $2.1\cdot10^{-5}$, shots $3\cdot10^2\to10^5$, $k_u=(x\cdot x')^2$, $\mathbb Ek_u=1/n$, $\mathrm{Var}\sim2/n^2$ and $507$ vs. $6.4\cdot10^3$ shots ($-92\%$) · Main confounders: $n$, embedding expressivity/entanglement, noise and choice of estimator; qga is dimensionless · Collider risk: report the unary nucleus only in weight sector 1 · Scope: `exact` in closed form and counting; `against` as per-unit mitigation; `no gain` in expressiveness; hardware `unverified`.
+
+- **Treatment ($T$):** choose product/unary embedding and estimation method.
+- **Outcome ($Y$):** kernel value, variance, triggers and $T_1$ filter support.
+- **Confounders ($Z$):** $n$ dimension, $\alpha,\varphi$ randomness, noise and estimator.
+- **Mediators ($M$):** feature space, $qg_X,qg_Y$ omitted in kernel $Z$-only, projection to weight 1.
+- **Collider / selection bias:** polynomial kernel evaluated within the weight sector 1.
+- **Assumptions:** product maps, unit vectors, uniform $T_1$ for the sector filter.
+- **Threats:** rescaling units to mitigate concentration; claim advantage of expressiveness.
+- **Scope:** `exact`/`advantage` in resources; `no gain` expressiveness; `unverified` hardware.
+
+```{mermaid}
+flowchart LR
+  Z[Z: n/α,φ/noise/estimator] --> T[T: product map vs unary / SWAP-investment]
+  Z --> Y[Y: dimensionless k/Var/shots/qga]
+  T --> M[M: feature space / qg_X,qg_Y / weight 1]
+  M --> Y
+  T --> Y
+  C[C: reported weight 1 sector]:::col
+  T --> C
+  Y --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

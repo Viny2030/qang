@@ -80,3 +80,32 @@ The verifier adds a gradient sweep on a small `WeightQNN` (2 qubits, 1 layer) wi
 | SPSA | qang-aware | -0.002151 | 0.010363 | 0.000111 |
 
 qang-aware allocation lowers the parameter-shift MSE and the bias of both methods without raising the budget; SPSA keeps somewhat higher variance because it averages two random directions. The gain comes from shot allocation, not from a hardware advantage.
+
+## Causal inference {#sec-causal-qjax77}
+
+![Causal DAG](figuras/causal/dag_qjax77.svg)
+
+> **Chapter causal inference:** Treatment ($T$): read affine correction `(e01,e10)`, noise-aware selection (`qcompile`) and cast `qang-aware` of shots · Outcome ($Y$): bias and MSE of the score `qg_Z`, bias/MSE of the gradient and `cost_ratio` · Main confounders: reading confusion, `N`, `seed=177701`, bootstrap and `T1`/duration of the candidates · Collider risk: choose the candidate by cost of noise and conditioning on the replicas used in the decision · Scope: `standard physical simulation` with Aer and injected noise; hardware `unverified`.
+
+- **Treatment ($T$):** apply `m_inv=(m_raw-1000(e10-e01))/(1-e01-e10)`, prefer `slow_good_t1` over `fast_bad_t1` and deal with `optimal_allocation`.
+- **Outcome ($Y$):** `bias`, `std` and `MSE` of the score and gradient (`parameter-shift`/`SPSA`), corrected `qg_Z` reading.
+- **Confounders ($Z$):** `e01=0.06`, `e10=0.02`, budget `N ∈ {256,1024,4096,8192}`, `seed=177701`, bootstrap of 200 replicates, `T1` and depth of each candidate.
+- **Mediators ($M$):** affine inversion (variance amplified by `1/(1-e01-e10)`), shot allocation, and decay cost penalty.
+- **Collider / selection bias:** candidate selection by noise cost and bootstrap replicas; there is no post-selection of syndromes.
+- **Assumptions:** `(e01,e10)` known and stable; naive comparison with the same `N`.
+- **Threats:** wrong calibration, systematic bias of the raw count, extrapolation to hardware and expressiveness of the ansatz.
+- **Scope:** `standard physical simulation` (Aer, injected noise); hardware `unverified`; no real data or measured QML gain.
+
+```{mermaid}
+flowchart LR
+  Z[Z: read confusion/N/seed/T1] --> T[T: affine correction + qcompile + cast]
+  Z --> Y[Y: score and gradient bias/MSE]
+  T --> M[M: affine inversion + shot assignment]
+  M --> Y
+  T --> Y
+  C[C: candidate and selected replicas]:::col
+  T --> C
+  Z --> C
+  C --> Y
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

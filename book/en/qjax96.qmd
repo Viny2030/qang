@@ -101,3 +101,32 @@ Verification: `python tools/verify_cap96.py` (identities and qg readouts of this
 `simulated`: NumPy arrays, fixed seed, no SDK.
 `unverified`: real thermodynamic cycles, heat engines, Maxwell demon, hardware.
 No `measured gain`, no quantum advantage, no `m-qg` = energy.
+
+## Causal inference {#sec-causal-qjax96}
+
+![Causal DAG](figuras/causal/dag_qjax96.svg)
+
+> **Chapter causal inference:** Treatment ($T$): sudden quench `ω_i→ω_f`, `β` and two point energy measurements (T01), with `p_readout` toy bitflip and Otto/Carnot cycles · Outcome ($Y$): Jarzynski residual, `Var(W)=Δω²(1-qg_Z²)/4`, `qg_S`, `Σ`, `η_O` and `W_erg` · Main confounders: initial thermal state, `seed=177001`, `n_shots`, declared `p_readout` and absence of actual cycles/hardware · Collider risk: condition on `ω_i=ω_f` (exact residual) and on valid realizations of the · front Scope: `standard physical simulation` (identities and front pre-registered); `no real data`; real engines and hardware `unverified`.
+
+- **Treatment ($T$):** change `ω_i` to `ω_f`, measure energy twice and execute `t01_jarzynski_two_point_measurement(seed=177001)`.
+- **Outcome ($Y$):** `⟨exp(-βW)⟩ - exp(-βΔF)`, work variance, heat/entropy moments, efficiency `1-ω_c/ω_h` and ergotropy `ω(r-qg_Z)/2`.
+- **Confounders ($Z$):** `β`, `ω_i,ω_f`, `p_readout` toy, `n_shots`, seed and thermal reset assumption in `heat_entropy_qg`.
+- **Mediators ($M$):** partitions `Z_i,Z_f`, `ΔF=-(1/β)log(Z_f/Z_i)`, histogram `W`, `qg_Z^th=tanh(βω/2)` and front ablation.
+- **Collider / selection bias:** use `ω_i=ω_f` as exact case and filter seeds/realizations; do not report only favorable cycles.
+- **Assumptions:** initial thermal equilibrium, sudden quench, two specific measurements and immutable pre-registration/manifest.
+- **Threats:** confuse `m-qg` with energy (`mHa`/`Ha`), declare thermodynamic advantage and extrapolate to Maxwell's demon or real engines.
+- **Scope:** `standard physical simulation` (`exact`/`simulated`); `no real data`, real cycles and hardware `unverified`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: β/ω_i,ω_f/seed/p_readout] --> T[T: quench + two measurements T01]
+  Z --> Y[Y: Jarzynski residue/Var(W)/η/W_erg]
+  T --> M[M: Z_i,Z_f + ΔF + P(W) + qg_Z^th]
+  M --> Y
+  T --> Y
+  C[C: ω_i=ω_f and valid realizations]:::col
+  T --> C
+  Z --> C
+  C --> Y
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

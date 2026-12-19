@@ -184,3 +184,31 @@ D-CTC convergence: the fixed point is reached in 1 iteration; 100000 P-CTC attem
 **Reading.** The fluctuation is amplified by nearly $2$ near the south pole, but $p_\mathrm{post}\approx0.25$ requires about $4000$ attempts per thousand successes; the balance $p F_\mathrm{acc}+F_\mathrm{failure}=1$ closes to $5.2\cdot10^{-12}$ over 2000 random pairs. The predicted and sampled phases differ by less than $\delta_{5\sigma}$, with a refuted control. This is a result about simulated maps, not about causality: the retrocausal reading is `unverified` and the existence of CTCs is not claimed.
 
 **Sources.** Deutsch 1991, *Phys. Rev. D* 44, 3197, DOI `10.1103/PhysRevD.44.3197`: self-consistency and the maximum-entropy rule; Lloyd et al. 2011, *Phys. Rev. Lett.* 106, 040403, DOI `10.1103/PhysRevLett.106.040403`: P-CTC by postselection; Ch. 17 and §41 of this book for the two maps and the per-copy budget. The retrocausal interpretation remains `unverified`.
+
+## Causal inference {#sec-causal-qjax41}
+
+![Causal DAG](figuras/causal/dag_qjax41.svg)
+
+> **Chapter causal inference:** Treatment ($T$): post-select a Deutsch CTC with $C=2\,\mathrm{diag}(1,a)$ and vary $a,\theta$ · Outcome ($Y$): $\tan(\theta'/2)=a\tan(\theta/2)$, amplification to $1/a$, $p_\mathrm{post}\approx0{,}25$, balance $pF_\mathrm{acc}+F_\mathrm{failure}=1$ to $5{,}2\cdot10^{-12}$ and phase $6{,}365084/6{,}384463$ qga · Main confounders: $a$, $\theta$, attempts needed and seed · Collider risk: condition on post-selection success and rule out failures, reporting only amplified regimes · Scope: `exact` for maps; `simulated` in sampling; retrocausality `unverified`.
+
+- **Treatment ($T$):** apply the P-CTC map by postselection against the self-consistency D-CTC of Chap. 17.
+- **Outcome ($Y$):** $\max|\Delta\tan(\theta/2)|\approx2$ near the south pole, $3998{,}8$ shoots for 1000 successes and `hits` 600/600 with refuted control 0/600.
+- **Confounders ($Z$):** $a$, entry angle $\theta$, success probability $p_\mathrm{post}$, chain length of 2000 random pairs.
+- **Mediators ($M$):** $\tan(\theta'/2)=a\tan(\theta/2)$ tangent compression compensated by the success probability penalty.
+- **Collider / selection bias:** train the Fisher balance only on the $C$-selected posts and hide the $1/a$ faults by copy.
+- **Assumptions:** toy maps in `qang.qtimeloop`, no physical existence of CTC; no hardware.
+- **Threats:** confuse conditional amplification with unconditional information gain and read retrocausality where there is only map algebra.
+- **Scope:** `exact` on maps; `simulated` in sampling; retrocausality and time machines `unverified`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: parameter a/theta/probability of success/attempts] --> T[T: post-selection CTC C=2 diag 1 a]
+  Z --> Y[Y: angular magnification/Fisher balance/phase]
+  T --> M[M: tangent compression plus success penalty]
+  M --> Y
+  T --> Y
+  C[C: post-selected copies]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

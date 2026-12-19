@@ -312,3 +312,31 @@ The reflector is that of @householder1958. Grover search is @grover1996, and amp
 @brassard2002; maximum-likelihood estimation without phase estimation is @suzuki2020. The transition probability between
 qg states is the distance of @wootters1981. The numbered research notes (§) cited in this chapter and the scripts that
 check it are in the repository [@qangrepo]; the definition of the qang unit is in @monteverde2026.
+
+## Causal inference {#sec-causal-cap03}
+
+![Causal DAG](figuras/causal/dag_cap03.svg)
+
+> **Chapter causal inference:** Treatment ($T$): number of iterations/Grover's depth $m=2k+1$ and choice of estimator (signed qg reading vs. histogram/MLE) · Outcome ($Y$): probability of success $P_k$, amplitude estimation error and cost per success · Main confounders: marked fraction $a=M/N$, gate noise $p$, compilation depth, shot budget · Collider risk: condition in runs with “verified success” or in postselected outputs biases the estimate of $P_k$ · Scope: conceptual identification + standard physical simulation (depolarizing noise/IonQ model); no real hardware.
+
+- **Treatment ($T$):** vary $k$ (iterations) and/or use MLE with noise model vs. MLE without noise / qg reading.
+- **Outcome ($Y$):** $P_k$, breadth MSE, verified success queries.
+- **Confounders ($Z$):** $a=M/N$ (coarse angle), noise per iteration $p$, compilation structure (CNOT per oracle), number of shots.
+- **Mediators ($M$):** effective visibility $V^k$; dissipative deficit $qg_\tau=\sqrt{1-V^{2k}}$; effective depth.
+- **Collider / selection bias:** conditioning on observed “marked” chains to calibrate the qg reading creates treatment-noise dependence in the analyzed subset.
+- **Assumptions:** well-specified oracle/iteration model; approximately stationary noise per iteration for the visibility model; independence between shots.
+- **Threats:** confusion by gate noise ($k^\ast$ ahead), noise model misspecification (noiseless MLE fails), extrapolation beyond $k\approx1/p$.
+- **Scope:** `exact` for Chebyshev/Fisher identities; `standard physical simulation` for noisy results; qg reading by qubit **unfavorable** low noise (negative evidence).
+
+```{mermaid}
+flowchart LR
+  Z[Confounders Z: a=M/N, noise p, compilation, shots] --> T[Treatment T: iterations k / estimator]
+  Z --> Y[Outcome Y: Pk / MSE / cost]
+  T --> M[Mediator M: visibility V^k / qg_tau]
+  M --> Y
+  T --> Y
+  S[Selection S: verified success/post-selection]:::col
+  T --> S
+  Z --> S
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

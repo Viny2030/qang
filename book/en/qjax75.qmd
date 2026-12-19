@@ -85,3 +85,31 @@ Optimal allocation reduces the bootstrap deviation from `5.906` to `5.432 qga`, 
 ## Limits
 
 The evidence is **simulated with shots**. The depolarizing channel makes $qg_Z$ linear in $p$ for this circuit, so Richardson extrapolation removes the bias almost by construction; this is not a demonstration that ZNE behaves the same way on a real device. Extrapolated variance is much larger than the naive variance and can dominate when the bias is small. Optimal allocation depends on the declared variances and costs; with a different noise model, the allocation gain can disappear. No `measured gain` is claimed and no hardware is reported.
+
+## Causal inference {#sec-causal-qjax75}
+
+![Causal DAG](figuras/causal/dag_qjax75.svg)
+
+> **Chapter causal inference:** Treatment ($T$): Richardson extrapolation with `(3,-3,1)` weights over three noise levels `λ_i=1+γ o_i` and Neyman assignment vs. uniform · Outcome ($Y$): angular bias `+13.130 → +0.161 qga`, MSE `172.860 → 29.460 qga²`, `variance_ratio_uniform_over_optimal=1.191` · Primary confounders: depolarizing channel `γ=0.05`, orders `o=(1,2,3)`, seed 176501 and 60000 shots per level · Collider risk: budget sharing between levels and bootstrap resampling · Scope: `simulated with shots` on Aer; not `measured gain`, hardware `unverified`.
+
+- **Treatment ($T$):** mitigate by ZNE with Richardson weights and optimal budget allocation.
+- **Outcome ($Y$):** bias, deviation and angular MSE in qga.
+- **Confounders ($Z$):** depolarizing channel, noise orders, seed and budget by level.
+- **Mediators ($M$):** linearity of `qg_Z` in `p`, `(3,-3,1)` weights and `N_i∝√(v_i/c_i)` assignment.
+- **Collider / selection bias:** distribution of shots between the three noise levels.
+- **Assumptions:** known linear noise model, cost `c_i=1` and 400 bootstrap replicates.
+- **Threats:** extrapolation is linear almost by construction; the variance may dominate if the bias is small.
+- **Scope:** `simulated with shots` (Aer, 60000/level); not `measured gain`, hardware `unverified`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: depolarizing channel gamma/order/seed] --> T[T: ZNE Richardson (3,-3,1)+Neyman]
+  Z --> Y[Y: bias_qga/MSE qga²/variance_ratio]
+  T --> M[M: linearity qg_Z/weights/assignment N_i]
+  M --> Y
+  T --> Y
+  C[C: budget distribution levels]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

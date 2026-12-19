@@ -34,3 +34,31 @@ QRNG quality requires separating certified from point entropy, detecting block d
 ## Validity threats
 
 Statistical simulation; not a hardware RNG certification or physical collection campaign.
+
+## Causal inference {#sec-causal-qjax65}
+
+![Causal DAG](figuras/causal/dag_qjax65.svg)
+
+> **Chapter causal inference:** Treatment ($T$): certified entropy vs. a punctual, `block_drift_chi2` block drift test, `toeplitz_extract` extractor and CHSH report (v021, P3) · Outcome ($Y$): `gap_bits` > 0.0001 (T09), `detection_rate` > 0.1 (T10), `bias_pp` ≤ 5 (T11), `abs_error` ≤ 1e-9 (T12) · Primary confounders: block drift, statistical sampling, source and device assumptions · Collider risk: blocks or rounds retained to certify · Scope: `simulación estadística` pre-registered; It does not certify physical or hardware RNG.
+
+- **Treatment ($T$):** separate certified entropy from pointwise, detect drift and audit the extractor.
+- **Outcome ($Y$):** entropy gap, detection rate, uniformity bias and CHSH error.
+- **Confounders ($Z$):** is derived by blocks, sampling, and source/device assumptions.
+- **Mediators ($M$):** entropy gap, drift detection, Toeplitz uniformity and CHSH consistency.
+- **Collider / selection bias:** blocks/rounds retained for certification.
+- **Assumptions:** source and device within declared scope; block statistics.
+- **Threats:** point entropy overestimates certainty; It does not replace hardware certification.
+- **Scope:** `simulación estadística` (v021); it does not certify physical RNG or quantum device.
+
+```{mermaid}
+flowchart LR
+  Z[Z: derive blocks/sampling/source assumptions] --> T[T: certified entropy + chi2 + Toeplitz + CHSH]
+  Z --> Y[Y: gap_bits/detection/bias_pp/abs_error]
+  T --> M[M: gap entropy/uniformity/CHSH]
+  M --> Y
+  T --> Y
+  C[C: block/round retained to certify]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

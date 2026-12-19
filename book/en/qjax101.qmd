@@ -69,3 +69,27 @@ print(Q.phase_qga(measured["phase_rad"] - truth["phase_rad"]))
 ## Verification and limits
 
 `pytest -q --tb=short tests/test_qchronos.py` (9 tests: units, Ramsey, phase reconstruction, Fisher, budget, trajectories and varQTE, contrast, invalid inputs and verifier); `python tools/verify_cap101.py` reproduces the contrast and prints summary metrics; `python experiments/p6_chrono_qg_sweep.py` (5 seeds, declared binomial noise): `phase_error_qga` mean $4.45524$, SD $1.44920$, variance $2.10017$; `backend=numpy/exacto`; `ruff check --output-format=concise` on module, tests, verifier and sweep. `exact` analytic identities and conversions; `simulated` deterministic integration; real atomic clocks, long-term stability, 1/f noise, measured gravity and hardware `unverified`. The `qang.qtimeloop` section remains **exploratory theoretical modeling / `unverified`**, with no bearing on the numbers above.
+
+## Causal inference {#sec-causal-qjax101}
+
+![Causal DAG](figuras/causal/dag_qjax101.svg)
+
+> **Chapter causal inference:** Treatment ($T$): time evolution/interval and phase coding (temporal metrology) · Outcome ($Y$): phase and error in qga/m-qg, Fisher sensitivity per shot · Primary confounders: drift, phase noise, calibration, temporal resolution · Collider risk: select windows with high coherence · Scope: `standard physical simulation` (temporal model); no real clock hardware or measured gravity.
+
+- **Treatment ($T$):** vary $\Delta t$/cumulative phase or measurement scheme.
+- **Outcome ($Y$):** phase error/qg reading and estimated precision.
+- **Confounders ($Z$):** noise, drift, calibration.
+- **Mediators ($M$):** phase accumulation and effective channel.
+- **Collider:** selection for signal coherence/survival.
+
+```{mermaid}
+flowchart LR
+  Z[Z: drift/noise/calibration] --> T[T: time evolution Δt/phase]
+  Z --> Y[Y: phase error in qga/m-qg]
+  T --> M[M: phase accumulation]
+  M --> Y
+  S[Selection: coherent window]:::col
+  M --> S
+  Y --> S
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

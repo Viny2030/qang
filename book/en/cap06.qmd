@@ -459,3 +459,31 @@ interferometer turns it into a probability, that is, again into a qang reading.
 The polarization parameters are those of @stokes1852. Malus's law, the Poincaré sphere and the Mueller calculus follow
 the classical treatment of @bornwolf1999. The numbered research notes (§) cited in this chapter and the scripts that
 check it are in the repository [@qangrepo]; the definition of the qang unit is in @monteverde2026.
+
+## Causal inference {#sec-causal-cap06}
+
+![Causal DAG](figuras/causal/dag_cap06.svg)
+
+> **Chapter causal inference:** Treatment ($T$): configuration of the optical element (polarizer/blade angle, depolarizer $d$) and counting estimation scheme · Outcome ($Y$): transmission probability $p_0$, Stokes vector/qg and degree of polarization $\hat P$ · Main confounders: true partial polarization $P$, losses/detection, circularity convention, counting noise · Risk of collider: conditioning on detected photons (polarization/path dependent efficiency) can bias $\hat P$ and $qg_Y$ · Scope: conceptual identification; `exact` optical identities, `simulada` estimation/statistics.
+
+- **Treatment ($T$):** orient parser to $\vartheta$; insert retarder/depolarizer; choose $N$ by base.
+- **Outcome ($Y$):** $p_0=\operatorname{Tr}(\rho\Pi_\vartheta)$, estimates $\widehat{qg}_{X,Y,Z}$, $\hat P$.
+- **Confounders ($Z$):** $P$ real, circular component, misalignment, detector efficiency, dark counts.
+- **Mediators ($M$):** effective Stokes vector $(S_1,S_2,S_3)$; purity/radius $P$.
+- **Collider / selection bias:** conditioning on detection (postselection per recorded photon) introduces bias if the loss depends on the state or the basis.
+- **Assumptions:** linear/non-selective detector except modeled efficiency; well-calibrated baseline measurements; photons i.i.d. in counting.
+- **Threats:** inverted $qg_Y$ convention, $\hat P$ bias with few photons, confusion due to depolarization+rotation mixing.
+- **Scope:** `exact` for Jones/Mueller–qg correspondence; `standard physical simulation`/statistic for $\hat P$ bias.
+
+```{mermaid}
+flowchart LR
+  Z[Confounders Z: real P, losses, convention, noise] --> T[Treatment T: angle/sheet/depolarizer]
+  Z --> Y[Outcome Y: transmission / Stokes / estimated P]
+  T --> M[Mediator M: effective qg/Stokes vector]
+  M --> Y
+  T --> Y
+  D[Collider D: detected photon]:::col
+  T --> D
+  Z --> D
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

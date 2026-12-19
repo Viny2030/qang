@@ -81,3 +81,31 @@ def test_budget(): assert abs(sifted_bits_for_qber_sigma(0.02, 0.005) - 784) < 1
 
 `CHANGELOG.md [Unreleased]`: `qang.qkd` (`ket`, `BB84`, `intercept_resend`, `depolarize`, `qber`, `eve_info_intercept_resend`, `key_rate_individual`, `sifted_bits_for_qber_sigma`); `tools/verify_cap20.py`; `tests/test_qkd.py`.
 Commit: `docs(cap20): BB84 in qg space rewritten on Ch. 1–19 + qang.qkd + verify_cap20`.
+
+## Causal inference {#sec-causal-qjax20}
+
+![Causal DAG](figuras/causal/dag_qjax20.svg)
+
+> **Chapter causal inference:** Treatment ($T$): BB84 states in qga ($0/500$ qga in $Z$, $250$ qga with $\varphi=0/500$ in $X$), partial IR channel $f$ and depolarizing $p$, and choice between IR and collective elevation · Outcome ($Y$): QBER $e=f/4$ ($qg_Z=1000-500f$ m-qg), $r_{\mathrm{IR}}=1-h(e)-2e$, $r_{\mathrm{col}}=1-2h(e)$, threshold $e^\star=0.110$ ($f^\star\simeq0.44$) and $N=e(1-e)/\sigma_e^2$ ($784$ bits to $e=0.02$, $\sigma_e=0.005$) · Main confounders: loss, dark counts, dead time, ideal qubit assumption and virtual $R_Z$, depolarizing convention vs. Pauli and ideal correction · Collider risk: sifting and round detection · Scope: `exact` in the ideal model and counting; no actual device certification; hardware `unverified`.
+
+- **Treatment ($T$):** prepare the four states and set $f,p$ and the safety limit.
+- **Outcome ($Y$):** QBER in m-qg, $r_{\mathrm{IR}}/r_{\mathrm{col}}$ rates, abort decision and sifted bits.
+- **Confounders ($Z$):** loss, darkness, dead time, virtual phase calibration and channel convention.
+- **Mediators ($M$):** discard by sifting, observed error and effective IR/depolarizing channel.
+- **Collider / selection bias:** rounds detected and accepted after sifting.
+- **Assumptions:** ideal qubit, calibrated virtual $R_Z$, one-way error correction.
+- **Threats:** use $r_{\mathrm{IR}}$ as a general limit; mix the two conventions of $p$.
+- **Scope:** `exact` in the described model; not empirical security certification.
+
+```{mermaid}
+flowchart LR
+  Z[Z: loss/darkness/dead time/virtual phase/p] --> T[T: BB84 qga / IR f / bound]
+  Z --> Y[Y: QBER m-qg/r_IR/r_col/N]
+  T --> M[M: sifting / IR-depolarizing channel]
+  M --> Y
+  T --> Y
+  C[C: detected and sifted round]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

@@ -50,3 +50,31 @@ Chapters 51 and 52 contribute four rows each. All eight are `exact` at formula l
 | `H56.4` | preregister | 26 payload hashes and one code hash | `prediction`, `verify_prereg_v018.py` | `exact` |
 
 Run `python tools/verify_cap56.py` and `python -m pytest tests/test_qresearch_v018_ch51.py tests/test_qresearch_v018_ch52.py tests/test_qprereg_v018.py`. The verifier is `tools/verify_cap56.py`; no hardware evidence is attached.
+
+## Causal inference {#sec-causal-qjax56}
+
+![Causal DAG](figuras/causal/dag_qjax56.svg)
+
+> **Chapter causal inference:** Treatment ($T$): read the book v0.18 with `load_ledger(book,7,52)` and freeze Chap. 32 as portrait 0.17.0 · Outcome ($Y$): 26 load hashes and one code hash verified against `v018.prereg`, eight new rows from Chaps. 51–52 and `len(CV)=19`/`len(CE)=64`/90 unedited submeasures · Main confounders: ledger version, chapter range, legacy reference to Mitiq, `simulated` nuance of Ch. 45 and control +50 qga not executed · Collider risk: count only rows with verifier or resolvable function and exclude preregistration without evidence · Scope: `exact` hashes and rows; `unverified` in hardware.
+
+- **Treatment ($T$):** audit the pre-registered ledger and resolve each row to existing function and verifier.
+- **Outcome ($Y$):** count of 26 fronts, eight submeasures implemented and absence of `measured gain`.
+- **Confounders ($Z$):** `load_ledger(book, 7, 52)`, inclusion of Chaps. 51–52, reference to Mitiq from Chap. 39 and control +50 qga registered.
+- **Mediators ($M$):** SHA-256 hashes, resolving functions and verifiers and freezing count 0.17.0.
+- **Collider / selection bias:** exclude preregistered rows without a verifier and treat the +50 qga control as evidence.
+- **Assumptions:** `tools/verify_cap56.py` in hardware-free environment; no evidence of device attached.
+- **Threats:** mix count 0.17 with v0.18 or assert gain for unexecuted control.
+- **Scope:** `exact` in hashes and rows; `unverified` in hardware and `measured gain`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: ledger version/range/Mitiq/control +50] --> T[T: load_ledger and hash audit]
+  Z --> Y[Y: 26 fronts/8 rows/count without measured gain]
+  T --> M[M: SHA-256/function resolution and verifiers]
+  M --> Y
+  T --> Y
+  C[C: rows with verifier or resolvable function]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

@@ -157,3 +157,31 @@ def test_stored_neutrino_run():
 
 `CHANGELOG.md [Unreleased]`: `qang.qgarnet`; `tools/verify_cap35.py`; `tests/test_qgarnet.py`.
 Commit: `docs(cap35): IQM Garnet runs recomputed from the stored files + qang.qgarnet + verify_cap35`.
+
+## Causal inference {#sec-causal-qjax35}
+
+![Causal DAG](figuras/causal/dag_qjax35.svg)
+
+> **Chapter causal inference:** Treatment ($T$): apply weight filter and reading affine correction to three pre-registered runs in IQM Garnet (neutrinos, milli-qang, $E=mc^2$), recalculated from `examples/data/iqm_*` · Outcome ($Y$): error $0.0615\to0.0386$ ($\times1.59$), minimum $0.8\to2.6$ GeV, $2113/2400$ conserved shots, $e_0=0.0055$, $e_1=0.0290$, contrast $0.9655$, equator $+24.95\to+1.5$ m-qg, slope $1.64$ m-qg by $X$ ($\chi^2/\mathrm{gl}=0.81$) and M1 $4/5$, M2 failed · Major confounders: one-day single run, native compilation, own read errors, credits per shot, and simulations not re-run · Collider risk: shots preserved by filter and pre-registers with matching hash · Scope: `tested on hardware` (one chip, no replica); simulated comparisons and generalization `unverified`.
+
+- **Treatment ($T$):** activate sector filter and invert reading with measured poles.
+- **Outcome ($Y$):** mean error, minimum energy, corrected m-qg and pre-recorded verdicts.
+- **Confounders ($Z$):** single day, compilation, reading, credits and lack of replica.
+- **Mediators ($M$):** post-processing, conserved fraction control and affine inversion $m'$.
+- **Collider / selection bias:** held shots and hash-validated pre-registration.
+- **Assumptions:** whole saved counts, verified hashes, valid filter in the circuit.
+- **Threats:** generalize a run; compare with simulated models not re-run.
+- **Scope:** `tested on hardware` with narrow range; `unverified` replication and extensions.
+
+```{mermaid}
+flowchart LR
+  Z[Z: single day/compile/read/credits/no replica] --> T[T: weight filter + affine correction/runs]
+  Z --> Y[Y: error/minimum/m-qg/verdicts]
+  T --> M[M: post-processing/preserved fraction/m']
+  M --> Y
+  T --> Y
+  C[C: preserved shots and valid hash]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

@@ -50,3 +50,32 @@ No `pymatching`, `Qiskit`, `IQM`, or `IonQ` required for the minimal front.
 ## Honest scope
 Surface/toric/color codes, MWPM, threshold, lattice surgery, magic-state distillation are not implemented in this minimal front.
 No hardware result, no `T1` measured on device, no claim beyond `exact/simulated`.
+
+## Causal inference {#sec-causal-qjax79}
+
+![Causal DAG](figuras/causal/dag_qjax79.svg)
+
+> **Chapter causal inference:** Treatment ($T$): `T1-aware` decoder with information soft `qg_Z` by qubit vs. MW under frozen payload v025 · Outcome ($Y$): `logical_error_gain_mw_minus_t1aware` and Holm decision · Main confounders: simplified T1 noise, `seed=178001`, control with `control_offset_qga=50`, `n_total=4096` and absence of real MWPM/calibration · Risk of collider: condition on accepted syndromes/triggers and low noise control · Range: `exact/simulated`; no real data or hardware; fault tolerance `unverified`.
+
+- **Treatment ($T$):** replace the naive MW decoder with soft `qg_Z` T1-aware weighting in `d=3` (9 data qubits, Z memory).
+- **Outcome ($Y$):** `p_MW - p_T1-aware`, `value`, `standard_error`, `delta`, `decision`, ablation `coordinate_qg/cost_filter/model`.
+- **Confounders ($Z$):** T1 simplified, fixed seed `178001`, control `seed+50`, fixed shot count, no leakage/crosstalk or hardware calibration.
+- **Mediators ($M$):** 2-bit syndrome, soft confidence per qubit, Pauli correction and noise exposure before decoding.
+- **Collider / selection bias:** syndromes and triggers that survive the low noise filter/control; Unheralded pairs are not counted.
+- **Assumptions:** same noise and same number of shots for MW and T1-aware; Holm rule and immutable SHA-256 hash.
+- **Threats:** apparent improvement due to discard, extrapolation to hardware and confusing the S01 front with threshold/fault tolerance.
+- **Scope:** `standard physical simulation` (`exact/simulated`); hardware and fault tolerance `unverified`; without real data.
+
+```{mermaid}
+flowchart LR
+  Z[Z: T1 noise/seed/control/triggers] --> T[T: T1-aware decoder vs MW]
+  Z --> Y[Y: logic error/decision gain]
+  T --> M[M: syndrome + qg_Z soft + correction]
+  M --> Y
+  T --> Y
+  C[C: accepted syndromes and triggers]:::col
+  T --> C
+  Z --> C
+  C --> Y
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

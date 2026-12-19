@@ -52,3 +52,31 @@ python tools/verify_v020.py
 python tools/verify_cap60.py
 python -m pytest tests/test_qprereg_v020.py tests/test_qv020_fronts.py -q
 ```
+
+## Causal inference {#sec-causal-qjax60}
+
+![Causal DAG](figuras/causal/dag_qjax60.svg)
+
+> **Chapter causal inference:** Treatment ($T$): aware estimator `arccos(clip(qg_lin/c,-1,1))` versus `arccos(clip(qg_lin,-1,1))`, plus AR(1)+drift correction and second-order entropic bias · Outcome ($Y$): `mae_gain_qga` (T01), `mse_ratio` (T02), `coverage_gain` (T03), `bias_reduction_pp` (T04) · Main confounders: misestimated `c=0.85` depolarization, rho+drift, seeds `173001-173004`, `n_total=65536` · Collider Risk: Using `+50 qga` Control as Enhancement Artifact (`control_delta=0`) · Scope: `exact/simulated` with v020 verifier; `unverified` in hardware, without `measured gain`.
+
+- **Treatment ($T$):** correct `qg_Z` for known depolarization before inverting to qga.
+- **Outcome ($Y$):** MAE in qga, MSE ratio, hedging and bias reduction in pp.
+- **Confounders ($Z$):** depolarization `c` incorrectly calibrated, AR(1)+drift incorrectly specified, seeds and budget.
+- **Mediators ($M$):** correction on `qg_Z`, polar contrast `c` and drift interval.
+- **Collider / selection bias:** control `+50 qga` not used as artifact; without post-selection in T01–T04.
+- **Assumptions:** known depolarization, AR(1)+drift model, second order correction, `alpha=0.05`.
+- **Threats:** if `c` is misestimated the advantage can be reversed; extrapolation to hardware `unverified`.
+- **Scope:** `exact/simulated` with v020 verifier; hardware `unverified`, without `measured gain`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: depolarization c/rho+drift/seed] --> T[T: aware qg_lin/c estimator]
+  Z --> Y[Y: MAE qga/MSE ratio/coverage/bias pp]
+  T --> M[M: qg_Z correction/contrast w/drift interval]
+  M --> Y
+  T --> Y
+  C[C: control +50 qga no artifact]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

@@ -86,3 +86,31 @@ The four payload digests are `448c6e7d…` (T01), `21baf35d…` (T02), `28eae8c6
 | `H51.4` | T04 tail exponent | `P(X>x) ~ x^{-alpha}` | `levy_tail`, `tail_exponent`, `verify_cap51.py` | `exact` |
 
 Run `python tools/verify_cap51.py` and `python -m pytest tests/test_qresearch_v018_ch51.py`. No status is `measured gain`: the registered +50 qga control has not been executed on a device.
+
+## Causal inference {#sec-causal-qjax51}
+
+![Causal DAG](figuras/causal/dag_qjax51.svg)
+
+> **Chapter causal inference:** Treatment ($T$): model a non-IID AR(1) flow, correct for second-order bias of the delta method, induce a sector metric, and sample a Lévy tail · Outcome ($Y$): $n_\mathrm{eff}=333{,}778371$ for $\rho=0{,}5,n=1000$, $+4$ m-qg drift bias, $P(X>1)=\operatorname{erfc}(1/\sqrt2)=0{,}3173105$, and $Z$ null azimuthal information · Top confounders: $\rho$, batch drift, Lévy scale, seed and control +50 qga · Collider risk: condition on shifted control trajectories or discard batches with drift unfavorable · Scope: `exact` verifier; `simulated` control +50 qga; hardware `unverified`.
+
+- **Treatment ($T$):** replace the average IID with effective sample size and propagate `qg` nonlinearities.
+- **Outcome ($Y$):** $n_\mathrm{eff}$, cumulative bias in five batches, tail exponent and Fisher azimuthal of $Z$.
+- **Confounders ($Z$):** $\rho=0{,}5$, $n=1000$, $2$ m-qg per batch, Lévy scale 1 and displacement $+50$ qga.
+- **Mediators ($M$):** AR(1) correlation, second-order delta, fixed-weight sector-induced metric, and tail law.
+- **Collider / selection bias:** use the displaced control path as if it were evidence of gain and hide lots with drift.
+- **Assumptions:** `tools/verify_cap51.py` and `tests/test_qresearch_v018_ch51.py`; without hardware run or `measured gain`.
+- **Threats:** apply the delta outside of second order or confuse correlation with more effective information.
+- **Scope:** `exact` in the verifier; `simulated` control +50 qga; `unverified` in hardware.
+
+```{mermaid}
+flowchart LR
+  Z[Z: rho/n/drift/Levy scale/control +50] --> T[T: Non-IID Bayes and nonlinear delta]
+  Z --> Y[Y: n_eff/bias in m-qg/tail/Fisher azimuthal]
+  T --> M[M: AR1 correlation/second order/sector metric]
+  M --> Y
+  T --> Y
+  C[C: displaced control trajectories]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

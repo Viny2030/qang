@@ -213,3 +213,31 @@ sampled separation=176.50 m-qg (ideal 179.13, σ=7.07)
 | `verifier` | `verify_exp_f7: OK` | `simulated` |
 
 **Sources.** `DOI 10.1038/nature14964` for H3S (`exact` as reference, $T_c=203$ K at 155 GPa and $2\Delta=60$ meV); `DOI 10.1038/s41586-019-1201-8` for LaH10 (`exact` as reference, $T_c=250$ K at 170 GPa and $\Delta=53$ meV), from which the published ratio 5.6 with fitted $T_c=219+/-4$ K also comes (`unverified`, figure not recalculated here); `DOI 10.1038/s41467-024-53103-w` (`exact` as reference); `DOI 10.1103/PhysRevA.76.042319` (`exact` as reference). The mapping to a Josephson $E_J$ remains `unverified`.
+
+## Causal inference {#sec-causal-qjax38}
+
+![Causal DAG](figuras/causal/dag_qjax38.svg)
+
+> **Chapter causal inference:** Treatment ($T$): recompute seven phenomena with `qang.qtransv` and choose the reading basis ($qg_Z$ vs. $qg_X/qg_Y$) · Outcome ($Y$): exchange sign in $qg_X$, Hahn echo, Ising $m_X$, $qg_Z=\cos(2\pi\Phi/\Phi_0)$, Wigner rotation and vacuum weight $\theta/2=\operatorname{gd}(r)$ by Unruh · Main confounders: detuning and drift, chain size $N$, flow $\Phi/\Phi_0$, base convention · Collider risk: use $N=2$–4 to declare the transition or report only flows where $Z$ suffices, omitting the six non-re-executed phenomena · Scope: `exact` for seven phenomena; `unverified` for the six mentioned; no experimental figure.
+
+- **Treatment ($T$):** map phase, occupancy and weight to qg readings using Jordan–Wigner, Hahn, Ising, Aharonov–Bohm, Wigner, Fresnel and Unruh.
+- **Outcome ($Y$):** $qg_X=-1000$ vs. $+1000$ m-qg, $qg_X=1{,}000000$ with static detuning and $179$ m-qg less with 10% drift, $m_X=894{,}4\ldots636{,}6$ m-qg, $\sqrt N\,\sigma(\hat\Phi/\Phi_0)=0{,}1592$–$0{,}1598$, $18{,}92^\circ$.
+- **Confounders ($Z$):** $\sigma=2\pi\cdot50$ kHz and $\tau=20$ µs, imperfect echo pulse, $N=2,4,6,8,10,\infty$, speed $r$, coefficient $T_n$.
+- **Mediators ($M$):** JW parity chain, exact Gaussian averaging, exact diagonalization, and $R_Z$ rotations that leave $qg_Z$ intact.
+- **Collider / selection bias:** take the peak of $N=2$–4 as a transition and hide that $\theta=\pi/4$ is just the thermodynamic limit.
+- **Assumptions:** closed formula, exact diagonalization and 2×2/4×4 algebra; UCC of H₂, Kitaev, Jarzynski, GHZ, Fubini–Study, OTOC and stairs cited without re-execution.
+- **Threats:** confuse periodicity of $\Phi$ with periodicity of `qg`, lose the sign without $qg_Y$ and extrapolate the transition to a short chain.
+- **Scope:** `exact` in the seven re-executed phenomena; `unverified` in the remaining six.
+
+```{mermaid}
+flowchart LR
+  Z[Z: detune/N size/flux/base] --> T[T: qtransv mapping to qg readings]
+  Z --> Y[Y: qgX sign/eco/mX/qgZ/Wigner/Unruh]
+  T --> M[M: JW parity/Gaussian average/diagonalization]
+  M --> Y
+  T --> Y
+  C[C: short chain peak or flux without qgY]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

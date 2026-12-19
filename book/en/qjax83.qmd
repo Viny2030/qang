@@ -166,3 +166,32 @@ No inference of `W_erg` from `qg_Z`, `m-qg`, `m`, `m_qg`, `m_z`, `qg_S`, `qga`, 
 
 **Negative case / structural limit:** `no gain`, not `measured gain`, not `mixed`, not `against`, not `unverified`, not `not adopted`. No new advantage comes from renaming `qg`, `m-qg`, `m`, `m_qg`, `m_r`, `m_z`, `m_x`, `m_y`, `m_c`, `m_h`, `m_th`, `m_c^th`, `m_h^th`, `qg_Z`, `qg_X`, `qg_Y`, `qg_S`, `qga`, `θ`, `θ_qga`, `φ`, `φ_qga`, `S`, `Σ`, `Q`, `W`, `E`, `η`, `σ`, `F`, `k_B`, `T`, `β`, `ω`, `E0`, `E_ground`, `E_pass`, `E_total`, `λ`, `L`, `Fisher`, Hessiano. `thermometry_artanh_loses`, `fit_kT_artanh`, `fit_kT_mle`, `thermometry`, `artanh`, `Cap.37`, `against`.
 **Standard physical simulation** vs **exploratory theoretical modeling**; no hardware.
+
+## Causal inference {#sec-causal-qjax83}
+
+![Causal DAG](figuras/causal/dag_qjax83.svg)
+
+> **Chapter causal inference:** Treatment ($T$): `λ_t` protocol with two point energy measurements (`T01`, quench `H(λ0)→H(λ1)`) and `λ1=λ0`/inverse control · Outcome ($Y$): `jarzynski_residual` `|⟨exp(-βW)⟩-exp(-βΔF)|`, plus η, Σ and ergotropia · Main confounders: initial thermal state, two-level system `E0,E1`, `β`, proposed seed `180001` and absence of declared hardware/noise · Collider risk: report only regimes where the residual bounds `ε` and exclude undeveloped extensions · Scope: `standard physical simulation` of the minimum front / `exploratory theoretical modeling`; no real data, `unverified` hardware.
+
+- **Treatment ($T$):** measure energy before and after the protocol, with trivial or reverse protocol control; `coordinate_qg/cost_filter/model` ablation.
+- **Outcome ($Y$):** Jarzynski residual bounded by `ε=1e-3` (or `1e-2` with shot noise), `P(W)`, entropy `Σ`, efficiencies and `W_erg`.
+- **Confounders ($Z$):** thermal assumption `ρ_th(β,λ0)`, quantization by two measurements, `β`, `E0`, `E1`, fixed seed and discretization of the protocol.
+- **Mediators ($M$):** job `W=E_f-E_i`, partitions `Z0,Z1`, `ΔF=-(1/β)ln(Z1/Z0)` and histogram `P(W)`.
+- **Collider / selection bias:** filter realizations by residual validity window; Do not extend `confirmada` to Crooks, Szilard, Demon, Refrigerators or Batteries.
+- **Assumptions:** thermal initial, two specific measurements and correctly specified two-level model; Holm and frozen payload.
+- **Threats:** confuse `m-qg` with energy, treat the T01 front as general thermodynamic validation and extrapolation to real devices.
+- **Scope:** `standard physical simulation` (minimal model) / `exploratory theoretical modeling`; proposed verifier unclaimed here; without real data or hardware.
+
+```{mermaid}
+flowchart LR
+  Z[Z: thermal state/β/E0,E1/seed] --> T[T: protocol λ_t + two measurements]
+  Z --> Y[Y: Jarzynski residue/η/Σ/W_erg]
+  T --> M[M: work W + Z0,Z1 + P(W)]
+  M --> Y
+  T --> Y
+  C[C: residuals and valid regimes]:::col
+  T --> C
+  Z --> C
+  C --> Y
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

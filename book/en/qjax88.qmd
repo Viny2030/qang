@@ -246,4 +246,33 @@ if __name__ == "__main__":
 
 ## `exact/simulated/unverified` boundary
 
-`exact`: `qg` identities; `qang.neutrino.two_flavour_qg_z`; MSW Ch.13; `W=+1000γ` model Ch.28; inversion if operator/linearity and data declared; no real result. `simulated`: variational circuits, slabs, seed/shots, T1; `qang` reading. `unverified`: interior `PREM`, `ρ`, `Y_e`, `R_core`, `R_ic`, `P`, `T`, `ε`-Fe, metallic hydrogen, `P_c/T_c`, terrestrial neutrino tomography, real `ρY_e`, paleomagnetism, hardware, real sensitivity. No inventing. 
+`exact`: `qg` identities; `qang.neutrino.two_flavour_qg_z`; MSW Ch.13; `W=+1000γ` model Ch.28; inversion if operator/linearity and data declared; no real result. `simulated`: variational circuits, slabs, seed/shots, T1; `qang` reading. `unverified`: interior `PREM`, `ρ`, `Y_e`, `R_core`, `R_ic`, `P`, `T`, `ε`-Fe, metallic hydrogen, `P_c/T_c`, terrestrial neutrino tomography, real `ρY_e`, paleomagnetism, hardware, real sensitivity. No inventing.
+
+## Causal inference {#sec-causal-qjax88}
+
+![Causal DAG](figuras/causal/dag_qjax88.svg)
+
+> **Chapter causal inference:** Treatment ($T$): forcing and geophysical parameters (`g`, `Γ_ij`, profile `ρY_e`, `P,T` cell, field `B` NV) and the choice of inversion operator · Outcome ($Y$): `qg_Z` channel, `qg_Z^(2)` MSW, `P_{αβ}`, token `W`, `qg_X/Y/Z` NV, `σ_m` and `N_eff` · Main confounders: unreproduced `PREM` profiles, uninvented `ρ,Y_e,θ`, T1/T2, vibration, external calibration and neutrino order · Collider risk: condition on stable solutions and on valid events/heralding · Scope: `standard physical simulation` of model / `unverified` in real geophysics; without real data.
+
+- **Treatment ($T$):** vary `g,Γ`, `A(s)` and `θ_m` (MSW), `P,T` of the dense matter model and `B_x,B_y,B_z` in NV.
+- **Outcome ($Y$):** investment `ρ(r)`, `qg_Z^(2)=cos²2θ+sin²2θ cosΔ`, witness `W=0`, `qg_X/Y/Z` and budget `σ_m`.
+- **Confounders ($Z$):** uncertainty in `ρY_e`, normal/inverted order, T1/T2 noise and vibration, NV calibration and discretization of the `G` operator.
+- **Mediators ($M$):** gravitational operator `G`, mapping `L_q`, potential `A=1.52e-4 Y_e ρ E`, projection `P_N` and reconstruction `B_NV^{-1}`.
+- **Collider / selection bias:** filter stable profiles/tomograms and events with enough triggers; do not infer real geophysics from an ideal investment.
+- **Assumptions:** forward model correctly specified, parameters declared by the caller and reading `qg` as output digital scale.
+- **Threats:** use `PREM` as data, confuse `m-qg` with density/Tesla and extrapolate to `ε`-Fe, metallic hydrogen or paleomagnetism.
+- **Scope:** `standard physical simulation` (identities and models) / `unverified` (actual tomography, NV, anvil); `no real data`, not hardware.
+
+```{mermaid}
+flowchart LR
+  Z[Z: undeclared profiles/noise/calibration/order] --> T[T: g,Γ,ρY_e,P,T,B NV]
+  Z --> Y[Y: qg_Z/qg_ZZ/W/σ_m/N_eff]
+  T --> M[M: operator G + A(s) + P_N + B_NV^-1]
+  M --> Y
+  T --> Y
+  C[C: valid profiles and events]:::col
+  T --> C
+  Z --> C
+  C --> Y
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

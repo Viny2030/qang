@@ -73,3 +73,32 @@ The fake path does not model queueing, calibration drift, crosstalk, or IQM Garn
 `qang.qprereg_v024` freezes two predictions (C01: gradient MSE under shot allocation; C02: IQM readout bias reduction) with `alpha=0.05`, a declared `n_total`, and a binomial power reference (`min_shots=654` for `p0=0.5`, `p1=0.55`, power `0.8`). Payloads and hashes live in `examples/data/v024.prereg`; the `examples/data/v024.manifest` file pins code and test hashes.
 
 Command: `python tools/verify_v024.py`. For a two-hypothesis family the rule is Holm: the smallest p-value must cross `alpha/2=0.025` before any rejection. C01 and C02 are preregistered simulations; neither is presented as measured hardware gain.
+
+## Causal inference {#sec-causal-qjax78}
+
+![Causal DAG](figuras/causal/dag_qjax78.svg)
+
+> **Chapter causal inference:** Treatment ($T$): freeze payload and SHA-256 hash (`qang.qfalsify.register`) and apply the affine read correction under pre-registered rule · Outcome ($Y$): `raw_bias`/`corrected_bias`, `delta_observed` and `decision` with Holm · Main confounders: backend fake (Aer), real parameters pending verification, `shots_per_circuit=4096`, queues, drift and crosstalk no modeled · Collider risk: exclusions `job_failed`, `incomplete_counts`, `calibration_missing`, `layout_mismatch` and post hoc metrics reset · Scope: `standard physical simulation` fake; IQM Garnet real `unverified`, no real data.
+
+- **Treatment ($T$):** preregister `theta_qga=80`, `e01=0.06`, `e10=0.02`, `alpha=0.05` and execute the hook with affine correction against `raw_counts`/`ideal_sim`.
+- **Outcome ($Y$):** `raw_qg_z`, `corrected_qg_z`, `|bias_qg_z|`, `delta_observed >= 0.05`, confirmed decision and Holm.
+- **Confounders ($Z$):** fake mode, calibration and layout pending verification, absence of queues/crosstalk/drift, `seed` and distribution of shots.
+- **Mediators ($M$):** frozen hash, `decide` rule, declared exclusions and Holm multiplicity on C01/C02.
+- **Collider / selection bias:** discard failed or incomplete jobs and condition on available calibration/layout; pre-registration blocks changing the metric after viewing the data.
+- **Assumptions:** same circuit and budget for raw/corrected; The fake run replaces the real backend only as an audit.
+- **Threats:** derives from calibration, layout changes, overinterpretation of `confirmada` as hardware evidence.
+- **Scope:** `standard physical simulation` (fake/local); hardware `unverified`; without IQM data or measured gain.
+
+```{mermaid}
+flowchart LR
+  Z[Z: backend fake/calibration/drift/shots] --> T[T: preregistration + affine correction]
+  Z --> Y[Y: bias qg_Z/delta/Holm decision]
+  T --> M[M: hash + exclusions + decide rule]
+  M --> Y
+  T --> Y
+  C[C: accepted jobs and calibrations]:::col
+  T --> C
+  Z --> C
+  C --> Y
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

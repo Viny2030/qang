@@ -119,3 +119,31 @@ seed 13: raw=+646.7±5.39, filt=+350.611±8.978, kept=0.54405 (k=10881)
 ```
 
 **Reading.** The filtered reading matches the ideal within $5\sigma$ in all three seeds; the $\times1.82$ overhead is the price of removing the bias. `exact` in simulation; hardware `unverified`.
+
+## Causal inference {#sec-causal-qjax39}
+
+![Causal DAG](figuras/causal/dag_qjax39.svg)
+
+> **Chapter causal inference:** Treatment ($T$): Audit all 12 adapters of `qang.integrations` and apply low weight filter $T_1` with canonical read contract in m-qg · Outcome ($Y$): 12/12 guards, extras and tests, W reading of $+333{,}333$ m-qg versus raw $+634{,}1$, retained fraction $e^{-0{,}6}=0{,}5488$ and zero manual conversions · Main confounders: missing SDK, unit conventions and qubit order, $t/T_1$, logical/physical layout · Collider Risk: Condition on filter-retained shots and adapters with SDK installed when counting successes · Scope: `exact` audit and filter under $T_1`; `unverified` all figures required by SDK.
+
+- **Treatment ($T$):** check import lazily/`require()`, an extra per adapter and the contract $R_Y(\arccos qg_Z)$ with canonical reading.
+- **Outcome ($Y$):** `integration_modules=12`, `lazy_report` without guards, `w_state_t1_readings(0.6)` with residual error $<10^{-9}$ and 54.88% of shots preserved.
+- **Confounders ($Z$):** pytket on half turns (500 qga), Qiskit little-endian vs. Cirq/PennyLane/Braket/pytket big-endian, $\gamma=1-e^{-t/T_1}$.
+- **Mediators ($M$):** normalization SDK→m-qg, Hamming weight filter and `pip install "qangextra"` message.
+- **Collider / selection bias:** report the filtered reading without declaring the discarded fraction $e^{-0{,}6}$, or only count tests with available SDK.
+- **Assumptions:** no SDK installed in the verification environment; QuTiP only reproduces the calculation in the extra `qutip`.
+- **Threats:** attribute accuracy gain to the filter (0.833 ± 0.083 vs. 0.842 ± 0.081 without it, no difference) or to a non-executed SDK.
+- **Scope:** `exact` for audit and filter under $T_1`; `unverified` for figures with SDK and hardware.
+
+```{mermaid}
+flowchart LR
+  Z[Z: SDK absent/units/qubit order/t over T1] --> T[T: audit 12 adapters and filter weight]
+  Z --> Y[Y: guards/extras/m-qg reading/retained fraction]
+  T --> M[M: require/RY contract/normalization SDK]
+  M --> Y
+  T --> Y
+  C[C: retained shots or tests with SDK]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

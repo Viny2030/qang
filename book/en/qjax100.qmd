@@ -76,3 +76,27 @@ print(S.compare_with_qang(truth, measured, 1e-6, 1e-5, 1e-9, 10000))
 ## Verification and limits
 
 `pytest -q --tb=short tests/test_qseismo.py` (9 tests: wave speed/CFL, Ricker shape, step and boundaries, still medium, readings and arrival, shot noise, without/with-qang contrast, invalid inputs and verifier); `python tools/verify_cap100.py` reproduces the contrast and prints summary metrics (`CFL=0.2`, deterministic regression values); `ruff check --output-format=concise` on module, tests and verifier. `exact` conversions/budget; `simulated` deterministic finite differences; seismic inversion, Earth structure, attenuation, dispersion, earthquake prediction and hardware `unverified`. No `m-qg = m` claim, no quantum gain.
+
+## Causal inference {#sec-causal-qjax100}
+
+![Causal DAG](figuras/causal/dag_qjax100.svg)
+
+> **Chapter causal inference:** Treatment ($T$): source/velocity/attenuation in simplified 1D seismological model · Outcome ($Y$): displacement/arrival/energy in qg/m-qg/qga · Main confounders: assumed mean, discretization, boundary conditions · Collider risk: select traces with clear arrival · Scope: `standard physical simulation` (model); without real data.
+
+- **Treatment ($T$):** vary source or media properties.
+- **Outcome ($Y$):** qg-scale seismic observables.
+- **Confounders ($Z$):** 1D simplification, mesh, border.
+- **Mediators ($M$):** wave propagation.
+- **Collider:** selection by detectable signal.
+
+```{mermaid}
+flowchart LR
+  Z[Z: 1D medium/boundary/discretization] --> T[T: medium source/parameter]
+  Z --> Y[Y: arrival/shift in qg]
+  T --> M[M: wave propagation]
+  M --> Y
+  S[Selection: detectable arrival]:::col
+  Y --> S
+  T --> S
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

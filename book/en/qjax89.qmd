@@ -277,3 +277,32 @@ print({"P_S": P_S, "P_T": P_T, "P_S+P_T": P_S + P_T, "m-qg_model": mqg_model, "q
 **Boundary.** Do not invent `qang.qchem.qaoa_optimize` if `qang[jax]` is not installed; no `qang` QAE, `qang` Nash, `qang` QVickrey, `qang` radical-pair.
 
 **Reproducible smokes (exploratory, status unchanged).** `experiments/p3_finance_portfolio_toy_qg_smoke.py` (cardinality-$K$ toy, `m-qg` witness; App. H: finance not adopted; `unverified_exploratorio`) and `experiments/p3_magnetoreception_toy_qg_smoke.py` (singlet/triplet toy $\to qg_Z$, declared parameters; not real cryptochrome; `simulado_exploratorio`). Fixed seeds, `mean/std/variance` report (NA if $n<2$); no real dataset, no hardware, no `measured gain`.
+
+## Causal inference {#sec-causal-qjax89}
+
+![Causal DAG](figuras/causal/dag_qjax89.svg)
+
+> **Chapter causal inference:** Treatment ($T$): cardinality constraint `K`, mixer `XY`/RBS with angle `θ`, T1 with filter `P_K`, entanglement parameter `J` of the game and field `B` in radical pairs · Outcome ($Y$): `qg_Z`, `m-qg`, `qga`, `qg_ZZ`, witness `W`, `kept`, `N_eff`, `Φ_S` and `P(X≥k)`/Holm · Top confounders: `c_i,c_ij`, payoffs, `k_S,k_T` and `B~50 μT` declared but not measured, T1, seed and oracle/measurement choice · Collider risk: post-selection `P_K` and conditioning on significant results · Scope: `standard physical simulation` of models / `exploratory theoretical modeling`; no real data, `unverified` hardware.
+
+- **Treatment ($T$):** impose `w=K` with penalty and mixer `XY`, apply `RBS(θ)` and `P_K`, and vary `J`, `γ` and `B` in blocks B/C.
+- **Outcome ($Y$):** read `qg`/`m-qg`/`qga`, keep `W=0`, keep fraction and audit `P(X≥k)` with Holm.
+- **Confounders ($Z$):** QUBO and payoffs as inputs, uninvented `k_S/k_T` returns, T1 amplitude damping, seed and state normalization.
+- **Mediators ($M$):** weight conservation, `K` sector, initial entanglement (no advantage implied) and singlet performance→`qg_Z=1-2P_S`.
+- **Collider / selection bias:** shots passing `P_K` (`kept`, `N_eff`), Holm thresholds and not revealing private valuations `v_i`.
+- **Assumptions:** declared sectors and oracles, comparison with classical parameters with the same budget and pre-registration `qang.qfalsify`.
+- **Threats:** convert `m-qg` to price/profit/Tesla, attribute economic or biological advantage to `qang`, and generalize an ideal game to real markets. Models
+- **Scope:** `standard physical simulation` / `exploratory theoretical modeling` (Markets, Nash/Vickrey, Magnetoreception); `no real data`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: QUBO/payoffs/k_S,k_T/T1/seed] --> T[T: K + RBS/P_K + J + B]
+  Z --> Y[Y: qg_Z/m-qg/qg_ZZ/W/kept/Holm]
+  T --> M[M: sector weight + entanglement + Φ_S]
+  M --> Y
+  T --> Y
+  C[C: P_K shots and Holm results]:::col
+  T --> C
+  Z --> C
+  C --> Y
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

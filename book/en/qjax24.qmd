@@ -78,3 +78,31 @@ def test_filter_exact_under_uniform_T1():
 
 `CHANGELOG.md [Unreleased]`: `qang.qsymfilter`; `tools/verify_cap24.py`; `tests/test_qsymfilter.py`.
 Commit: `docs(cap24): density-matrix symmetry filter, T1 ratios and ZNE rewritten on Ch. 1–23 + qang.qsymfilter + verify_cap24`.
+
+## Causal inference {#sec-causal-qjax24}
+
+![Causal DAG](figuras/causal/dag_qjax24.svg)
+
+> **Chapter causal inference:** Treatment ($T$): symmetry filter weight 1, quotients $T_1$ by qubit and ZNE/Richardson on $\lambda\in\{1,2,3\}$ vs. unfiltered read · Outcome ($Y$): $\|\rho_S-\rho_S^{\text{ideal}}\|_\infty=1.2\cdot10^{-16}$, rate $0.7351=(0.95)^6$, read $-393\to-289/-103$ m-qg, error $0.468$ with non-uniform intra $T_1$ and offset $0.0551\to0.0019$ ($\times28.7$, $3\times$ circuits) · Main confounders: $\gamma_k$ uniformity, $T_1$ final vs. intra-gate, intra-sector offset, $\lambda$ sampling and scaling · Collider Risk: Sector Accepted Shots and Filtered Runs · Scope: `exact` with final uniform $T_1$; non-uniform intra `mixed`; ZNE `exact` sim., hardware `unverified`.
+
+- **Treatment ($T$):** activate filter, correct for $(1-\gamma_k)$ and extrapolate Richardson.
+- **Outcome ($Y$):** fidelity of the filtered state, acceptance rate, error in m-qg and cost in circuits.
+- **Confounders ($Z$):** $\gamma_k$, $p=0.02$ offset, non-switching with RBS, $\lambda$ sampling and scaling fidelity.
+- **Mediators ($M$):** leakage at weight 0, scalar component at weight 1, projection to the sector and noise amplification.
+- **Collider / selection bias:** shots remaining in weight sector 1.
+- **Assumptions:** Kraus amplitudes and phase shift per gate, amplifiable $\lambda$, comparison with the same budget.
+- **Threats:** apply $T_1$ quotients to intra-circuit noise; attribute to the filter what ZNE corrects.
+- **Scope:** `exact` on the verified identity; `mixed` in non-uniform regime; `unverified` in hardware.
+
+```{mermaid}
+flowchart LR
+  Z[Z: gamma_k/shift/non-switching/sampling/λ] --> T[T: filter weight1 / T1 ratios / ZNE]
+  Z --> Y[Y: fidelity/rate/m-qg error/cost]
+  T --> M[M: leakage weight0 / scalar component / λ]
+  M --> Y
+  T --> Y
+  C[C: shot accepted in sector]:::col
+  T --> C
+  Y --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

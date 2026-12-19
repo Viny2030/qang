@@ -193,4 +193,33 @@ print("qg clock:", qg_z_profile(canon))                                        #
 
 ## Validity boundary + no repetition
 
-**Not repeated:** D-CTC theorems, P-CTC balance, `qang.qtimeloop` Ch. 41, `qang.qctc` Ch. 17. **`m-qg`≠`mHa`.** `qang` adds no causality/TSVF/PW; no invented API. **`exact`** only: `qg` identities + verified CPTP QS + `m-qg` bound + σ + verified numeric QS-QFI (§86.3.1) + verified discrete PW + no fabrication; **`simulated`** numpy/Qiskit/Aer + noise + seed + shots; **`unverified`** hardware, physical causal non-separability, QS advantage outside scenario, physical TSVF, PW emergence as fundamental, CTC, universal metrological superiority. **T1 noise** `qang.channels.amplitude_damping`,`thermal_relaxation`, `qang.qchem.apply_t1_all`,`filtered_energy`,`sector_projector`, `qang.sectors.filter_distribution`, `qang.interop.weight_filter`,`filtered_qg_z_profile`; weight-preserving filter restores number, **not** in-sector errors (Ch. 34); QS does not use `×1/p_post`. Verification: `python tools/verify_cap86.py`, `pytest -q --tb=short`, `ruff check --output-format=concise`. 
+**Not repeated:** D-CTC theorems, P-CTC balance, `qang.qtimeloop` Ch. 41, `qang.qctc` Ch. 17. **`m-qg`≠`mHa`.** `qang` adds no causality/TSVF/PW; no invented API. **`exact`** only: `qg` identities + verified CPTP QS + `m-qg` bound + σ + verified numeric QS-QFI (§86.3.1) + verified discrete PW + no fabrication; **`simulated`** numpy/Qiskit/Aer + noise + seed + shots; **`unverified`** hardware, physical causal non-separability, QS advantage outside scenario, physical TSVF, PW emergence as fundamental, CTC, universal metrological superiority. **T1 noise** `qang.channels.amplitude_damping`,`thermal_relaxation`, `qang.qchem.apply_t1_all`,`filtered_energy`,`sector_projector`, `qang.sectors.filter_distribution`, `qang.interop.weight_filter`,`filtered_qg_z_profile`; weight-preserving filter restores number, **not** in-sector errors (Ch. 34); QS does not use `×1/p_post`. Verification: `python tools/verify_cap86.py`, `pytest -q --tb=short`, `ruff check --output-format=concise`.
+
+## Causal inference {#sec-causal-qjax86}
+
+![Causal DAG](figuras/causal/dag_qjax86.svg)
+
+> **Chapter causal inference:** Treatment ($T$): order of channels (QS coherent vs. sequential `B∘A`/`A∘B`), intensity `λ` of depolarization and conditioning to the clock Page–Wootters · Outcome ($Y$): QFI SLD and ratio QS/seq, `qg_Z(c)`, `m-qg`, bound `1000/|⟨Φ|Ψ⟩|` and `‖Ĥ|Ψ⟩‖` · Main confounders: `A,B` commute, tracked control or not, `seed=175002`, T1/depolarization and non-native mixed QFI in `qang` · Collider risk: TSVF post-selection (`p_post→0`) and scenario choice `λ` · Scope: `standard physical simulation` (CPTP, QFI, Discrete PW) / `exploratory theoretical modeling`; hardware and universal advantage `unverified`.
+
+- **Treatment ($T$):** toggle between `B∘A`, `A∘B` and the *Quantum Switch* CPTP map, toggle `λ` and toggle strong metering/postselection/clock conditioning.
+- **Outcome ($Y$):** Sequential QFI and QS (non-tracked control), QS/seq ratio, `qg_Z(c)`, `m-qg^w`, `Ĥ|Ψ⟩` bound and norm.
+- **Confounders ($Z$):** switching channels, `D_λ∘U=U∘D_λ`, `175002` seed, noise and absence of native QFI SLD in `qang.qfisher`.
+- **Mediators ($M$):** control order consistency, `p_post=|⟨Φ|Ψ⟩|²`, `N_eff=Np_post` and conditional state `⟨t|Ψ⟩`.
+- **Collider / selection bias:** weak value anomaly linked to `p_post→0`, `kept` and scenario selection `λ`; no `×1/p_post` in QS.
+- **Assumptions:** verified CPTP QS map, `c=|+⟩` control, same `A,B,λ` on both branches and PW with `Ĥ_c,Ĥ_S=0`.
+- **Threats:** declare universal metrological advantage, read causality into `qg` and treat TSVF/PW as confirmed physics.
+- **Scope:** `standard physical simulation` (QS, Numeric QFI, Discrete PW) / `exploratory theoretical modeling`; hardware, CTC and real data `unverified`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: λ/switching/control/noise/seed] --> T[T: QS vs sequential + postselection/PW]
+  Z --> Y[Y: QFI/qg_Z(c)/m-qg^w/norm H]
+  T --> M[M: coherence order + p_post + clock]
+  M --> Y
+  T --> Y
+  C[C: p_post→0 and scenario λ chosen]:::col
+  T --> C
+  Z --> C
+  C --> Y
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

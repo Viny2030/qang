@@ -40,3 +40,31 @@ The coordinate ablation is `qg_Z=600` m-qg. The cost ablation is the TV improvem
 ## Verification
 
 `tools/verify_cap72.py` checks front F03 against `examples/data/v023.prereg`; `tools/verify_v023.py` verifies all three fronts and `examples/data/v023.manifest`. Declarations are in `qang/qprereg_v023.py` and execution in `qang/qv023_fronts.py`.
+
+## Causal inference {#sec-causal-qjax72}
+
+![Causal DAG](figuras/causal/dag_qjax72.svg)
+
+> **Chapter causal inference:** Treatment ($T$): `invert_readout` affine channel inversion followed by `k`-local reconstruction vs direct raw histogram truncation (v023, F03) · Outcome ($Y$): `mse_gain_inverted_vs_raw` = 1920.391865 m-qg² (184.276104 vs 2104.667969), symmetric control 1272.702026 · Primary confounders: asymmetric channel `e01=0.03`, `e10=0.01`, N=4096, `N_cal=65536`, seed · Collider risk: calibration and reconstruction on retained counts · Scope: asymmetric read channel (v023); `simulated`, no hardware.
+
+- **Treatment ($T$):** invert the read channel before truncating `k`-local moments.
+- **Outcome ($Y$):** MSE in m-qg² and reconstruction TV improvement.
+- **Confounders ($Z$):** asymmetry `e01/e10`, calibration budget, shots and seed.
+- **Mediators ($M$):** variance amplification `(1-e01-e10)^-2`, `qg_Z=600` m-qg and TV improvement of 0.003.
+- **Collider / selection bias:** calibration `N_cal` and counts retained in the reconstruction.
+- **Assumptions:** known and calibrated related channel, product distribution.
+- **Threats:** conclusion limited to separating biases, not to universal superiority of the investment.
+- **Scope:** `simulación analítica` (v023, F03); `simulated`, no hardware.
+
+```{mermaid}
+flowchart LR
+  Z[Z: asymmetric e01/e10/N_cal/seed] --> T[T: affine inversion + k-local truncation]
+  Z --> Y[Y: mse_gain_inverted_vs_raw m-qg²]
+  T --> M[M: variance amplification/qg_Z=600/TV enhancement]
+  M --> Y
+  T --> Y
+  C[C: calibration and retained counts]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

@@ -93,3 +93,31 @@ def test_second_order(): _, b, c = sector_readout_error_order(np.array([.5, .3, 
 
 `CHANGELOG.md [Unreleased]`: `qang.qecho`; `tools/verify_cap25.py`; `tests/test_qecho.py`.
 Commit: `docs(cap25): readout drag, §108 criterion and drag-free readout rewritten on Ch. 1-24 + qang.qecho + verify_cap25`.
+
+## Causal inference {#sec-causal-qjax25}
+
+![Causal DAG](figuras/causal/dag_qjax25.svg)
+
+> **Chapter causal inference:** Treatment ($T$): echo calibration of $(e_{01},e_{10})$ with $N_{\text{cal}}$ and MSE decision to invert the affine map (criterion §108), with or without weight 1 sector filter · Outcome ($Y$): $m'=(1-e_{01}-e_{10})m+1000(e_{10}-e_{01})$, fixed point $m^\star=+500$ m-qg, $-1000\to-880$ and $0\to+40$ m-qg, MSE $3312$ vs. $3872$ m-qg$^2$ ($-14\%$), $-900$: $12923\to689$ ($-95\%$) and filtered bias $0.0013$ vs. $0.060$ ($\times46$) · Main confounders: $N$, $N_{\text{cal}}$, temporal drift, $R$ conditioning, correlated flips, crosstalk and leakage · Collider Risk: Shots Surviving Sector Filter and Calibration Accepted · Scope: `exact` in the independent flip model; §168 `tested on hardware` for map and $X=1.64$ m-qg; order in hardware `unverified`.
+
+- **Treatment ($T$):** measure the poles with echo and choose inversion, not inversion or filter.
+- **Outcome ($Y$):** carryover in m-qg, raw/corrected MSE, no carryover point and residual bias.
+- **Confounders ($Z$):** budget, calibration quality, drift, flip correlation and leakage.
+- **Mediators ($M$):** contraction $0.92$, displacement $+40$ m-qg, projection to weight 1 and $\mathrm{Var}_{\text{cal}}$.
+- **Collider / selection bias:** events accepted by the sector filter.
+- **Assumptions:** independent flips, stable matrix between calibration and use and fixed echo budget.
+- **Threats:** reverse when $b\lesssim\sigma_m$; declare $O(e_{01}e_{10})$ without measuring crosstalk.
+- **Scope:** `exact` in the criterion and the model; `tested on hardware` for §168 only; rest `unverified`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: N/Ncal/drift/R/flips/crosstalk] --> T[T: echo e01,e10 / invert or filter]
+  Z --> Y[Y: drag m-qg/MSE/fixed point]
+  T --> M[M: shrinkage 0.92 / +40 / weight 1]
+  M --> Y
+  T --> Y
+  C[C: shot accepted by sector]:::col
+  T --> C
+  Y --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

@@ -104,3 +104,32 @@ Verification: `python tools/verify_cap92.py` (identities and qg readouts of this
 `simulated`: NumPy arrays, fixed seed, no SDK.
 `unverified`: real fluid data, turbulence, weather, oceanography, hardware.
 No `measured gain`, no quantum advantage, no `m-qg` = physical fluid unit.
+
+## Causal inference {#sec-causal-qjax92}
+
+![Causal DAG](figuras/causal/dag_qjax92.svg)
+
+> **Chapter causal inference:** Treatment ($T$): viscosity `ν`, step `dt`, mesh `dx,dy`, initial condition `omega` and references `T_ref,p_ref`, in addition to `α` in heat and `c` in acoustic wave · Outcome ($Y$): kinetic energy `K`, enstrophy `Ω`, `qg_Z^(T)`, `qg_Z^(p)`, `σ_m` and `N_δ` · Main confounders: initial/boundary conditions, unguaranteed CFL stability, finite differences and caller-declared references · Collider risk: filter numerically stable scenarios and choose `T_ref,p_ref` · Scope: `standard physical simulation` of model; `no real data`; hardware and turbulence `unverified`.
+
+- **Treatment ($T$):** apply `navier_stokes_2d_step`, `heat_equation_step` and `acoustic_wave_step`, varying `ν,dt,dx,dy` and forcing.
+- **Outcome ($Y$):** `K=0.5ρ⟨u²+v²⟩`, `Ω=⟨ω²⟩`, `qg_Z=(T-T_ref)/(T+T_ref)`, equivalent pressure and trip budget.
+- **Confounders ($Z$):** initial condition `omega3,3=1.0`, incompressibility projection, Poisson resolution, `seed=175002` and absence of CFL validation.
+- **Mediators ($M$):** vorticity advection and diffusion, divergence-free projection and scalar mapping to `qg_Z`.
+- **Collider / selection bias:** stay with stable steps and favorable `T_ref,p_ref` values; do not filter numerical errors.
+- **Assumptions:** 2D incompressible fluid, centered differences and `qg` scale as dimensionless output, not physical pressure/temperature.
+- **Threats:** poor edge specification, extrapolation to meteorology/oceanography and reading `m-qg` as fluid unit.
+- **Scope:** `standard physical simulation` (NumPy identities and arrays); `no real data`, no hardware or `measured gain`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: initial condition/edge/CFL/mesh] --> T[T: ν,dt,dx,dy + heat/wave]
+  Z --> Y[Y: K/Ω/qg_T/qg_p/σ_m]
+  T --> M[M: vorticity + incompressible projection]
+  M --> Y
+  T --> Y
+  C[C: stable steps and chosen references]:::col
+  T --> C
+  Z --> C
+  C --> Y
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

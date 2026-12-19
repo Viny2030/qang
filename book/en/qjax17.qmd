@@ -93,3 +93,31 @@ def test_swap_identity():
 
 `CHANGELOG.md [Unreleased]`: `qang.qctc` (`pctc_operator`, `pctc_map`, `dctc_map`, `bloch`, `state_from_bloch`, `shots_multiplier_pctc`); `tools/verify_cap17.py`; `tests/test_qctc.py`.
 Commit: `docs(cap17): P-CTC vs D-CTC rewritten on Ch. 1–16 + qang.qctc + verify_cap17`.
+
+## Causal inference {#sec-causal-qjax17}
+
+![Causal DAG](figuras/causal/dag_qjax17.svg)
+
+> **Chapter causal inference:** Treatment ($T$): postselected P-CTC map vs. Fixed-point D-CTC, with $U=I$, $CNOT$, $SWAP$ or $(X\otimes I)SWAP$ · Outcome ($Y$): $qg_Z$, $qg_X$, probability $p_{\text{post}}$, budget $\times1/p_{\text{post}}$ and displacement $-980\to+1000$ m-qg · Main confounders: efficiency and detector darkness, unmodeled drift, assumed perfect detector, fixed point selection, and maximum entropy rule · Collider Risk: Condition on post-selected Bell result or accepted syndrome · Scope: `exact` for map and resource count; physical existence of CTC `unverified`.
+
+- **Treatment ($T$):** choose P-CTC/D-CTC map and $U$ gate.
+- **Outcome ($Y$):** angular reading in m-qg, $p_{\text{post}}$ and number of shots.
+- **Confounders ($Z$):** efficiency, darkness, drift, fixed point and maximum entropy rule.
+- **Mediators ($M$):** Bell pair, $C$ operator, Bell result and fixed point iteration.
+- **Collider / selection bias:** acceptance by Bell result or post-selected syndrome.
+- **Assumptions:** ideal detector in the model, convergence of the fixed point, isolated divergence at the pole.
+- **Threats:** confuse resource counting with physical viability; extrapolate the map beyond the model.
+- **Scope:** `exact` on the simulated map; `unverified` as a statement about real CTCs.
+
+```{mermaid}
+flowchart LR
+  Z[Z: efficiency/darkness/drift/fixed point] --> T[T: P-CTC vs D-CTC / U]
+  Z --> Y[Y: qg_Z/qg_X/p_post/shots]
+  T --> M[M: Bell / operator C / iteration]
+  M --> Y
+  T --> Y
+  C[C: Postselected Bell]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

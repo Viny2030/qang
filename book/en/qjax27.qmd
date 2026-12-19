@@ -196,3 +196,31 @@ Commit: `docs(cap27): XY walk with RBS, affine channels and varQTE rewritten on 
 | `verifier` | `verify_exp_f8: OK` | `simulated` |
 
 **Sources.** `DOI 10.1038/nature21413` (`exact` as reference). Note: no Nayak et al. 2019 DTC experiment was found and it is not cited (`unverified`). The physical DTC claim remains `unverified`.
+
+## Causal inference {#sec-causal-qjax27}
+
+![Causal DAG](figuras/causal/dag_qjax27.svg)
+
+> **Chapter causal inference:** Treatment ($T$): Odd-even trotter of $H_{XY}$ with RBS of angle $Jt$, affine channel composition $(M,\mathbf c)$ and varQTE with $R_Y(\theta)$ in qga · Outcome ($Y$): $\Sigma p=1$ exact, Trotter error $0.317\to0.0073$ ($64$ steps, RBS $5.0$ qga), site read $998,735,168,366,787,947$ m-qg, $+500\to+592$ m-qg, varQTE error $9.20\cdot10^{-5}$, $qg_Z=-\tanh(\omega\tau)$, separation $71.94484$ qga, FMO $35.975$ qga and DTC $500$ qga · Main confounders: $\gamma$ from $T_1$, offset $p$, $e_{01},e_{10}$, number of steps, unmodeled drift, and FMO/DTC parameters · Collider risk: sector symmetry filter and acceptance of unverified physical hypotheses · Scope: `exact` in simulated dynamics, channels and varQTE; Hubbard/RBM, Time Arrow, APC and Physical DTC `unverified`.
+
+- **Treatment ($T$):** change Trotter steps, channels and varQTE parameter.
+- **Outcome ($Y$):** simulation error, weights in m-qg, phase in qga and fixed point $\tanh$.
+- **Confounders ($Z$):** $T_1$, offset, reading, steps, drift and toy model parameters.
+- **Mediators ($M$):** Hamming weight conservation, RBS, affine matrix and McLachlan metric.
+- **Collider / selection bias:** shots leaked to the 1/2 weight sector.
+- **Assumptions:** Even-odd trotter, Markovian noise, non-singular $A$, `seed=21` in falsification.
+- **Threats:** infer time arrow from unitary dynamics; identify FMO with APC.
+- **Scope:** `exact` in the verifier; `unverified` on physics and hardware claims.
+
+```{mermaid}
+flowchart LR
+  Z[Z: T1/offset/reading/steps/drift/pattern] --> T[T: RBS XY / related channels / varQTE]
+  Z --> Y[Y: error/weights m-qg/phase qga/tanh]
+  T --> M[M: Hamming weight/RBS/McLachlan's A]
+  M --> Y
+  T --> Y
+  C[C: shot filtered by sector]:::col
+  T --> C
+  Y --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

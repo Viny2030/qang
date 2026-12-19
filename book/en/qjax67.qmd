@@ -36,3 +36,31 @@ The `0.0016 Ha` threshold is the registered chemical-accuracy target for the `qc
 ## Verification
 
 `tools/verify_cap67.py` verifies the registration, runs the front and requires `decision=confirmada`. Appendix `book/en/appendix_m.qmd` freezes seed, null, threshold and control constant.
+
+## Causal inference {#sec-causal-qjax67}
+
+![Causal DAG](figuras/causal/dag_qjax67.svg)
+
+> **Chapter causal inference:** Treatment ($T$): `filtered_energy` with `sector_projector` to sector N=2 versus raw energy under T1 `gamma=0.05` (v022, T02) · Outcome ($Y$): `bias_gain_ha` = 0.120517 Ha (−1.236068 filtered vs −1.115551 raw), threshold 0.0016 Ha · Main confounders: T1 noise, initial state N=3 misspecified, seed 175002, 8192 shots · Collider risk: postselection by sector N=2 · Range: `modelo de ruido T1 simulated` in Hubbard dimer; no VQE run on hardware.
+
+- **Treatment ($T$):** project the noisy state onto the sector of weight N=2.
+- **Outcome ($Y$):** energy error in Ha and bias gain over the null.
+- **Confounders ($Z$):** noise T1, reference N=3 incorrectly specified, seed and shots.
+- **Mediators ($M$):** projection to the sector, witness `per_qubit_qg_z` (50.0 m-qg) and replication error 0.000199 Ha.
+- **Collider / selection bias:** filter by belonging to the sector N=2.
+- **Assumptions:** channel `apply_t1_all`, Hubbard Hamiltonian and multinomial sampling on the diagonal.
+- **Threats:** a misspecified model inverts the gain (control −0.283333 Ha).
+- **Scope:** `modelo de ruido T1 simulated` (v022); `unverified` in hardware.
+
+```{mermaid}
+flowchart LR
+  Z[Z: noise T1/state N=3/seed] --> T[T: filtered_energy sector N=2]
+  Z --> Y[Y: bias_gain_ha/energy]
+  T --> M[M: projection sector/per_qubit_qg_z/variance]
+  M --> Y
+  T --> Y
+  C[C: trigger in sector N=2]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

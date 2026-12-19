@@ -154,3 +154,30 @@ def test_delta_variance_positive():
 - `tools/verify_cap07.py`, `tests/test_qan.py`; Appendix H: `mi_z`, `mi_z_shot_var`, `qan_pair_prune`, `iqan_min_area`.
 ```
 Commit: `feat(qan): QAN/MI/IQAN in qga with JAX backend + verify_cap07`.
+
+## Causal inference {#sec-causal-qjax07}
+
+![Causal DAG](figuras/causal/dag_qjax07.svg)
+
+> **Chapter causal inference:** Treatment ($T$): qga parameters of the QAN map ($\alpha,\beta,\gamma$) and inversion regularization IQAN · Outcome ($Y$): $qg_Z^{(q)}$, $qg_{ZZ}^{(pq)}$ and inversion error in m-qg · Main confounders: shot noise, topology $E$, angle calibration, scaling · Collider risk: selecting solutions by low residual hides non-identifiability · Scope: `standard physical simulation`/conceptual.
+
+- **Treatment ($T$):** vary parameters and regularizer $\lambda$/truncation.
+- **Outcome ($Y$):** map fidelity and inversion error.
+- **Confounders ($Z$):** finite sampling, multicollinearity, read basis.
+- **Mediators ($M$):** qg covariance and conditioning.
+- **Collider / selection bias:** filter by “stable investment”.
+- **Assumptions:** correct QAN model, local differentiability, sufficient shooting budget.
+- **Scope:** conceptual/simulation; experimental causal non-identifiability.
+
+```{mermaid}
+flowchart LR
+  Z[Z: shot noise/topology/calibration] --> T[T: qga parameters + regularization]
+  Z --> Y[Y: qg_Z/qg_ZZ and inversion error]
+  T --> M[M: covariance/conditioning]
+  M --> Y
+  T --> Y
+  S[Selection: low residual]:::col
+  M --> S
+  Y --> S
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

@@ -42,3 +42,31 @@ The coordinate ablation is the `cos(2 pi x)` control, where the Fourier advantag
 ## Verification
 
 `tools/verify_cap71.py` and `tools/verify_v023.py` run the front against `examples/data/v023.prereg`. The hypothesis is declared in `qang/qprereg_v023.py` and executed in `qang/qv023_fronts.py`.
+
+## Causal inference {#sec-causal-qjax71}
+
+![Causal DAG](figuras/causal/dag_qjax71.svg)
+
+> **Chapter causal inference:** Treatment ($T$): Chebyshev basis from `arccos(x)` (`chebyshev_features(x,8)`) vs Fourier cosine basis (`fourier_cosine_features(x,8)`), target `cos(8πx)` (v023, F02) · Outcome ($Y$): `mse_gain_fourier_over_qg` = 0.456257 (MSE qg 0.456257 vs Fourier ≈0), control `cos(2πx)` = 0.000184 · Main confounders: high target frequency, 257-point mesh, low polynomial degree, and bootstrap · Collider risk: choose deliberate high frequency vs. control `cos(2πx)` · Scope: `ajuste lineal determinista` over 257 points (v023); `simulated`, no hardware.
+
+- **Treatment ($T$):** encode with the qg/Chebyshev basis versus the Fourier cosine basis.
+- **Outcome ($Y$):** MSE adjustment and Fourier gain over qg.
+- **Confounders ($Z$):** target frequency, polynomial degree, mesh and bootstrap.
+- **Mediators ($M$):** nine functions per base and proxies `moment_ratio=2.176058`, `tail_exponent=9.822513`.
+- **Collider / selection bias:** deliberate high frequency and `cos(2πx)` control.
+- **Assumptions:** linear fit by least squares and equal number of functions.
+- **Threats:** is not an advantage of qang but the limit of qg coding at high frequency.
+- **Scope:** `ajuste lineal determinista` (v023, F02); `simulated`, no hardware.
+
+```{mermaid}
+flowchart LR
+  Z[Z: target frequency/polynomial degree/mesh] --> T[T: Chebyshev base(qg) vs Fourier cosine]
+  Z --> Y[Y: mse_gain_fourier_over_qg]
+  T --> M[M: 9 functions/moment_ratio/tail_exponent]
+  M --> Y
+  T --> Y
+  C[C: high frequency / control cos(2πx)]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

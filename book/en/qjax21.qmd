@@ -80,3 +80,31 @@ def test_bell_chsh_bounds(): ...
 
 `CHANGELOG.md [Unreleased]`: `qang.qrng`; `tools/verify_cap21.py`; `tests/test_qrng.py`.
 Commit: `docs(cap21): certified QRNG and channel audit rewritten on Ch. 1–20 + qang.qrng + verify_cap21`.
+
+## Causal inference {#sec-causal-qjax21}
+
+![Causal DAG](figuras/causal/dag_qjax21.svg)
+
+> **Chapter causal inference:** Treatment ($T$): point estimate versus a certified with credible interval $\mathrm{Beta}(1+k_0,1+N-k_0)$ (queue $0.1\%$ per side) and $\chi^2$ audit by blocks of $10^4$ · Outcome ($Y$): $H_{\min}^{\text{cert}}=0.866,0.956,0.986,0.9955$ bit for $N=10^3\ldots10^6$, $N\approx1.97\cdot10^5$ for $0.99$, bias $30$ m-qg (point $0.9528$, certificate $0.9431$, true $0.9574$) and $\chi^2\,27.1\to130.7$ · Primary confounders: no-i.i.d. and drift, Bayes-Haar prior, normal tailed approximation, label $q=0.999$ and Trevisan/DI referred but not reproduced · Collider risk: accept stationary blocks after health tests and choose the worst end of the interval · Scope: `exact` within the i.i.d. model; DI and Trevisan `unverified`; without regulatory accreditation.
+
+- **Treatment ($T$):** change $N$, the estimator (point/certificate) and the audited block.
+- **Outcome ($Y$):** $H_{\min}$, shot budget, $\chi^2$, drift in m-qg and extraction.
+- **Confounders ($Z$):** drift, temporal dependence, prior, queuing and ideal source assumption.
+- **Mediators ($M$):** posterior Beta, $|qg_Z|$ quantiles, Toeplitz matrix and CHSH arithmetic.
+- **Collider / selection bias:** blocks that pass the homogeneity test and chosen extreme tail.
+- **Assumptions:** independent sampling, Beta-Bernoulli with uniform prior, $z=3.09$.
+- **Threats:** declare cryptographic randomness from an ideal interval; use the hidden bias stitch.
+- **Scope:** `exact` arithmetic/i.i.d. model; `unverified` on device independent certification.
+
+```{mermaid}
+flowchart LR
+  Z[Z: drift/no-iid/previous/queues/source] --> T[T: point vs cert/blocks]
+  Z --> Y[Y: Hmin cert/N/χ2/m-qg]
+  T --> M[M: posterior Beta / Toeplitz / CHSH]
+  M --> Y
+  T --> Y
+  C[C: stationary accepted block]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

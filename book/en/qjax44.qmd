@@ -253,3 +253,31 @@ The reproducible validation of this review is `verify_cap44: OK`: $I(\theta)=1$ 
 ```text
 feat(book): add Cap. 44 (quantum agentic AI with qang) with qang.qagent
 ```
+
+## Causal inference {#sec-causal-qjax44}
+
+![Causal DAG](figuras/causal/dag_qjax44.svg)
+
+> **Chapter causal inference:** Treatment ($T$): use the Born policy of one qubit for two actions, optimize in $\theta$ (natural gradient in the logit) and distribute shots $n_i\propto\sin\theta_i$ · Outcome ($Y$): $I(\theta)=1$, $4{,}6/(\eta\Delta)$ versus $108/(\eta\Delta)$ steps ($23{,}5\times$), $100\times$ more episodes for the sign in $\theta=0{,}05$ and factor $K\sum\sin^2\theta_i/(\sum\sin\theta_i)^2$ · Main confounders: $r_0,r_1$ rewards, proximity to poles, exploration floor, and sharing between $K$ tools · Collider risk: condition on episodes with correct sign or selected tools and hide the exploration floor · Scope: `exact` identities; `mixed` in simulator (44.6.1); hardware `unverified`.
+
+- **Treatment ($T$):** prepare $R_Y(\theta)|0\rangle$, measure in $Z$ and decide action, with $\phi=\log\pi(0)/\pi(1)$ and distribution of shots.
+- **Outcome ($Y$):** $\partial_\theta J=-\Delta\sin\theta/2$, $\phi_t=\phi_0+\eta\Delta t$, decision reading $qg_Z/qg_S/qg_{SNR}$ and summed variance after distribution.
+- **Confounders ($Z$):** $\Delta=r_0-r_1$, $\theta\to0$ or $\pi$, stochastic reward, $K$ number of reads and seed.
+- **Mediators ($M$):** Fubini–Study metric on the meridian, closed flow $\tan(\theta_t/2)=\tan(\theta_0/2)e^{-\eta\Delta t/2}$ and prior calculation of the sign.
+- **Collider / selection bias:** train only on episodes where the gradient had the correct sign or where the chosen tool returned reward.
+- **Assumptions:** minimum two-share agent; rewards, steps and exploration floor are model parameters.
+- **Threats:** attribute advantage over a biased coin, lose the sign on poles without a floor, and mix `mixed` checks with hardware.
+- **Scope:** `exact` identities and flows; `mixed` in simulator; `unverified` gain in hardware or real baseline.
+
+```{mermaid}
+flowchart LR
+  Z[Z: rewards/poles/floor exploration/distribution K] --> T[T: Born policy two actions and optimization in theta]
+  Z --> Y[Y: Fisher/steps/episodes for sign/variance]
+  T --> M[M: logit and natural flow/decision reading]
+  M --> Y
+  T --> Y
+  C[C: episodes with correct sign or chosen tool]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

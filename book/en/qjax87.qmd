@@ -163,4 +163,28 @@ if __name__ == "__main__":
 
 **`unverified` verification / optional CI.** verifier `verify_cap87.py`, test `test_qjax87.py`, `qang.qledger`, `_quarto.yml`, `INDICE`, `check_*`, `pytest.importorskip("jax")`. 
 
-**`unverified` sources (real web, not exhaustive):** Kshana; Exail; `PMC7673698`,`2608.28418`,`23746149.2021.1946426`,`019201`,`10.1080/23746149`,`g=9.80665`,`k_eff`,`780.241nm`; NASA `20240008413`,`COSPAR Minow`,`AE8/AP8`,`Shieldose-2`,`CREME`,`SAA`,`LEO`,`SPE`,`Mrad`,`ISS`,`Pathfinder`; `arXiv:2104.05219`,`s41467-025-61385-x`,`S0026271417303554`,`0168583X91951465`,`19890014178`,`OMERE/CRUP/CRIER`,`MCU`,`LET`; `A=25MeV`,`1e-1..1e-6`,`1/10s`,`τ25ms`,`σ_QΦ=1/(574..s)`,`CQS`,`1/51d`,`5e5×`,`13.3±0.4%`,`17.1±1.3%`; `qang.clock_comparison`(`C_LIGHT`,`G_STANDARD`,`redshift_phase`,`differential_phase_from_c`,`simulate_pairs`,`ellipse_estimate`,`moment_estimate`,`RESEARCH_NOTES §126`); clocks `1e-16`,`1e-18`,`1e-20`,`ESA ACES`,`SCAC`,`INO`,`NIST`,`FOCOS`,`1e-14→1e-16`,`PatSnap`,`AD1204751`,`arXiv:2601.16259`,`JHEP08(2026)161`,`NASA`,`10.1088/...`,`FOCOS`; `ω=2m_DM`,`m_DM≫3e-11eV`,`m_DM≪eV`,`NIST`,`Nature`,`DLR`; `arXiv:1008.1911`,`PMC10241825`,`T_H`,`κ`,`c_s`,`0.351(4)nK`,`1e-5K`,`1e-8K`,`Bogoliubov`,`Boltzmann`,`r_s`,`κ=c⁴/4GM`,`Δt=2πc/κ`,`emergentmind`,`Academia`,`shallow-water`,`BEC`,`optical`,`plasma`,`superconducting`. 
+**`unverified` sources (real web, not exhaustive):** Kshana; Exail; `PMC7673698`,`2608.28418`,`23746149.2021.1946426`,`019201`,`10.1080/23746149`,`g=9.80665`,`k_eff`,`780.241nm`; NASA `20240008413`,`COSPAR Minow`,`AE8/AP8`,`Shieldose-2`,`CREME`,`SAA`,`LEO`,`SPE`,`Mrad`,`ISS`,`Pathfinder`; `arXiv:2104.05219`,`s41467-025-61385-x`,`S0026271417303554`,`0168583X91951465`,`19890014178`,`OMERE/CRUP/CRIER`,`MCU`,`LET`; `A=25MeV`,`1e-1..1e-6`,`1/10s`,`τ25ms`,`σ_QΦ=1/(574..s)`,`CQS`,`1/51d`,`5e5×`,`13.3±0.4%`,`17.1±1.3%`; `qang.clock_comparison`(`C_LIGHT`,`G_STANDARD`,`redshift_phase`,`differential_phase_from_c`,`simulate_pairs`,`ellipse_estimate`,`moment_estimate`,`RESEARCH_NOTES §126`); clocks `1e-16`,`1e-18`,`1e-20`,`ESA ACES`,`SCAC`,`INO`,`NIST`,`FOCOS`,`1e-14→1e-16`,`PatSnap`,`AD1204751`,`arXiv:2601.16259`,`JHEP08(2026)161`,`NASA`,`10.1088/...`,`FOCOS`; `ω=2m_DM`,`m_DM≫3e-11eV`,`m_DM≪eV`,`NIST`,`Nature`,`DLR`; `arXiv:1008.1911`,`PMC10241825`,`T_H`,`κ`,`c_s`,`0.351(4)nK`,`1e-5K`,`1e-8K`,`Bogoliubov`,`Boltzmann`,`r_s`,`κ=c⁴/4GM`,`Δt=2πc/κ`,`emergentmind`,`Academia`,`shallow-water`,`BEC`,`optical`,`plasma`,`superconducting`.
+
+## Causal inference {#sec-causal-qjax87}
+
+![Causal DAG](figuras/causal/dag_qjax87.svg)
+
+> **Chapter causal inference:** Treatment ($T$): domain model parameter/forcer encoded in the simulation · Outcome ($Y$): observable in $qg_Z$/m-qg/qga · Main confounders: initial conditions, discretization, physical assumptions · Collider risk: select observable scenarios/regimes · Scope: `standard physical simulation` (identification internal to the model); without real data.
+
+- **Treatment ($T$):** vary physical parameter of the model.
+- **Outcome ($Y$):** qg response of the observable.
+- **Confounders ($Z$):** boundary assumptions, resolution, calibration.
+- **Mediators ($M$):** simulated dynamics.
+- **Collider:** stable/observable regime selection.
+
+```{mermaid}
+flowchart LR
+  Z[Z: assumptions/initial condition/discretization] --> T[T: physical parameter]
+  Z --> Y[Y: observable qg/m-qg/qga]
+  T --> M[M: model dynamics]
+  M --> Y
+  S[Selection: observable regime]:::col
+  Y --> S
+  T --> S
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

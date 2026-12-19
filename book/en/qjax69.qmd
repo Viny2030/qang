@@ -36,3 +36,31 @@ The coordinate ablation, `coordinate_qg=57.941`, rescales the ratio by `qang.gra
 ## Verification
 
 `tools/verify_cap69.py` verifies the registration, runs the front and requires `decision=confirmada`. The full register and hashes are in `book/en/appendix_m.qmd`.
+
+## Causal inference {#sec-causal-qjax69}
+
+![Causal DAG](figuras/causal/dag_qjax69.svg)
+
+> **Chapter causal inference:** Treatment ($T$): cost `qg_local_cost` vs. global `1-p0` in circuit n=8, L=2 with phase shift derivative (v022, T04) · Outcome ($Y$): `variance_ratio_qg_vs_global` = 40.917 (delta 39.916711), control n=4 = 1.417599 · Primary confounders: optimization landscape, initialization, 200 parameter samples, seed 175004 · Collider risk: 200 parameter and control point mesh n=4 · Scope: `simulación paramétrica controlada` (v022, n=8 L=2); no gain in hardware.
+
+- **Treatment ($T$):** replace the global cost with the local cost in qg.
+- **Outcome ($Y$):** ratio of variances of the gradient and its excess over the null.
+- **Confounders ($Z$):** landscape, initialization, parameter sampling and seed.
+- **Mediators ($M$):** gradient variance and proxies `moment_ratio=1.423`, `tail_exponent=1.557`.
+- **Collider / selection bias:** sample of 200 parameter points versus control n=4.
+- **Assumptions:** model n=8 L=2, derivative of displacement and controlled comparison.
+- **Threats:** proxies do not prove an asymptotic sterile plateau.
+- **Scope:** `simulación paramétrica controlada` (v022); `unverified` in hardware.
+
+```{mermaid}
+flowchart LR
+  Z[Z: landscape/initialization/mesh parameters] --> T[T: cost qg-local vs global]
+  Z --> Y[Y: variance_ratio/delta]
+  T --> M[M: variance gradient/moment_ratio/tail_exponent]
+  M --> Y
+  T --> Y
+  C[C: sample 200 parameters / control n=4]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

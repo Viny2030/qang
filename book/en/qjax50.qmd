@@ -52,3 +52,31 @@ that an observed plateau is physical.
 | Natural step | confused with plain descent | `natural_gradient_step_qg` respects the metric |
 | Angular branch | limited range | `signed_qg_step` keeps the sign and crosses poles |
 | Shots | empirical rule | `hoeffding_shots`, `sufficient_shots_entropy` |
+
+## Causal inference {#sec-causal-qjax50}
+
+![Causal DAG](figuras/causal/dag_qjax50.svg)
+
+> **Chapter causal inference:** Treatment ($T$): diagnose plateaus with `gradient_variance`, separate QFI from CFI$_Z$ and regularize the inverse Jacobian with clip or Tikhonov · Outcome ($Y$): variance of $\partial L/\partial\theta_0$, $F_q=1/(1-q^2)$, Hoeffding bounds/entropy and bias introduced by regularization · Main confounders: $0,1000)$ qga range, proximity to poles, choice of regularization and seed · Collider risk: report only seeds or regimes without plateau and hide the cost of shots · Scope: `exact` in diagnosis and dimensions; extrapolation to hardware `unverified`.
+
+- **Treatment ($T$):** replace the optimizer in $qg_Z$ with angular coordinate and sampling bounds.
+- **Outcome ($Y$):** detection of near-zero variance, relative cost of `circuits_for_metric` and number of shots required.
+- **Confounders ($Z$):** Uniform $\theta$ in $0,1000)$ qga, $q=\pm1$, Tikhonov's $\lambda$, inverse clip and seed.
+- **Mediators ($M$):** $q=qg_Z=\cos\theta$, $dq/d\theta=-\sin\theta$, $F_q=1/(1-q^2)$ and inverse regularization.
+- **Collider / selection bias:** filter the seeds where the plateau does not appear and present the diagnosis as a property of the problem.
+- **Assumptions:** verifiable calculations in uniform parameters; no extrapolation verified in device.
+- **Threats:** confusing training diagnosis with physics of the problem and divergence of the inverse in poles.
+- **Scope:** `exact` in diagnosis, Jacobian and bounds; hardware `unverified`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: qga range/poles/regularization/seed] --> T[T: plateau diagnosis and shot levels]
+  Z --> Y[Y: gradient variance/Fq/shots/bias]
+  T --> M[M: q=cos theta/Jacobian clip or Tikhonov]
+  M --> Y
+  T --> Y
+  C[C: reported non-plateau seeds]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

@@ -12,13 +12,12 @@ import pathlib
 import re
 import textwrap
 
-ROOT = pathlib.Path("book/es")
-OUT_DIR = ROOT / "figuras" / "causal"
-
 # Capítulos metodológicos sin DAG físico y el mapa transversal (4 DAG en línea).
 EXCLUDED = {"qjax31.qmd", "qjax32.qmd", "qjax36.qmd", "qjax47.qmd", "qjax103.qmd"}
 
-_HEADING = re.compile(r"^## Inferencia causal[^\n]*\n(.*?)(?=^##\s|\Z)", re.M | re.S)
+_HEADING = re.compile(
+    r"^## (?:Inferencia causal|Causal inference)[^\n]*\n(.*?)(?=^##\s|\Z)", re.M | re.S
+)
 _MERMAID = re.compile(r"```\{mermaid\}\n(.*?)\n```", re.S)
 _NODE = re.compile(r"([A-Z])\[([^\]]*)\](:::col)?")
 _EDGE = re.compile(r"([A-Z])(?:\[[^\]]*\])?\s*(-\.->|-->)\s*([A-Z])")
@@ -83,8 +82,9 @@ def lines(label):
     return out
 
 
-def render(stem, nodes, edges):
+def render(stem, nodes, edges, lang="es"):
     pos = layout(nodes)
+    title = "DAG causal" if lang == "es" else "Causal DAG"
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}">',
         '<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" '
@@ -92,7 +92,7 @@ def render(stem, nodes, edges):
         '<path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker></defs>',
         f'<rect width="{W}" height="{H}" fill="#0f172a" rx="10"/>',
         f'<text x="24" y="34" fill="#e2e8f0" font-family="Arial" font-size="16">'
-        f'DAG causal — {html.escape(stem)}</text>',
+        f'{title} — {html.escape(stem)}</text>',
     ]
     for src, kind, dst in edges:
         if src not in pos or dst not in pos:
@@ -125,11 +125,14 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--only", nargs="*", default=[])
     p.add_argument("--link", action="store_true")
+    p.add_argument("--lang", choices=("es", "en"), default="es")
     a = p.parse_args()
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    root = pathlib.Path("book") / a.lang
+    out_dir = root / "figuras" / "causal"
+    out_dir.mkdir(parents=True, exist_ok=True)
     only = set(a.only)
     generated = linked = 0
-    for qmd in sorted(ROOT.glob("*.qmd")):
+    for qmd in sorted(root.glob("*.qmd")):
         if qmd.name in EXCLUDED or (only and qmd.stem not in only):
             continue
         txt = qmd.read_text(encoding="utf-8", errors="ignore")
@@ -143,12 +146,16 @@ def main():
         if not nodes or not edges:
             continue
         rel = f"figuras/causal/dag_{qmd.stem}.svg"
-        (OUT_DIR / f"dag_{qmd.stem}.svg").write_text(render(qmd.stem, nodes, edges), encoding="utf-8")
+        (out_dir / f"dag_{qmd.stem}.svg").write_text(
+            render(qmd.stem, nodes, edges, a.lang), encoding="utf-8"
+        )
         generated += 1
+        caption = "DAG causal" if a.lang == "es" else "Causal DAG"
+        heading = "Inferencia causal" if a.lang == "es" else "Causal inference"
         if a.link and rel not in txt:
             new, n = re.subn(
-                r"(^## Inferencia causal[^\n]*\n)",
-                rf"\1\n![DAG causal]({rel})\n",
+                rf"(^## {heading}[^\n]*\n)",
+                rf"\1\n![{caption}]({rel})\n",
                 txt,
                 count=1,
                 flags=re.M,

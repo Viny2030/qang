@@ -50,3 +50,32 @@ Output summary: `mean`, `std`, `variance`, `qg`, `backend`, `seed`.
 ## Honest scope
 Interleaved RB, GST, cycle benchmarking are not implemented in minimal front.
 No hardware result; no claim beyond `exact/simulated`.
+
+## Causal inference {#sec-causal-qjax81}
+
+![Causal DAG](figuras/causal/dag_qjax81.svg)
+
+> **Chapter causal inference:** Treatment ($T$): reading `qg` within 1-qubit RB (`use_qg=True/False`) and estimation with classical shadows versus direct reading, under payload S03 · Outcome ($Y$): `error_estimation_gain_naive_minus_qg` (RB and shadow MSE) · Main confounders: `p_true=0.02` depolarization, `1,5,10,20` lengths, `seed=178003`, `seed+10+i` control, Pauli bases and `n_total=2048` · Collider risk: choose bases/trials and control `-abs(mse_shadow-mse_direct)` · Scope: `exact/simulated`; GST, hardware and measured advantage `unverified`, no actual data.
+
+- **Treatment ($T$):** activate/deactivate `use_qg` in RB and compare shadow estimation with direct reading `qg_Z`.
+- **Outcome ($Y$):** `error_naive - error_qg`, MSE by length and by base, `value`, `delta`, `decision`, ablation.
+- **Confounders ($Z$):** depolarization `p_true=0.02`, sequence lengths, `reps=40`, `n_trials=200`, `shots=256`, seed `178003` and control with shifted seed.
+- **Mediators ($M$):** RB fidelity decay, random Pauli bases and `3*outcome` estimator in Z (`0` in X/Y).
+- **Collider / selection bias:** selection of bases and trials, and shadow control defined as `-abs(mse_shadow-mse_direct)`.
+- **Assumptions:** same noise model and budget for both branches; Holm about `0.01,0.02,0.20` and immutable hashes.
+- **Threats:** mix hardware characterization with finite estimation, attribute improvement to better backend and extrapolation to GST/cycles.
+- **Scope:** `standard physical simulation` (`exact/simulated`); GST, hardware and actual data `unverified`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: depolarization/lengths/seed/bases] --> T[T: RB use_qg + shadows vs direct]
+  Z --> Y[Y: estimation gain/MSE]
+  T --> M[M: RB decay + Pauli bases]
+  M --> Y
+  T --> Y
+  C[C: chosen bases, trials and control]:::col
+  T --> C
+  Z --> C
+  C --> Y
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

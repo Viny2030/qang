@@ -57,3 +57,31 @@ The table is not an impact ranking: it is a contract map. A preregistered `gain`
 | `H57.4` | hardware control | +50 qga not run | `verify_cap57.py` | `unverified` |
 
 Run `python tools/verify_cap57.py` and `python -m pytest tests/test_qresearch_v019_ch57.py`. No hardware evidence is attached.
+
+## Causal inference {#sec-causal-qjax57}
+
+![Causal DAG](figuras/causal/dag_qjax57.svg)
+
+> **Chapter causal inference:** Treatment ($T$): `direction` field (`gain`/`no gain`/`against`) and load hash and code in `qprereg_v019.py`, with control `+50 qga` declared · Outcome ($Y$): integrity and validity of falsification contract (threshold, `alpha=0.05`, seed `172000+T`, `n_total`), no physical metric · Main confounders: analytical flexibility, cherry-picking, unmodeled noise, unexecuted control · Collider risk: promoting `gain` without running the control or reporting only significant results · Scope: `methodological`; no physical causal identification. `exact` in hashes; `unverified` in hardware.
+
+- **Treatment ($T$):** declare `direction` and set load hash and code before measuring.
+- **Outcome ($Y$):** validity/robustness of the reported inferences.
+- **Confounders ($Z$):** analytical flexibility, cherry-picking, unmodeled noise, unexecuted `+50 qga` control.
+- **Mediators ($M$):** verified hashes, twelve manifest artifacts, transparency and reproducibility.
+- **Collider / selection bias:** report only “significant” results.
+- **Assumptions:** honest application of the pre-registered protocol.
+- **Threats:** a pre-registered `gain` promoted to evidence without executing the control becomes `unverified`.
+- **Scope:** `methodological`; no physical causal identification. `exact` in hashes; `unverified` in hardware.
+
+```{mermaid}
+flowchart LR
+  Z[Z: analytical flexibility/cherry-picking] --> T[T: preregistration v019 direction/hash]
+  Z --> Y[Y: inferential validity/contract falsification]
+  T --> M[M: verified/manifest hash 12 artifacts]
+  M --> Y
+  T --> Y
+  C[C: significant-only report]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

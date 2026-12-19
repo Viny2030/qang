@@ -40,3 +40,31 @@ Asymmetric readout errors `e01,e10` bias `qg=1-2p1`. Affine inversion removes kn
 ## Validity threats
 
 Simulation assumes known `e01,e10`; real hardware requires calibration and drift tracking.
+
+## Causal inference {#sec-causal-qjax63}
+
+![Causal DAG](figuras/causal/dag_qjax63.svg)
+
+> **Chapter causal inference:** Treatment ($T$): affine investment `invert_readout`, filter by sector `sector_readout_error_order` and drag-free point `drag_free_point` (v021, P1) · Outcome ($Y$): `bias_gain_mqg` (T01/T04), `mse_ratio` (T02), `residual_gain_mqg` (T03) · Main confounders: asymmetric errors `e01,e10`, Calibration and Time Drift, Fixed Seeds v021 · Collider Risk: Keep only shots in the correct sector · Range: `deterministic/controlled simulation` pre-registered; no general or hardware quantum advantage.
+
+- **Treatment ($T$):** correct the asymmetric readout, filter by sector and set the drag-free point.
+- **Outcome ($Y$):** bias gain in mqg, MSE ratio and sector residual.
+- **Confounders ($Z$):** `e01,e10` asymmetric, drift and calibration in hardware, seeds.
+- **Mediators ($M$):** inversion of the known bias, suppression to even order and fixed point of the affine map.
+- **Collider / selection bias:** retain only shots with correct sector weight.
+- **Assumptions:** `e01,e10` known in simulation and comparison with raw estimation.
+- **Threats:** hardware requires calibration and temporal drift modeling.
+- **Scope:** `deterministic/controlled simulation` (v021); no general or hardware quantum advantage.
+
+```{mermaid}
+flowchart LR
+  Z[Z: asymmetric e01/e10/drift/calibration] --> T[T: affine inversion + sector filter + drag-free]
+  Z --> Y[Y: bias_gain/mse_ratio/residual_gain mqg]
+  T --> M[M: bias inversion/even order/fixed point]
+  M --> Y
+  T --> Y
+  C[C: held sector trigger]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

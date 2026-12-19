@@ -155,3 +155,31 @@ N=20000: σ_m=7.0711 m-qg; σ_qga≈1.1254; 1 m-qg resolution → 1000000 shots
 ```
 
 **Reading.** For $C=1$ the maximum is flat in $\phi$ and the numerical argmax is not informative; with decoherence the optimum is anchored at $\pi/2$. The operational rule is to set the working point by $qg_Z=0$ in m-qg, not by a nominal $\phi$. `exact`; hardware `unverified`.
+
+## Causal inference {#sec-causal-qjax11}
+
+![Causal DAG](figuras/causal/dag_qjax11.svg)
+
+> **Chapter causal inference:** Treatment ($T$): set Ramsey point by $qg_Z=0$ (250 qga) vs. Nominal $\phi$, choose GHZ or product and calibrate the thermal sensor to $qg_Z^\star=834$ m-qg · Outcome ($Y$): $I_F(\phi)$ and its loss (90%/95%), $I_F/T$, $x^\star=2.399$ and $N(3\sigma)=1.04\cdot10^6$ trips · Main confounders: contrast $C=e^{-T/T_2}$, type of phase shift (Markovian vs. decay), delta estimator vs. Bayes-Haar, dead time and priors · Collider risk: compare GHZ and product to fixed $T=T_2/2$, where GHZ yields $0.092\times$, or fix nominal $\phi$ instead of reading $qg_Z$ · Scope: `exact` in planning and verifier; `no gain` GHZ under Markovian phase shift; hardware `unverified`.
+
+- **Treatment ($T$):** choose operating point, sensor state and interrogation time $T^\star$.
+- **Outcome ($Y$):** Fisher per shot and time, information loss and shot budget.
+- **Confounders ($Z$):** $C=e^{-T/T_2}$, Markovian noise, estimator, dead time and prior width.
+- **Mediators ($M$):** $qg_Z=C\cos\phi$, $n$, $\phi=\omega T$ and $x=\hbar\omega/k_BT$.
+- **Collider / selection bias:** set $T=T_2/2$ to compare GHZ against product.
+- **Assumptions:** independent Markovian phase shift, parity read, $N$ independent triggers.
+- **Threats:** extend `no gain` to other noise models; use the delta method near $p_1\simeq0.083$.
+- **Scope:** `exact` in the model; `no gain` documented; planned redshift, not reproduced; hardware `unverified`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: C/T2/lag/estimator/prior] --> T[T: qg_Z=0 / GHZ-product / T*]
+  Z --> Y[Y: I_F / loss % / N]
+  T --> M[M: qg_Z=C cosφ / n / x*]
+  M --> Y
+  T --> Y
+  C[C: comparison at T=T2/2]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

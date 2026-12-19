@@ -76,3 +76,31 @@ Domains B4–B9, including B9(a) (fractional anyonic braiding), remain `unverifi
 | `exact` compatibility (Qiskit, PennyLane, Cirq) | not quantified (see compatibility table) | `Qang.from_statevector`, `qnode_qg_z`, `qg_z_from_result`, `canonical_counts`; statevector and canonical counts, `exact` |
 | `unverified` compatibility (QuTiP, Braket, IonQ, PyQuil) | not quantified (see compatibility table) | `mesolve_qg`, `qg_readings`, `qg_z_from_state`, `run_qg`, SDK normalization, extra `ionq` / `qiskit-ionq`, no native adapter; `unverified` |
 | Bit order | not quantified (see compatibility table) | little-endian (Qiskit), big-endian (Cirq, PennyLane, Braket, QuTiP), via Qiskit (IonQ), unset (PyQuil) |
+
+## Causal inference {#sec-causal-qjax46}
+
+![Causal DAG](figuras/causal/dag_qjax46.svg)
+
+> **Chapter causal inference:** Treatment ($T$): Bridge ecosystems to `qang` contract (`Qang.from_statevector`, `canonical_counts`, `qg_z_from_result`) and audit · metrics anatomy Outcome ($Y$): statevector support/canonical counts, bit order, $\sigma_\theta,\sigma_\varphi,\sigma_\gamma$, $\alpha_{5\sigma}$, and $5\sigma_\gamma=9{,}766$ qga · Main confounders: SDK and version, endianness, adapter availability and absence of QuTiP/Braket/IonQ/PyQuil · Collider risk: count only ecosystems with statevector available and exclude unpromoted B4–B9 domains · Scope: `exact` in Qiskit/PennyLane/Cirq statevector; `unverified` in QuTiP/Braket/IonQ/PyQuil.
+
+- **Treatment ($T$):** normalize the reading of each SDK and apply the Block B3 addendum without renumbering Chap. 45.
+- **Outcome ($Y$):** seven ecosystem compatibility matrix, bit order detective and uncertainty decomposition in $\theta,\varphi,\gamma$.
+- **Confounders ($Z$):** `q_0` on the right in Qiskit vs. Cirq/PennyLane, adapter `ionq` via Qiskit without native, PyQuil without fixed order.
+- **Mediators ($M$):** conversion of state/counts to `qg`, `canonical_counts(sdk=...)` and derivation of $\sigma$ and $\alpha_{5\sigma}$.
+- **Collider / selection bias:** promote only executed ecosystems to `exact` and skip domains B4–B9, including B9(a), which remain `unverified`.
+- **Assumptions:** ideal statevector in the verification environment; `verify_exp_a.py` with SHA-256 `8ab06bc2f31b1c7fb…`; no hardware run.
+- **Threats:** extend support to missing SDKs and confuse bit ordering conventions between frameworks.
+- **Scope:** `exact` in statevector of Qiskit, PennyLane and Cirq; `unverified` in QuTiP, Braket, IonQ and PyQuil.
+
+```{mermaid}
+flowchart LR
+  Z[Z: SDK/version/endianness/adapter absent] --> T[T: normalization bridge to qg and auditing]
+  Z --> Y[Y: compatibility/bit order/sigma theta phi gamma]
+  T --> M[M: from_statevector/canonical_counts/sigma derivation]
+  M --> Y
+  T --> Y
+  C[C: ecosystems with statevector executed]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

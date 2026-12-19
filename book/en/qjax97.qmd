@@ -36,3 +36,27 @@ print(O.compare_with_qang(truth, measured, n_shots=10000))
 ```
 
 Verification: `pytest -q --tb=short tests/test_qorbit.py`; `ruff check --output-format=concise`.
+
+## Causal inference {#sec-causal-qjax97}
+
+![Causal DAG](figuras/causal/dag_qjax97.svg)
+
+> **Chapter causal inference:** Treatment ($T$): orbital elements/perturbation (J2) and time horizon · Outcome ($Y$): phase/orbital in $qg_Z$/m-qg and phase error in qga · Main confounders: 2-body approximation, secular J2 truncation, discretization · Collider risk: select windows where circular/secular approximation is valid · Scope: `standard physical simulation` internal to model; no mission data or hardware.
+
+- **Treatment ($T$):** vary $a,e,i,t$, activate/deactivate J2.
+- **Outcome ($Y$):** $\phi(t)$, $qg_Z=\cos\phi$, error in qga/m-qg.
+- **Confounders ($Z$):** orbital simplifications, numerical step.
+- **Mediators ($M$):** orbital state propagation.
+- **Collider:** filtered by validity regime.
+
+```{mermaid}
+flowchart LR
+  Z[Z: 2-body approximation/J2/discretization] --> T[T: orbital elements + t]
+  Z --> Y[Y: qg_Z phase / qga error]
+  T --> M[M: orbital propagation]
+  M --> Y
+  S[Selection: valid regime]:::col
+  T --> S
+  Z --> S
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

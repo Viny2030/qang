@@ -178,3 +178,31 @@ Commit: `docs(cap37): nanoquantum systems read with qang + qang.qnano + verify_c
 | `verifier` | `verify_exp_f6: OK` | `simulated` |
 
 **Sources.** Wang et al. 2018, *Spectrochim. Acta A* 200, 195–201 (`exact` as reference); Yakovchuk et al. 2006, `DOI 10.1093/nar/gkj454` (`exact` as reference). The ZPE-to-DNA-charge-transfer mechanism remains `unverified`.
+
+## Causal inference {#sec-causal-qjax37}
+
+![Causal DAG](figuras/causal/dag_qjax37.svg)
+
+> **Chapter causal inference:** Treatment ($T$): read transmission $T$, occupancy $f$, spin populations and partition noise with qang equation as $qg_Z=\cos\theta$ in m-qg · Outcome ($Y$): $\theta_T=2\arccos\sqrt T$, conductance $G/G_0=\sum_nT_n$, $\sqrt N\,\sigma_\theta$, thermometer bias by $\operatorname{artanh}$ and corrected visibility · Main confounders: barrier width and $\kappa$, $N$, $e_0/e_1$ errors, thermal adjustment recipe · Collider risk: discard saturated points from the thermometer or report only seeds with lower bias · Scope: `cálculo y simulación`; no experimental figure.
+
+- **Treatment ($T$):** apply $p_0\mapsto\theta$ and $m\text{-qg}=1000\,qg_Z$ to tunnel, Landauer, occupancy, spins and NV.
+- **Outcome ($Y$):** $\cos(\theta_T/2)=\sqrt T=|t|$, $G/G_0=N/2+\tfrac12\sum_n qg_n$, $\sqrt N\,\sigma(\hat\theta)\in1.0005,1.0100$, estimated $k_BT$ and affine correction in m-qg.
+- **Confounders ($Z$):** 1 eV barrier and $\kappa=3{,}623$ nm$^{-1}$, $N=1000$, $e_0=0{,}02/e_1=0{,}08$, choice of straight line with u without ordinate.
+- **Mediators ($M$):** arcsine transformation, averaging of $qg$ over channels and $m'=(1-e_0-e_1)m+1000(e_1-e_0)$ correction.
+- **Collider / selection bias:** exclude saturated $\operatorname{artanh}(qg_Z)$ points and choose favorable thermometer seeds.
+- **Assumptions:** exact binomial distribution and barrier model; without experimental data.
+- **Threats:** $\operatorname{artanh}$ amplifies noise at the poles and `qang` loses to maximum likelihood (bias $-1{,}9\%$, bias $1{,}3\times$).
+- **Scope:** `cálculo y simulación`; thermometry `simulated`, experimental contrast `unverified`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: barrier width/N/reading errors/recipe] --> T[T: qang reading of p0 as theta in m-qg]
+  Z --> Y[Y: theta_T/G/sigma_theta/thermal bias]
+  T --> M[M: arcsine/qg average/affine correction]
+  M --> Y
+  T --> Y
+  C[C: saturated points or favorable seeds]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

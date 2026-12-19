@@ -40,4 +40,33 @@ m(x).sum().backward()  # no seed here; use torch.manual_seed(175002)
 
 Frozen classical backbone → `qang` `qg/qga/m-qg` → `QangFewShotTorch`/`QangPrototypeTorch` → classifier/prototype → `qang.qfalsify`. Random/classical/no-`qang` baselines. `N`, `N_eff`, `kept`, `σ_m`, `P(X≥k)`, Holm, `shots_for_power`. No leakage; no seed cherry-picking.
 
-`pytest -q --tb=short tests/test_torch_hybrid.py`, `ruff check --output-format=concise qang/integrations/torch_hybrid.py tests/test_torch_hybrid.py`, `python tools/check_book_api.py`, `python tools/check_baselines.py`. 
+`pytest -q --tb=short tests/test_torch_hybrid.py`, `ruff check --output-format=concise qang/integrations/torch_hybrid.py tests/test_torch_hybrid.py`, `python tools/check_book_api.py`, `python tools/check_baselines.py`.
+
+## Causal inference {#sec-causal-qjax90}
+
+![Causal DAG](figuras/causal/dag_qjax90.svg)
+
+> **Chapter causal inference:** Treatment ($T$): layer `WeightQNNTorch` (RBS weight-1, `unary_state`, filter weight) and ablation `qg_Z=cos(clip(theta))` vs. `StandardScaler+LogisticRegression` · Outcome ($Y$): `readout`, `milliqang`, `forward`, `scores` and Ablation `media/desvío/varianza` · Main confounders: `seed=175002`, `t1` amplitude damping, `torch`/PennyLane versions, public dataset `breast_cancer` and no circuit run/untested CUDA · Collider risk: choosing seeds, `N_eff`/`kept` and dataset split · Scope: `standard physical simulation` (integration and ablation) / `no real data` own; hardware `unverified`.
+
+- **Treatment ($T$):** enable/disable filter `filtered_qg_z` vs `qg_z_from_probs`, vary `t1` and compare with sklearn ablation without quantum circuit.
+- **Outcome ($Y$):** `readout(4,4)`, `milliqang=1000*readout`, `forward(4,1)`, `backward`, `prototypes(2,4)`, ablation summary metrics.
+- **Confounders ($Z$):** `torch.manual_seed(175002)`, `t1`, optional dependencies (`qangtorch`, `torch>=2.0`, PennyLane), scaling and composition of the dataset.
+- **Mediators ($M$):** `unary_state`, `qml.probs`, weight filter, `torch.nn.Linear` head and classic prototypes.
+- **Collider / selection bias:** `kept`/`N_eff` and seed sieve; `P(X≥k)`, Holm and `shots_for_power` without cherry-picking.
+- **Assumptions:** controlled comparison with the same split and preprocessing; `qg` is not interpreted as probability of performance nor is advantage claimed.
+- **Threats:** attribute the ablation to a quantum circuit, extrapolate to CUDA/hardware, and present `media/desvío` as `measured gain`.
+- **Scope:** `standard physical simulation` of integration; hardware `unverified`, without own data or measured gain.
+
+```{mermaid}
+flowchart LR
+  Z[Z: seed=175002/t1/versions/dataset] --> T[T: WeightQNN + filter vs sklearn ablation]
+  Z --> Y[Y: readout/milliqang/forward/metrics]
+  T --> M[M: unary_state + probs + filter + Linear]
+  M --> Y
+  T --> Y
+  C[C: chosen seeds, kept and split]:::col
+  T --> C
+  Z --> C
+  C --> Y
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

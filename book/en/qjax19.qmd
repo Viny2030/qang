@@ -84,3 +84,29 @@ def test_pqc_uncountable(): import math; assert math.log2(shots_to_resolve_bias(
 
 `CHANGELOG.md [Unreleased]`: `qang.qdemarc` (`h2`, `qber_to_qz`, `qz_to_qber`, `bb84_rate_from_qz`, `bb84_threshold_qz`, `qrng_min_entropy_from_qz`, `shots_to_resolve_bias`); `tools/verify_cap19.py`; `tests/test_qdemarc.py`.
 Commit: `docs(cap19): QKD/QRNG vs PQC demarcation rewritten on Ch. 1–18 + qang.qdemarc + verify_cap19`.
+
+## Causal inference {#sec-causal-qjax19}
+
+![Causal DAG](figuras/causal/dag_qjax19.svg)
+
+> **Chapter causal inference:** Treatment ($T$): protocol/params safety or randomness (BB84/QRNG) · Outcome ($Y$): QBER, minimum entropy or safe rate (qg) · Primary confounders: source/channel noise, adversary, losses, drift · Collider risk: sifting/postselection by bias detection safety/rate · Scope: `standard physical simulation`/conceptual; not actual device certification.
+
+- **Treatment ($T$):** protocol configuration.
+- **Outcome ($Y$):** QBER/entropy/rate.
+- **Confounders ($Z$):** attack, noise, loss, calibration.
+- **Mediators ($M$):** discard and effective channel.
+- **Collider:** round detected/accepted.
+- **Assumptions:** bounded adversary model and full accounting.
+
+```{mermaid}
+flowchart LR
+  Z[Z: noise/attack/loss] --> T[T: protocol and parameters]
+  Z --> Y[Y: QBER/entropy/rate]
+  T --> M[M: discard/effective channel]
+  M --> Y
+  T --> Y
+  C[C: round detected/accepted]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

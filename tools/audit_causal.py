@@ -22,25 +22,29 @@ BOOK = ROOT / "book"
 EXEMPT = {"qjax31.qmd", "qjax32.qmd", "qjax36.qmd", "qjax47.qmd", "qjax103.qmd"}
 HEADING = {"es": "## Inferencia causal", "en": "## Causal inference"}
 LABELS = {
-    "T": ("Tratamiento ($T$)", "Intervención conceptual"),
-    "Y": ("Desenlace ($Y$)", "Desenlace conceptual"),
-    "Z": ("Confusores ($Z$)", "Confusores/supuestos críticos"),
-    "M": ("Mediadores ($M$)",),
-    "C": (
-        "Colisionador / sesgo de selección",
-        "Colisionador / sesgo",
-        "Colisionador",
-        "Sesgo de selección",
-        "Sesgo de selección/postselección",
+    "T": ("Tratamiento ($T$)", "Intervención conceptual", "Treatment ($T$)", "Conceptual intervention"),
+    "Y": ("Desenlace ($Y$)", "Desenlace conceptual", "Outcome ($Y$)", "Conceptual outcome"),
+    "Z": (
+        "Confusores ($Z$)", "Confusores/supuestos críticos",
+        "Confounders ($Z$)", "Confounders/critical assumptions",
     ),
-    "Supuestos": ("Supuestos", "Supuestos de identificabilidad"),
-    "Amenazas": ("Amenazas", "Mala especificación de modelo", "Extrapolación de régimen"),
-    "Alcance": ("Alcance",),
+    "M": ("Mediadores ($M$)", "Mediators ($M$)"),
+    "C": (
+        "Colisionador / sesgo de selección", "Colisionador / sesgo", "Colisionador",
+        "Sesgo de selección", "Sesgo de selección/postselección",
+        "Collider / selection bias", "Collider", "Selection bias",
+        "Selection / postselection bias",
+    ),
+    "Supuestos": ("Supuestos", "Supuestos de identificabilidad", "Assumptions", "Identification assumptions"),
+    "Amenazas": ("Amenazas", "Mala especificación de modelo", "Extrapolación de régimen", "Threats"),
+    "Alcance": ("Alcance", "Scope"),
 }
 STATUS = (
     "exact", "mixed", "against", "no gain", "unverified", "tested on hardware",
     "metodológico", "operativo", "conceptual", "simulación", "sin_verificar",
-    "modelado teórico exploratorio",
+    "modelado teórico exploratorio", "methodological", "operational", "simulation",
+    "no real data", "point empirical evidence", "standard physical simulation",
+    "exploratory theoretical modeling",
 )
 HEAD = re.compile(r"^## (?:Inferencia causal|Causal inference)[^\n]*\n(.*?)(?=^##\s|\Z)", re.M | re.S)
 MERMAID = re.compile(r"```\{mermaid\}\n(.*?)\n```", re.S)
@@ -58,7 +62,7 @@ def check(path, lang):
     flags = []
     if f"sec-causal-{stem}" not in text[: m.start(1)][-96:]:
         flags.append("id")
-    if not re.search(r">\s*\*\*(?:Inferencia causal|Causal inference)", block):
+    if not re.search(r">\s*\*\*(?:Inferencia causal|Causal inference|Chapter causal inference)", block):
         flags.append("resumen")
     present = {k: any(f"**{lab}:**" in block for lab in v) for k, v in LABELS.items()}
     for k in ("T", "Y", "Z"):
@@ -68,7 +72,7 @@ def check(path, lang):
         if not present[k]:
             flags.append("warn:" + k)
     if path.name in EXEMPT:
-        if "No se incluye DAG" not in block and stem != "qjax103":
+        if not any(note in block for note in ("No se incluye DAG", "Physical causal DAG not included")) and stem != "qjax103":
             flags.append("warn:exento-sin-nota")
         return flags
     dag = MERMAID.search(block)
@@ -86,17 +90,20 @@ def check(path, lang):
             flags.append("arista:" + "".join(e))
     if not any(s in block for s in STATUS):
         flags.append("estatus")
-    if lang == "es":
-        svg = BOOK / "es" / "figuras" / "causal" / f"dag_{stem}.svg"
-        if not svg.exists():
+    if lang in ("es", "en"):
+        svg = BOOK / lang / "figuras" / "causal" / f"dag_{stem}.svg"
+        title = "DAG causal" if lang == "es" else "Causal DAG"
+        if path.name in EXEMPT:
+            pass
+        elif not svg.exists():
             flags.append("svg")
         else:
             s = svg.read_text(encoding="utf-8")
             if "marker-end" not in s or "<path" not in s:
                 flags.append("svg-sin-aristas")
-            if f"DAG causal — {stem}" not in s:
+            if f"{title} — {stem}" not in s:
                 flags.append("svg-stem")
-        if f"figuras/causal/dag_{stem}.svg" not in block:
+        if path.name not in EXEMPT and f"figuras/causal/dag_{stem}.svg" not in block:
             flags.append("svg-link")
     return flags
 

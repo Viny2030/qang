@@ -36,3 +36,31 @@ The coordinate ablation, `coordinate_qg=0.139205`, compares qang-angle error bet
 ## Verification
 
 `tools/verify_cap68.py` verifies the registration, runs the front and requires `decision=confirmada`. The contract hashes are in `examples/data/v022.prereg` and `examples/data/v022.manifest`.
+
+## Causal inference {#sec-causal-qjax68}
+
+![Causal DAG](figuras/causal/dag_qjax68.svg)
+
+> **Chapter causal inference:** Treatment ($T$): `kernel_from_counts` with category `other_w1` as denominator control and normalization versus direct reading `e0/w1` (v022, T03) · Outcome ($Y$): `gram_error_gain` = 0.061621 = 61.621 m-qg (0.006807 filtered vs 0.068429 raw) · Main confounders: noise read `gamma=0.20`, categorical counts, 8 samples/100 replicates, seed 175003 · Collider risk: retain categories `other_w1`/`other_w0` as denominator · Scope: `simulación de ruido de lectura` preregistered; no gain in hardware.
+
+- **Treatment ($T$):** filter and normalize the estimated Gram from categorical counts.
+- **Outcome ($Y$):** Gram error and its gain in m-qg.
+- **Confounders ($Z$):** read noise, count categories, seed and sample size.
+- **Mediators ($M$):** denominator control `other_w1`, normalization by diagonals and ablation `alignment`.
+- **Collider / selection bias:** categories `other_w1`/`other_w0` retained as denominator.
+- **Assumptions:** unary coding of 4 characteristics and valid control denominator.
+- **Threats:** repairing the Gram does not imply predictive improvement (`model=-0.001112`).
+- **Scope:** `simulación de ruido de lectura` (v022); `unverified` in hardware.
+
+```{mermaid}
+flowchart LR
+  Z[Z: noise read gamma/counts/seed] --> T[T: kernel_from_counts filtered+normalized]
+  Z --> Y[Y: gram_error_gain m-qg]
+  T --> M[M: denominator other_w1/normalization]
+  M --> Y
+  T --> Y
+  C[C: category other_w1 retained]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

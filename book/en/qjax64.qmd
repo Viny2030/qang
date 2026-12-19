@@ -33,3 +33,31 @@ QBER estimation must respect physical bounds and report uncertainty. qang contra
 ## Validity threats
 
 Simplified BB84 model; not a full security proof or device analysis.
+
+## Causal inference {#sec-causal-qjax64}
+
+![Causal DAG](figuras/causal/dag_qjax64.svg)
+
+> **Chapter causal inference:** Treatment ($T$): QBER physical clipping (`qang.qkd.qber`), key conservative decision (`key_rate_individual`), and Wilson IC (`qg_estimate`) in v021, P2 · Outcome ($Y$): `clip_gain_mqg` ≤ 0.001 (T05, `no gain`), `safe_rate` > 0.9 (T06), `coverage_gain` > 0.02 (T07), `detection_rate` > 0.9 (T08) · Main confounders: intercept-resend attack, channel noise, losses and calibration · Collider risk: sifting and rounds detected/accepted · Scope: `deterministic/controlled simulation` pre-registered; no cryptographic certificate or hardware.
+
+- **Treatment ($T$):** bound the QBER, decide key conservatively and report IC Wilson.
+- **Outcome ($Y$):** clipping gain, safe rate, coverage and attack detection.
+- **Confounders ($Z$):** intercept-resend attack, channel noise, losses, calibration.
+- **Mediators ($M$):** sample size `sifted_bits_for_qber_sigma`, observed QBER and key rate.
+- **Collider / selection bias:** sifted and detected rounds entering the estimate.
+- **Assumptions:** simplified and adversarial BB84 model within the declared scope.
+- **Threats:** is not a substitute for full security testing and device analysis; side channels.
+- **Scope:** `deterministic/controlled simulation` (v021); no cryptographic certificate or hardware.
+
+```{mermaid}
+flowchart LR
+  Z[Z: attack/channel noise/loss/calibration] --> T[T: QBER clip + conservative key + Wilson]
+  Z --> Y[Y: clip_gain/safe_rate/coverage/detection]
+  T --> M[M: sifted bits/observed QBER/key rate]
+  M --> Y
+  T --> Y
+  C[C: sifted/detected round]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

@@ -47,3 +47,31 @@ Verification: `python tools/verify_v020.py` and `python tools/verify_cap62.py`.
 python tools/verify_v020.py
 python tools/verify_cap62.py
 ```
+
+## Causal inference {#sec-causal-qjax62}
+
+![Causal DAG](figuras/causal/dag_qjax62.svg)
+
+> **Chapter causal inference:** Treatment ($T$): sector filter `readout_sector_filtered` (T09/T10) and depol-aware inversion `qg_Z/depol` (T11), with IC Wilson (T12) · Outcome ($Y$): `bias_gain_mqg` > 50 (T09), `acceptance_rate` > 0.6 (T10), `bias_gain_mqg` > 5 (T11), `coverage_gain` > 0.02 (T12) · Main confounders: dual-rail loss model, unknown `depol`, seeds `173009-173012` · Collider risk: sector filter itself postselects retained shots · Scope: `exact` in preregistered simulation v020; without `measured gain` or hardware.
+
+- **Treatment ($T$):** filter by sector and correct polarization using depol-aware inversion.
+- **Outcome ($Y$):** bias in mqg, acceptance rate and interval coverage.
+- **Confounders ($Z$):** dual-rail loss model, `depol` miscalibrated, seeds and budget.
+- **Mediators ($M$):** filter acceptance rate, post-filter effective channel and corrected `qg_Z`.
+- **Collider / selection bias:** post-selection by sector filter in T09/T10 and `+50 qga` control.
+- **Assumptions:** dual-rail loss model and known `depol`, `alpha=0.05`.
+- **Threats:** without calibration the gain is not promoted to `measured gain`; filtering bias.
+- **Scope:** `exact` in pre-registered simulation; without `measured gain` or hardware.
+
+```{mermaid}
+flowchart LR
+  Z[Z: dual-rail/depol/seed loss] --> T[T: sector filter + depol-aware investment]
+  Z --> Y[Y: bias_gain mqg/acceptance/coverage]
+  T --> M[M: acceptance rate/effective channel/corrected qg_Z]
+  M --> Y
+  T --> Y
+  C[C: post-selection sector filter]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

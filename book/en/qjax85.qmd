@@ -157,4 +157,33 @@ if __name__ == "__main__":
 
 **Validity boundary.** `exact` only §85.4 model + σ `shot_noise_milliqang` + Ch. 28 model witness; `simulated` Qiskit Aer + T1 + shots + seed; `unverified`: Berry phase in real system, Landau–Zener, FeMoco/Fe–S multireference + spin–orbit + hardware, periodic solids/bands/phonons, real NMR/2D-ES, precision gain, hardware. `m-qg` is not `mHa`; chemical accuracy 1.6 mHa energy separate.
 
-Verification: `python tools/verify_cap85.py`, `pytest -q --tb=short`, `ruff check --output-format=concise`. 
+Verification: `python tools/verify_cap85.py`, `pytest -q --tb=short`, `ruff check --output-format=concise`.
+
+## Causal inference {#sec-causal-qjax85}
+
+![Causal DAG](figuras/causal/dag_qjax85.svg)
+
+> **Chapter causal inference:** Treatment ($T$): `Q_t,Q_c` coordinates and `κ,λ` couplings of the conical intersection, channel T1 with rate `γ` and sector filter `P_N` · Outcome ($Y$): `Δqg_Z`, witness `W` in m-qg, `kept`, `N_eff` and `σ_m` · Main confounders: T1 amplitude damping, `seed_simulator=175002`, `shots=8192`, choice of trajectory in the seam and uninvented chemical parameters · Collider risk: postselection `w=N` and reporting only consistent regimes · Scope: `standard physical simulation` of the CI model / `exploratory theoretical modeling`; hardware `unverified`.
+
+- **Treatment ($T$):** move `Q_t,Q_c` around the seam, apply T1 and project with `P_N` (`filtered_qg_z_profile`).
+- **Outcome ($Y$):** `Δqg_Z=qg_Z(q_0)-qg_Z(q_1)`, `W=1000(qg_Z-(1-2N/n))` m-qg, conserved fraction and cost of shots.
+- **Confounders ($Z$):** relaxation T1 which takes `w` out of the sector, seed and `shots`, decay of `eigh` into `gap=0`, ansatz and `T_ref`-undeclared equivalents.
+- **Mediators ($M$):** diabatic population `n_0-n_1`, weight loss by T1, projection `P_N` and `N_eff=kept·N`.
+- **Collider / selection bias:** condition on shots that pass the `w=N` filter; the filter does not see intra-sector errors nor correct T2/reading/ansatz.
+- **Assumptions:** two-surface vibronic model, sector `N` preserved in the ideal and `(e01,e10)`/γ declared.
+- **Threats:** confuse m-qg with mHa, attribute accuracy to FeMoco/bands/2D-ES and use `kept` without reporting the extra cost.
+- **Scope:** `standard physical simulation` (CI model and simulated T1 noise) / `exploratory theoretical modeling`; hardware and real data `unverified`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: T1/seed/shots/seam/ansatz] --> T[T: Q_t,Q_c + T1 + P_N filter]
+  Z --> Y[Y: Δqg_Z/W/kept/σ_m]
+  T --> M[M: population + weight loss + projection]
+  M --> Y
+  T --> Y
+  C[C: shots that pass w=N]:::col
+  T --> C
+  Z --> C
+  C --> Y
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

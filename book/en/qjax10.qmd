@@ -131,3 +131,31 @@ def test_latitude_equator():
 - `tools/verify_cap10.py`, `tests/test_qgeom.py`; Appendix H: 4 entries.
 ```
 Commit: `docs(cap10): geometric phases and Stokes rewritten on Ch. 1–9 + qang.qgeom + verify_cap10`.
+
+## Causal inference {#sec-causal-qjax10}
+
+![Causal DAG](figuras/causal/dag_qjax10.svg)
+
+> **Chapter causal inference:** Treatment ($T$): choose lasso in qga (latitude of $1000$ qga, polygon of $K$ vertices) and strategy for $R_Z(\Omega)$ (virtual $0$ / physics $39.4$ / geometric $376.8$ qga) · Outcome ($Y$): $\gamma=-\pi(1-qg_Z)$ rad, $\gamma_{123}=-\Omega/2$, error $O(K^{-2})$ and budget $N=\pi^2(1-qg_Z^2)/\sigma_\gamma^2$ · Main confounders: gauge and loop orientation, sign convention of $A$ vs. $F$, antipodal states in `atan2`, qga↔rad conversion, unmodeled noise · Collider risk: compare areas within the one-parameter family and without a noise model; holonomic robustness is left out of the comparison · Scope: `exact` in identities and bounds; `no gain` in area; `unverified` robustness in hardware.
+
+- **Treatment ($T$):** change $\alpha,\varphi$ to qga and gate type $Z$.
+- **Outcome ($Y$):** holonomy in radian, solid angle, area in qga and shots.
+- **Confounders ($Z$):** convention and gauge, $K$, loop orientation, unsimulated transverse noise.
+- **Mediators ($M$):** $\Omega(\Sigma)$, $qg_Z=\cos\theta$ as read coordinate, 1 base vs. $\ge9$ settings.
+- **Collider / selection bias:** select the latitude loop, where the reading is single base.
+- **Assumptions:** family parameterized by $\theta,\phi$, $N$ independent trips, limit $K\to\infty$.
+- **Threats:** the geometric area does not automatically compensate for the cost; robustness is not verified.
+- **Scope:** `exact` in the described model; `no gain` and `unverified` according to section.
+
+```{mermaid}
+flowchart LR
+  Z[Z: gauge/orientation/K/noise] --> T[T: loop qga / Z virtual-physical-geometric]
+  Z --> Y[Y: γ rad/Ω/area qga/N]
+  T --> M[M: qg_Z / solid angle / bases]
+  M --> Y
+  T --> Y
+  C[C: latitude loop without noise model]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

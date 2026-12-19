@@ -129,3 +129,31 @@ def test_shots_bound():
 - `tools/verify_cap08.py`, `tests/test_qdist.py`; Appendix H: 6 entries (`qg_moments_walsh` … `iqan_moment_fit`).
 ```
 Commit: `feat(qdist): Walsh qg moments, k-local truncation and shot budget + verify_cap08`.
+
+## Causal inference {#sec-causal-qjax08}
+
+![Causal DAG](figuras/causal/dag_qjax08.svg)
+
+> **Chapter causal inference:** Treatment ($T$): $k$-local truncation of $qg_{Z_S}$ moments ($|S|\le k$, $k=2$) and IQAN inversion in qga vs. full histogram · Outcome ($Y$): $\mathbb E\mathrm{TV}$, bound $\tfrac12\sqrt{M/N}$, budget $N^\star=M/(4\varepsilon^2)$, bias $\mathrm{TV}(p_{(k)},p)$ and $\|\Delta\theta\|<0.05$ qga · Top confounders: underlying state (fixes truncation bias), budget $N$, binomial sampling, big-endian convention and Beta prior$(1,1)$ · Collider risk: report the $1-M_k/(2^n-1)$ savings conditional on the truncated family, omitting truncation bias · Scope: `exact` in identities and bounds; `mixed` on bias; `exact` sim. / hardware `unverified` in investment; `against` as an entanglement witness.
+
+- **Treatment ($T$):** retain moments of order $\le k$ and reconstruct by inverse of Walsh/IQAN in qga.
+- **Outcome ($Y$):** TV and its elevation, $N^\star$, MSE/KL of the investment, $\sigma=31.58$ m-qg at the equator.
+- **Confounders ($Z$):** dependence of bias on state, $N$, shot noise, order $k$, choice of prior.
+- **Mediators ($M$):** number of moments $M_k$ versus $2^n-1$, projection $L_2$, variance $\le1/N$ per moment.
+- **Collider / selection bias:** set $k$ and report only the truncated family that reduces shots.
+- **Assumptions:** Walsh accurate, independent triggers, sufficient parametric support.
+- **Threats:** saving shots does not imply less error; the $p_{(k)}$ estimator can be negative.
+- **Scope:** `exact`/`mixed` according to metric in `verify_cap08`; hardware `unverified`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: state/N/k/previous] --> T[T: k-local truncation + IQAN]
+  Z --> Y[Y: TV/N*/MSE m-qg]
+  T --> M[M: M_k moments/variance 1/N]
+  M --> Y
+  T --> Y
+  C[C: reported truncated family]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

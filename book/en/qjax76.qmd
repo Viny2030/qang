@@ -81,3 +81,31 @@ Raw and corrected readings reproduce the `qcompile` prediction within `0.03` in 
 ## Limits
 
 The evidence is **simulated with shots**. The Aer model uses thermal relaxation with $T_2=2T_1$ and readout confusion; it does not include ZZ crosstalk, Rydberg blockade, atom loss or ion heating in the shot stage. Selection depends on the `qcompile` weights and parameters; with another device or calibration, the ranking can change. Deterministic cost is not a measured gain and no hardware is reported.
+
+## Causal inference {#sec-causal-qjax76}
+
+![Causal DAG](figuras/causal/dag_qjax76.svg)
+
+> **Chapter causal inference:** Treatment ($T$): composite cost selection `C=Σ w_k C_k` from `qang.qcompile` vs. naïve selection by duration (`fast_bad_t1 → slow_good_t1`) · Outcome ($Y$): angular bias `−58.046 → −1.472 qga`, `cost_ratio_fast_over_slow=435.373497`, bootstrap deviation 0.777/0.840 qga · Main confounders: thermal relaxation `T1=5 µs/5 ms`, `T2=2 T1`, confusion `e01=e10=0.01`, seed 176601 and 40000 shots · Collider risk: own candidate selection by cost · Scope: `simulated with shots` in Aer; not `measured gain` or hardware.
+
+- **Treatment ($T$):** choose the candidate by minimizing the composite cost of `qcompile`.
+- **Outcome ($Y$):** angular bias, deterministic cost and bootstrap deviation.
+- **Confounders ($Z$):** thermal relaxation, reading confusion, cost weights and seed.
+- **Mediators ($M$):** penalty for `γ1=1-e^{-t/T1}`, `qg_Z^físico` decay and read inversion.
+- **Collider / selection bias:** candidate selected for cost, not duration.
+- **Assumptions:** Aer `qg_Z^ideal=-0.7` convention, declared weights and without crosstalk or heating in shots.
+- **Threats:** the ranking depends on weights and calibration; Deterministic cost is not measured profit.
+- **Scope:** `simulated with shots` (Aer, 40000/candidate); hardware `unverified`, without `measured gain`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: T1/T2/read/qcompile weights/seed] --> T[T: selection by composite cost]
+  Z --> Y[Y: bias_qga/cost_ratio/boot_std]
+  T --> M[M: physical γ1/qg_Z decay/inversion]
+  M --> Y
+  T --> Y
+  C[C: candidate selected by cost]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

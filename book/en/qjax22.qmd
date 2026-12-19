@@ -71,3 +71,31 @@ def test_chain(): assert abs(float(chain_two_links_numeric(0.9, 0.8)[2]) - 0.72)
 
 `CHANGELOG.md [Unreleased]`: `qang.qbattery`; `tools/verify_cap22.py`; `tests/test_qbattery.py`.
 Commit: `docs(cap22): batteries and networks rewritten on Ch. 1–21 + qang.qbattery + verify_cap22`.
+
+## Causal inference {#sec-causal-qjax22}
+
+![Causal DAG](figuras/causal/dag_qjax22.svg)
+
+> **Chapter causal inference:** Treatment ($T$): Hamiltonian $H=\omega|1\rangle\langle1|$, charge of a qubit and composition of $k$ Werner links with visibility $V$, with reading $qg_Z$ alone versus $r$ and $qg_{ZZ}$ · Outcome ($Y$): $W/\omega=(r-qg_Z)/2$, passive fraction $(1-r)/(1-qg_Z)$, $V_{\text{end}}=V^k$, $k_{\max}=\lfloor\ln(1/3)/\ln V\rfloor$ ($109/21/10/4$) and $qg_{ZZ}=720/349/333$ m-qg · Main confounders: choice of energy zero, non-isotropic noise, $\eta^k$ loss vs visibility, Hamiltonian and loading time · Collider risk: accept links under the Werner model and threshold $V^k>1/3$ · Scope: `exact` for Werner and identities; `mixed` off Werner; collective advantage `unverified`.
+
+- **Treatment ($T$):** set cell $r,qg_Z$ and link $k$ repeaters with $V$.
+- **Outcome ($Y$):** ergotropy in units $\omega$, passive fraction, maximum links and final correlation.
+- **Confounders ($Z$):** zero energy, non-isotropy, loss, times and interaction Hamiltonian.
+- **Mediators ($M$):** local radius $r$, singlet $F_s=(1+qg_{XX}-qg_{YY}+qg_{ZZ})/4$ and link depolarization.
+- **Collider / selection bias:** chains exceeding $V^k>1/3$ under Werner.
+- **Assumptions:** ideal Bell measurement, independent Werner links, $H$ with fundamental at zero.
+- **Threats:** read $0$ m-qg as defined load; confuse rate $\eta^k$ with fidelity $V^k$.
+- **Scope:** `exact` in the model; `mixed` not Werner; `unverified` collective load.
+
+```{mermaid}
+flowchart LR
+  Z[Z: zero H/non-isotropy/η^k/time] --> T[T: cell r,qg_Z / k V bonds]
+  Z --> Y[Y: W/ω/passive fraction/k_max/qg_ZZ]
+  T --> M[M: radius r / F_s / depolarization]
+  M --> Y
+  T --> Y
+  C[C: Werner chain V^k>1/3]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

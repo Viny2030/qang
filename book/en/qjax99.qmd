@@ -83,3 +83,27 @@ print(O.compare_with_qang(truth, measured, 1.0, 10.0, 10000))
 ## Verification and limits
 
 `pytest -q --tb=short tests/test_qocean.py` (8 tests: celerity/CFL, step and walls, still water, readings, budget, contrast, invalid inputs and verifier); `python tools/verify_cap99.py` reproduces the contrast and prints summary metrics; `ruff check --output-format=concise` on module, tests and verifier. `exact` conversions/budget; `simulated` deterministic finite differences; real tides, assimilation, breaking waves, sediment transport, nonlinearity and hardware `unverified`. No `m-qg = m` claim, no quantum gain.
+
+## Causal inference {#sec-causal-qjax99}
+
+![Causal DAG](figuras/causal/dag_qjax99.svg)
+
+> **Chapter causal inference:** Treatment ($T$): wave parameters/ocean propagation (simplified model) · Outcome ($Y$): phase/amplitude/celerity in qg/m-qg/qga · Main confounders: assumed bathymetry/boundary, linearization, discretization · Collider risk: filter stable/linear scenarios · Scope: `standard physical simulation` (model); without real data.
+
+- **Treatment ($T$):** vary wave/medium parameters.
+- **Outcome ($Y$):** qg-scale ocean observables.
+- **Confounders ($Z$):** physical and numerical assumptions.
+- **Mediators ($M$):** propagation/wave model.
+- **Collider:** selection by stability/valid range.
+
+```{mermaid}
+flowchart LR
+  Z[Z: assumptions/bathymetry/discretization] --> T[T: wave/medium parameter]
+  Z --> Y[Y: phase/celerity in qg]
+  T --> M[M: simulated propagation]
+  M --> Y
+  S[Selection: linear/stable regime]:::col
+  T --> S
+  Y --> S
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

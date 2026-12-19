@@ -82,3 +82,31 @@ The four payload digests are `46541b73…` (T05), `2fc979ac…` (T06), `bfec264f
 | `H52.4` | T08 audit | `z=(k/n-p0)/sqrt(p0(1-p0)/n)` | `batch_z`, `holm_mask`, `verify_cap52.py` | `exact` |
 
 Run `python tools/verify_cap52.py` and `python -m pytest tests/test_qresearch_v018_ch52.py`. The registered +50 qga control remains `unverified` on hardware.
+
+## Causal inference {#sec-causal-qjax52}
+
+![Causal DAG](figuras/causal/dag_qjax52.svg)
+
+> **Chapter causal inference:** Treatment ($T$): Extrapolate Richardson to zero noise with $\lambda_i=1+\gamma\,\mathrm{order}_i$ nodes, match by curvature, mix sectors, and audit read bias · Outcome ($Y$): $(3,-3,1)$ and $(5253,-10403,5151)$ weights, $1\to19{,}3$ variance, $2$ curvature, $(4,3,3)$ partition, and $e_{01}e_{10}$ bound · Main confounders: noise orders, $\gamma$, heterogeneous leakage profiles, reading rate and groups · Collider risk: report only assignments that lower the variance or results with accepted reading and hide the control +50 qga · Scope: `exact` weights and bounds; control +50 qga `unverified` in hardware.
+
+- **Treatment ($T$):** choose weights `w` with $A^T w=e_0$, rescale nodes and distribute shots between groups.
+- **Outcome ($Y$):** extrapolated variance, estimated curvature, gain and residual sector reading bias.
+- **Confounders ($Z$):** $\gamma=0{,}01$, orders $(1,2,3)$, heterogeneous leakage, $e_{01}$/$e_{10}$ and size of each group.
+- **Mediators ($M$):** Richardson weights, $\lambda_i$ rescaling, curvature from $(0,1,4)$ and sector mixing.
+- **Collider / selection bias:** present only the $(4,3,3)$ distribution and the results with accepted reading, without the registered control.
+- **Assumptions:** `tools/verify_cap52.py` and `tests/test_qresearch_v018_ch52.py`; control +50 qga registered but not executed.
+- **Threats:** transfer weights to another noise profile and declare `measured gain` without device.
+- **Scope:** `exact` in weights and dimensions; `unverified` in hardware and control +50 qga.
+
+```{mermaid}
+flowchart LR
+  Z[Z: orders/gamma/leakage/read errors/groups] --> T[T: Richardson rescaling and shot assignment]
+  Z --> Y[Y: weights/variance/curvature/residual bias]
+  T --> M[M: A^T w=e0/lambda_i/curvature and sector mixing]
+  M --> Y
+  T --> Y
+  C[C: favorable assignments or accepted readings]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

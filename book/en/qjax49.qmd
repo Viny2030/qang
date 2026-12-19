@@ -97,3 +97,31 @@ ruff check --output-format=concise qang/sectors.py tests/test_sectors.py
 | Exposure | circuit-by-circuit inspection | `sector_exposure` gives mean and maximum per gate |
 | In-sector errors | implicit correction | `echo_transfer_matrix` and `unmix_sector` make them explicit |
 | Budget | informal decision | `stabilizer_shot_budget`, with `unverified` status |
+
+## Causal inference {#sec-causal-qjax49}
+
+![Causal DAG](figuras/causal/dag_qjax49.svg)
+
+> **Chapter causal inference:** Treatment ($T$): filter distributions by fixed Hamming weight, recalibrate with echo and allocate stabilizer budget · Outcome ($Y$): normalized distribution, fraction `kept`, `echo_transfer_matrix`, `unmix_sector` and `stabilizer_shot_budget` · Main confounders: noise in/out of sector, choice of sector, acceptance rate and echo calibration · Collider risk: condition on retained shots and present gain without the discarded fraction · Scope: `exact` on filter and calibration; `unverified` in stabilizer optimization.
+
+- **Treatment ($T$):** apply `filter_distribution`, `reweight_sectors` and the eco calibration of `qang.sectors`.
+- **Outcome ($Y$):** conserved fraction, corrected exposure and distribution of shots between sectors.
+- **Confounders ($Z$):** chosen Hamming weight, intra-sector errors that the filter does not correct, echo drift, acceptance rate.
+- **Mediators ($M$):** conservation of quantity, echo transfer matrix and sector reweighting.
+- **Collider / selection bias:** report only the results accepted by the sector without reporting `kept`.
+- **Assumptions:** operations defined in `qang.sectors` and checked in `tools/verify_cap49.py`; no device noise model.
+- **Threats:** attribute intra-sector error correction to the filter and promote `unverified` to measured gain.
+- **Scope:** `exact` in filter and echo; `unverified` in stabilizer optimization.
+
+```{mermaid}
+flowchart LR
+  Z[Z: weight/intra-sector noise/echo drift/acceptance] --> T[T: symmetry filter and echo calibration]
+  Z --> Y[And: distribution/kept/exhibition/budget]
+  T --> M[M: weight conservation/transfer matrix/reweight]
+  M --> Y
+  T --> Y
+  C[C: shots retained by the sector]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

@@ -48,3 +48,31 @@ poles, respectively. Reusing the polar resolution $159.1549/\sqrt N$ qga for thi
 | Declared phase | mixed with the $Z$ reading | recorded separately; $Z$ cannot estimate it |
 | Cone phase | reuses the polar scale | `cone_phase_qga` uses the $500$ prefix |
 | Poles | numerical dependence | the azimuth is explicitly undefined |
+
+## Causal inference {#sec-causal-qjax48}
+
+![Causal DAG](figuras/causal/dag_qjax48.svg)
+
+> **Chapter causal inference:** Treatment ($T$): choose readout observable—only $Z$ vs. $X/Y$—to estimate amplitude, azimuth $\varphi=\arg(\beta/\alpha)$, and cone phase $\gamma$, setting global phase · Outcome ($Y$): $\theta$ from $Z$, scale $1/|\sin\theta|$ from azimuth, $(\sqrt{p_0},\sqrt{1-p_0})$ and indefiniteness at poles · Main confounders: proximity to poles, global phase, measurement basis and normalization · Collider risk: discard polar states where azimuth does not exist or report only estimates with $X/Y$ available · Scope: `exact` formulas in statevector; `unverified` assignment to real sample without $X$ and $Y`.
+
+- **Treatment ($T$):** use `amplitudes_from_p0`, `azimuth_qga` and `cone_phase_qga` instead of a single read $qg_Z$.
+- **Outcome ($Y$):** separation of $\theta$, $\varphi$ and $\gamma$ in qga, with $\sigma_\varphi\propto1/|\sin\theta|$ and cone phase with prefix $500$.
+- **Confounders ($Z$):** $\theta\to0$ or $\pi$, arbitrary global phase, choice of base and scale `qga` versus `qg`.
+- **Mediators ($M$):** $p_0\mapsto(\sqrt{p_0},\sqrt{1-p_0})$, metric `fubini_study_metric_qga` and geometric phase at constant height $qg_Z$.
+- **Collider / selection bias:** exclude the poles where $\varphi$ is undefined and use the same number qga for three different angles.
+- **Assumptions:** exact statevector; global phase fixed by convention; without actual measurement of $X$ and $Y$.
+- **Threats:** estimate azimuth with a $Z$ reading, confuse periodicity of `qga` with `qg` and lose the phase at the poles.
+- **Scope:** `exact` in statevector formulas; `unverified` for real sample without transversal components.
+
+```{mermaid}
+flowchart LR
+  Z[Z: poles/global phase/base/qga scale] --> T[T: Choose Z reading vs. X/Y for amplitudes]
+  Z --> Y[Y: theta/azimuth/cone phase/sigma_phi]
+  T --> M[M: amplitudes from p0 and Fubini-Study metric]
+  M --> Y
+  T --> Y
+  C[C: polar states without defined azimuth]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

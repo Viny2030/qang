@@ -51,3 +51,32 @@ Output summary: `mean`, `std`, `variance`, `qg`, `backend`, `seed`.
 Complete Shor/factorization is not claimed.
 No hardware, no `factorization`, no measured advantage beyond `exact/simulated`.
 Shor requires order finding, modular exponentiation, QPE, classical post-processing.
+
+## Causal inference {#sec-causal-qjax80}
+
+![Causal DAG](figuras/causal/dag_qjax80.svg)
+
+> **Chapter causal inference:** Treatment ($T$): marginal estimator `qg` of the bits of the register count vs `argmax` of histogram, with payload S02 frozen · Outcome ($Y$): `phase_mse_gain_naive_minus_qg` and circular phase error · Main confounders: 3-bit QPE on `phi=0.34375` not representable, `seed=178002`, control `phi_c=0.375`, `trials=64` and `shots=4096` · Collider risk: choose the representable control and trials that fall into the mean · Scope: `exact/simulated`; Full shor and hardware `unverified`, no real data.
+
+- **Treatment ($T$):** replace `argmax` with per-bit marginal probabilities and `_phase_from_qg` in 3-bit QPE/QFT.
+- **Outcome ($Y$):** `MSE_naive - MSE_qg`, circular error, `value`, `delta`, `decision` and ablation of payload S02.
+- **Confounders ($Z$):** known phase not representable in 3 bits, seed `178002`, control `seed+1000+t`, number of trials/shots and exact QPE/QFT amplitudes.
+- **Mediators ($M$):** marginal `qg_Z` per bit, `qg`→phase conversion and control with representable phase.
+- **Collider / selection bias:** condition in the `phi_c=3/8` control and in implementations with a recoverable phase; No single favorable trials are reported.
+- **Assumptions:** naive/qg comparison with the same phase, budget and seed; Holm and SHA-256 without post hoc rewriting.
+- **Threats:** attribute gain to QFT in hardware, confuse QPE core with Shor/factorization and extrapolation outside the 3-bit regime.
+- **Scope:** `standard physical simulation` from the QPE/QFT front; Shor, hardware and measured advantage `unverified`; without real data.
+
+```{mermaid}
+flowchart LR
+  Z[Z: non-representable phase/seed/trials/control] --> T[T: marginal reading qg vs argmax]
+  Z --> Y[Y: MSE of phase/circular error]
+  T --> M[M: marginal qg_Z + phase conversion]
+  M --> Y
+  T --> Y
+  C[C: representable control and valid trials]:::col
+  T --> C
+  Z --> C
+  C --> Y
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

@@ -212,3 +212,31 @@ The reproducible validation of this review is `verify_cap43: OK`: finite-differe
 ```text
 feat(book): add Cap. 43 (quantum robotics with qang) with qang.qrobot
 ```
+
+## Causal inference {#sec-causal-qjax43}
+
+![Causal DAG](figuras/causal/dag_qjax43.svg)
+
+> **Chapter causal inference:** Treatment ($T$): code each joint as $R_Y(\theta)|0\rangle$ and choose reading in $Z$, two bases $Z+X$, Kalman or Grover filter, with budget $N(\varepsilon)$ · Outcome ($Y$): $\mathrm{Var}(\hat\theta)=1/N$, $(\cos^4\theta+\sin^4\theta)/N$ versus CRB $1/(2N)$, $N=7225$ shots per joint and savings $\sim(2/\pi)\sqrt N$ in queries · Top confounders: $\theta$ and sign trap, tolerance $\varepsilon$, control loop, drift and oracle cost · Collider risk: reporting only Grover-accepted trajectories or driftless joints and hiding infeasible budgets · Scope: `exact` identities and budgets; `unverified` hardware gain.
+
+- **Treatment ($T$):** read $\cos\theta$ and $\sin\theta$ from joint qubits and decide firing, tracking and trajectory selection.
+- **Outcome ($Y$):** $\sigma_\theta=1/\sqrt N$, $\sigma_\mathrm{qga}=159{,}15/\sqrt N$ qga, $\mathrm{RMS}(\mathbf p)=\sqrt{\mathrm{tr}(JJ^{\mathsf T})/N}$, $7225$ required vs. $10$ fit at 100 Hz.
+- **Confounders ($Z$):** $\theta\in0,\pi$ and its sign, $\varepsilon=0{,}02$, $z$, 1 ms per trigger, derived from the articulation and size of the oracle.
+- **Mediators ($M$):** $\hat\theta=\operatorname{atan2}(\widehat{qg}_X,\widehat{qg}_Z)$, Jacobian propagation, scalar Kalman and Grover query counting.
+- **Collider / selection bias:** count only trajectories returned by Grover or states with favorable drift, without publishing faults.
+- **Assumptions:** two-link flat arm, $100$ Hz and $1$ ms/shot as parameters; No robot or real classic controller.
+- **Threats:** declare profit over a real baseline, saturate CRB outside of $45^\circ$ and confuse query savings with cycle time.
+- **Scope:** `exact` for identities and budgets; `unverified` for hardware and `measured gain`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: theta/sign/tolerance/cycle/drift/oracle] --> T[T: qubit by joint and reading choice]
+  Z --> Y[Y: angular variance/RMS/shots/queries]
+  T --> M[M: atan2/jacobian/Kalman/Grover]
+  M --> Y
+  T --> Y
+  C[C: accepted trajectories or driftless states]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

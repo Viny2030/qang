@@ -455,3 +455,32 @@ Core: `Qang`, `qg_s_from_qg_z`, `MILLIQANG_PER_QANG`. `qang.probability`: `Readi
 `qang.qnano`: `theta_from_p0`, `mqg_from_p0`, `barrier_T`, `kappa_per_nm`, `tunnel_slopes`, `qpc_T`, `conductance_from_qg`, `recover_two_channels`, `theta_std_sqrtN`, `p_std_sqrtN`, `occupancy_qgz`, `fit_kT_mle`, `fit_kT_artanh`, `thermometry`, `readout_affine`, `nv_sigma_mqg`, `nv_photons_for`, `odmr_fisher_crb_hz`. `qang.qcft`: `correlation_matrix`, `local_qgz`, `connected_qgzz`, `block_entropy_bits`, `local_qgs_bits`, `fit_central_charge`, `zz_power_law_exponent`, `exact_state_xx`, `spin_zz_connected`, `spin_block_entropy_bits`. `qang.qmajorana`: `pmns_majorana`, `m_betabeta`, `masses_from_lightest`, `p4_vacuum`, `u4_minimal`, `sterile_sensitivity_floor`, `qz_spin_projection`, `spin_coherent_qfi_theta`. `qang.integrations.qiskit_dynamics`: `rabi_qg`, `area_error_qg`. `qang.qiskit_gate`: `RQangGate`. `qang.interop.canonical_counts`, `qg_z_profile`, `filtered_qg_z_profile`, `joint_qg_s`, `joint_qg_s_se`, `weight_filter`, `sampler_qg`. `qang.sectors.filter_distribution`, `reweight_sectors`, `unmix_sector`, `echo_transfer_matrix`, `sector_exposure`, `sector_states`, `hamming_weights`, `matrix_power_stochastic`, `stabilizer_shot_budget`, `SectorExposurePass`.
 
 No dedicated topological module; `qang.qmajorana` is not condensed-matter anyons; `qang.qcft`, `qang.qstring`, `qang.qsp`, `qang.qnano` are not cQED; `qang.qnano` is not superconductivity. No non-executed numerical results are cited.
+
+## Causal inference {#sec-causal-qjax84}
+
+![Causal DAG](figuras/causal/dag_qjax84.svg)
+
+> **Chapter causal inference:** Treatment ($T$): parameters and gates of the models (`μ,t,Δ`, `t_intra/t_inter`, braided `U_ab`, `Δ_k`, `g,χ,κ`) and their mapping to readings `qg` · Outcome ($Y$): `qg_Z`, `m`, `qg_P`, `qg_ZZ`, parity, `qg_S` and Zak phase by external integration · Main confounders: Jordan–Wigner convention, open edges, BZ discretization, uninvented parameters, and `qang` without band diagonalization · Collider risk: condition on `|μ|<2|t|`, `|t_inter|>|t_intra|` and gapped states · Scope: Model `standard physical simulation` / `exploratory theoretical modeling`; `unverified` without experimental data.
+
+- **Treatment ($T$):** vary `μ,t,Δ` (Kitaev), `t_intra/t_inter` (SSH), apply `U_ab=exp(πγ_aγ_b/4)` and adjust `Δ_k`, `k_Fa_s`, `g,χ,κ`.
+- **Outcome ($Y$):** `qg_Z^(f)=⟨iγ_Lγ_R⟩`, `m=1000qg_Z`, `qg_P` before/after braid, parity `(-1)^F`, `qg_ZZ`, `qg_S`, `ν_Zak`.
+- **Confounders ($Z$):** fixed JW convention, open edge, BZ discretization, absence of gap and undeclared material parameters.
+- **Mediators ($M$):** Non-local zero modes, parity conservation, topological gap and integration of the Berry connection over BZ.
+- **Collider / selection bias:** choose only topological regimes and gapped trajectories; `qg_Z=0` does not test `C=1` or `ν=1`.
+- **Assumptions:** explicit conventions, preserved parity, and `qg` readings as output scale, not topological invariant.
+- **Threats:** attribute topology to scalar `qg`, confuse `qang.qmajorana` (neutrinos) with anyones and extrapolation to cQED/real materials.
+- **Scope:** `standard physical simulation` of models / `exploratory theoretical modeling` of readings; `unverified` no data; not hardware.
+
+```{mermaid}
+flowchart LR
+  Z[Z: JW convention/edges/discretization] --> T[T: μ,t,Δ / t_intra,t_inter / U_ab]
+  Z --> Y[Y: qg_Z/qg_P/qg_ZZ/ν_Zak]
+  T --> M[M: zero modes + parity + gap]
+  M --> Y
+  T --> Y
+  C[C: topological and gapped regime]:::col
+  T --> C
+  Z --> C
+  C --> Y
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

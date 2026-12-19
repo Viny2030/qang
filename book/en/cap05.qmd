@@ -307,3 +307,31 @@ duality is @greenberger1988 and @englert1996, and its extension with the concurr
 The Deutsch–Jozsa, Bernstein–Vazirani, Simon and Grover algorithms are @deutsch1992, @bernstein1997, @simon1997 and
 @grover1996. The numbered research notes (§) cited in this chapter and the scripts that check it are in the repository
 [@qangrepo]; the definition of the qang unit is in @monteverde2026.
+
+## Causal inference {#sec-causal-cap05}
+
+![Causal DAG](figuras/causal/dag_cap05.svg)
+
+> **Chapter causal inference:** Treatment ($T$): reading choice (3 bases vs. $Z$ in defined weight), application of symmetry filter and direction/radius separation · Outcome ($Y$): deficit/radius error, angular error and entanglement false positives · Main confounders: noise type (depolarizing, phase shift, unequal T1), global purity, occupancy/pole, calibration · Collider risk: condition on shots that pass the sector filter (post-selection) can bias the deficit when T1 is unequal or there are intra-sector errors · Scope: conceptual identification + standard physical simulation; evidence in `simulated` device models, not actual hardware.
+
+- **Treatment ($T$):** measure $Z$ only in defined weight; apply qg filter; estimate $\theta$ as $\arccos(qg_Z)$ vs. $\arccos(qg_Z/r)$.
+- **Outcome ($Y$):** error in $1-r^2$, $Q$, $\theta$; “false entanglement” rate.
+- **Confounders ($Z$):** dominant noise channel, true global purity, pole closeness, T1 asymmetry, compilation.
+- **Mediators ($M$):** filter survival rate; effective radius $r$; leakage inside/outside sector.
+- **Collider / selection bias:** the filter conditions membership in the sector; if membership is affected by unequal T1, the filtered estimator inherits bias (observed: 0.013–0.045).
+- **Assumptions:** weight defined for reading in $Z$; pure global state to interpret deficit as entanglement; Isotropic depolarizing noise for direction/radius separation accuracy.
+- **Threats:** pure phase shift (breaks separation advantage), mixed global states (confuse noise with entanglement), insufficient calibration near poles.
+- **Scope:** `exact` in identities; `standard physical simulation` for noise tables; `hardware unverified`.
+
+```{mermaid}
+flowchart LR
+  Z[Confounders Z: noise, global purity, pole, calibration] --> T[Treatment T: base Z / filter / r separation]
+  Z --> Y[Outcome Y: deficit error / angle]
+  T --> M[Mediator M: sector postselection / effective r]
+  M --> Y
+  T --> Y
+  F[Collider F: sector pass filter]:::col
+  T --> F
+  Z --> F
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

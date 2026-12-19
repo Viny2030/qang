@@ -83,3 +83,31 @@ The raw bootstrap deviation (`1.721 qga`) is compatible with $\sigma_\theta(8192
 ## Limits
 
 The evidence is **simulated with shots**: the circuit is ideal and the readout error is injected as a classical affine channel, not as a full hardware model. No `measured gain` is claimed. The correction depends on knowing `e01` and `e10`; with miscalibrated parameters it can reverse the sign of the bias. The variance of the inverted reading grows as $e01+e10\to1$, and the corrected Wilson interval must be read with that amplification in mind. Extension to a real QPU is left as a separate preregistration.
+
+## Causal inference {#sec-causal-qjax74}
+
+![Causal DAG](figuras/causal/dag_qjax74.svg)
+
+> **Chapter causal inference:** Treatment ($T$): invert affine map `m_inv` of `qang.qecho` before `acos` and correct the Wilson interval, versus raw reading · Outcome ($Y$): angular bias `+30.306 → −1.115 qga` (`bias_reduction_qga=29.190890`), bootstrap variance 1.721→2.423 qga and Wilson coverage · Main confounders: reading channel `e01=0.06`, `e10=0.02`, seeds `176401-176403`, 8192 shots and bootstrap 400 · Collider risk: bootstrap resampling over bit memory · Scope: `simulated with shots` in Aer; hardware `unverified`, without `measured gain`.
+
+- **Treatment ($T$):** fix read mapping before converting `qg_Z` to qga.
+- **Outcome ($Y$):** bias and angular variance in qga and interval coverage.
+- **Confounders ($Z$):** `e01/e10` errors, calibration, seeds and shooting budget.
+- **Mediators ($M$):** `1/(1-e01-e10)` variance amplification, `qg_Z→qga` conversion and Wilson interval.
+- **Collider / selection bias:** bootstrap over resampled bit memory.
+- **Assumptions:** known affine channel, ideal circuit and fixed seeds.
+- **Threats:** poorly calibrated parameters reverse the bias; variance grows close to `e01+e10→1`.
+- **Scope:** `simulated with shots` (Aer, 8192); `unverified` hardware, separate pre-registration.
+
+```{mermaid}
+flowchart LR
+  Z[Z: e01/e10/calibration/seeds/Aer] --> T[T: affine map inversion + Wilson]
+  Z --> Y[Y: bias_qga/bias_reduction/coverage/variance]
+  T --> M[M: amplification 1/(1-e01-e10)/qg_Z→qga]
+  M --> Y
+  T --> Y
+  C[C: bootstrap over memory bits]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

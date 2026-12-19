@@ -47,3 +47,27 @@ print(O.compare_with_qang(truth, measured, 1.0, 10.0, 10000))
 ```
 
 Verification: `pytest -q --tb=short tests/test_qatmos.py` (7 tests, including the verifier); `python tools/verify_cap98.py` reproduces the contrast and prints summary metrics; `ruff check --output-format=concise`. `exact` conversions/budget; `simulated` finite differences; real NWP, assimilation, closure models and hardware `unverified`.
+
+## Causal inference {#sec-causal-qjax98}
+
+![Causal DAG](figuras/causal/dag_qjax98.svg)
+
+> **Chapter causal inference:** Treatment ($T$): atmospheric forcing/diffusion/advection in simplified 1D model · Outcome ($Y$): atmospheric variable in $qg_Z$/m-qg/qga · Main confounders: CI/boundary, discretization, assumed parameters · Collider risk: selection of stable runs · Scope: `standard physical simulation` (simplified model); without real data.
+
+- **Treatment ($T$):** modify diffusion/wind/forcing.
+- **Outcome ($Y$):** simulated field on qg scale.
+- **Confounders ($Z$):** model assumptions, temporal/spatial mesh.
+- **Mediators ($M$):** PDE evolution/discretization.
+- **Collider:** retain stable/non-divergent runs.
+
+```{mermaid}
+flowchart LR
+  Z[Z: CI/boundary/discretization] --> T[T: forcing or coefficient]
+  Z --> Y[Y: atmospheric observable in qg]
+  T --> M[M: simulated 1D dynamics]
+  M --> Y
+  S[Selection: stable run]:::col
+  M --> S
+  Y --> S
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

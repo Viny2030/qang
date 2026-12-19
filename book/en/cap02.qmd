@@ -295,3 +295,31 @@ Universality of single-qubit gates plus an entangler is in @barenco1995 and @nie
 $SU(2^n)$, in @khaneja2001. The kits the gate is checked against are Qiskit [@javadiabhari2024], PennyLane
 [@bergholm2018], Cirq [@cirq] and Amazon Braket [@braket]. The numbered research notes (§) cited in this chapter and the
 scripts that check it are in the repository [@qangrepo]; the definition of the qang unit is in @monteverde2026.
+
+## Causal inference {#sec-causal-cap02}
+
+![Causal DAG](figuras/causal/dag_cap02.svg)
+
+> **Chapter causal inference:** Treatment ($T$): choice of gate representative (angle/pulse area) and compilation by minimum area · Outcome ($Y$): reading shift $qg_Z$ in m-qg and dissipative deficit $qg_\tau$ · Main confounders: platform type (fractional vs. virtual $R_Z$), amplitude calibration, noise model · Collider risk: selecting only builds that preserve unitary/global phase when comparing leakage (design selection bias) · Scope: conceptual identification + standard physical simulation (amplitude error model); no real hardware.
+
+- **Treatment ($T$):** reduce angle to minimum area representative (`minimal_area_circuit`, period $2\pi$/$\pi$); exposure outside the sector as a compilation criterion.
+- **Outcome ($Y$):** $\Delta m$ (m-qg), $qg_\tau$, T1 leak/sector error.
+- **Confounders ($Z$):** pulse platform, actual gate duration, noise temporal correlation, $\sigma/\varepsilon$ calibration.
+- **Mediators ($M$):** effective pulse area; time out of sector (exposure).
+- **Collider / selection bias:** conditioning on "equivalent builds per global phase" excludes paths not equivalent but used in practice; Comparison of conditional T1 on null exposure compilations may overestimate benefit outside the tested regimen.
+- **Assumptions:** unitary equivalence (treatment consistency); error model proportional to area; independence of shots in simulation.
+- **Threats:** extrapolation to hardware with virtual $R_Z$ (predicted null profit), confounding by platform, failed median prediction (§log).
+- **Scope:** `standard physical simulation`/`exact` algebraic; platform-dependent `hardware unverified` minimum area gain.
+
+```{mermaid}
+flowchart LR
+  Z[Confounders Z: platform/calibration/noise] --> T[Treatment T: minimum representative area]
+  Z --> Y[Outcome Y: m-qg error/T1 leakage]
+  T --> M[Mediator M: pulse area/exposure]
+  M --> Y
+  T --> Y
+  S[Selection S: equivalent compilations]:::col
+  T --> S
+  Y --> S
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

@@ -120,3 +120,31 @@ The verifier checks the preregistration, computes real Bloch vectors where an SD
 ### Added
 - Cap. 45 (`tools/verify_exp_f13.py`): B3 qga-phase noise benchmark across five stacks with qecho, sector filter, preregistration, binomial control and exact/simulado/unverified labels; ES/EN entry in `book/es/qjax45.qmd`.
 ```
+
+## Causal inference {#sec-causal-qjax45}
+
+![Causal DAG](figuras/causal/dag_qjax45.svg)
+
+> **Chapter causal inference:** Treatment ($T$): apply qecho, sector filter and affine inversion to $\varphi=250$ qga under depolarization, damping and read error in five stacks · Outcome ($Y$): $\sigma=0{,}621699$ qga, $\delta_{5\sigma}=3{,}108$ qga, recovery $250{,}0$ qga, hold $0{,}4$, raw $243{,}24302$ qga and MSE $1615{,}234375\to19{,}369143$ m-qg$^2$ ($83{,}39\times$) · Main confounders: stack, noise type, calibration/read and seed · Collider risk: condition on shots held by the sector and on the 600/600 hits without declaring the discarded fraction · Scope: `exact` identities; `simulated` benchmark; QuTiP/Braket/IonQ `unverified`.
+
+- **Treatment ($T$):** mitigate phase with qecho, Hamming weight filter and affine inversion under three noise channels.
+- **Outcome ($Y$):** mean phase, error in qga, $\mathrm{MSE}$ in m-qg$^2$, conserved fraction and binomial control decision +50 qga.
+- **Confounders ($Z$):** depolarization, amplitude damping, reading error, stack and seed of the 600 estimators.
+- **Mediators ($M$):** sector acceptance rate, echo transfer matrix and inversion linearity $k^{-2}$.
+- **Collider / selection bias:** report the 600/600 hit only on the filtered distribution and hide the discarded 60%.
+- **Assumptions:** $|\psi\rangle=(|0\rangle+e^{i\varphi}|1\rangle)/\sqrt2$, $65\,536$ estimation shots; Qiskit 2.6.2, PennyLane 0.45.1 and Cirq 1.7.0 with real statevector.
+- **Threats:** extend the result to absent QuTiP, Braket or IonQ and confuse bias correction with gain without publishing retention.
+- **Scope:** `exact` in identities; `simulated` in the B3 benchmark; `unverified` in the missing stacks and in hardware.
+
+```{mermaid}
+flowchart LR
+  Z[Z: stack/depolarization/buffer/read/seed] --> T[T: qecho and sector filter and related inversion]
+  Z --> Y[Y: qga/MSE phase m-qg2/retention/decision]
+  T --> M[M: sector acceptance/echo matrix/inversion]
+  M --> Y
+  T --> Y
+  C[C: shots retained by the sector]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

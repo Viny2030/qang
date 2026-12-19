@@ -94,3 +94,32 @@ Verification: `python tools/verify_cap93.py` (identities and qg readouts of this
 `simulated`: NumPy arrays, fixed seed, no SDK.
 `unverified`: real QEC, surface-code threshold, lattice surgery, hardware, magic states.
 No `measured gain`, no quantum advantage, no `m-qg` = logical error rate.
+
+## Causal inference {#sec-causal-qjax93}
+
+![Causal DAG](figuras/causal/dag_qjax93.svg)
+
+> **Chapter causal inference:** Treatment ($T$): bit-flip/surface encoding `d=3` and decoder `T1-aware` with `qg_Z` soft per qubit vs. MW · Outcome ($Y$): `Δp_L=p_L^MW-p_L^T1aware`, `qg_Z^(estab)`, `m-qg^(estab)` and decoded logic value · Main confounders: T1 noise, 2 bits, T1 per qubit and no MWPM/threshold/network surgery · Collider risk: condition on syndromes/triggers accepted by · decoding Scope: `standard physical simulation` (`exact`/`simulated`); `no real data`; Real QEC and hardware `unverified`.
+
+- **Treatment ($T$):** encode with `bit_flip_encode`, extract syndromes and decode with `t1_aware_decode(syndrome, qg_z_per_qubit, t1_per_qubit)`.
+- **Outcome ($Y$):** `logical_error_gain_mw_minus_t1aware` gain, 3-bit majority, `qg_ZZ` correlations and `λ_estab` eigenvalue stabilizer reading.
+- **Confounders ($Z$):** T1 rate per qubit, example `0,1` syndrome, smoke seed, no device calibration or real MWPM decoder.
+- **Mediators ($M$):** syndrome, soft confidence `qg_Z`, T1 weighting and local correction of logical error.
+- **Collider / selection bias:** accept only valid decodes/syndromes and report the gain on that subset.
+- **Assumptions:** same code and same noise for MW and T1-aware; `λ_estab∈{+1,-1}` and `exacta` arithmetic of identities.
+- **Threats:** introduce `Δp_L>0` as surface threshold or quantum advantage, and extend to lattice surgery/distillation.
+- **Scope:** `standard physical simulation` (identities and NumPy); `no real data`, hardware and real QEC `unverified`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: T1/syndrome/seed/without MWPM] --> T[T: coding + decoder T1-aware vs MW]
+  Z --> Y[Y: Δp_L/qg_Z^stab/logical value]
+  T --> M[M: syndrome + soft confidence + correction]
+  M --> Y
+  T --> Y
+  C[C: accepted syndromes]:::col
+  T --> C
+  Z --> C
+  C --> Y
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

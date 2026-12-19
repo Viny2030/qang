@@ -18,3 +18,31 @@
 ## Boundary
 
 Until `tools/verify_cap54` exists, this chapter contributes zero rows to the v0.18 ledger. There is no `measured gain` here.
+
+## Causal inference {#sec-causal-qjax54}
+
+![Causal DAG](figuras/causal/dag_qjax54.svg)
+
+> **Chapter causal inference:** Treatment ($T$): preregister T13–T16 (robotic loop, quantum bandit, sector mixer and change detection) · Outcome ($Y$): observation, qang update and action published for control +50 qga, mixing gain and accepted fraction separately, window/threshold and false alarm budget · Top confounders: bandit reward, threshold and window, mixing rate, noise and policy control · Collider risk: report only detections or winning actions and hide false alarms or discarded shots · Scope: `unverified`; zero rows in v0.18.0.
+
+- **Treatment ($T$):** fix all four control problems before seeing data, with explicit seed.
+- **Outcome ($Y$):** bounded estimators and prior false alarm budget declaration.
+- **Confounders ($Z$):** recorded phase shift, shared action set, loop noise and sequence arrival order.
+- **Mediators ($M$):** `qrobot_loop`, `qbandit`, `qsector_mixer` and `qchangepoint` as intended modules.
+- **Collider / selection bias:** change threshold or window after viewing the sequence and count only the detected changes.
+- **Assumptions:** `status: unverified`; without module, verifier or test battery.
+- **Threats:** declare `measured gain` with no data and hide the fraction of shots discarded by the mixer.
+- **Scope:** `unverified`; no row or measured gain.
+
+```{mermaid}
+flowchart LR
+  Z[Z: reward/threshold/window/mix/noise] --> T[T: control pre-registration T13-T16]
+  Z --> Y[Y: observation and action/gain and fraction/false alarms]
+  T --> M[M: planned modules qrobot qbandit qsector qchangepoint]
+  M --> Y
+  T --> Y
+  C[C: detections or winning actions]:::col
+  T --> C
+  Z --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

@@ -59,3 +59,32 @@ Output summary: `mean`, `std`, `variance`, `qg`, `backend`, `seed`.
 ## Honest scope
 `R01` is minimal structural-exact verification, not proof of quantum-internet advantage.
 No repeater advantage, no memory advantage, no distillation success with noise, no transduction, no routing, no synchronization, no hardware result.
+
+## Causal inference {#sec-causal-qjax82}
+
+![Causal DAG](figuras/causal/dag_qjax82.svg)
+
+> **Chapter causal inference:** Treatment ($T$): measurement of ideal Bell in the repeater on two Bell pairs and local correction of Pauli (`R01`, payload v026) · Outcome ($Y$): `swapped_bell_fidelity`, `qg_Z`/correlations and Holm decision · Main confounders: ideal entanglement, `seed=179001`, no fiber loss, memory, noise and calibration · Collider risk: condition on heralded events and on structural control `control_value=0.0` · Scope: `exact/simulated`; repeater advantage and hardware `unverified`, no real data.
+
+- **Treatment ($T$):** measure Bell in the qubits `1,2` of `|Phi+>_01|Phi+>_23` and apply the local correction left by `|Phi+>_03`.
+- **Outcome ($Y$):** swapped pair fidelity, `qg_Z`/correlations, `value`, `delta`, `standard_error=1e-15` and ablation.
+- **Confounders ($Z$):** two idealized Bell pairs, seed `179001`, `n_total=654`, without memory noise, transducers or clock synchronization.
+- **Mediators ($M$):** heralding, Pauli correction and establishment of the link between nodes that did not interact directly.
+- **Collider / selection bias:** count only heralded pairs; `with_qang=1.0`/`without_qang=0.0` is a structural check, not a measured improvement.
+- **Assumptions:** same pairs and same channel for both branches; Holm about `"R01"`, SHA-256 hash and pre-registered rule.
+- **Threats:** infer repeater, distillation, routing or QKD advantage from an ideal swapping; extrapolation to hardware.
+- **Scope:** `standard physical simulation` (`exact/simulated`); memory/distillation/hardware `unverified`; without real data.
+
+```{mermaid}
+flowchart LR
+  Z[Z: ideal pairs/seed/no loss or memory] --> T[T: Bell measurement + Pauli correction]
+  Z --> Y[Y: swapped fidelity/correlations]
+  T --> M[M: heralding + extreme link]
+  M --> Y
+  T --> Y
+  C[C: heralded events and structural control]:::col
+  T --> C
+  Z --> C
+  C --> Y
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

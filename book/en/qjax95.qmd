@@ -102,3 +102,32 @@ Verification: `python tools/verify_cap95.py` (identities and qg readouts of this
 `simulated`: NumPy scalars, fixed seed, no SDK.
 `unverified`: real sensor data, orbital/inertial parameters, hardware, NV paleomagnetism.
 No `measured gain`, no quantum advantage, no `m-qg` = Tesla/m/s².
+
+## Causal inference {#sec-causal-qjax95}
+
+![Causal DAG](figuras/causal/dag_qjax95.svg)
+
+> **Chapter causal inference:** Treatment ($T$): affine read inversion `(e01,e10)`, subtraction of NV bias, `Φ` phase of the interferometer and `γ` rate of T1 with fraction `kept` · Outcome ($Y$): `qg_X/Y/Z`, `r`, `m_verdadero` in m-qg, `qg_Z=cos Φ`, `σ_m` and `K` · Main confounders: read bias, `γ,k,d`, `N` shots, seed, echo calibration, and undeclared inertial parameters · Collider risk: condition on conserved shots (`kept`) and on valid calibrations · Scope: `standard physical simulation` of NumPy identities and scalars; `no real data`; hardware `unverified`.
+
+- **Treatment ($T$):** apply `nv_magnetometer_bias_qg`, `inertial_phase_to_qg`, `readout_affine_invert` and `kept_fraction_t1_sensor`.
+- **Outcome ($Y$):** `(qg_X,qg_Y,qg_Z,r)`, corrected m-qg, gradiometer reading and `σ_m=1000√(1-qg_Z²)/√N`.
+- **Confounders ($Z$):** `e01=0.02`, `e10=0.03` from example, `γ=0.01`, `k=2`, `d=10`, `N=10000` and smoke seed.
+- **Mediators ($M$):** channel T1, affine inversion (variance amplified), `N_eff=kept·N` and field bias subtraction.
+- **Collider / selection bias:** discard triggers for `kept` and only use calibrations with valid echo; do not print `m_crudo` as corrected.
+- **Assumptions:** `(e01,e10)` and known `γ`, same data set for raw/corrected and dimensionless `qg` reading.
+- **Threats:** read m-qg as Tesla or m/s², extrapolate to real sensors/paleomagnetism and hide the cost of `N_eff`.
+- **Scope:** `standard physical simulation` (identities); `no real data`, hardware and orbital parameters `unverified`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: e01,e10/γ,k,d/N/seed] --> T[T: affine inversion + kept phase + T1]
+  Z --> Y[Y: qg_X/Y/Z/m-qg/σ_m/K]
+  T --> M[M: bias corrected + N_eff + echo]
+  M --> Y
+  T --> Y
+  C[C: valid triggers and calibrations]:::col
+  T --> C
+  Z --> C
+  C --> Y
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```
