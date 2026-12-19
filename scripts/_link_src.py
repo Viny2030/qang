@@ -1,1 +1,11 @@
-﻿import pathlib, re; root = pathlib.Path("book/es"); fig = root / "figuras" / "causal"; excl = {"qjax31.qmd", "qjax32.qmd", "qjax36.qmd", "qjax47.qmd", "qjax103.qmd"}; linked = skipped = missing = already = 0; [ (globals().update({"txt": qmd.read_text(encoding="utf-8", errors="ignore")}), (globals().update({"rel": f"figuras/causal/dag_{qmd.stem}.svg"}) if ("## Inferencia causal" in txt and qmd.name not in excl) else None)) for qmd in sorted(root.glob("*.qmd")) ]
+﻿"""Alias heredado del enlazador de DAG.
+
+El one-liner original referenciaba `txt` antes de definirlo (NameError) y
+aduplicaba la lógica de `link_causal_dags.py`. Se conserva el nombre por si
+algún flujo antiguo lo invoca, pero la implementación vive en el módulo real.
+"""
+
+import runpy
+from pathlib import Path
+
+runpy.run_path(str(Path(__file__).with_name("link_causal_dags.py")), run_name="__main__")

@@ -1,30 +1,125 @@
-import argparse, html, pathlib, re
+"""Genera los SVG de los DAG reales declarados en el bloque Mermaid de cada capítulo.
+
+El SVG anterior dibujaba tres cajas sin aristas: no era un DAG y mostraba LaTeX
+sin renderizar. Este generador lee el Mermaid del bloque «Inferencia causal» y
+dibuja nodos, aristas (incluidas las punteadas de los modelos exploratorios) y
+el marcador de colisionador.
+"""
+
+import argparse
+import html
+import pathlib
+import re
+import textwrap
+
 ROOT = pathlib.Path("book/es")
 OUT_DIR = ROOT / "figuras" / "causal"
+
+# Capítulos metodológicos sin DAG físico y el mapa transversal (4 DAG en línea).
 EXCLUDED = {"qjax31.qmd", "qjax32.qmd", "qjax36.qmd", "qjax47.qmd", "qjax103.qmd"}
 
-def extract_summary(text):
-    m = re.search(r">\s*\*\*Inferencia causal del cap[ií]tulo:\*\*\s*(.+)", text)
-    if not m:
-        return "Tratamiento (T) no especificado."
-    s = re.sub(r"\s+", " ", m.group(1)).strip()
-    return s[:140] + ("..." if len(s) > 140 else "")
+_HEADING = re.compile(r"^## Inferencia causal[^\n]*\n(.*?)(?=^##\s|\Z)", re.M | re.S)
+_MERMAID = re.compile(r"```\{mermaid\}\n(.*?)\n```", re.S)
+_NODE = re.compile(r"([A-Z])\[([^\]]*)\](:::col)?")
+_EDGE = re.compile(r"([A-Z])(?:\[[^\]]*\])?\s*(-\.->|-->)\s*([A-Z])")
 
-def write_svg(stem, summary, out_path):
-    svg = (
-        '<svg xmlns="http://www.w3.org/2000/svg" width="920" height="190">'
-        '<rect width="920" height="190" fill="#0f172a" rx="10"/>'
-        f'<text x="24" y="34" fill="#e2e8f0" font-family="Arial" font-size="16">DAG Causal - {html.escape(stem)}</text>'
-        f'<text x="24" y="58" fill="#94a3b8" font-family="Arial" font-size="12">{html.escape(summary)}</text>'
-        '<rect x="40" y="92" width="210" height="58" fill="#1e293b" stroke="#38bdf8" rx="8"/>'
-        '<text x="145" y="126" fill="#f8fafc" font-family="Arial" font-size="13" text-anchor="middle">Controles / Ruido</text>'
-        '<rect x="355" y="92" width="210" height="58" fill="#1e293b" stroke="#f59e0b" rx="8"/>'
-        '<text x="460" y="126" fill="#fcd34d" font-family="Arial" font-size="13" text-anchor="middle">Tratamiento (T)</text>'
-        '<rect x="670" y="92" width="210" height="58" fill="#1e293b" stroke="#22c55e" rx="8"/>'
-        '<text x="775" y="126" fill="#86efac" font-family="Arial" font-size="13" text-anchor="middle">Resultado (Y)</text>'
-        '</svg>'
-    )
-    out_path.write_text(svg, encoding="utf-8")
+W, H = 1000, 340
+BOX_W, BOX_H = 186, 60
+ROW1, ROW2 = 110, 235
+XS = {"Z": 30, "T": 285, "M": 540, "Y": 795}
+COLORS = {"Z": "#38bdf8", "T": "#f59e0b", "M": "#a78bfa", "Y": "#22c55e"}
+
+
+def causal_section(text):
+    m = _HEADING.search(text)
+    return m.group(1) if m else ""
+
+
+def parse_dag(mermaid):
+    """Devuelve (nodos -> etiqueta, colisionador) y aristas (origen, tipo, destino)."""
+    nodes = {}
+    for nid, label, collider in _NODE.findall(mermaid):
+        nodes[nid] = (re.sub(r"\s+", " ", label).strip(), bool(collider))
+    edges = [(src, kind, dst) for src, kind, dst in _EDGE.findall(mermaid)]
+    return nodes, edges
+
+
+def layout(nodes):
+    pos = {}
+    extra = 0
+    for nid in nodes:
+        if nid in XS:
+            pos[nid] = (XS[nid], ROW1, 1)
+        else:
+            pos[nid] = (285 + 255 * extra, ROW2, 2)
+            extra += 1
+    return pos
+
+
+def edge_path(src, dst, pos):
+    xa, ya, ra = pos[src]
+    xb, yb, rb = pos[dst]
+    cx_a, cy_a = xa + BOX_W / 2, ya + BOX_H / 2
+    cx_b, cy_b = xb + BOX_W / 2, yb + BOX_H / 2
+    if ra == rb == 1:
+        if abs(xa - xb) <= BOX_W + 40:
+            x1, x2 = (xa + BOX_W, xb) if xb > xa else (xa, xb + BOX_W)
+            return f"M {x1} {cy_a:.0f} L {x2:.0f} {cy_b:.0f}"
+        lift = 100 if src == "Z" else 55
+        return f"M {cx_a:.0f} {ya} Q {(cx_a + cx_b) / 2:.0f} {ya - lift} {cx_b:.0f} {yb}"
+    if ra == 1 and rb == 2:
+        return f"M {cx_a:.0f} {ya + BOX_H} L {cx_b:.0f} {yb}"
+    if ra == 2 and rb == 1:
+        return f"M {cx_a:.0f} {ya} L {cx_b:.0f} {yb + BOX_H}"
+    return f"M {cx_a:.0f} {cy_a:.0f} L {cx_b:.0f} {cy_b:.0f}"
+
+
+def lines(label):
+    out = textwrap.wrap(label, width=24)[:3]
+    if not out:
+        return [""]
+    if len(textwrap.wrap(label, width=24)) > 3:
+        out[-1] = out[-1][:21] + "…"
+    return out
+
+
+def render(stem, nodes, edges):
+    pos = layout(nodes)
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}">',
+        '<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" '
+        'markerWidth="6" markerHeight="6" orient="auto-start-reverse">'
+        '<path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker></defs>',
+        f'<rect width="{W}" height="{H}" fill="#0f172a" rx="10"/>',
+        f'<text x="24" y="34" fill="#e2e8f0" font-family="Arial" font-size="16">'
+        f'DAG causal — {html.escape(stem)}</text>',
+    ]
+    for src, kind, dst in edges:
+        if src not in pos or dst not in pos:
+            continue
+        dash = ' stroke-dasharray="5 4"' if kind == "-.->" else ""
+        parts.append(
+            f'<path d="{edge_path(src, dst, pos)}" fill="none" stroke="#94a3b8" '
+            f'stroke-width="1.6"{dash} marker-end="url(#arrow)"/>'
+        )
+    for nid, (label, collider) in nodes.items():
+        x, y, _ = pos[nid]
+        stroke = "#facc15" if collider else COLORS.get(nid, "#94a3b8")
+        dash = ' stroke-dasharray="4 3"' if collider else ""
+        parts.append(
+            f'<rect x="{x}" y="{y}" width="{BOX_W}" height="{BOX_H}" fill="#1e293b" '
+            f'stroke="{stroke}" stroke-width="1.6" rx="8"{dash}/>'
+        )
+        for i, line in enumerate(lines(label)):
+            yy = y + 22 + i * 15
+            parts.append(
+                f'<text x="{x + BOX_W / 2:.0f}" y="{yy}" fill="#f8fafc" '
+                f'font-family="Arial" font-size="12" text-anchor="middle">'
+                f"{html.escape(line)}</text>"
+            )
+    parts.append("</svg>")
+    return "".join(parts)
+
 
 def main():
     p = argparse.ArgumentParser()
@@ -33,23 +128,36 @@ def main():
     a = p.parse_args()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     only = set(a.only)
-    gen = linked = 0
+    generated = linked = 0
     for qmd in sorted(ROOT.glob("*.qmd")):
         if qmd.name in EXCLUDED or (only and qmd.stem not in only):
             continue
         txt = qmd.read_text(encoding="utf-8", errors="ignore")
-        if "## Inferencia causal" not in txt:
+        section = causal_section(txt)
+        if not section:
+            continue
+        m = _MERMAID.search(section)
+        if not m:
+            continue
+        nodes, edges = parse_dag(m.group(1))
+        if not nodes or not edges:
             continue
         rel = f"figuras/causal/dag_{qmd.stem}.svg"
-        write_svg(qmd.stem, extract_summary(txt), OUT_DIR / f"dag_{qmd.stem}.svg")
-        gen += 1
-        if a.link and rel not in txt and 'flowchart ' not in txt and 'mermaid' not in txt:
-            idx = txt.find("## Inferencia causal")
-            end = txt.find("\n", idx)
-            if end != -1:
-                qmd.write_text(txt[:end] + "\n\n![DAG causal](" + rel + ")\n" + txt[end:], encoding="utf-8")
+        (OUT_DIR / f"dag_{qmd.stem}.svg").write_text(render(qmd.stem, nodes, edges), encoding="utf-8")
+        generated += 1
+        if a.link and rel not in txt:
+            new, n = re.subn(
+                r"(^## Inferencia causal[^\n]*\n)",
+                rf"\1\n![DAG causal]({rel})\n",
+                txt,
+                count=1,
+                flags=re.M,
+            )
+            if n:
+                qmd.write_text(new, encoding="utf-8")
                 linked += 1
-    print(f"SVG generados: {gen} | Enlazados: {linked}")
+    print(f"SVG generados: {generated} | Enlazados: {linked}")
+
 
 if __name__ == "__main__":
     main()
