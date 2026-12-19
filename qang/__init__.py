@@ -144,7 +144,7 @@ try:  # qdist/qfisher need jax (optional extra)
     from . import qdist, qfisher
 except ImportError:  # noqa: BLE001
     qdist = qfisher = None  # type: ignore
-from . import qatmos, qchronos, qfluids, qftqc, qinternet, qocean, qorbit, qseismo, qsensors
+from . import qatmos, qchronos, qfluids, qftqc, qinternet, qocean, qopen, qorbit, qseismo, qsensors
 try:  # qthermo needs scipy (optional)
     from . import qthermo
 except Exception:  # noqa: BLE001
@@ -265,6 +265,7 @@ __all__ = [
     "qftqc",
     "qinternet",
     "qocean",
+    "qopen",
     "qorbit",
     "qseismo",
     "qsensors",

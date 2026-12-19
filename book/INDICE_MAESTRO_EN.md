@@ -672,6 +672,9 @@ devices until a real run exists (Part X).
 ### Chapter 103. Cross-chapter causal analysis of the book. `book/en/qjax103.qmd`
 103.1 T/Y/Z/M/C framework, four transversal DAGs, applicability matrix by block and threats; no new results; classification `standard physical simulation`, `methodological` and `exploratory theoretical modeling / unverified`.
 
+### Chapter 104. Lindblad open systems read in `qg` observables. `book/en/qjax104.qmd`
+104.1 RK4 master equation of 1 qubit, amplitude damping/dephasing/precession, seeded trajectories, `qg_Z`/`qg_S`/azimuth in qga and separate `S(rho)`; without-qang vs. with-qang contrast; `tests/test_qopen.py`; `exact`/`simulated`; no hardware or real data.
+
 ---
 
 ## Appendices

@@ -1,0 +1,102 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-19"
+lang: en
+---
+
+# Lindblad open systems read in `qg` observables {#sec-qjax104-en}
+
+**Standard physical simulation.** `qang.qopen` integrates the one-qubit Lindblad master equation with RK4 and reads `qg` observables on $\rho(t)$. No real data, no hardware and no advantage claim.
+
+**Exploratory theoretical modeling.** None in this chapter. `m\text{-}qg` is not seconds, Hertz or Joules.
+
+## Equations and mapping
+
+$$
+\frac{d\rho}{dt}=-i[H,\rho]+\sum_k\left(L_k\rho L_k^\dagger-\frac12\{L_k^\dagger L_k,\rho\}\right).
+$$
+
+Readings reuse the existing API; no new metric is introduced:
+
+$$
+qg_Z=\mathrm{Tr}(\rho Z),\qquad qg_S=H_2\!\left(\frac{1+qg_Z}{2}\right),\qquad
+\varphi_{\mathrm{qga}}=\frac{1000}{2\pi}\,\arg\!\big(\mathrm{Tr}(\rho X)+i\,\mathrm{Tr}(\rho Y)\big),
+$$
+
+where $H_2(p)=-p\log_2 p-(1-p)\log_2(1-p)$. The von Neumann entropy $S(\rho)=-\mathrm{Tr}(\rho\log_2\rho)$ is reported separately: it is **not** `qg_S`.
+
+Three analytic cases:
+
+- Amplitude damping, $L=\sqrt{\gamma}\,\sigma_-$, from $|1\rangle$: $qg_Z(t)=1-2e^{-\gamma t}$.
+- Pure dephasing, $L=\sqrt{\gamma_\phi/2}\,Z$: the transverse length decays as $e^{-\gamma_\phi t}$ while `qg_Z` and `qg_S` stay constant.
+- Precession, $H=\omega Z/2$: $\varphi_{\mathrm{qga}}(t)=1000\,\omega t/(2\pi)\bmod 1000$.
+
+## Quick deterministic check
+
+```python
+import math
+import numpy as np
+from qang.qopen import (
+    amplitude_damping_jump, dephasing_jump, evolve, hamiltonian_z, qg_readings,
+)
+
+ket_e = np.array([0, 1], dtype=complex)
+rho_e = ket_e.reshape(2, 1) @ ket_e.reshape(1, 2).conj()
+ket_p = np.array([1, 1], dtype=complex) / np.sqrt(2)
+rho_p = ket_p.reshape(2, 1) @ ket_p.reshape(1, 2).conj()
+
+gamma, t_max, steps = 0.4, 4.0, 400
+decay = evolve(rho_e, np.zeros((2, 2)), amplitude_damping_jump(gamma), t_max, steps)
+final = qg_readings(decay[-1])
+exact = 1.0 - 2.0 * math.exp(-gamma * t_max)
+print(final["qg_z"], exact, abs(final["qg_z"] - exact))
+
+dephased = evolve(rho_p, np.zeros((2, 2)), dephasing_jump(0.7), 3.0, 300)
+print(qg_readings(dephased[-1])["transverse"], math.exp(-3.0 * 0.7))
+
+precessed = evolve(rho_p, hamiltonian_z(2.1), [], 0.37, 200)
+print(qg_readings(precessed[-1])["azimuth_qga"], 1000.0 * 2.1 * 0.37 / (2 * math.pi))
+```
+
+## Operational contrast: Without qang vs. With qang
+
+| Metric / criterion | Without qang (baseline) | With qang (`qang.qopen`) | Delta / status |
+| :--- | :--- | :--- | :--- |
+| relaxation from $|1\rangle$ | `p1 = exp(-gamma*t)` | `qg_z = 0.596207`, `qg_s = 0.725705` | same dynamics; reading on the `qg` scale |
+| error against analytic result | `error_abs = 1.38e-12` | `qg_z_exacto = 0.596207` | `exact`: matches the solution |
+| pure dephasing | `rho_01 = exp(-gamma_phi*t)` | `transversal = 0.122456`, `qg_z = 0.000000` | transverse length vs. invariant `qg_Z` |
+| $Z$ precession | `phi = omega*t` (rad) | `azimut_qga = 123.663` | phase in qga ($1000$ qga = $2\pi$) |
+| binomial shots | `media = 0.594000`, `desvio = 0.007275` | `varianza = 5.29e-05`, `sigma_teorico` | same budget; no gain claimed |
+
+**Result.** `qang` changes neither the Lindblad equation nor the integrator. The verified utility is **reading and auditing**: relaxation becomes `qg_Z`, dephasing becomes loss of transverse length with `qg_Z` untouched, and phase becomes an azimuth in qga, all within the framework of earlier chapters. Without qang there is no common scale nor contrast with the analytic limits. No computational advantage or hardware result is claimed.
+
+## Verification and limits
+
+`pytest -q --tb=short tests/test_qopen.py` (8 tests: analytic T1 and T2 limits, trace/positivity, mixed-state entropy, precession, seeded trajectories and input validation). `python experiments/p7_lindblad_qg_smoke.py --seeds 0 1 2 --n-shots 10000` reproduces the table with backend `numpy-rk4 + numpy-rng`. `ruff check --output-format=concise` on module, tests and smoke. `exact`: analytic limits; `simulated`: RK4 and trajectories; `unverified`: hardware, device noise, many-qubit systems and error correction. See also `qang.mixed` and `qang.qfisher`.
+
+## Causal inference {#sec-causal-qjax104}
+
+![Causal DAG](figuras/causal/dag_qjax104.svg)
+
+> **Chapter causal inference:** Treatment ($T$): $\gamma$, $\gamma_\phi$, $\omega$ and initial state · Outcome ($Y$): `qg_Z`, `qg_S`, azimuth in qga and $S(\rho)$ · Confounders: RK4 integrator, step $\Delta t$ and jump model · Collider: postselecting trajectories with no jump · Scope: `standard physical simulation`, no real data or hardware.
+
+- **Treatment ($T$):** vary rates $\gamma$, $\gamma_\phi$, frequency $\omega$ or the initial state.
+- **Outcome ($Y$):** readings `qg_Z`, `qg_S`, azimuth in qga and von Neumann entropy.
+- **Confounders ($Z$):** RK4 integrator, step $\Delta t$, chosen jump model.
+- **Mediators ($M$):** evolution of $\rho(t)$ and, for trajectories, the jump sequence.
+- **Collider / selection bias:** conditioning on trajectories with no jump.
+- **Assumptions:** Markovian master equation with defined jump operators; identification internal to the model.
+- **Threats:** extrapolating the step $\Delta t$ or the noise model to real hardware.
+- **Scope:** `standard physical simulation` (model); no real data or hardware.
+
+```{mermaid}
+flowchart LR
+  Z[Z: paso dt/integrador/modelo de salto] --> T[T: gamma/gamma_phi/omega/estado inicial]
+  Z --> Y[Y: qg_Z/qg_S/azimut qga/S rho]
+  T --> M[M: rho(t)/secuencia de saltos]
+  M --> Y
+  C[Seleccion: trayectorias sin salto]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

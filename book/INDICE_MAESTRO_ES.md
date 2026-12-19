@@ -671,6 +671,9 @@ hasta que exista una corrida real (Parte X).
 ### Capítulo 103. Análisis causal transversal del libro. `book/es/qjax103.qmd`
 103.1 Marco T/Y/Z/M/C, cuatro DAGs transversales, matriz de aplicabilidad por bloques y amenazas; sin resultados nuevos; clasificación `simulación física estándar`, `metodológico` y `modelado teórico exploratorio / unverified`.
 
+### Capítulo 104. Sistemas abiertos Lindblad leídos en observables `qg`. `book/es/qjax104.qmd`
+104.1 Master equation RK4 de 1 qubit, amplitude damping/dephasing/precesión, trayectorias con seed, lecturas `qg_Z`/`qg_S`/azimut qga y `S(ρ)` separada; contraste sin qang vs. con qang; `tests/test_qopen.py`; `exact`/`simulado`; sin hardware ni datos reales.
+
 ---
 
 ## Apéndices
