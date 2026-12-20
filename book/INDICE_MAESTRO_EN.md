@@ -675,6 +675,9 @@ devices until a real run exists (Part X).
 ### Chapter 104. Lindblad open systems read in `qg` observables. `book/en/qjax104.qmd`
 104.1 RK4 master equation of 1 qubit, amplitude damping/dephasing/precession, seeded trajectories, `qg_Z`/`qg_S`/azimuth in qga and separate `S(rho)`; without-qang vs. with-qang contrast; `tests/test_qopen.py`; `exact`/`simulated`; no hardware or real data.
 
+### Chapter 105. Operational map of nine `qang` application areas and verification smoke test. `book/en/qjax105.qmd`
+105.1 Areas 1-9: orbits/spaceflight, sensors, metrology, satcom/QKD, atmosphere, ocean, seismology, exploratory black hole and Lindblad; physical parameters and `qg` metrics; `tools/verify_areas_1_9.py`; `95 passed`; `standard` except area 8 (`unverified`); no hardware or real data.
+
 ---
 
 ## Appendices

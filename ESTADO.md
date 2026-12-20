@@ -5,8 +5,8 @@
 ## Estado Actual
 - **Dominio / Módulo:** Comprobación smoke de áreas 1-9 (órbitas/viajes espaciales, sensores, metrología, satcom/QKD, atmósfera, océano, sismicidad, agujero negro exploratorio, Lindblad abierto) vía `tools/verify_areas_1_9.py`. Sin cambios de física/código de módulos; solo verificación + registro.
 - **Clasificación:** 1-7 y 9 = **simulación física estándar**. 8 (`qang.qbh`) = **modelado teórico exploratorio / `unverified`** (sin datos reales/hardware/Kerr/Hawking).
-- **Archivos tocados (esta sesión):** `tools/verify_areas_1_9.py` (nuevo), `ESTADO.md`.
-- **Cambios ajenos:** no detectados (`git status` limpio antes del cambio).
+- **Archivos tocados (esta sesión):** `tools/verify_areas_1_9.py` (nuevo), `book/{es,en}/qjax105.qmd` (nuevo), `book/{es,en}/_quarto.yml`, `book/INDICE_MAESTRO_{ES,EN}.md`, `book/{es,en}/figuras/causal/dag_qjax105.svg` (generados), `ESTADO.md`.
+- **Cambios ajenos:** no detectados (`git status` limpio antes del cambio). Cap. 105 documenta los 9 areas y los hallazgos de validación; `unverified` sólo en área 8.
 
 ## Verificación (2026-12-20)
 - Targeted: `pytest -q --tb=no tests/test_qorbit.py test_qsensors.py test_qmetro.py test_qinternet.py test_qtele.py test_qkd.py test_qatmos.py test_qocean.py test_qseismo.py test_qchronos.py test_qbh.py test_qopen.py test_qfluids.py` → **95 passed** (52.99 s).
@@ -18,7 +18,7 @@
   - atmos/ocean/seismo (std, numpy/exacto): `mean_qg=-0.821226`; `eta0_qg=-0.000243,cfl=0.110736`; `cfl=0.1,peak_displacement_qg=-0.999998`.
   - black_hole (**exploratorio/unverified**, numpy/exacto, n_shots=10000): `rs_error_mqg=4.1e-05`, `shot_sigma_mqg=0.199978`.
   - open_lindblad (std, numpy-rk4): `qg_z=1.0`, `qg_s=0.0`.
-- Checkers libro: `check_indices` OK (104/104 cap., 14/14 apéndices); `check_book_parity` OK (98 cap., 2680 refs); `check_book_api` 0 desajustes (308 bloques, 2647 llamadas); `check_book_math` OK.
+- Checkers libro (tras cap. 105): `check_indices` OK (105/105 cap., 14/14 apéndices); `check_book_parity` OK (99 cap., 2704 refs); `check_book_api` 0 desajustes (310 bloques, 2647 llamadas); `check_book_math` OK; `audit_causal` 105/105 bloques ES/EN, 0 observaciones; `check_translation --source es --target en` OK (120/120, 0 diferencias); SVG `dag_qjax105.svg` ES/EN con aristas.
 - No ejecutado: suite completa `pytest`, `ruff` (no instalado en `.venv`), render Quarto.
 
 ## Auditoría de inferencia causal (2026-12-19)

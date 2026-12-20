@@ -674,6 +674,9 @@ hasta que exista una corrida real (Parte X).
 ### Capítulo 104. Sistemas abiertos Lindblad leídos en observables `qg`. `book/es/qjax104.qmd`
 104.1 Master equation RK4 de 1 qubit, amplitude damping/dephasing/precesión, trayectorias con seed, lecturas `qg_Z`/`qg_S`/azimut qga y `S(ρ)` separada; contraste sin qang vs. con qang; `tests/test_qopen.py`; `exact`/`simulado`; sin hardware ni datos reales.
 
+### Capítulo 105. Mapa operativo de nueve áreas de aplicación `qang` y smoke de verificación. `book/es/qjax105.qmd`
+105.1 Areas 1-9: órbitas/viajes, sensores, metrología, satcom/QKD, atmósfera, océano, sismicidad, agujero negro exploratorio y Lindblad; parámetros físicos y métricas `qg`; `tools/verify_areas_1_9.py`; `95 passed`; `estándar` salvo área 8 (`unverified`); sin hardware ni datos reales.
+
 ---
 
 ## Apéndices

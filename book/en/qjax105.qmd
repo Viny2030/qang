@@ -1,0 +1,90 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-20"
+lang: en
+---
+
+# Operational map of nine `qang` application areas and verification smoke test {#sec-qjax105-en}
+
+**Standard physical simulation.** Areas 1-7 and 9: orbits/spaceflight, sensors, metrology, satcom/QKD, atmosphere, ocean, seismology and open systems, using APIs already present in `qang`. No real data, no hardware and no advantage claim.
+
+**Exploratory theoretical modeling / `unverified`.** Area 8: `qang.qbh` (Schwarzschild). It is not mixed with standard metrics. `m\text{-}qg` is not km, seconds or radians; `qga` is a normalized phase ($1000$ qga = $2\pi$).
+
+## Mapping and parameters by area
+
+| # | Area / domain | Module and observable | Declared parameters | `qg` metric | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | Spaceflight / propagation | `qang.qorbit.propagate_circular`: phase, $r$, $v$ | $a$ [km], $t$ [s], $\phi_0$, $\mu$ (Earth by default) | `radial_mqg`, `phase_err_qga`, `phase_shot_sigma_mqg` | standard |
+| 2 | Orbits / satellites / link | `qang.qorbit.propagate_j2_secular`, `qinternet`, `qtele`, `qkd` | $e$, $i$, RAAN, $\arg\omega_p$, $t$, $p_\text{success}$, $V$, $f$, $p$ | J2 rates, Bell/QKD fidelity, `qber` | standard |
+| 3 | Sensors (NV, gravimeter, readout) | `qang.qsensors`: `(qg_X,qg_Y,qg_Z)`, affine echo | $e_{01},e_{10}$, $g_\text{ref}$, $\gamma,k,d$, `n_shots` | `shot_sigma_mqg`, radius $r$, `readout_corrected_mqg` | standard |
+| 4 | Metrology / clocks | `qang.qmetro`, `qang.qchronos`: Fisher, Ramsey, redshift | $\omega,T,T_2,n,\Delta h$, `n_shots` | `fisher_phi`, `shots_resolve_1m`, `phase_error_qga` | standard |
+| 5 | Air / atmosphere | `qang.qatmos`: field, speed, wind direction | grid, $u,v$, $\kappa$, `reference`, `n_shots` | `mean_qg`, `wind_dir_error_qga` | standard |
+| 6 | Water / ocean | `qang.qocean`: height, celerity, phase | depth, $\Delta t,\Delta x$, `reference`, `n_shots` | `eta_error_mqg`, `celerity_error_mqg` | standard |
+| 7 | Earth / seismology | `qang.qseismo`: displacement, velocity, energy, arrival | $c$, $\Delta t,\Delta x$, $f_0$, threshold, `n_shots` | `displacement_error_mqg`, `energy_error_mqg` | standard |
+| 8 | Extreme gravity / black hole | `qang.qbh`: $r_s$, $r_{ph}$, ISCO, $z_\infty$, tide | mass $M_\odot$, $r>r_s$, `n_shots` | `rs_error_mqg`, `z_error_qga` | exploratory / `unverified` |
+| 9 | Open systems / noise | `qang.qopen`: Lindblad RK4 and trajectories | $\omega,\gamma,\gamma_\phi,\Delta t$, steps, `seed` | `qg_Z`, `qg_S`, azimuth qga | standard |
+
+The common error is defined on the `qg` scale as $\varepsilon_{qg}=(m-r)/(m+r)$ (`qorbit.track_error_qg`), and the shot budget as $\sigma_{m\text{-}qg}=1000\sqrt{1-qg_Z^2}/\sqrt{N}$. For QKD, $Q=f/2+p-3fp/2$ and $r=1-2h_2(Q)$ (`qkd.qber`, `qkd.key_rate_individual`).
+
+## Reproducible smoke test
+
+```python
+python tools/verify_areas_1_9.py
+python -m pytest -q --tb=no \
+  tests/test_qorbit.py tests/test_qsensors.py tests/test_qmetro.py \
+  tests/test_qinternet.py tests/test_qtele.py tests/test_qkd.py \
+  tests/test_qatmos.py tests/test_qocean.py tests/test_qseismo.py \
+  tests/test_qchronos.py tests/test_qbh.py tests/test_qopen.py tests/test_qfluids.py
+```
+
+The script uses explicit seeds `None` for deterministic operations and `n_shots=10000` where binomial noise applies; it reports `backend`, `status` and summary metrics without dumping raw data.
+
+## Smoke results (2026-12-20)
+
+| Area | Summary metrics | Backend |
+| :--- | :--- | :--- |
+| 1-2 orbit | `max_abs_error_mqg=0.007143`, `phase_err_qga=0.011978`, `phase_shot_sigma_mqg=3.540227`, `raan_dot_rad_s=2.198420e-07` | numpy/exact |
+| 3 sensors | `nv_radius_qg=0.975961`, `shot_sigma_mqg=3.122499`, `readout_corrected_mqg=936.842105` | numpy/exact |
+| 4 metrology | `ramsey_fisher_phi=0.81`, `shots_resolve_1m_3sigma=104.042229` | jax |
+| 4b satcom/QKD | `bell_fidelity_demo=1.0`, `qber=0.0345`, `key_rate=0.71452` | numpy/exact |
+| 5 atmosphere | `mean_qg=-0.821226` | numpy/exact |
+| 6 ocean | `eta0_qg=-0.000243`, `cfl=0.110736` | numpy/exact |
+| 7 seismology | `cfl=0.1`, `peak_displacement_qg=-0.999998` | numpy/exact |
+| 8 black hole | `rs_error_mqg=4.1e-05`, `shot_sigma_mqg=0.199978` | numpy/exact; **exploratory** |
+| 9 Lindblad | `qg_z=1.0`, `qg_s=0.0` | numpy-rk4 |
+
+Verification: `pytest ...` → **95 passed** (52.99 s); `tools/verify_areas_1_9.py` → `VERIFY_AREAS_1_9: OK`. No broad sweep, no hardware and no real data.
+
+## Robustness findings (tentative bugs, no physics patch)
+
+- Incomplete validation in shot-noise readings: `qorbit/qocean/qseismo/qatmos` accept $|qg_Z|>1$ and return `sigma=0` via `max(0, ...)`, instead of rejecting the input (`qsensors` does reject it).
+- `qorbit.track_error_qg` validates finiteness but not the sign of radius/velocity; negative values produce physically meaningless `qg` readings.
+- `qgarnet.prereg_hash` raises a bare `IndexError` on an empty file; `blob_hash_at_commit` silences git errors with `except Exception`.
+- These are validation/diagnostic findings; they do not affect the smokes above or previously validated book results.
+
+## Causal inference {#sec-causal-qjax105-en}
+
+![Causal DAG](figuras/causal/dag_qjax105.svg)
+
+> **Chapter causal inference:** Treatment ($T$): physical parametrization and domain choice $\to$ Outcome ($Y$): `qg_Z`/`m-qg`/`qga` readings and error metrics $\to$ Confounders: units, references and backend $\to$ Mediators: simulation model and sampling $\to$ Collider: selecting only cases with a reported metric $\to$ Scope: `standard physical simulation`, except area 8 (`unverified`).
+
+- **Treatment ($T$):** choose domain, parameters and reference normalization.
+- **Outcome ($Y$):** `qg_Z`, `m-qg`, `qga` observables and error/resolution.
+- **Confounders ($Z$):** physical units, chosen reference and numerical/JAX backend.
+- **Mediators ($M$):** propagator, sensor, channel or integrator; binomial sampling.
+- **Collider / selection bias:** report only configurations with an available metric.
+- **Assumptions:** caller-declared parameters; model-internal identifications.
+- **Threats:** extrapolation to hardware, real data or operational missions.
+- **Scope:** areas 1-7 and 9 standard; area 8 exploratory / `unverified`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: units/reference/backend] --> T[T: domain + parameters]
+  Z --> Y[Y: qg_Z/m-qg/qga + errors]
+  T --> M[M: propagator/sensor/channel/integrator + sampling]
+  M --> Y
+  C[Selection: only reported metrics]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```
