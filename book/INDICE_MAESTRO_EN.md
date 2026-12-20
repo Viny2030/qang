@@ -717,3 +717,6 @@ Inspire (28.4, outside the repository); Var_θ(F_echo) (28.5, undefined); the fu
 **New proposals (🆕):** clocks and metrology (Ch. 8); repeaters and gate teleportation (13.6–13.7);
 D-CTC (14.7) and the cost of postselection (14.8); larger black holes, the Page curve and traversable wormholes
 (15.6–15.8); batteries (Ch. 19).
+
+### Chapter 106. Is there a `qang` advantage in quantum metrology? `book/en/qjax106.qmd`
+106.1 CRLB/QFI, SQL vs. Heisenberg and Markovian dephasing with no GHZ advantage; API `qang.qmetro`/`qchronos`/`qfisher`/`statistics`; `tools/verify_cap101.py`, `verify_cap11.py`, `verify_cap09.py`; `qang` provides representation/auditing, not a demonstrated metrological gain; `qang.qtimeloop`/`qang.qbh` exploratory / `unverified`; no hardware or real data.
