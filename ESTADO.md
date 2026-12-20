@@ -19,7 +19,9 @@
   - black_hole (**exploratorio/unverified**, numpy/exacto, n_shots=10000): `rs_error_mqg=4.1e-05`, `shot_sigma_mqg=0.199978`.
   - open_lindblad (std, numpy-rk4): `qg_z=1.0`, `qg_s=0.0`.
 - Checkers libro (tras cap. 105): `check_indices` OK (105/105 cap., 14/14 apéndices); `check_book_parity` OK (99 cap., 2704 refs); `check_book_api` 0 desajustes (310 bloques, 2647 llamadas); `check_book_math` OK; `audit_causal` 105/105 bloques ES/EN, 0 observaciones; `check_translation --source es --target en` OK (120/120, 0 diferencias); SVG `dag_qjax105.svg` ES/EN con aristas.
-- No ejecutado: suite completa `pytest`, `ruff` (no instalado en `.venv`), render Quarto.
+- Suite completa ejecutada: `.venv\Scripts\python.exe -m pytest -q --tb=short` → **1970 passed, 31 skipped** en 2000.57 s (0:33:20), `PYTEST_EXIT=0`. Log temporal: `%TEMP%\opencode\qang_pytest_full.log`.
+- `ruff`: global `ruff 0.9.2` (no módulo en `.venv`). Archivos tocados: `ruff check --output-format=concise tools/verify_areas_1_9.py scripts/build_causal_dags.py` → **All checks passed** (`RUFF_EXIT=0`). Repo completo: **2044 errores preexistentes** (F401/E402/E701/E702/F841/E741; no corregidos, fuera de alcance).
+- Render Quarto HTML local: `quarto render book/es --to html` → **122/122**, `QUARTO_ES_HTML_EXIT=0` → `_book/index.html`; `quarto render book/en --to html` → **122/122**, `QUARTO_EN_HTML_EXIT=0` → `_book/index.html`. Sin render PDF local (`rsvg-convert` ausente; CI instala `librsvg2-bin`).
 
 ## Auditoría de inferencia causal (2026-12-19)
 - `python tools/audit_causal.py`: ES 120 cap. / 103 bloques / 99 DAG / 98 SVG con `marker-end` y sin LaTeX / **0 observaciones**; EN 120 cap. / **103 bloques** / 98 SVG (traducidos y regenerados) / **0 observaciones**. Paridad cerrada: `tools/translate_causal_en.py` tradujo resumen, 8 etiquetas, prosa y nodos Mermaid; `qjax103` EN alineado a `## Causal inference`. `tools/standardize_causal_labels.py` estandarizó las 8 etiquetas en 15 cap. por edición (`qjax07/09/12/15/19/23/28/29/73/87/97/98/99/100/101`) usando sólo texto ya declarado en el resumen; Mermaid/SVG intactos. Sin resultados empíricos nuevos.
