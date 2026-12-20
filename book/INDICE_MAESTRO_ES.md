@@ -677,6 +677,9 @@ hasta que exista una corrida real (Parte X).
 ### Capítulo 105. Mapa operativo de nueve áreas de aplicación `qang` y smoke de verificación. `book/es/qjax105.qmd`
 105.1 Areas 1-9: órbitas/viajes, sensores, metrología, satcom/QKD, atmósfera, océano, sismicidad, agujero negro exploratorio y Lindblad; parámetros físicos y métricas `qg`; `tools/verify_areas_1_9.py`; `95 passed`; `estándar` salvo área 8 (`unverified`); sin hardware ni datos reales.
 
+### Capítulo 106. ¿Hay ventaja de `qang` en cuantimetría? `book/es/qjax106.qmd`
+106.1 CRLB/QFI, SQL vs. Heisenberg y desfase markoviano sin ventaja GHZ; API `qang.qmetro`/`qchronos`/`qfisher`/`statistics`; `tools/verify_cap101.py`, `verify_cap11.py`, `verify_cap09.py`; `qang` aporta representación/auditoría, no ganancia metrológica demostrada; `qang.qtimeloop`/`qang.qbh` exploratorios / `unverified`; sin hardware ni datos reales.
+
 ---
 
 ## Apéndices

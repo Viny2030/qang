@@ -1,0 +1,89 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-20"
+lang: es
+---
+
+# ¿Hay ventaja de `qang` en cuantimetría? {#sec-qjax106}
+
+**Simulación física estándar e identidades analíticas.** La metrología de `qang` se implementa en `qang.qmetro`, `qang.qchronos`, `qang.qfisher` y `qang.statistics`, con backends NumPy/JAX, semilla fija y presupuesto de disparos explícito. Sin datos de reloj real, sin hardware y sin afirmación de ventaja física.
+
+**Modelado teórico exploratorio / `unverified`.** `qang.qtimeloop` y `qang.qbh` quedan fuera de esta evaluación. `m\text{-}qg` no es metro, segundo ni rad; `qga` es una fase normalizada ($1000$ qga = $2\pi$).
+
+## Criterio de ventaja y cotas
+
+Para $m$ repeticiones independientes, la cota cuántica de Cramér-Rao es
+
+$$
+\operatorname{Var}(\hat\theta)\ \ge\ \frac{1}{m\,F_Q(\theta)},
+$$
+
+donde $F_Q$ es la información cuántica de Fisher. Estados separables dan el límite estándar (SQL) $\Delta\theta\sim N^{-1/2}$; los estados entrelazados pueden alcanzar el límite de Heisenberg $\Delta\theta\sim N^{-1}$ solo si el modelo, el ruido y la contabilidad de recursos lo permiten. Bajo desfase markoviano independiente en Ramsey,
+
+$$
+F_{\rm GHZ}(T)=n^2T^2e^{-2nT/T_2},\quad T^*_{\rm GHZ}=\frac{T_2}{2n};\qquad
+F_{\rm prod}(T)=nT^2e^{-2T/T_2},\quad T^*_{\rm prod}=\frac{T_2}{2},
+$$
+
+y ambos máximos valen $nT_2/(4e)$: **no hay ventaja Heisenberg asintótica** en ese régimen. Por tanto, un cambio de unidad no cuenta como ganancia metrológica.
+
+## API de cuantimetría en `qang`
+
+| Módulo | Función / lectura | Parámetros | Métrica |
+| :--- | :--- | :--- | :--- |
+| `qang.qmetro` | `ramsey_fisher_phi`, Fisher de frecuencia, GHZ/producto, termometría, redshift | $C,\phi,\omega,T,T_2,n,\Delta h$ | `fisher_phi`, `shots_resolve_1m` |
+| `qang.qchronos` | $qg_Z=C\cos(\omega T+\phi_0)$, $C=e^{-T/T_2}$ | $\omega,T,T_2,\phi_0$, `n_shots` | `fisher_phase_per_shot`, `shot_sigma_qga`, `shot_sigma_mqg` |
+| `qang.qfisher` | métrica de Fubini-Study, QFI, CFI-Z, paso natural | estado y generador | QFI/CFI en qga, $(2\pi/1000)^2$ |
+| `qang.statistics` | varianza exacta de $\hat q_{gZ}$ y aproximación delta | $\theta$, `n_shots` | $\sin^2\theta/N$, $1/N$ |
+| `qang.qga`, `qang.core`, `qang.probability` | $qg_Z=\langle Z\rangle$, $m\text{-}qg=1000\,qg_Z$, `qg_from_p0` | $p_0$, `qg_Z` | reexpresión de la misma información |
+
+Estas piezas fijan una escala angular-probabilística común y vuelven trazables las conversiones entre fase, probabilidad y lectura Z. El propio código advierte que las cantidades derivadas no añaden información ausente en $p_0$.
+
+## Evidencia registrada en el repositorio
+
+```python
+python tools/verify_cap101.py
+python tools/verify_cap11.py
+python tools/verify_cap09.py
+python -m pytest -q --tb=no tests/test_qchronos.py tests/test_qmetro.py tests/test_qfisher.py
+```
+
+| Comparación | Línea base sin `qang` | Con `qang` | Lectura |
+| :--- | :--- | :--- | :--- |
+| Ramsey sesgado (cap. 101, `tools/verify_cap101.py`) | `abs_err_phase_rad=0.031415927`; `common_scale=NaN`; `shot_budget_qga=NaN` | `phase_error_qga=5.0`; `qg_z_error_mqg=-26.844765`; `fisher_phase_per_shot=0.730208`; `shot_sigma_qga=1.862502`; `n_shots=10000` | Misma desviación física, expresada en escala común con presupuesto explícito |
+| GHZ vs producto (`tools/verify_cap11.py`) | $nT^2e^{-2T/T_2}$ | $n^2T^2e^{-2nT/T_2}$; mismo máximo $nT_2/(4e)$ | `no gain` bajo desfase markoviano |
+| Reescalado Fisher/qga (`tools/verify_cap09.py`) | CFI/QFI en radianes | Mismo contenido con factor $(2\pi/1000)^2$ | Cambio de unidades, no mitigación de `barren plateaus` |
+| Smoke áreas 1-9 (`tools/verify_areas_1_9.py`) | — | `ramsey_fisher_phi=0.81`; `shots_resolve_1m_3sigma=104.042229`; backend `jax` | Cálculo analítico reproducible, no benchmark de precisión |
+
+El capítulo 101 lo declara sin ambigüedad: `qang` no altera la dinámica ni mejora la precisión del modelo. El informe completo está en `reports/Ventaja de qang en cuantimetría.md`, con notas en `research_notes/Ventaja de qang en cuantimetría/`.
+
+## Veredicto
+
+Sí hay aportes: **ventaja operativa de representación y auditoría**. `qang` homogeniza unidades, adjunta cotas de Fisher y calcula el presupuesto de disparos en las mismas unidades. No hay evidencia de menor error, menor sesgo, mejor cobertura ni mejor escalado frente a una línea base correctamente normalizada. Para reclamar ventaja física haría falta un benchmark pre-registrado con igual $N$, iguales disparos, igual tiempo de interrogación, igual ruido y estimador comparable; finalmente, validación en hardware.
+
+## Inferencia causal {#sec-causal-qjax106}
+
+![DAG causal](figuras/causal/dag_qjax106.svg)
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): parametrización y estimador (`rad`/MLE vs. `qg`/Bayes-Wilson) $\to$ Desenlace ($Y$): RMSE, sesgo, cobertura, Fisher y presupuesto de disparos $\to$ Confusores: unidades, $T_2$, pérdida y $N$ $\to$ Mediadores: lectura `qg` y cómputo de Fisher $\to$ Colisionador: reportar solo configuraciones con métrica disponible $\to$ Alcance: `simulación física estándar`; sin `qang.qtimeloop` ni `qang.qbh`.
+
+- **Tratamiento ($T$):** elegir coordenada (`rad` vs. `qg_Z`/`qga`) y estimador (MLE vs. Bayes/Wilson).
+- **Desenlace ($Y$):** RMSE, sesgo, cobertura, `fisher_phase_per_shot`, `shot_sigma_qga`.
+- **Confusores ($Z$):** unidades, $T_2$, pérdida, ruido $1/f$ y número de disparos $N$.
+- **Mediadores ($M$):** lectura `qg`, conversiones y cómputo de Fisher.
+- **Colisionador / sesgo de selección:** reportar solo configuraciones con métrica reportada.
+- **Supuestos:** mismos conteos, semillas y regla de decisión en ambos brazos.
+- **Amenazas:** atribuir a la unidad una ganancia que proviene del estimador o del filtro.
+- **Alcance:** auditoría/representación; sin ventaja metrológica demostrada.
+
+```{mermaid}
+flowchart LR
+  Z[Z: unidades/T2/ruido/N] --> T[T: coordenada + estimador]
+  Z --> Y[Y: RMSE/sesgo/Fisher/shots]
+  T --> M[M: lectura qg + Fisher]
+  M --> Y
+  C[Seleccion: solo metricas reportadas]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

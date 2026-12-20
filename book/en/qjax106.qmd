@@ -1,0 +1,89 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-20"
+lang: en
+---
+
+# Is there a `qang` advantage in quantum metrology? {#sec-qjax106-en}
+
+**Standard physical simulation and analytic identities.** The metrology layer of `qang` lives in `qang.qmetro`, `qang.qchronos`, `qang.qfisher` and `qang.statistics`, with NumPy/JAX backends, fixed seed and explicit shot budget. No atomic-clock data, no hardware and no claim of physical advantage.
+
+**Exploratory theoretical modeling / `unverified`.** `qang.qtimeloop` and `qang.qbh` are outside this assessment. `m\text{-}qg` is not a metre, second or radian; `qga` is a normalized phase ($1000$ qga = $2\pi$).
+
+## Advantage criterion and bounds
+
+For $m$ independent repetitions, the quantum Cramér-Rao bound is
+
+$$
+\operatorname{Var}(\hat\theta)\ \ge\ \frac{1}{m\,F_Q(\theta)},
+$$
+
+where $F_Q$ is the quantum Fisher information. Separable states give the standard quantum limit (SQL) $\Delta\theta\sim N^{-1/2}$; entangled states can reach the Heisenberg limit $\Delta\theta\sim N^{-1}$ only when the model, noise and resource accounting allow it. Under independent Markovian dephasing in Ramsey,
+
+$$
+F_{\rm GHZ}(T)=n^2T^2e^{-2nT/T_2},\quad T^*_{\rm GHZ}=\frac{T_2}{2n};\qquad
+F_{\rm prod}(T)=nT^2e^{-2T/T_2},\quad T^*_{\rm prod}=\frac{T_2}{2},
+$$
+
+and both maxima equal $nT_2/(4e)$: **no asymptotic Heisenberg advantage** in that regime. A unit change therefore does not count as metrological gain.
+
+## Quantum-metrology API in `qang`
+
+| Module | Function / reading | Parameters | Metric |
+| :--- | :--- | :--- | :--- |
+| `qang.qmetro` | `ramsey_fisher_phi`, frequency Fisher, GHZ/product, thermometry, redshift | $C,\phi,\omega,T,T_2,n,\Delta h$ | `fisher_phi`, `shots_resolve_1m` |
+| `qang.qchronos` | $qg_Z=C\cos(\omega T+\phi_0)$, $C=e^{-T/T_2}$ | $\omega,T,T_2,\phi_0$, `n_shots` | `fisher_phase_per_shot`, `shot_sigma_qga`, `shot_sigma_mqg` |
+| `qang.qfisher` | Fubini-Study metric, QFI, CFI-Z, natural step | state and generator | QFI/CFI in qga, $(2\pi/1000)^2$ |
+| `qang.statistics` | exact variance of $\hat q_{gZ}$ and delta approximation | $\theta$, `n_shots` | $\sin^2\theta/N$, $1/N$ |
+| `qang.qga`, `qang.core`, `qang.probability` | $qg_Z=\langle Z\rangle$, $m\text{-}qg=1000\,qg_Z$, `qg_from_p0` | $p_0$, `qg_Z` | re-expression of the same information |
+
+These pieces fix a common angular-probabilistic scale and make conversions among phase, probability and Z reading traceable. The code itself warns that derived quantities add no information absent from $p_0$.
+
+## Evidence recorded in the repository
+
+```python
+python tools/verify_cap101.py
+python tools/verify_cap11.py
+python tools/verify_cap09.py
+python -m pytest -q --tb=no tests/test_qchronos.py tests/test_qmetro.py tests/test_qfisher.py
+```
+
+| Comparison | Baseline without `qang` | With `qang` | Reading |
+| :--- | :--- | :--- | :--- |
+| Biased Ramsey (ch. 101, `tools/verify_cap101.py`) | `abs_err_phase_rad=0.031415927`; `common_scale=NaN`; `shot_budget_qga=NaN` | `phase_error_qga=5.0`; `qg_z_error_mqg=-26.844765`; `fisher_phase_per_shot=0.730208`; `shot_sigma_qga=1.862502`; `n_shots=10000` | Same physical deviation, expressed on a common scale with explicit budget |
+| GHZ vs product (`tools/verify_cap11.py`) | $nT^2e^{-2T/T_2}$ | $n^2T^2e^{-2nT/T_2}$; same maximum $nT_2/(4e)$ | `no gain` under Markovian dephasing |
+| Fisher/qga rescaling (`tools/verify_cap09.py`) | CFI/QFI in radians | Same content with factor $(2\pi/1000)^2$ | Unit change, not `barren plateaus` mitigation |
+| Areas 1-9 smoke test (`tools/verify_areas_1_9.py`) | — | `ramsey_fisher_phi=0.81`; `shots_resolve_1m_3sigma=104.042229`; backend `jax` | Reproducible analytic calculation, not a precision benchmark |
+
+Chapter 101 states it without ambiguity: `qang` does not alter the dynamics nor improve the precision of the model. The full report is `reports/Ventaja de qang en cuantimetría.md`, with notes in `research_notes/Ventaja de qang en cuantimetría/`.
+
+## Verdict
+
+There are contributions: an **operational advantage of representation and audit**. `qang` homogenizes units, attaches Fisher bounds and computes the shot budget in the same units. There is no evidence of lower error, lower bias, better coverage or better scaling against a correctly normalized baseline. A physical advantage would require a pre-registered benchmark with equal $N$, equal shots, equal interrogation time, equal noise and a comparable estimator, plus eventual hardware validation.
+
+## Causal inference {#sec-causal-qjax106-en}
+
+![Causal DAG](figuras/causal/dag_qjax106.svg)
+
+> **Chapter causal inference:** Treatment ($T$): parametrization and estimator (`rad`/MLE vs. `qg`/Bayes-Wilson) $\to$ Outcome ($Y$): RMSE, bias, coverage, Fisher and shot budget $\to$ Confounders: units, $T_2$, loss and $N$ $\to$ Mediators: `qg` reading and Fisher computation $\to$ Collider: reporting only configurations with an available metric $\to$ Scope: `standard physical simulation`; no `qang.qtimeloop` or `qang.qbh`.
+
+- **Treatment ($T$):** choose coordinate (`rad` vs. `qg_Z`/`qga`) and estimator (MLE vs. Bayes/Wilson).
+- **Outcome ($Y$):** RMSE, bias, coverage, `fisher_phase_per_shot`, `shot_sigma_qga`.
+- **Confounders ($Z$):** units, $T_2$, loss, $1/f$ noise and shot count $N$.
+- **Mediators ($M$):** `qg` reading, conversions and Fisher computation.
+- **Collider / selection bias:** report only configurations with an available metric.
+- **Assumptions:** same counts, seeds and decision rule in both arms.
+- **Threats:** attributing to the unit a gain that comes from the estimator or filter.
+- **Scope:** audit/representation; no demonstrated metrological advantage.
+
+```{mermaid}
+flowchart LR
+  Z[Z: units/T2/noise/N] --> T[T: coordinate + estimator]
+  Z --> Y[Y: RMSE/bias/Fisher/shots]
+  T --> M[M: qg reading + Fisher]
+  M --> Y
+  C[Selection: only reported metrics]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```
