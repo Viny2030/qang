@@ -39,7 +39,7 @@ hasta que exista una corrida real (Parte X).
 2.1 La compuerta elemental RQangGate(qg_Z) y su descomposición nativa en Ry(θ) — §6
 2.2 El operador universal U3_qang(qg_Z, φ, λ): matriz algebraica cerrada y desacople de fases — **cerrado y probado en cap. 110**
 2.3 Verificación de U3_qang contra librerías estándar a precisión de máquina (I, H, X, Z) — **cerrado y probado en cap. 110**
-2.4 🔬 Generalización a qudits (d ≥ 3) por la subálgebra de Cartan de su(d) y matrices de Gell-Mann (punto de partida: la prueba del qutrit, §70–§72)
+2.4 Generalización a qudits (d ≥ 3) por la subálgebra de Cartan de su(d) y matrices de Gell-Mann — **cerrado y probado como identidad en cap. 111** (sin ventaja; sin hardware)
 2.5 El principio de área de pulso mínima (`qang.pulse_area`) y el amortiguamiento cos θ·e^(−θ²σ²/2) — §160
 2.6 La compuerta qg con signo y la pantalla sin ruido de cuánto T1 deja pasar el filtro — §68
 2.7 Un único orden de qubits para todos los SDK (Qiskit, Cirq, PennyLane, Braket, pytket) — §130
@@ -692,6 +692,9 @@ hasta que exista una corrida real (Parte X).
 ### Capítulo 110. Operador universal `U3_qang`: verificación y lectura en m-qg. `book/es/qjax110.qmd`
 110.1 Cierre de los renglones 2.2–2.3: $U_3^{qg}(q,\varphi,\lambda)$ con $c=\sqrt{(1+q)/2}$, $s=\sqrt{(1-q)/2}$ frente a la parametrización $\theta=\arccos q$; identidad $m_{\mathrm{out}}=q\,m_{\mathrm{in}}$; `qang.qu3g`, `tools/verify_cap110.py`, `experiments/p11_u3_qg_smoke.py`, `tests/test_qu3g.py`; rejilla 36 puntos, `gap_mean=2.178915e−17`, `gap_std=4.491723e−17`, `gap_var=2.017557e−33`, `gap_max=1.570092e−16`, `algebra_gap_max=0`; `simulación física estándar / exact`; identidad algebraica, sin ventaja.
 
+### Capítulo 111. Qudits: lecturas de Cartan en m-qg. `book/es/qjax111.qmd`
+111.1 Cierre del renglón 2.4: lecturas $m_k=1000\,c_k$ de la subálgebra de Cartan y reconstrucción $p_j=1/d+\tfrac12\sum_k(m_k/1000)(\lambda_k)_j$; caso $d=2$ → $qg_Z$; `qang.qqudit`, `tools/verify_cap111.py`, `experiments/p12_qudit_qg_smoke.py`, `tests/test_qqudit.py`; 16 puntos en $d\in\{2,3,4,6\}$, `gap_mean=2.653585e−17`, `gap_std=2.284310e−17`, `gap_var=5.218071e−34`, `gap_max=5.984796e−17`, `orth_max=6.661338e−16`; qutrit `m=(+500,+404.145188)` m-qg; `simulación física estándar / exact`; cambio de coordenadas, sin ventaja ni hardware.
+
 ---
 
 ## Apéndices
@@ -723,8 +726,7 @@ Bibliografía general y registro DOI de Zenodo (10.5281/zenodo.22832150 y prepri
 
 ## Resumen de pendientes antes de escribir
 
-**Por demostrar o sacar (🔬):** qudits con Gell-Mann
-(2.4); Householder, Grover como reflexión y la fórmula de transición (3.1–3.4); cifra del 33,9 % (4.5); Modelo Solar
+**Por demostrar o sacar (🔬):** Householder, Grover como reflexión y la fórmula de transición (3.1–3.4); cifra del 33,9 % (4.5); Modelo Solar
 Estándar (10.5); fenomenología 3+1 (11.5); enrutamiento metropolitano (13.5); P-CTC no lineales (14.6); Quantum
 Inspire (28.4, fuera del repo); Var_θ(F_eco) (28.5, sin definir); recuento total a mano (28.2).
 

@@ -1,0 +1,120 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-21"
+lang: en
+---
+
+# Qudits: Cartan readings in m-qg {#sec-qjax111-en}
+
+**Standard physical simulation / `exact`.** This chapter closes row 2.4 (qudits with Gell-Mann). The d-1 diagonal Cartan readings are written in m-qg and reconstruct the d populations; this is a **change of coordinates**, not a new physical quantity or a demonstrated advantage.
+
+**Deterministic verification.** Fixed population families (pure, uniform, skewed, near-pure) for $d\in\{2,3,4,6\}$: 16 points, backend `python-numpy`, `seed=N/A`. No hardware, no real qutrit.
+
+## From sigma_z to the Cartan subalgebra
+
+For a d-level qudit, the generalized diagonal Gell-Mann matrices are
+
+$$
+(\lambda_k)_j=\sqrt{\frac{2}{k(k+1)}}\begin{cases}1,&j<k\\-k,&j=k\\0,&j>k\end{cases},\qquad k=1,\dots,d-1,
+$$
+
+with $\operatorname{Tr}(\lambda_j\lambda_k)=2\delta_{jk}$ and $\sum_j(\lambda_k)_j=0$. Their expectations $c_k=\langle\lambda_k\rangle=\sum_j(\lambda_k)_j p_j$ determine the populations:
+
+$$
+p_j=\frac1d+\frac12\sum_{k=1}^{d-1}c_k(\lambda_k)_j.
+$$
+
+The qang reading of each generator is $m_k=1000\,c_k$ [m-qg]. For $d=2$ there is one generator, $\lambda_1=\sigma_z$, and $c_1=p_0-p_1=qg_Z$: the Chapter 1 definition is the exact limit. A vector of d populations has d-1 degrees of freedom after normalization; the vector of d-1 m-qg readings has the same.
+
+## API and reproducible verification
+
+| Function | Input | Output | Status |
+| :--- | :--- | :--- | :--- |
+| `cartan_milliqang` | $p\in\Delta^{d-1}$ | $m_k=1000\,c_k$ [m-qg] | linear |
+| `populations_from_milliqang` | $m_k$ | reconstructed $p$ | exact inverse |
+| `cartan_roundtrip_gap` | $p$ | $\max_j|p_j-p_j'|$ | identity |
+| `cartan_orthogonality_gap` | $d$ | $\max|GG^\top-2I|$ | normalization |
+| `qubit_limit` | $(p_0,p_1)$ | $qg_Z$, $m$, $p_0$ | $d=2$ case |
+| `leakage_readings` | $(p_0,p_1,p_2)$ | qutrit readings | deterministic |
+| `qudit_readings` | $p$ | contrast and degrees of freedom | deterministic |
+| `sweep_cartan_roundtrip` | dimensions | mean/std/variance/max | deterministic |
+
+```python
+from qang.qqudit import leakage_readings, qubit_limit
+
+print(f"{qubit_limit([0.75, 0.25])['m_mqg']:.1f}")   # +500.0 m-qg
+r = leakage_readings(0.7, 0.2, 0.1)
+print(f"{r['m1_mqg']:.6f} {r['m2_mqg']:.6f}")        # +500.000000 +404.145188
+```
+
+```bash
+python experiments/p12_qudit_qg_smoke.py --d 2 3 4 6
+python tools/verify_cap111.py
+python -m pytest -q --tb=no tests/test_qqudit.py
+```
+
+## Operational contrast: without qang vs. with qang
+
+| Metric / action | Without qang (population vector) | With qang (Cartan readings) | Difference | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| Coordinates | $p_0,\dots,p_{d-1}$ | $m_1,\dots,m_{d-1}$ [m-qg] | change of basis | `exact` |
+| Degrees of freedom | $d-1$ (normalization) | $d-1$ readings | equal | `exact` |
+| $d=2$ case | $p_0-p_1$ | $qg_Z=m/1000$ | same number | `exact` |
+| Reconstruction | $p$ directly | $p_j=1/d+\tfrac12\sum_k(m_k/1000)(\lambda_k)_j$ | gap `5.98e−17` | `exact` |
+| Normalization | $\sum p_j=1$ | $\sum_j(\lambda_k)_j=0$ | consistent | `exact` |
+| Leakage reading | population $p_2$ | combination of $m_1,m_2$ | same information | `exact` |
+| Advantage | — | — | none | `no gain` |
+
+**Balance.** Writing the readings in m-qg unifies notation with the rest of the book; it adds no degrees of freedom and reduces no uncertainty. Transmon leakage to level $|2\rangle$ remains a population problem: encoding it in $m_1,m_2$ does not measure it better (§70).
+
+## Deterministic results (2026-12-21)
+
+Qutrit with $p=(0.70,0.20,0.10)$:
+
+| Magnitude | Value |
+| :--- | :--- |
+| $m_1$ [m-qg] | +500.000000 |
+| $m_2$ [m-qg] | +404.145188 |
+| Reconstructed $p$ | (0.700000, 0.200000, 0.100000) |
+| Reconstruction gap | 0.00e+00 |
+| Trace gap | 1.11e−16 |
+
+Sweep of 16 points over $d\in\{2,3,4,6\}$:
+
+| Magnitude | Mean | Std | Variance | Max |
+| :--- | :--- | :--- | :--- | :--- |
+| Round-trip gap | 2.653585e−17 | 2.284310e−17 | 5.218071e−34 | 5.984796e−17 |
+| Orthogonality $GG^\top-2I$ | — | — | — | 6.661338e−16 |
+
+The $d=3$ generators match the diagonals of PennyLane's `qml.GellMann` indices 3 and 8 to `1e−15`, and the $d=2$ case matches $\sigma_z$. No stochastic sweep, no hardware and no sensitivity comparison against an optimal estimator.
+
+## Verdict
+
+Row 2.4 is **closed and verified as a coordinate identity**: the Cartan readings in m-qg reconstruct populations to machine precision and reduce to $qg_Z$ for $d=2$. There is no information gain, lower variance or metrological advantage; the qudit generalization extends the unit, it is not a new measurement.
+
+## Causal inference {#sec-causal-qjax111-en}
+
+![Causal DAG](figuras/causal/dag_qjax111.svg)
+
+> **Chapter causal inference:** Treatment ($T$): report the qudit as populations or as Cartan readings in m-qg $\to$ Outcome ($Y$): reconstruction $p'$, gap and trace $\to$ Confounders: dimension $d$, population family and floating-point precision $\to$ Mediators: matrix $G$ and the $1/d$ term $\to$ Collider: requiring valid populations in $\Delta^{d-1}$ $\to$ Scope: `standard physical simulation / exact`, no advantage.
+
+- **Treatment ($T$):** vector $p$ (without qang) vs. $m_k=1000c_k$ (with qang).
+- **Outcome ($Y$):** `roundtrip_gap`, `trace_gap`, `orth_max`.
+- **Confounders ($Z$):** dimension $d$, population family, floating-point precision.
+- **Mediators ($M$):** Cartan matrix $G$ and the uniform term $1/d$.
+- **Collider / selection bias:** requiring $p_j\in[0,1]$ and $\sum p_j=1$.
+- **Assumptions:** same state in both arms, generators normalized with $\operatorname{Tr}\lambda_j\lambda_k=2\delta_{jk}$.
+- **Threats:** confusing a change of basis with advantage; extrapolating the identity to noise, real leakage or hardware.
+- **Scope:** `standard physical simulation / exact`; algebraic identity, no counterfactual inference about devices.
+
+```{mermaid}
+flowchart LR
+  Z[Z: dimension/family/precision] --> T[T: populations vs m-qg readings]
+  Z --> Y[Y: roundtrip/trace/orth]
+  T --> M[M: matrix G and 1/d term]
+  M --> Y
+  C[Selection: p in simplex]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

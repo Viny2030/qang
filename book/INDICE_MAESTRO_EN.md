@@ -40,7 +40,7 @@ devices until a real run exists (Part X).
 2.1 The elementary gate RQangGate(qg_Z) and its native decomposition into Ry(θ) — §6
 2.2 The universal operator U3_qang(qg_Z, φ, λ): a closed algebraic matrix with decoupled phases — **closed and tested in ch. 110**
 2.3 Verification of U3_qang against standard libraries to machine precision (I, H, X, Z) — **closed and tested in ch. 110**
-2.4 🔬 Generalization to qudits (d ≥ 3) through the Cartan subalgebra of su(d) and the Gell-Mann matrices (starting point: the qutrit test, §70–§72)
+2.4 Generalization to qudits (d ≥ 3) through the Cartan subalgebra of su(d) and the Gell-Mann matrices — **closed and tested as an identity in ch. 111** (no advantage; no hardware)
 2.5 The minimal pulse-area principle (`qang.pulse_area`) and the damping cos θ·e^(−θ²σ²/2) — §160
 2.6 The signed qg gate and the noise-free screen for how much T1 the filter lets through — §68
 2.7 One qubit order for every SDK (Qiskit, Cirq, PennyLane, Braket, pytket) — §130
@@ -709,8 +709,7 @@ General bibliography and Zenodo DOI record (10.5281/zenodo.22832150 and associat
 
 ## Open items before writing
 
-**To prove or drop (🔬):** qudits with Gell-Mann
-(2.4); Householder, Grover as a reflection and the transition formula (3.1–3.4); the 33.9% figure (4.5); the Standard
+**To prove or drop (🔬):** Householder, Grover as a reflection and the transition formula (3.1–3.4); the 33.9% figure (4.5); the Standard
 Solar Model (10.5); 3+1 phenomenology (11.5); metropolitan routing (13.5); non-linear P-CTCs (14.6); Quantum
 Inspire (28.4, outside the repository); Var_θ(F_echo) (28.5, undefined); the full count by hand (28.2).
 
@@ -732,3 +731,6 @@ D-CTC (14.7) and the cost of postselection (14.8); larger black holes, the Page 
 
 ### Chapter 110. The universal operator `U3_qang`: verification and the m-qg reading. `book/en/qjax110.qmd`
 110.1 Closure of rows 2.2–2.3: $U_3^{qg}(q,\varphi,\lambda)$ with $c=\sqrt{(1+q)/2}$, $s=\sqrt{(1-q)/2}$ vs. the $\theta=\arccos q$ parametrization; identity $m_{\mathrm{out}}=q\,m_{\mathrm{in}}$; `qang.qu3g`, `tools/verify_cap110.py`, `experiments/p11_u3_qg_smoke.py`, `tests/test_qu3g.py`; 36-point grid, `gap_mean=2.178915e−17`, `gap_std=4.491723e−17`, `gap_var=2.017557e−33`, `gap_max=1.570092e−16`, `algebra_gap_max=0`; `standard physical simulation / exact`; algebraic identity, no advantage.
+
+### Chapter 111. Qudits: Cartan readings in m-qg. `book/en/qjax111.qmd`
+111.1 Closure of row 2.4: readings $m_k=1000\,c_k$ of the Cartan subalgebra and reconstruction $p_j=1/d+\tfrac12\sum_k(m_k/1000)(\lambda_k)_j$; $d=2$ → $qg_Z$; `qang.qqudit`, `tools/verify_cap111.py`, `experiments/p12_qudit_qg_smoke.py`, `tests/test_qqudit.py`; 16 points in $d\in\{2,3,4,6\}$, `gap_mean=2.653585e−17`, `gap_std=2.284310e−17`, `gap_var=5.218071e−34`, `gap_max=5.984796e−17`, `orth_max=6.661338e−16`; qutrit `m=(+500,+404.145188)` m-qg; `standard physical simulation / exact`; change of coordinates, no advantage or hardware.

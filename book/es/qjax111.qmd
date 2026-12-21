@@ -1,0 +1,120 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-21"
+lang: es
+---
+
+# Qudits: lecturas de Cartan en m-qg {#sec-qjax111}
+
+**Simulación física estándar / `exact`.** Este capítulo cierra el renglón 2.4 (generalización a qudits con Gell-Mann). Las $d-1$ lecturas diagonales de Cartan se expresan en m-qg y reconstruyen las $d$ poblaciones; es un **cambio de coordenadas**, no una nueva magnitud física ni una ventaja demostrada.
+
+**Verificación determinista.** Familias fijas de probabilidades (pura, uniforme, sesgada, casi pura) para $d\in\{2,3,4,6\}$: 16 puntos, backend `python-numpy`, `seed=N/A`. Sin hardware, sin qutrit real.
+
+## De $\sigma_z$ a la subálgebra de Cartan
+
+Para un qudit de $d$ niveles, las matrices diagonales de Gell-Mann generalizadas son
+
+$$
+(\lambda_k)_j=\sqrt{\frac{2}{k(k+1)}}\begin{cases}1,&j<k\\-k,&j=k\\0,&j>k\end{cases},\qquad k=1,\dots,d-1,
+$$
+
+con $\operatorname{Tr}(\lambda_j\lambda_k)=2\delta_{jk}$ y $\sum_j(\lambda_k)_j=0$. Sus valores esperados $c_k=\langle\lambda_k\rangle=\sum_j(\lambda_k)_j p_j$ fijan las poblaciones:
+
+$$
+p_j=\frac1d+\frac12\sum_{k=1}^{d-1}c_k(\lambda_k)_j.
+$$
+
+La lectura qang de cada generador es $m_k=1000\,c_k$ [m-qg]. Para $d=2$ hay uno solo, $\lambda_1=\sigma_z$, y $c_1=p_0-p_1=qg_Z$: la definición del capítulo 1 queda como caso límite exacto. Un vector de $d$ probabilidades tiene $d-1$ grados de libertad por la normalización; el vector de $d-1$ lecturas m-qg tiene los mismos.
+
+## API y verificación reproducible
+
+| Función | Entrada | Salida | Estatus |
+| :--- | :--- | :--- | :--- |
+| `cartan_milliqang` | $p\in\Delta^{d-1}$ | $m_k=1000\,c_k$ [m-qg] | lineal |
+| `populations_from_milliqang` | $m_k$ | $p$ reconstruido | inversa exacta |
+| `cartan_roundtrip_gap` | $p$ | $\max_j|p_j-p_j'|$ | identidad |
+| `cartan_orthogonality_gap` | $d$ | $\max|GG^\top-2I|$ | normalización |
+| `qubit_limit` | $(p_0,p_1)$ | $qg_Z$, $m$, $p_0$ | caso $d=2$ |
+| `leakage_readings` | $(p_0,p_1,p_2)$ | lecturas del qutrit | determinista |
+| `qudit_readings` | $p$ | contraste y grados de libertad | determinista |
+| `sweep_cartan_roundtrip` | dimensiones | media/desvío/varianza/máx. | determinista |
+
+```python
+from qang.qqudit import leakage_readings, qubit_limit
+
+print(f"{qubit_limit([0.75, 0.25])['m_mqg']:.1f}")   # +500.0 m-qg
+r = leakage_readings(0.7, 0.2, 0.1)
+print(f"{r['m1_mqg']:.6f} {r['m2_mqg']:.6f}")        # +500.000000 +404.145188
+```
+
+```bash
+python experiments/p12_qudit_qg_smoke.py --d 2 3 4 6
+python tools/verify_cap111.py
+python -m pytest -q --tb=no tests/test_qqudit.py
+```
+
+## Contraste operativo: sin qang vs. con qang
+
+| Métrica / acción | Sin qang (vector de poblaciones) | Con qang (lecturas de Cartan) | Diferencia | Estatus |
+| :--- | :--- | :--- | :--- | :--- |
+| Coordenadas | $p_0,\dots,p_{d-1}$ | $m_1,\dots,m_{d-1}$ [m-qg] | cambio de base | `exact` |
+| Grados de libertad | $d-1$ (normalización) | $d-1$ lecturas | iguales | `exact` |
+| Caso $d=2$ | $p_0-p_1$ | $qg_Z=m/1000$ | mismo número | `exact` |
+| Reconstrucción | $p$ directo | $p_j=1/d+\tfrac12\sum_k(m_k/1000)(\lambda_k)_j$ | brecha `5.98e−17` | `exact` |
+| Normalización | $\sum p_j=1$ | $\sum_j(\lambda_k)_j=0$ | consistente | `exact` |
+| Lectura de fuga | población $p_2$ | combinación de $m_1,m_2$ | misma información | `exact` |
+| Ventaja | — | — | ninguna | `no gain` |
+
+**Balance.** Escribir las lecturas en m-qg unifica la notación con el resto del libro; no añade grados de libertad ni reduce la incertidumbre. La fuga de un transmon al nivel $|2\rangle$ sigue siendo un problema de población: codificarla en $m_1,m_2$ no la mide mejor (§70).
+
+## Resultados deterministas (2026-12-21)
+
+Qutrit con $p=(0{,}70,0{,}20,0{,}10)$:
+
+| Magnitud | Valor |
+| :--- | :--- |
+| $m_1$ [m-qg] | +500.000000 |
+| $m_2$ [m-qg] | +404.145188 |
+| $p$ reconstruido | (0.700000, 0.200000, 0.100000) |
+| Brecha de reconstrucción | 0.00e+00 |
+| Brecha de traza | 1.11e−16 |
+
+Barrido de 16 puntos sobre $d\in\{2,3,4,6\}$:
+
+| Magnitud | Media | Desvío | Varianza | Máximo |
+| :--- | :--- | :--- | :--- | :--- |
+| Brecha ida/vuelta | 2.653585e−17 | 2.284310e−17 | 5.218071e−34 | 5.984796e−17 |
+| Ortogonalidad $GG^\top-2I$ | — | — | — | 6.661338e−16 |
+
+Los generadores $d=3$ coinciden con las diagonales de `qml.GellMann` índices 3 y 8 de PennyLane a `1e−15`, y el caso $d=2$ con $\sigma_z$. Sin barrido estocástico, sin hardware y sin comparación de sensibilidad frente a un estimador óptimo.
+
+## Veredicto
+
+El renglón 2.4 queda **cerrado y verificado como identidad de coordenadas**: las lecturas de Cartan en m-qg reconstruyen las poblaciones a precisión de máquina y reducen a $qg_Z$ cuando $d=2$. No hay ganancia de información, menor varianza ni ventaja metrológica; la generalización a qudits es una extensión de la unidad, no una medición nueva.
+
+## Inferencia causal {#sec-causal-qjax111}
+
+![DAG causal](figuras/causal/dag_qjax111.svg)
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): reportar el qudit por poblaciones o por lecturas de Cartan en m-qg $\to$ Desenlace ($Y$): reconstrucción $p'$, brecha y traza $\to$ Confusores: dimensión $d$, familia de poblaciones y precisión float $\to$ Mediadores: matriz $G$ y normalización $1/d$ $\to$ Colisionador: exigir poblaciones válidas en $\Delta^{d-1}$ $\to$ Alcance: `simulación física estándar / exact`, sin ventaja.
+
+- **Tratamiento ($T$):** vector $p$ (sin qang) frente a $m_k=1000c_k$ (con qang).
+- **Desenlace ($Y$):** `roundtrip_gap`, `trace_gap`, `orth_max`.
+- **Confusores ($Z$):** dimensión $d$, familia de poblaciones, precisión float.
+- **Mediadores ($M$):** matriz de Cartan $G$ y término uniforme $1/d$.
+- **Colisionador / sesgo de selección:** exigir $p_j\in[0,1]$ y $\sum p_j=1$.
+- **Supuestos:** mismo estado en ambos brazos, generadores normalizados con $\operatorname{Tr}\lambda_j\lambda_k=2\delta_{jk}$.
+- **Amenazas:** confundir cambio de base con ventaja; extrapolar la identidad a ruido, fuga real o hardware.
+- **Alcance:** `simulación física estándar / exact`; identidad algebraica, sin inferencia contrafactual sobre dispositivos.
+
+```{mermaid}
+flowchart LR
+  Z[Z: dimension/familia/precision] --> T[T: poblaciones vs lecturas m-qg]
+  Z --> Y[Y: roundtrip/trace/orth]
+  T --> M[M: matriz G y termino 1/d]
+  M --> Y
+  C[Seleccion: p en simplex]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```
