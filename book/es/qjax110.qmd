@@ -1,0 +1,138 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-21"
+lang: es
+---
+
+# Operador universal `U3_qang`: verificación y lectura en m-qg {#sec-qjax110}
+
+**Simulación física estándar / `exact`.** Este capítulo cierra los renglones 2.2–2.3 del índice: el operador universal de un qubit escrito en $q=qg_Z$ y su comprobación contra la parametrización trigonométrica estándar. Es una **identidad algebraica**; no hay canal cuántico nuevo, menor varianza ni ventaja demostrada.
+
+**Verificación determinista.** Rejilla $q\in\{-1,-0{,}75,\dots,1\}$, $\varphi\in\{0,0{,}7\}$, $\lambda\in\{0,1{,}3\}$ (36 puntos), backend `python-numpy`, `seed=N/A` (sin muestreo aleatorio). Cifras dentro de precisión float.
+
+## Dos parametrizaciones del mismo operador
+
+La compuerta universal de Qiskit es $U(\theta,\varphi,\lambda)$. Con $q=\cos\theta$ los semiángulos son algebraicos:
+
+$$
+\cos\frac\theta2=\sqrt{\frac{1+q}{2}},\qquad \sin\frac\theta2=\sqrt{\frac{1-q}{2}},
+$$
+
+y la forma sin qang calcula primero $\theta=\arccos q$ y después $\cos(\theta/2)$, $\sin(\theta/2)$:
+
+$$
+U_3^{qg}(q,\varphi,\lambda)=
+\begin{pmatrix}
+c & -e^{i\lambda}s\\
+e^{i\varphi}s & e^{i(\varphi+\lambda)}c
+\end{pmatrix},\quad
+(c,s)=
+\begin{cases}
+\bigl(\sqrt{(1+q)/2},\sqrt{(1-q)/2}\bigr) & \text{con qang},\\
+\bigl(\cos(\arccos q/2),\sin(\arccos q/2)\bigr) & \text{sin qang}.
+\end{cases}
+$$
+
+Las dos columnas de la matriz de transición $T(q)=|U_{ij}|^2$ no dependen de las fases:
+
+$$
+T(q)=\begin{pmatrix}\frac{1+q}{2}&\frac{1-q}{2}\\[0.5ex]\frac{1-q}{2}&\frac{1+q}{2}\end{pmatrix}.
+$$
+
+La lectura se transforma de forma especialmente simple. Si $m=1000(2p-1)$, entonces
+
+$$
+m_{\mathrm{out}}=1000\bigl(2p_{\mathrm{in}}\tfrac{1+q}{2}+2(1-p_{\mathrm{in}})\tfrac{1-q}{2}-1\bigr)=q\,m_{\mathrm{in}}.
+$$
+
+La compuerta **multiplica** la lectura m-qg por $q$; sin qang se escriben dos productos de probabilidades. Es la misma física escrita en dos unidades.
+
+## API y verificación reproducible
+
+| Función | Entrada | Salida | Estatus |
+| :--- | :--- | :--- | :--- |
+| `u3_from_qg` | $q,\varphi,\lambda$ | $U_3^{qg}$ con $c,s$ algebraicos | identidad |
+| `u3_from_theta` | $\theta,\varphi,\lambda$ | $U(\theta,\varphi,\lambda)$ trigonométrica | baseline |
+| `u3_parametrization_gap` | $q,\varphi,\lambda$ | $\max_{ij}|U^{qg}-U^{\theta}|_{ij}$ | exacto |
+| `u3_algebra_gap` | $q,\varphi,\lambda$ | diferencia vs. `qang.algebra.u3_qang` | exacto |
+| `milliqang_after_u3` | $q,m_{\mathrm{in}}$ | $m_{\mathrm{out}}=q\,m_{\mathrm{in}}$ | identidad |
+| `check_standard_gates` | — | brecha contra $I,X,Z,H$ | exacta |
+| `sweep_u3_gap` | rejilla | media/desvío/varianza/máx. | determinista |
+
+```python
+from qang.qu3g import sweep_u3_gap, milliqang_after_u3
+
+row = sweep_u3_gap([-1, -0.5, 0, 0.5, 1], [0.0, 0.7], [0.0, 1.3])
+print(f"{row['parametrization_max']:.3e}")   # 1.570e-16
+print(f"{milliqang_after_u3(0.5, 500):.1f}")  # 250.0 m-qg
+```
+
+```bash
+python experiments/p11_u3_qg_smoke.py --q -1 -0.5 0 0.5 1
+python tools/verify_cap110.py
+python -m pytest -q --tb=no tests/test_qu3g.py
+```
+
+## Contraste operativo: sin qang vs. con qang
+
+| Métrica / acción | Sin qang (baseline trigonométrico) | Con qang ($q=qg_Z$) | Diferencia | Estatus |
+| :--- | :--- | :--- | :--- | :--- |
+| Parámetro | $\theta=\arccos q$ | $q\in[-1,1]$ directo | mismo punto de Bloch | `exact` |
+| Semiángulos | $\cos(\theta/2)$, $\sin(\theta/2)$ | $\sqrt{(1+q)/2}$, $\sqrt{(1-q)/2}$ | sin trigonometría en $q$ | `exact` |
+| Matriz $U_3$ | $U(\theta,\varphi,\lambda)$ | $U_3^{qg}(q,\varphi,\lambda)$ | brecha máx. `1.57e-16` | `exact` |
+| Población $|0\rangle$ | $p_{\mathrm{out}}=p_{\mathrm{in}}p+(1-p_{\mathrm{in}})(1-p)$ | $p_{\mathrm{out}}=(1+q(2p_{\mathrm{in}}-1))/2$ | álgebra equivalente | `exact` |
+| Lectura | dos productos de probabilidades | $m_{\mathrm{out}}=q\,m_{\mathrm{in}}$ | identidad lineal | `exact` |
+| Compuertas $I,X,Z,H$ | ángulos $0,\pi,\pi/2$ | $q=1,-1,1,0$ | misma matriz | `exact` |
+| Ventaja | — | — | ninguna | `no gain` |
+
+**Balance.** La forma qang elimina un `arccos` y dos evaluaciones trigonométricas, y hace explícita la linealidad de la lectura. No cambia el estado, la probabilidad ni la información: la diferencia media entre parametrizaciones es del orden de $10^{-17}$.
+
+## Resultados deterministas (2026-12-21)
+
+Rejilla de 36 puntos (`tools/verify_cap110.py`):
+
+| Magnitud | Media | Desvío | Varianza | Máximo |
+| :--- | :--- | :--- | :--- | :--- |
+| Brecha parametrización (`sin qang` vs. `con qang`) | 2.178915e−17 | 4.491723e−17 | 2.017557e−33 | 1.570092e−16 |
+| Brecha vs. `qang.algebra.u3_qang` | — | — | — | 0.000000e+00 |
+
+Compuertas estándar: $I=0$, $X=1{,}22\times10^{-16}$, $Z=1{,}22\times10^{-16}$, $H=1{,}41\times10^{-16}$. Extremos: $\theta=0$ → `0.00e+00`, $\theta=\pi$ → `6.12e−17`. Identidad de lectura: `m_gap_max=2.56e−13` sobre $m_{\mathrm{in}}\in\{-1000,-375,0,620,1000\}$ m-qg.
+
+Con $m_{\mathrm{in}}=+500$ m-qg (`experiments/p11_u3_qg_smoke.py`, 20 puntos): media `3.922047e−17`, desvío `5.429493e−17`, varianza `2.947939e−33`, máximo `1.570092e−16`.
+
+| $q$ | −1 | −0,5 | 0 | +0,5 | +1 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| $m_{\mathrm{out}}$ [m-qg] | −500 | −250 | 0 | +250 | +500 |
+
+Sin barrido estocástico, sin hardware y sin comparación de sensibilidad frente a un estimador óptimo.
+
+## Veredicto
+
+Los renglones 2.2–2.3 quedan **cerrados y verificados como identidad algebraica**: la forma $qg_Z$ de $U_3$ reproduce la parametrización estándar a precisión de máquina y la lectura obedece $m_{\mathrm{out}}=q\,m_{\mathrm{in}}$. No hay ganancia de información, menor varianza ni ventaja metrológica; la verificación es contra código propio y contra `qang.algebra`, no una nueva medición física.
+
+## Inferencia causal {#sec-causal-qjax110}
+
+![DAG causal](figuras/causal/dag_qjax110.svg)
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): parametrizar $U_3$ por $qg_Z$ frente a $\theta$ $\to$ Desenlace ($Y$): brecha de matriz, $m_{\mathrm{out}}$ y población $\to$ Confusores: $q$, fases y precisión float $\to$ Mediadores: $\sqrt{(1\pm q)/2}$ frente a $\cos(\theta/2)$ $\to$ Colisionador: reportar sólo qubits con $|q|\le1$ $\to$ Alcance: `simulación física estándar / exact`, sin ventaja.
+
+- **Tratamiento ($T$):** forma algebraica en $q$ (con qang) frente a $\theta=\arccos q$ (sin qang).
+- **Desenlace ($Y$):** `parametrization_gap`, `algebra_gap`, `m_out`, `p_out`.
+- **Confusores ($Z$):** valor de $q$, fases $\varphi,\lambda$, precisión float.
+- **Mediadores ($M$):** $\sqrt{(1\pm q)/2}$ frente a $\cos(\theta/2),\sin(\theta/2)$.
+- **Colisionador / sesgo de selección:** exigir $|q|\le1$ y $0\le p\le1$ para que la compuerta exista.
+- **Supuestos:** mismo punto de Bloch en ambos brazos, $\theta=\arccos q$, exactamente la misma fase global.
+- **Amenazas:** confundir ausencia de trigonometría con ventaja; extrapolar la identidad a ruido o hardware.
+- **Alcance:** `simulación física estándar / exact`; identidad algebraica, sin inferencia contrafactual sobre dispositivos.
+
+```{mermaid}
+flowchart LR
+  Z[Z: q/fases/precision] --> T[T: parametro qg vs theta]
+  Z --> Y[Y: gap/m_out/p_out]
+  T --> M[M: sqrt(1 q) vs cos(theta/2)]
+  M --> Y
+  C[Seleccion: solo q en -1 1]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

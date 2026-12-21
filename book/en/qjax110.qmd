@@ -1,0 +1,138 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-21"
+lang: en
+---
+
+# The universal operator `U3_qang`: verification and the m-qg reading {#sec-qjax110-en}
+
+**Standard physical simulation / `exact`.** This chapter closes index rows 2.2–2.3: the universal single-qubit operator written in $q=qg_Z$ and its check against the standard trigonometric parametrization. This is an **algebraic identity**; there is no new quantum channel, lower variance or demonstrated advantage.
+
+**Deterministic verification.** Grid $q\in\{-1,-0.75,\dots,1\}$, $\varphi\in\{0,0.7\}$, $\lambda\in\{0,1.3\}$ (36 points), backend `python-numpy`, `seed=N/A` (no random sampling). Figures are within floating-point precision.
+
+## Two parametrizations of the same operator
+
+Qiskit's universal gate is $U(\theta,\varphi,\lambda)$. With $q=\cos\theta$ the half angles are algebraic:
+
+$$
+\cos\frac\theta2=\sqrt{\frac{1+q}{2}},\qquad \sin\frac\theta2=\sqrt{\frac{1-q}{2}},
+$$
+
+while the baseline first computes $\theta=\arccos q$ and then $\cos(\theta/2)$, $\sin(\theta/2)$:
+
+$$
+U_3^{qg}(q,\varphi,\lambda)=
+\begin{pmatrix}
+c & -e^{i\lambda}s\\
+e^{i\varphi}s & e^{i(\varphi+\lambda)}c
+\end{pmatrix},\quad
+(c,s)=
+\begin{cases}
+\bigl(\sqrt{(1+q)/2},\sqrt{(1-q)/2}\bigr) & \text{with qang},\\
+\bigl(\cos(\arccos q/2),\sin(\arccos q/2)\bigr) & \text{without qang}.
+\end{cases}
+$$
+
+The transition matrix $T(q)=|U_{ij}|^2$ is phase-free:
+
+$$
+T(q)=\begin{pmatrix}\frac{1+q}{2}&\frac{1-q}{2}\\[0.5ex]\frac{1-q}{2}&\frac{1+q}{2}\end{pmatrix}.
+$$
+
+The reading transforms especially simply. With $m=1000(2p-1)$,
+
+$$
+m_{\mathrm{out}}=1000\bigl(2p_{\mathrm{in}}\tfrac{1+q}{2}+2(1-p_{\mathrm{in}})\tfrac{1-q}{2}-1\bigr)=q\,m_{\mathrm{in}}.
+$$
+
+The gate **multiplies** the m-qg reading by $q$; without qang one writes two probability products. Same physics, two units.
+
+## API and reproducible verification
+
+| Function | Input | Output | Status |
+| :--- | :--- | :--- | :--- |
+| `u3_from_qg` | $q,\varphi,\lambda$ | $U_3^{qg}$ with algebraic $c,s$ | identity |
+| `u3_from_theta` | $\theta,\varphi,\lambda$ | trigonometric $U(\theta,\varphi,\lambda)$ | baseline |
+| `u3_parametrization_gap` | $q,\varphi,\lambda$ | $\max_{ij}|U^{qg}-U^{\theta}|_{ij}$ | exact |
+| `u3_algebra_gap` | $q,\varphi,\lambda$ | difference vs. `qang.algebra.u3_qang` | exact |
+| `milliqang_after_u3` | $q,m_{\mathrm{in}}$ | $m_{\mathrm{out}}=q\,m_{\mathrm{in}}$ | identity |
+| `check_standard_gates` | — | gap against $I,X,Z,H$ | exact |
+| `sweep_u3_gap` | grid | mean/std/variance/max | deterministic |
+
+```python
+from qang.qu3g import sweep_u3_gap, milliqang_after_u3
+
+row = sweep_u3_gap([-1, -0.5, 0, 0.5, 1], [0.0, 0.7], [0.0, 1.3])
+print(f"{row['parametrization_max']:.3e}")   # 1.570e-16
+print(f"{milliqang_after_u3(0.5, 500):.1f}")  # 250.0 m-qg
+```
+
+```bash
+python experiments/p11_u3_qg_smoke.py --q -1 -0.5 0 0.5 1
+python tools/verify_cap110.py
+python -m pytest -q --tb=no tests/test_qu3g.py
+```
+
+## Operational contrast: without qang vs. with qang
+
+| Metric / action | Without qang (trigonometric baseline) | With qang ($q=qg_Z$) | Difference | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| Parameter | $\theta=\arccos q$ | $q\in[-1,1]$ directly | same Bloch point | `exact` |
+| Half angles | $\cos(\theta/2)$, $\sin(\theta/2)$ | $\sqrt{(1+q)/2}$, $\sqrt{(1-q)/2}$ | no trig in $q$ | `exact` |
+| Matrix $U_3$ | $U(\theta,\varphi,\lambda)$ | $U_3^{qg}(q,\varphi,\lambda)$ | max gap `1.57e-16` | `exact` |
+| Population $|0\rangle$ | $p_{\mathrm{out}}=p_{\mathrm{in}}p+(1-p_{\mathrm{in}})(1-p)$ | $p_{\mathrm{out}}=(1+q(2p_{\mathrm{in}}-1))/2$ | equivalent algebra | `exact` |
+| Reading | two probability products | $m_{\mathrm{out}}=q\,m_{\mathrm{in}}$ | linear identity | `exact` |
+| Gates $I,X,Z,H$ | angles $0,\pi,\pi/2$ | $q=1,-1,1,0$ | same matrix | `exact` |
+| Advantage | — | — | none | `no gain` |
+
+**Balance.** The qang form removes one `arccos` and two trigonometric evaluations and makes the linearity of the reading explicit. It changes neither state, probability nor information: the mean difference between parametrizations is of order $10^{-17}$.
+
+## Deterministic results (2026-12-21)
+
+Grid of 36 points (`tools/verify_cap110.py`):
+
+| Magnitude | Mean | Std | Variance | Max |
+| :--- | :--- | :--- | :--- | :--- |
+| Parametrization gap (without vs. with qang) | 2.178915e−17 | 4.491723e−17 | 2.017557e−33 | 1.570092e−16 |
+| Gap vs. `qang.algebra.u3_qang` | — | — | — | 0.000000e+00 |
+
+Standard gates: $I=0$, $X=1.22\times10^{-16}$, $Z=1.22\times10^{-16}$, $H=1.41\times10^{-16}$. Extremes: $\theta=0$ → `0.00e+00`, $\theta=\pi$ → `6.12e−17`. Reading identity: `m_gap_max=2.56e−13` over $m_{\mathrm{in}}\in\{-1000,-375,0,620,1000\}$ m-qg.
+
+With $m_{\mathrm{in}}=+500$ m-qg (`experiments/p11_u3_qg_smoke.py`, 20 points): mean `3.922047e−17`, std `5.429493e−17`, variance `2.947939e−33`, max `1.570092e−16`.
+
+| $q$ | −1 | −0.5 | 0 | +0.5 | +1 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| $m_{\mathrm{out}}$ [m-qg] | −500 | −250 | 0 | +250 | +500 |
+
+No stochastic sweep, no hardware and no sensitivity comparison against an optimal estimator.
+
+## Verdict
+
+Rows 2.2–2.3 are **closed and verified as an algebraic identity**: the $qg_Z$ form of $U_3$ reproduces the standard parametrization to machine precision and the reading obeys $m_{\mathrm{out}}=q\,m_{\mathrm{in}}$. There is no information gain, lower variance or metrological advantage; the check is against our own code and `qang.algebra`, not a new physical measurement.
+
+## Causal inference {#sec-causal-qjax110-en}
+
+![Causal DAG](figuras/causal/dag_qjax110.svg)
+
+> **Chapter causal inference:** Treatment ($T$): parametrize $U_3$ by $qg_Z$ vs. $\theta$ $\to$ Outcome ($Y$): matrix gap, $m_{\mathrm{out}}$ and population $\to$ Confounders: $q$, phases and floating-point precision $\to$ Mediators: $\sqrt{(1\pm q)/2}$ vs. $\cos(\theta/2)$ $\to$ Collider: reporting only qubits with $|q|\le1$ $\to$ Scope: `standard physical simulation / exact`, no advantage.
+
+- **Treatment ($T$):** algebraic form in $q$ (with qang) vs. $\theta=\arccos q$ (without qang).
+- **Outcome ($Y$):** `parametrization_gap`, `algebra_gap`, `m_out`, `p_out`.
+- **Confounders ($Z$):** value of $q$, phases $\varphi,\lambda$, floating-point precision.
+- **Mediators ($M$):** $\sqrt{(1\pm q)/2}$ vs. $\cos(\theta/2),\sin(\theta/2)$.
+- **Collider / selection bias:** requiring $|q|\le1$ and $0\le p\le1$ for the gate to exist.
+- **Assumptions:** same Bloch point in both arms, $\theta=\arccos q$, exactly the same global phase.
+- **Threats:** confusing no trigonometry with advantage; extrapolating the identity to noise or hardware.
+- **Scope:** `standard physical simulation / exact`; algebraic identity, no counterfactual inference about devices.
+
+```{mermaid}
+flowchart LR
+  Z[Z: q/phases/precision] --> T[T: qg parameter vs theta]
+  Z --> Y[Y: gap/m_out/p_out]
+  T --> M[M: sqrt(1 q) vs cos(theta/2)]
+  M --> Y
+  C[Selection: only q in -1 1]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```
