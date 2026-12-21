@@ -1,0 +1,119 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-21"
+lang: es
+---
+
+# Analogía del decibelio: qué añade y qué no añade la escala `qang` {#sec-qjax109}
+
+**Simulación física estándar / `exact`.** Este capítulo cierra el renglón «analogía del decibelio» del Cap. 1 con álgebra determinista: el decibelio vuelve aditivas las ganancias multiplicativas; el mili-qang es afín en la probabilidad y sus brechas se telescopian. No es un canal cuántico, no es metrología y no hay ventaja demostrada.
+
+**Verificación determinista.** Cadenas de transmisión $(0{,}5,\,0{,}8,\,0{,}9)$, producto $0{,}36$, backend `python-math`, `seed=N/A` (sin muestreo aleatorio). Las cifras son identidades exactas dentro de precisión float.
+
+## Escala logarítmica y escala lineal
+
+Para una cadena pasiva con transmisiones $\tau_i\in(0,1]$, la ganancia en decibelios es aditiva e independiente de la población de entrada:
+
+$$
+G_{\mathrm{dB}} = \sum_i 10\log_{10}\tau_i = 10\log_{10}\!\left(\prod_i\tau_i\right),
+\qquad
+p_{\mathrm{out}} = p_0\prod_i\tau_i .
+$$
+
+La lectura qang de esa misma población es $qg_Z=2p-1=\cos\theta$ y $m=1000\,qg_Z$. Por tanto,
+
+$$
+\Delta m = 1000\bigl(2p_{\mathrm{out}}-1\bigr)-1000(2p_0-1)
+         = 2000\,p_0\!\left(\prod_i\tau_i-1\right).
+$$
+
+La brecha en m-qg es aditiva etapa por etapa (telescopio) pero **depende de $p_0$**; la ganancia en dB no depende de $p_0$. Ése es el límite exacto de la analogía: ambas escalas reorganizan la misma información, ninguna añade física.
+
+## API y verificación reproducible
+
+| Función | Entrada | Salida | Estatus |
+| :--- | :--- | :--- | :--- |
+| `transmission_to_db` | $\tau\in(0,1]$ | $10\log_{10}\tau$ | exacta |
+| `cascade_db` | transmisiones | suma de dB | exacta, independiente de $p_0$ |
+| `cascade_probability` | $p_0$, transmisiones | $p_{\mathrm{out}}$ | producto exacto |
+| `milliqang_gap` | $p_0$, transmisiones | $\Delta m$ [m-qg] | lineal en $p_0$ |
+| `staged_milliqang_gaps` | $p_0$, transmisiones | brechas por etapa | suma telescópica |
+| `decibel_vs_qang` | $p_0$, transmisiones | contraste determinista | todas las lecturas |
+
+```python
+from qang.qdecibel import cascade_db, decibel_vs_qang
+
+taus = (0.5, 0.8, 0.9)
+print(f"{cascade_db(taus):.6f}")            # -4.436975 dB
+row = decibel_vs_qang(0.5, taus)
+print(f"{row['delta_m_mqg']:.6f}")          # -640.000000 m-qg
+print(f"{row['staged_gap_residual_mqg']:.2e}")  # 0.00e+00
+```
+
+```bash
+python experiments/p10_decibel_qg_smoke.py --p0 0.25 0.5 0.75
+python tools/verify_cap109.py
+python -m pytest -q --tb=no tests/test_qdecibel.py
+```
+
+## Contraste operativo: sin qang vs. con qang
+
+| Métrica / acción | Sin qang (baseline estándar) | Con qang (qg/m-qg) | Diferencia | Estatus |
+| :--- | :--- | :--- | :--- | :--- |
+| Cadena de transmisiones | $p_{\mathrm{out}}$ y $G_{\mathrm{dB}}$ | mismo $p_{\mathrm{out}}$; $qg_Z$, $\theta$, $m$ | misma información | `exact` |
+| Ganancia reportada | $10\log_{10}\prod\tau_i$, independiente de $p_0$ | $\Delta m=2000p_0(\prod\tau_i-1)$ | escalas distintas, no nueva física | `exact` |
+| Seguimiento por etapas | producto acumulado | brechas m-qg telescópicas | $\sum\Delta m_i=\Delta m$ | `exact` |
+| Ángulo de lectura | $\theta=2\arccos\sqrt p$ | mismo $\theta$ junto a $qg_Z$ | reexpresión exacta | `exact` |
+| Incertidumbre | $\sigma_p=\sqrt{p(1-p)/N}$ | $\sigma_m=1000\sin\theta/\sqrt N$ | reescalado dependiente del estado | `exact` |
+| Ventaja | — | — | ninguna | `no gain` |
+
+**Balance.** El decibelio suma logaritmos; el m-qg suma diferencias de probabilidad. La escala `qang` no sustituye al dB, sólo permite escribir preparación, ruido y lectura en la misma unidad del resto del libro.
+
+## Resultados deterministas (2026-12-21)
+
+| $p_0$ | $p_{\mathrm{out}}$ | $\Delta p$ | $qg_Z^{\mathrm{out}}$ | $\Delta\theta$ [rad] | $\Delta m$ [m-qg] |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 0,25 | 0,09 | −0,16 | −0,82 | +0,437812 | −320 |
+| 0,50 | 0,18 | −0,32 | −0,64 | +0,694498 | −640 |
+| 0,75 | 0,27 | −0,48 | −0,46 | +1,001594 | −960 |
+
+$G_{\mathrm{dB}}=-4{,}436975$ dB para las tres filas; en cambio $\Delta m$ cambia linealmente con $p_0$. Resumen sobre las tres poblaciones (desvío y varianza poblacionales):
+
+| Magnitud | Media | Desvío | Varianza |
+| :--- | :--- | :--- | :--- |
+| `delta_p` | −0,32 | 0,130639 | 0,0170667 |
+| `delta_theta_rad` | +0,711301 | 0,230469 | 0,0531161 |
+| `delta_m_mqg` | −640 | 261,279 | 68266,7 |
+
+`db_roundtrip_err=5.55e-17`, `staged_residual=0.00e+00`. Sin barrido estocástico, sin hardware y sin comparación de sensibilidad frente a un estimador óptimo.
+
+## Veredicto
+
+La analogía del decibelio queda **cerrada y verificada como convención operativa**: $G_{\mathrm{dB}}$ es aditiva e input-independiente, $\Delta m$ es telescópica e input-dependiente, y ambas leen el mismo $p_{\mathrm{out}}$. No hay ganancia de información, menor varianza ni ventaja metrológica. Llamar «escala de ingeniería» a `qang` no la convierte en una magnitud física nueva.
+
+## Inferencia causal {#sec-causal-qjax109}
+
+![DAG causal](figuras/causal/dag_qjax109.svg)
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): elegir escala dB frente a escala qang/m-qg $\to$ Desenlace ($Y$): ganancia reportada, $\Delta m$ y $\Delta\theta$ $\to$ Confusores: $p_0$, transmisiones y normalización $\to$ Mediadores: logaritmo frente a mapa afín $\to$ Colisionador: reportar sólo cadenas con $p_{\mathrm{out}}>0$ $\to$ Alcance: `simulación física estándar / exact`, sin ventaja.
+
+- **Tratamiento ($T$):** reportar la cadena con $G_{\mathrm{dB}}$ (sin qang) o con $qg_Z$/m-qg (con qang).
+- **Desenlace ($Y$):** `db_gain`, `delta_p`, `delta_theta_rad`, `delta_m_mqg`.
+- **Confusores ($Z$):** población inicial $p_0$, transmisiones $\tau_i$, precisión float.
+- **Mediadores ($M$):** $\log_{10}$ vs. transformación afín $m=2000p-1000$.
+- **Colisionador / sesgo de selección:** exigir $\tau_i>0$ y $p_{\mathrm{out}}>0$ para que la métrica exista.
+- **Supuestos:** cadenas pasivas multiplicativas, población $p_0$ conocida, misma probabilidad de entrada en ambos brazos.
+- **Amenazas:** confundir input-independencia del dB con ventaja; extrapolar a ruido cuántico o hardware.
+- **Alcance:** `simulación física estándar / exact`; identidad algebraica, sin inferencia contrafactual sobre dispositivos.
+
+```{mermaid}
+flowchart LR
+  Z[Z: p0/transmisiones/precision] --> T[T: escala dB vs qang]
+  Z --> Y[Y: db_gain/delta_p/delta_m/delta_theta]
+  T --> M[M: log10 vs mapa afin]
+  M --> Y
+  C[Seleccion: solo p_out > 0]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

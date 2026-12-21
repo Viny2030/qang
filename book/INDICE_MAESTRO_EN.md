@@ -24,7 +24,7 @@ devices until a real run exists (Part X).
 ## PART I. Foundations: the angular–probabilistic metric (the qang unit)
 
 ### Chapter 1. The qang unit: definition, milli-qang and the probability equation ✅ written
-1.1 Definition of the qang: Born's rule p₀ = cos²(θ/2), polar bias qg_Z = ⟨σ_z⟩ = 2p₀ − 1 = cos θ, qang angle and qg_S; the qang as an engineering unit (decibel analogy) — §7; figure: the qang circle with an m-qg scale
+1.1 Definition of the qang: Born's rule p₀ = cos²(θ/2), polar bias qg_Z = ⟨σ_z⟩ = 2p₀ − 1 = cos θ, qang angle and qg_S; the qang as an engineering unit (decibel analogy) — §7; figure: the qang circle with an m-qg scale; **analogy closed and tested in ch. 109**
 1.2 Theory of the milli-qang: definition and scale (−1000 to +1000 m-qg); linear in probability (1 m-qg = Δp₀ = 0.0005), not linear in angle (1 mrad on the equator, 2.56° next to the pole); resolution from shots σ_m = 1000 sin θ/√N and N = (1000 sin θ/δ)²; gate error budget in m-qg; polar gradient ∇_qg = dm/dθ and curvature κ_qg = |d²m/dθ²| — §160, §167; figures: milli-qang ruler, resolution from shots, pulse budget
 1.3 The probability equation of the qang and the milli-qang: θ, qg_Z, qg_S and m as exact functions of p₀; anchor table; generalization to several outcomes through Wootters' statistical distance (Bhattacharyya angle) — §167; figure: the readings of one probability
 1.3b 🆕 The angular qga scale of the geometric Foundation (1000 qga per turn, distinct from m-qg, which is a reading): Born rule in qga, azimuthal coordinate qg_φ, Fubini–Study metric and Fisher information in qga, Berry curvature; three errors of the source document corrected; unverified proposal on relativistic energy and antimatter with its table of names — `tools/verify_cap01.py`
@@ -726,3 +726,6 @@ D-CTC (14.7) and the cost of postselection (14.8); larger black holes, the Page 
 
 ### Chapter 108. Angular drift audit for industrial telemetry. `book/en/qjax108.qmd`
 108.1 Mapping $\theta_i=\arccos(-\mathrm{clip}(s_i/\max|s|,-1,1))$, mean angular drift and symmetry residual; `tools/verify_cap108.py`, `experiments/p9_telemetry_qg_smoke.py`, `tests/test_qtelemetry.py`; seeds `0,1,2`, `drift_nominal_rad` mean `0.119852`, `drift_fault_rad` mean `0.301516`, `z_fault` mean `0.347348`; `exploratory theoretical modeling / unverified`; no real telemetry, hardware or superior detection demonstrated.
+
+### Chapter 109. The decibel analogy: what the `qang` scale adds and what it does not. `book/en/qjax109.qmd`
+109.1 Algebraic closure of the Chapter 1 “decibel analogy” row: $G_{\mathrm{dB}}=\sum 10\log_{10}\tau_i$ input-independent vs. $\Delta m=2000p_0(\prod\tau_i-1)$ linear in $p_0$ and telescoping; `qang.qdecibel`, `tools/verify_cap109.py`, `experiments/p10_decibel_qg_smoke.py`, `tests/test_qdecibel.py`; `db_gain=-4.436975` dB, `delta_m_mqg` mean `−640`, std `261.279`, variance `68266.7`, `staged_residual=0.00e+00`; `standard physical simulation / exact`; operational convention, no advantage.

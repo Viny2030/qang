@@ -23,7 +23,7 @@ hasta que exista una corrida real (Parte X).
 ## PARTE I. Fundamentos: la métrica angular-probabilística (la unidad qang)
 
 ### Capítulo 1. La unidad qang: definición, mili-qang y la ecuación de probabilidad ✅ escrito
-1.1 Definición del qang: regla de Born p₀ = cos²(θ/2), sesgo polar qg_Z = ⟨σ_z⟩ = 2p₀ − 1 = cos θ, ángulo qang y qg_S; el qang como unidad de ingeniería (analogía del decibelio) — §7; figura: el círculo qang con escala en m-qg
+1.1 Definición del qang: regla de Born p₀ = cos²(θ/2), sesgo polar qg_Z = ⟨σ_z⟩ = 2p₀ − 1 = cos θ, ángulo qang y qg_S; el qang como unidad de ingeniería (analogía del decibelio) — §7; figura: el círculo qang con escala en m-qg; **analogía cerrada y probada en cap. 109**
 1.2 Teoría del mili-qang: definición y escala (−1000 a +1000 m-qg); lineal en probabilidad (1 m-qg = Δp₀ = 0,0005), no lineal en ángulo (1 mrad en el ecuador, 2,56° junto al polo); resolución por disparos σ_m = 1000 sin θ/√N y N = (1000 sin θ/δ)²; presupuesto de error de compuerta en m-qg; gradiente polar ∇_qg = dm/dθ y curvatura κ_qg = |d²m/dθ²| — §160, §167; figuras: regla del mili-qang, resolución por disparos, presupuesto de pulso
 1.3 La ecuación de probabilidad del qang y del mili-qang: θ, qg_Z, qg_S y m como funciones exactas de p₀; tabla de anclajes; generalización a varios resultados por la distancia estadística de Wootters (ángulo de Bhattacharyya) — §167; figura: las lecturas de una misma probabilidad
 1.3b 🆕 La escala angular qga de la Fundamentación geométrica (1000 qga por vuelta, distinta del m-qg, que es una lectura): Born en qga, coordenada azimutal qg_φ, Fubini–Study e información de Fisher en qga, curvatura de Berry; tres errores del documento fuente corregidos; propuesta sin verificar de energía relativista y antimateria con su tabla de nombres — `tools/verify_cap01.py`
@@ -685,6 +685,9 @@ hasta que exista una corrida real (Parte X).
 
 ### Capítulo 108. Auditoría angular de deriva en telemetría industrial. `book/es/qjax108.qmd`
 108.1 Mapeo $\theta_i=\arccos(-\mathrm{clip}(s_i/\max|s|,-1,1))$, deriva angular media y residuo de simetría; `tools/verify_cap108.py`, `experiments/p9_telemetry_qg_smoke.py`, `tests/test_qtelemetry.py`; seeds `0,1,2`, `drift_nominal_rad` media `0.119852`, `drift_fault_rad` media `0.301516`, `z_fault` media `0.347348`; `modelado teórico exploratorio / unverified`; sin telemetría real, hardware ni detección superior demostrada.
+
+### Capítulo 109. Analogía del decibelio: qué añade y qué no añade la escala `qang`. `book/es/qjax109.qmd`
+109.1 Cierre algebraico del renglón «analogía del decibelio» del Cap. 1: $G_{\mathrm{dB}}=\sum 10\log_{10}\tau_i$ input-independiente frente a $\Delta m=2000p_0(\prod\tau_i-1)$ lineal en $p_0$ y telescópica; `qang.qdecibel`, `tools/verify_cap109.py`, `experiments/p10_decibel_qg_smoke.py`, `tests/test_qdecibel.py`; `db_gain=-4.436975` dB, `delta_m_mqg` media `−640`, desvío `261.279`, varianza `68266.7`, `staged_residual=0.00e+00`; `simulación física estándar / exact`; convención operativa, sin ventaja.
 
 ---
 

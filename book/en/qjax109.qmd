@@ -1,0 +1,119 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-21"
+lang: en
+---
+
+# The decibel analogy: what the `qang` scale adds and what it does not {#sec-qjax109-en}
+
+**Standard physical simulation / `exact`.** This chapter closes the Chapter 1 “decibel analogy” row with deterministic algebra: the decibel makes multiplicative gains additive; the milli-qang is affine in probability and its gaps telescope. It is not a quantum channel, not metrology and no advantage is demonstrated.
+
+**Deterministic verification.** Passive transmissions $(0.5,\,0.8,\,0.9)$, product $0.36$, backend `python-math`, `seed=N/A` (no random sampling). All figures are exact identities within floating-point precision.
+
+## Logarithmic scale and linear scale
+
+For a passive chain with transmissions $\tau_i\in(0,1]$, the dB gain is additive and independent of the input population:
+
+$$
+G_{\mathrm{dB}} = \sum_i 10\log_{10}\tau_i = 10\log_{10}\!\left(\prod_i\tau_i\right),
+\qquad
+p_{\mathrm{out}} = p_0\prod_i\tau_i .
+$$
+
+The qang reading of that same population is $qg_Z=2p-1=\cos\theta$ and $m=1000\,qg_Z$. Hence,
+
+$$
+\Delta m = 1000\bigl(2p_{\mathrm{out}}-1\bigr)-1000(2p_0-1)
+         = 2000\,p_0\!\left(\prod_i\tau_i-1\right).
+$$
+
+The m-qg gap is additive stage by stage (telescoping) but **depends on $p_0$**; the dB gain does not. That is the exact limit of the analogy: both scales reorganize the same information; neither adds physics.
+
+## API and reproducible verification
+
+| Function | Input | Output | Status |
+| :--- | :--- | :--- | :--- |
+| `transmission_to_db` | $\tau\in(0,1]$ | $10\log_{10}\tau$ | exact |
+| `cascade_db` | transmissions | sum of dB | exact, independent of $p_0$ |
+| `cascade_probability` | $p_0$, transmissions | $p_{\mathrm{out}}$ | exact product |
+| `milliqang_gap` | $p_0$, transmissions | $\Delta m$ [m-qg] | linear in $p_0$ |
+| `staged_milliqang_gaps` | $p_0$, transmissions | per-stage gaps | telescoping sum |
+| `decibel_vs_qang` | $p_0$, transmissions | deterministic contrast | all readings |
+
+```python
+from qang.qdecibel import cascade_db, decibel_vs_qang
+
+taus = (0.5, 0.8, 0.9)
+print(f"{cascade_db(taus):.6f}")                # -4.436975 dB
+row = decibel_vs_qang(0.5, taus)
+print(f"{row['delta_m_mqg']:.6f}")              # -640.000000 m-qg
+print(f"{row['staged_gap_residual_mqg']:.2e}")  # 0.00e+00
+```
+
+```bash
+python experiments/p10_decibel_qg_smoke.py --p0 0.25 0.5 0.75
+python tools/verify_cap109.py
+python -m pytest -q --tb=no tests/test_qdecibel.py
+```
+
+## Operational contrast: without qang vs. with qang
+
+| Metric / action | Without qang (standard baseline) | With qang (qg/m-qg) | Difference | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| Transmission chain | $p_{\mathrm{out}}$ and $G_{\mathrm{dB}}$ | same $p_{\mathrm{out}}$; $qg_Z$, $\theta$, $m$ | same information | `exact` |
+| Reported gain | $10\log_{10}\prod\tau_i$, independent of $p_0$ | $\Delta m=2000p_0(\prod\tau_i-1)$ | different scales, no new physics | `exact` |
+| Stage tracking | accumulated product | telescoping m-qg gaps | $\sum\Delta m_i=\Delta m$ | `exact` |
+| Reading angle | $\theta=2\arccos\sqrt p$ | same $\theta$ alongside $qg_Z$ | exact re-expression | `exact` |
+| Uncertainty | $\sigma_p=\sqrt{p(1-p)/N}$ | $\sigma_m=1000\sin\theta/\sqrt N$ | state-dependent rescaling | `exact` |
+| Advantage | — | — | none | `no gain` |
+
+**Balance.** The decibel adds logarithms; the m-qg adds probability differences. The `qang` scale does not replace dB; it only lets preparation, noise and readout be written in the same unit used elsewhere in the book.
+
+## Deterministic results (2026-12-21)
+
+| $p_0$ | $p_{\mathrm{out}}$ | $\Delta p$ | $qg_Z^{\mathrm{out}}$ | $\Delta\theta$ [rad] | $\Delta m$ [m-qg] |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 0.25 | 0.09 | −0.16 | −0.82 | +0.437812 | −320 |
+| 0.50 | 0.18 | −0.32 | −0.64 | +0.694498 | −640 |
+| 0.75 | 0.27 | −0.48 | −0.46 | +1.001594 | −960 |
+
+$G_{\mathrm{dB}}=-4.436975$ dB for all three rows; $\Delta m$, in contrast, changes linearly with $p_0$. Summary over the three populations (population std and variance):
+
+| Magnitude | Mean | Std | Variance |
+| :--- | :--- | :--- | :--- |
+| `delta_p` | −0.32 | 0.130639 | 0.0170667 |
+| `delta_theta_rad` | +0.711301 | 0.230469 | 0.0531161 |
+| `delta_m_mqg` | −640 | 261.279 | 68266.7 |
+
+`db_roundtrip_err=5.55e-17`, `staged_residual=0.00e+00`. No stochastic sweep, no hardware and no sensitivity comparison against an optimal estimator.
+
+## Verdict
+
+The decibel analogy is **closed and verified as an operational convention**: $G_{\mathrm{dB}}$ is additive and input-independent, $\Delta m$ telescopes and is input-dependent, and both read the same $p_{\mathrm{out}}$. There is no information gain, lower variance or metrological advantage. Calling `qang` an “engineering scale” does not turn it into a new physical quantity.
+
+## Causal inference {#sec-causal-qjax109-en}
+
+![Causal DAG](figuras/causal/dag_qjax109.svg)
+
+> **Chapter causal inference:** Treatment ($T$): choose the dB scale vs. the qang/m-qg scale $\to$ Outcome ($Y$): reported gain, $\Delta m$ and $\Delta\theta$ $\to$ Confounders: $p_0$, transmissions and normalization $\to$ Mediators: logarithm vs. affine map $\to$ Collider: reporting only chains with $p_{\mathrm{out}}>0$ $\to$ Scope: `standard physical simulation / exact`, no advantage.
+
+- **Treatment ($T$):** report the chain with $G_{\mathrm{dB}}$ (without qang) or with $qg_Z$/m-qg (with qang).
+- **Outcome ($Y$):** `db_gain`, `delta_p`, `delta_theta_rad`, `delta_m_mqg`.
+- **Confounders ($Z$):** initial population $p_0$, transmissions $\tau_i$, floating-point precision.
+- **Mediators ($M$):** $\log_{10}$ vs. the affine map $m=2000p-1000$.
+- **Collider / selection bias:** requiring $\tau_i>0$ and $p_{\mathrm{out}}>0$ for the metric to exist.
+- **Assumptions:** passive multiplicative chains, known $p_0$, same input probability in both arms.
+- **Threats:** confusing input-independence of dB with advantage; extrapolating to quantum noise or hardware.
+- **Scope:** `standard physical simulation / exact`; algebraic identity, no counterfactual inference about devices.
+
+```{mermaid}
+flowchart LR
+  Z[Z: p0/transmissions/precision] --> T[T: dB scale vs qang]
+  Z --> Y[Y: db_gain/delta_p/delta_m/delta_theta]
+  T --> M[M: log10 vs affine map]
+  M --> Y
+  C[Selection: only p_out > 0]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```
