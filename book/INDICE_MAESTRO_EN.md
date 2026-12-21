@@ -720,3 +720,9 @@ D-CTC (14.7) and the cost of postselection (14.8); larger black holes, the Page 
 
 ### Chapter 106. Is there a `qang` advantage in quantum metrology? `book/en/qjax106.qmd`
 106.1 CRLB/QFI, SQL vs. Heisenberg and Markovian dephasing with no GHZ advantage; API `qang.qmetro`/`qchronos`/`qfisher`/`statistics`; `tools/verify_cap101.py`, `verify_cap11.py`, `verify_cap09.py`; `qang` provides representation/auditing, not a demonstrated metrological gain; `qang.qtimeloop`/`qang.qbh` exploratory / `unverified`; no hardware or real data.
+
+### Chapter 107. Acoustics and audio signal processing in `qang` space. `book/en/qjax107.qmd`
+107.1 Spectral mapping $\theta_k=\arccos(1-2p_k)$ and exact identity `qg_z_from_spectrum=1000*p_k`; `symmetry_filter` as a classical threshold; `tools/verify_cap107.py`, `experiments/p8_acoustics_qg_smoke.py`, `tests/test_qacoustics.py`; `roundtrip_max_err=1.88353e-30`, `snr_raw_db=33.1732`, `snr_qang_sym_db=35.4406`, `snr_wiener_db=34.0619`; `exploratory theoretical modeling / unverified`; no real audio, hardware or demonstrated advantage.
+
+### Chapter 108. Angular drift audit for industrial telemetry. `book/en/qjax108.qmd`
+108.1 Mapping $\theta_i=\arccos(-\mathrm{clip}(s_i/\max|s|,-1,1))$, mean angular drift and symmetry residual; `tools/verify_cap108.py`, `experiments/p9_telemetry_qg_smoke.py`, `tests/test_qtelemetry.py`; seeds `0,1,2`, `drift_nominal_rad` mean `0.119852`, `drift_fault_rad` mean `0.301516`, `z_fault` mean `0.347348`; `exploratory theoretical modeling / unverified`; no real telemetry, hardware or superior detection demonstrated.

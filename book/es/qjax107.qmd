@@ -1,6 +1,14 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-21"
+lang: es
+---
+
 # Acústica y procesamiento de señales de audio en espacio `qang` {#sec-qjax107}
 
-Este capítulo introduce una aplicación exploratoria de `qang` fuera de los dominios ya cubiertos (finanzas, fluidos, espacio, biología y puente PQC): la representación espectral de señales de audio mediante ángulos de Bloch y un filtro de simetría por soporte armónico.
+**Modelado teórico exploratorio / `unverified`.** `qang.qacoustics` es una capa de representación espectral: no simula hardware cuántico, no usa corpus reales de audio y no demuestra ventaja metrológica. `m\text{-}qg` es una escala normalizada de lectura Z; no es Hz, dB ni segundo. `qga` es una fase normalizada ($1000$ qga = $2\pi$).
+
+**Simulación numérica controlada.** La verificación usa FFT de señales sintéticas, `seed=42`, `n=1024`, backend `numpy-rng + numpy-fft`. El contraste incluye una línea base clásica tipo Wiener y una atenuación por umbral; cualquier diferencia de SNR es operativa y dependiente del synthetic set-up.
 
 ## Modelo espectral y proyección `qg_Z`
 
@@ -10,8 +18,70 @@ $$
 \theta_k = \arccos(1 - 2p_k), \qquad q_{g,Z,k} = 500\,(1 - \cos\theta_k),
 $$
 
-con reconstrucción directa $p_k = \frac{1}{2}(1 - \cos\theta_k)$.
+con reconstrucción directa $p_k = \frac{1}{2}(1 - \cos\theta_k)$. Como $\cos(\arccos(1-2p_k))=1-2p_k$, se cumple la identidad exacta
 
-## Inferencia causal
+$$
+q_{g,Z,k} = 1000\,p_k.
+$$
 
-El módulo `qang.qacoustics` se evalúa frente a una *baseline* clásica de atenuación espectral tipo Wiener (`tools/verify_cap107.py`). Su estatus es exploratorio (`unverified`) en hardware cuántico y corpus reales de audio; cualquier mejora de SNR observada en simulaciones sintéticas no implica ventaja metrológica general.
+Por tanto, `qg_z_from_spectrum` **no añade información**: reexpresa la potencia en la escala común del libro. El filtro `symmetry_filter` es una regla clásica $p_k \ge \tau$ con $\tau=0.05$; no es un mecanismo cuántico ni una mitigación de ruido demostrada.
+
+## API y verificación reproducible
+
+| Función | Entrada | Salida | Estatus |
+| :--- | :--- | :--- | :--- |
+| `spectrum_to_angles` | `power_spectrum` | $\theta_k \in [0,\pi]$ | identidad exacta |
+| `angles_to_spectrum` | `theta` | $p_k$ | reconstrucción exacta |
+| `qg_z_from_spectrum` | `power_spectrum` | `m-qg` por banda | reescalado de $p_k$ |
+| `symmetry_filter` | `power_spectrum`, `threshold` | espectro filtrado, `kept_fraction` | filtro de umbral clásico |
+| `snr_db` | `clean`, `estimate` | SNR en dB del arreglo comparado | métrica de arreglo, no audio |
+
+```python
+python experiments/p8_acoustics_qg_smoke.py --seed 42 --n 1024
+python tools/verify_cap107.py
+python -m pytest -q --tb=no tests/test_qacoustics.py
+```
+
+## Resultados del smoke (2026-12-21)
+
+| Métrica | Valor | Lectura |
+| :--- | :--- | :--- |
+| `roundtrip_max_err` | `1.88353e-30` | reconstrucción exacta dentro de precisión float |
+| `kept_fraction` | `0.00389864` | 0,39 % de bandas sobre el umbral |
+| `snr_raw_db` | `33.1732` | SNR del espectro ruidoso |
+| `snr_qang_sym_db` | `35.4406` | SNR tras filtro de umbral |
+| `snr_wiener_db` | `34.0619` | SNR tras atenuación tipo Wiener |
+| `mean_qg_z_clean` | `2.66628` | media de $1000p_k$ (reexpresión, no ganancia) |
+
+Backend `numpy-rng + numpy-fft`, `seed=42`, `n=1024`. Sin barrido amplio, sin corpus real, sin hardware y sin afirmación de ventaja cuántica.
+
+## Veredicto
+
+La aportación verificada es de **representación y auditoría**: fase angular, lectura `m-qg` y reconstrucción exacta conviven con un filtro de umbral explícito y una línea base clásica. No hay evidencia de menor error, mejor SNR general ni mejor escalado frente a una línea base correctamente normalizada. El nombre `qang` no convierte un filtro clásico en una ventaja cuántica. Para reclamar ventaja harían falta datos reales, métricas perceptuales (PESQ/STOI), igualdad de recursos y validación en hardware cuántico si el mecanismo llegara a ser cuántico.
+
+## Inferencia causal {#sec-causal-qjax107}
+
+![DAG causal](figuras/causal/dag_qjax107.svg)
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): mapeo espectral `qg` y filtro de umbral $\to$ Desenlace ($Y$): SNR espectral, `kept_fraction` y error de reconstrucción $\to$ Confusores: normalización, umbral y semilla $\to$ Mediadores: FFT y filtrado clásico $\to$ Colisionador: reportar sólo configuraciones con métrica disponible $\to$ Alcance: `modelado teórico exploratorio / unverified`.
+
+- **Tratamiento ($T$):** representar $p_k$ como $\theta_k$/`m-qg` y aplicar `symmetry_filter`.
+- **Desenlace ($Y$):** `roundtrip_max_err`, `kept_fraction`, `snr_qang_sym_db`, `snr_wiener_db`.
+- **Confusores ($Z$):** normalización por $\max p_k$, umbral $\tau$, semilla y longitud $n$.
+- **Mediadores ($M$):** FFT, mapeo angular y filtrado de umbral.
+- **Colisionador / sesgo de selección:** reportar sólo señales sintéticas con métrica calculable.
+- **Supuestos:** señal limpia conocida y espectro normalizado; identificación interna al modelo.
+- **Amenazas:** extrapolar SNR espectral a calidad perceptiva o a ventaja cuántica.
+- **Alcance:** `modelado teórico exploratorio / unverified`; sin datos reales ni hardware.
+
+```{mermaid}
+flowchart LR
+  Z[Z: normalizacion/umbral/seed/n] --> T[T: mapeo qg + filtro umbral]
+  Z --> Y[Y: SNR/kept/reconstruccion]
+  T --> M[M: FFT + mapeo angular + filtro]
+  M --> Y
+  C[Seleccion: solo señales sinteticas]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

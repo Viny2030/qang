@@ -1,0 +1,81 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-21"
+lang: es
+---
+
+# Auditoría angular de deriva en telemetría industrial {#sec-qjax108}
+
+**Modelado teórico exploratorio / `unverified`.** `qang.qtelemetry` compara ventanas de telemetría mediante ángulos y un residuo de simetría temporal. No usa datos industriales reales, no modela sensores cuánticos y no demuestra ventaja sobre z-score. La deriva angular se reporta en radianes del mapeo; `m\text{-}qg` y `qga` no se inventan donde el módulo no los calcula.
+
+**Simulación numérica controlada.** Tres semillas (`0,1,2`), `n=512`, backend `numpy-rng`, señal base senoidal con ruido gaussiano y ventana con fallo construida como desplazamiento más armónico extra.
+
+## Mapeo y métricas
+
+Para una ventana $s_i$ normalizada por su propio máximo absoluto,
+
+$$
+\theta_i = \arccos\!\left(-\mathrm{clip}(s_i/\max_j |s_j|, -1, 1)\right),
+\qquad
+D = \frac{1}{N}\sum_{i=1}^{N} |\theta_i^{(c)}-\theta_i^{(b)}|.
+$$
+
+El residuo de simetría par es $\lVert w - \tfrac12(w+w^{\mathrm{rev}})\rVert_2 / \lVert w\rVert_2$. La normalización por el máximo de la ventana hace que $D$ no sea invariante frente a cambios globales de ganancia: este hecho se declara como limitación, no se oculta.
+
+| Función | Entrada | Salida | Estatus |
+| :--- | :--- | :--- | :--- |
+| `telemetry_to_angles` | `series`, `scale` | $\theta_i \in [0,\pi]$ | mapeo dependiente de la ventana |
+| `angular_drift_score` | `baseline`, `current` | $D$ [rad] | distancia angular media |
+| `symmetry_residual` | `window`, `order` | residuo normalizado | paridad temporal |
+
+## Verificación reproducible
+
+```python
+python experiments/p9_telemetry_qg_smoke.py --seeds 0 1 2 --n 512
+python tools/verify_cap108.py
+python -m pytest -q --tb=no tests/test_qtelemetry.py
+```
+
+## Resultados del smoke (2026-12-21)
+
+| Métrica | Media | Desvío | Varianza |
+| :--- | :--- | :--- | :--- |
+| `drift_nominal_rad` | `0.119852` | `0.00815306` | `6.64723e-05` |
+| `drift_fault_rad` | `0.301516` | `0.0108371` | `0.000117443` |
+| `z_nominal` | `0.00627763` | `0.000914688` | `8.36654e-07` |
+| `z_fault` | `0.347348` | `0.00687933` | `4.73252e-05` |
+| `sym_res_nominal` | `0.991427` | `0.000602719` | `3.6327e-07` |
+| `sym_res_fault` | `0.935859` | `0.00206944` | `4.28257e-06` |
+
+Backend `numpy-rng`, seeds `0,1,2`, `n=512`. El separador nominal/fallo existe en este conjunto sintético; no se mide FPR/TPR, latencia, coste ni robustez a deriva de ganancia. Sin datos industriales, sin hardware y sin afirmación de detección superior.
+
+## Veredicto
+
+La aportación es una **auditoría angular reproducible**, no una ventaja demostrable. `D` separa las dos ventanas sintéticas y el residuo de simetría provee una lectura complementaria, pero z-score también separa el caso diseñado y el número de ventanas es insuficiente para comparar sensibilidad/especificidad. Antes de reclamar superioridad harían falta series reales etiquetadas, barrido de falsos positivos/verdaderos positivos, normalización invariante a ganancia y validación en el sensor objetivo.
+
+## Inferencia causal {#sec-causal-qjax108}
+
+![DAG causal](figuras/causal/dag_qjax108.svg)
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): representación angular y residuo de simetría $\to$ Desenlace ($Y$): `drift_nominal_rad`, `drift_fault_rad` y `sym_res` $\to$ Confusores: normalización por máximo, seed y forma del armónico inyectado $\to$ Mediadores: mapeo $\theta_i$, diferencia media y paridad $\to$ Colisionador: reportar sólo ventana con fallo diseñado $\to$ Alcance: `modelado teórico exploratorio / unverified`.
+
+- **Tratamiento ($T$):** usar `angular_drift_score` y `symmetry_residual` frente a z-score.
+- **Desenlace ($Y$):** deriva media y residuo de simetría por ventana.
+- **Confusores ($Z$):** normalización por máximo, semilla, amplitud del armónico y desplazamiento.
+- **Mediadores ($M$):** mapeo a $\theta_i$, promedio de diferencias y operador de paridad.
+- **Colisionador / sesgo de selección:** construir la ventana “fallo” conociendo la etiqueta.
+- **Supuestos:** ventanas alineadas y señal base conocida; identificación interna al modelo.
+- **Amenazas:** confundir separación sintética con detección real; extrapolar a mantenimiento predictivo.
+- **Alcance:** `modelado teórico exploratorio / unverified`; sin datos industriales ni hardware.
+
+```{mermaid}
+flowchart LR
+  Z[Z: normalizacion/seed/armonico/desplazamiento] --> T[T: deriva angular + simetria]
+  Z --> Y[Y: drift_nominal/drift_fault/sym_res]
+  T --> M[M: theta_i + diferencia media + paridad]
+  M --> Y
+  C[Seleccion: fallo disenado con etiqueta]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

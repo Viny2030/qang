@@ -1,0 +1,81 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-21"
+lang: en
+---
+
+# Angular drift audit for industrial telemetry {#sec-qjax108-en}
+
+**Exploratory theoretical modeling / `unverified`.** `qang.qtelemetry` compares telemetry windows using angles and a temporal symmetry residual. It uses no real industrial data, does not model quantum sensors and does not demonstrate advantage over z-score. Angular drift is reported in radians of the mapping; `m\text{-}qg` and `qga` are not invented where the module does not compute them.
+
+**Controlled numerical simulation.** Three seeds (`0,1,2`), `n=512`, backend `numpy-rng`, sinusoidal base signal with Gaussian noise and a faulty window built as a shift plus an extra harmonic.
+
+## Mapping and metrics
+
+For a window $s_i$ normalized by its own absolute maximum,
+
+$$
+\theta_i = \arccos\!\left(-\mathrm{clip}(s_i/\max_j |s_j|, -1, 1)\right),
+\qquad
+D = \frac{1}{N}\sum_{i=1}^{N} |\theta_i^{(c)}-\theta_i^{(b)}|.
+$$
+
+The even symmetry residual is $\lVert w - \tfrac12(w+w^{\mathrm{rev}})\rVert_2 / \lVert w\rVert_2$. Normalization by the window maximum makes $D$ non-invariant under global gain changes: this is declared as a limitation, not hidden.
+
+| Function | Input | Output | Status |
+| :--- | :--- | :--- | :--- |
+| `telemetry_to_angles` | `series`, `scale` | $\theta_i \in [0,\pi]$ | window-dependent mapping |
+| `angular_drift_score` | `baseline`, `current` | $D$ [rad] | mean angular distance |
+| `symmetry_residual` | `window`, `order` | normalized residual | temporal parity |
+
+## Reproducible verification
+
+```python
+python experiments/p9_telemetry_qg_smoke.py --seeds 0 1 2 --n 512
+python tools/verify_cap108.py
+python -m pytest -q --tb=no tests/test_qtelemetry.py
+```
+
+## Smoke results (2026-12-21)
+
+| Metric | Mean | Std | Variance |
+| :--- | :--- | :--- | :--- |
+| `drift_nominal_rad` | `0.119852` | `0.00815306` | `6.64723e-05` |
+| `drift_fault_rad` | `0.301516` | `0.0108371` | `0.000117443` |
+| `z_nominal` | `0.00627763` | `0.000914688` | `8.36654e-07` |
+| `z_fault` | `0.347348` | `0.00687933` | `4.73252e-05` |
+| `sym_res_nominal` | `0.991427` | `0.000602719` | `3.6327e-07` |
+| `sym_res_fault` | `0.935859` | `0.00206944` | `4.28257e-06` |
+
+Backend `numpy-rng`, seeds `0,1,2`, `n=512`. The nominal/fault separation exists in this synthetic set; no FPR/TPR, latency, cost or gain-drift robustness is measured. No industrial data, no hardware and no superior-detection claim.
+
+## Verdict
+
+The contribution is a **reproducible angular audit**, not a demonstrable advantage. `D` separates the two synthetic windows and the symmetry residual provides a complementary reading, but z-score also separates the designed case and the number of windows is insufficient to compare sensitivity/specificity. An advantage claim would require labeled real series, false-positive/true-positive sweeps, gain-invariant normalization and validation on the target sensor.
+
+## Causal inference {#sec-causal-qjax108-en}
+
+![DAG causal](figuras/causal/dag_qjax108.svg)
+
+> **Chapter causal inference:** Treatment ($T$): angular representation and symmetry residual $\to$ Outcome ($Y$): `drift_nominal_rad`, `drift_fault_rad` and `sym_res` $\to$ Confounders: maximum normalization, seed and injected harmonic shape $\to$ Mediators: $\theta_i$ mapping, mean difference and parity $\to$ Collider: reporting only the designed faulty window $\to$ Scope: `exploratory theoretical modeling / unverified`.
+
+- **Treatment ($T$):** use `angular_drift_score` and `symmetry_residual` against z-score.
+- **Outcome ($Y$):** mean drift and symmetry residual per window.
+- **Confounders ($Z$):** maximum normalization, seed, harmonic amplitude and shift.
+- **Mediators ($M$):** mapping to $\theta_i$, mean difference and parity operator.
+- **Collider / selection bias:** construct the “fault” window knowing the label.
+- **Assumptions:** aligned windows and known base signal; model-internal identification.
+- **Threats:** confusing synthetic separation with real detection; extrapolating to predictive maintenance.
+- **Scope:** `exploratory theoretical modeling / unverified`; no industrial data or hardware.
+
+```{mermaid}
+flowchart LR
+  Z[Z: normalization/seed/harmonic/shift] --> T[T: angular drift + symmetry]
+  Z --> Y[Y: drift_nominal/drift_fault/sym_res]
+  T --> M[M: theta_i + mean difference + parity]
+  M --> Y
+  C[Selection: labeled designed fault]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

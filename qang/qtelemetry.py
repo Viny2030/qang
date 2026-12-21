@@ -7,6 +7,8 @@ import numpy as np
 def telemetry_to_angles(series: np.ndarray, scale: float = 1.0) -> np.ndarray:
     """Mapea una serie de telemetría normalizada a ángulos theta in [0, pi]."""
     s = np.asarray(series, dtype=float)
+    if s.size == 0:
+        return np.empty(0, dtype=float)
     denom = max(float(np.max(np.abs(s))) * scale, 1e-12)
     clipped = np.clip(s / denom, -1.0, 1.0)
     return np.arccos(-clipped)
@@ -29,4 +31,5 @@ def symmetry_residual(window: np.ndarray, order: int = 2) -> float:
         return 0.0
     rev = w[::-1]
     parity = 0.5 * (w + rev) if order % 2 == 0 else 0.5 * (w - rev)
-    return float(np.linalg.norm(w - parity) / max(float(np.linalg.norm(w)), 1e-12))
+    residual = w - parity
+    return float(np.linalg.norm(residual) / max(float(np.linalg.norm(w)), 1e-12))

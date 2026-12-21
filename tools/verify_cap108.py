@@ -1,9 +1,15 @@
-"""tools/verify_cap108.py — Verificación numérica de qang.qtelemetry vs z-score clásico."""
+"""tools/verify_cap108.py - Verificación numérica de qang.qtelemetry vs z-score clásico."""
 from __future__ import annotations
+
+import sys
+from pathlib import Path
 
 import numpy as np
 
-from qang.qtelemetry import angular_drift_score, symmetry_residual
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from qang.qtelemetry import angular_drift_score, symmetry_residual  # noqa: E402
 
 
 def main() -> None:

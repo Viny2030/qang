@@ -1,6 +1,14 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-21"
+lang: en
+---
+
 # Acoustics and audio signal processing in `qang` space {#sec-qjax107-en}
 
-This chapter introduces an exploratory application of `qang` outside previously covered domains (finance, fluids, space, biology, and the PQC bridge): spectral audio representation via Bloch angles and a harmonic-support symmetry filter.
+**Exploratory theoretical modeling / `unverified`.** `qang.qacoustics` is a spectral representation layer: it does not simulate quantum hardware, does not use real audio corpora and does not demonstrate metrological advantage. `m\text{-}qg` is a normalized Z-reading scale; it is not Hz, dB or seconds. `qga` is a normalized phase ($1000$ qga = $2\pi$).
+
+**Controlled numerical simulation.** Verification uses FFT of synthetic signals, `seed=42`, `n=1024`, backend `numpy-rng + numpy-fft`. The contrast includes a classical Wiener-like baseline and threshold attenuation; any SNR difference is operational and dependent on the synthetic set-up.
 
 ## Spectral model and `qg_Z` projection
 
@@ -10,8 +18,70 @@ $$
 \theta_k = \arccos(1 - 2p_k), \qquad q_{g,Z,k} = 500\,(1 - \cos\theta_k),
 $$
 
-with exact reconstruction $p_k = \frac{1}{2}(1 - \cos\theta_k)$.
+with exact reconstruction $p_k = \frac{1}{2}(1 - \cos\theta_k)$. Since $\cos(\arccos(1-2p_k))=1-2p_k$, the exact identity holds:
 
-## Causal inference
+$$
+q_{g,Z,k} = 1000\,p_k.
+$$
 
-The `qang.qacoustics` module is benchmarked against a classical Wiener-like spectral baseline (`tools/verify_cap107.py`). Its status is exploratory (`unverified`) on quantum hardware and real audio datasets; any SNR gain on synthetic signals does not imply general metrological advantage.
+Therefore `qg_z_from_spectrum` **adds no information**: it re-expresses power in the book's common scale. The `symmetry_filter` is a classical rule $p_k \ge \tau$ with $\tau=0.05$; it is not a quantum mechanism nor a demonstrated noise mitigation.
+
+## API and reproducible verification
+
+| Function | Input | Output | Status |
+| :--- | :--- | :--- | :--- |
+| `spectrum_to_angles` | `power_spectrum` | $\theta_k \in [0,\pi]$ | exact identity |
+| `angles_to_spectrum` | `theta` | $p_k$ | exact reconstruction |
+| `qg_z_from_spectrum` | `power_spectrum` | `m-qg` per band | rescaling of $p_k$ |
+| `symmetry_filter` | `power_spectrum`, `threshold` | filtered spectrum, `kept_fraction` | classical threshold filter |
+| `snr_db` | `clean`, `estimate` | SNR in dB of the compared array | array metric, not audio |
+
+```python
+python experiments/p8_acoustics_qg_smoke.py --seed 42 --n 1024
+python tools/verify_cap107.py
+python -m pytest -q --tb=no tests/test_qacoustics.py
+```
+
+## Smoke results (2026-12-21)
+
+| Metric | Value | Reading |
+| :--- | :--- | :--- |
+| `roundtrip_max_err` | `1.88353e-30` | exact reconstruction within float precision |
+| `kept_fraction` | `0.00389864` | 0.39 % of bands above threshold |
+| `snr_raw_db` | `33.1732` | SNR of noisy spectrum |
+| `snr_qang_sym_db` | `35.4406` | SNR after threshold filter |
+| `snr_wiener_db` | `34.0619` | SNR after Wiener-like attenuation |
+| `mean_qg_z_clean` | `2.66628` | mean of $1000p_k$ (re-expression, not gain) |
+
+Backend `numpy-rng + numpy-fft`, `seed=42`, `n=1024`. No broad sweep, no real corpus, no hardware and no quantum-advantage claim.
+
+## Verdict
+
+The verified contribution is **representation and auditing**: angular phase, `m-qg` reading and exact reconstruction coexist with an explicit threshold filter and a classical baseline. There is no evidence of lower error, general SNR improvement or better scaling against a correctly normalized baseline. The name `qang` does not turn a classical filter into a quantum advantage. An advantage claim would require real data, perceptual metrics (PESQ/STOI), equal resources and hardware validation if the mechanism ever becomes quantum.
+
+## Causal inference {#sec-causal-qjax107-en}
+
+![DAG causal](figuras/causal/dag_qjax107.svg)
+
+> **Chapter causal inference:** Treatment ($T$): `qg` spectral mapping and threshold filter $\to$ Outcome ($Y$): spectral SNR, `kept_fraction` and reconstruction error $\to$ Confounders: normalization, threshold and seed $\to$ Mediators: FFT and classical filtering $\to$ Collider: reporting only configurations with available metric $\to$ Scope: `exploratory theoretical modeling / unverified`.
+
+- **Treatment ($T$):** represent $p_k$ as $\theta_k$/`m-qg` and apply `symmetry_filter`.
+- **Outcome ($Y$):** `roundtrip_max_err`, `kept_fraction`, `snr_qang_sym_db`, `snr_wiener_db`.
+- **Confounders ($Z$):** normalization by $\max p_k$, threshold $\tau$, seed and length $n$.
+- **Mediators ($M$):** FFT, angular mapping and threshold filtering.
+- **Collider / selection bias:** reporting only synthetic signals with computable metrics.
+- **Assumptions:** known clean signal and normalized spectrum; model-internal identification.
+- **Threats:** extrapolating spectral SNR to perceptual quality or quantum advantage.
+- **Scope:** `exploratory theoretical modeling / unverified`; no real data or hardware.
+
+```{mermaid}
+flowchart LR
+  Z[Z: normalization/threshold/seed/n] --> T[T: qg mapping + threshold filter]
+  Z --> Y[Y: SNR/kept/reconstruction]
+  T --> M[M: FFT + angular mapping + filter]
+  M --> Y
+  C[Selection: synthetic signals only]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

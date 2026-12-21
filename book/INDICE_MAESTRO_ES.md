@@ -680,6 +680,12 @@ hasta que exista una corrida real (Parte X).
 ### Capítulo 106. ¿Hay ventaja de `qang` en cuantimetría? `book/es/qjax106.qmd`
 106.1 CRLB/QFI, SQL vs. Heisenberg y desfase markoviano sin ventaja GHZ; API `qang.qmetro`/`qchronos`/`qfisher`/`statistics`; `tools/verify_cap101.py`, `verify_cap11.py`, `verify_cap09.py`; `qang` aporta representación/auditoría, no ganancia metrológica demostrada; `qang.qtimeloop`/`qang.qbh` exploratorios / `unverified`; sin hardware ni datos reales.
 
+### Capítulo 107. Acústica y procesamiento de señales de audio en espacio `qang`. `book/es/qjax107.qmd`
+107.1 Mapeo espectral $\theta_k=\arccos(1-2p_k)$ e identidad exacta `qg_z_from_spectrum=1000*p_k`; `symmetry_filter` como umbral clásico; `tools/verify_cap107.py`, `experiments/p8_acoustics_qg_smoke.py`, `tests/test_qacoustics.py`; `roundtrip_max_err=1.88353e-30`, `snr_raw_db=33.1732`, `snr_qang_sym_db=35.4406`, `snr_wiener_db=34.0619`; `modelado teórico exploratorio / unverified`; sin audio real, hardware ni ventaja demostrada.
+
+### Capítulo 108. Auditoría angular de deriva en telemetría industrial. `book/es/qjax108.qmd`
+108.1 Mapeo $\theta_i=\arccos(-\mathrm{clip}(s_i/\max|s|,-1,1))$, deriva angular media y residuo de simetría; `tools/verify_cap108.py`, `experiments/p9_telemetry_qg_smoke.py`, `tests/test_qtelemetry.py`; seeds `0,1,2`, `drift_nominal_rad` media `0.119852`, `drift_fault_rad` media `0.301516`, `z_fault` media `0.347348`; `modelado teórico exploratorio / unverified`; sin telemetría real, hardware ni detección superior demostrada.
+
 ---
 
 ## Apéndices

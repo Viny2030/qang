@@ -1,9 +1,21 @@
 """tools/verify_cap107.py - Verificación numérica de qang.qacoustics vs baseline FFT."""
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import numpy as np
 
-from qang.qacoustics import angles_to_spectrum, qg_z_from_spectrum, snr_db, spectrum_to_angles, symmetry_filter
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from qang.qacoustics import (  # noqa: E402
+    angles_to_spectrum,
+    qg_z_from_spectrum,
+    snr_db,
+    spectrum_to_angles,
+    symmetry_filter,
+)
 
 
 def main() -> None:
