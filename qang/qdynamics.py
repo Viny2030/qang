@@ -98,7 +98,7 @@ def imaginary_time_qz_exact(omega: float, tau: jnp.ndarray) -> jnp.ndarray:
 
 
 def varqte_ry_mclachlan(omega: float, tau_max: float, steps: int) -> jnp.ndarray:
-    """Ansatz |ψ(θ)> = RY(θ)|0>, θ en qga; McLachlan: g θ̇ = −Re<∂θψ|H|ψ> + <H><∂θψ|ψ>.
+    """Ansatz |ψ(θ)> = RY(θ)|0>, θ en radianes; McLachlan: g θ̇ = −Re<∂θψ|H|ψ> + <H><∂θψ|ψ>.
     Con g = (2π/1000)²/4 (métrica FS en qga) y H = ωZ/2: θ̇_rad = ω sinθ ⇒ integra con Euler explícito."""
     th = jnp.array(jnp.pi / 2)                      # |+>
     dtau = tau_max / steps

@@ -52,7 +52,7 @@ def _imports_in(nodes: Iterable[ast.stmt], top_only: bool) -> List[Tuple[str, Li
 
 
 def module_imports(path: str, top_only: bool = True) -> List[Tuple[str, List[str]]]:
-    with open(path, encoding="utf-8") as fh:
+    with open(path, encoding="utf-8-sig") as fh:
         tree = ast.parse(fh.read())
     return _imports_in(tree.body, top_only)
 
@@ -127,7 +127,7 @@ def _imports_required(nodes: Iterable[ast.stmt], top_only: bool) -> List[Tuple[s
 
 def mandatory_imports(path: str, top_only: bool = True) -> List[Tuple[str, List[str]]]:
     """Imports de nivel de módulo que no están protegidos por `try/except ImportError`."""
-    with open(path, encoding="utf-8") as fh:
+    with open(path, encoding="utf-8-sig") as fh:
         tree = ast.parse(fh.read())
     return _imports_required(tree.body, top_only)
 
@@ -250,7 +250,7 @@ def check_extras(extras: Dict[str, List[str]]) -> Dict[str, bool]:
 # ------------------------------------------------------------------ pruebas que fallarían al recolectar
 def guarded_roots(path: str) -> Set[str]:
     """Paquetes protegidos con pytest.importorskip("x") en una prueba."""
-    with open(path, encoding="utf-8") as fh:
+    with open(path, encoding="utf-8-sig") as fh:
         return set(re.findall(r"""importorskip\(\s*["']([\w\.]+)["']""", fh.read()))
 
 

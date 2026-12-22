@@ -21,11 +21,11 @@ $$
 donde $F_Q$ es la información cuántica de Fisher. Estados separables dan el límite estándar (SQL) $\Delta\theta\sim N^{-1/2}$; los estados entrelazados pueden alcanzar el límite de Heisenberg $\Delta\theta\sim N^{-1}$ solo si el modelo, el ruido y la contabilidad de recursos lo permiten. Bajo desfase markoviano independiente en Ramsey,
 
 $$
-F_{\mathrm{GHZ}}(T)=n^2T^2e^{-2nT/T_2},\quad T^*_{\mathrm{GHZ}}=\frac{T_2}{2n};\qquad
-F_{\mathrm{prod}}(T)=nT^2e^{-2T/T_2},\quad T^*_{\mathrm{prod}}=\frac{T_2}{2},
+F_{\mathrm{GHZ}}(T)=n^2T^2e^{-2nT/T_2},\quad \frac{F_{\mathrm{GHZ}}(T)}{T}=n^2Te^{-2nT/T_2},\quad T^*_{\mathrm{GHZ}}=\frac{T_2}{2n};\qquad
+F_{\mathrm{prod}}(T)=nT^2e^{-2T/T_2},\quad \frac{F_{\mathrm{prod}}(T)}{T}=nTe^{-2T/T_2},\quad T^*_{\mathrm{prod}}=\frac{T_2}{2},
 $$
 
-y ambos máximos valen $nT_2/(4e)$: **no hay ventaja Heisenberg asintótica** en ese régimen. Por tanto, un cambio de unidad no cuenta como ganancia metrológica.
+donde $T^*$ maximiza la Fisher por unidad de tiempo; ambos máximos de $F_Q/T$ valen $nT_2/(2e)$ (`qang.qmetro.optimal_T`): **no hay ventaja Heisenberg asintótica** en ese régimen. Por tanto, un cambio de unidad no cuenta como ganancia metrológica.
 
 ## API de cuantimetría en `qang`
 
@@ -51,7 +51,7 @@ python -m pytest -q --tb=no tests/test_qchronos.py tests/test_qmetro.py tests/te
 | Comparación | Línea base sin `qang` | Con `qang` | Lectura |
 | :--- | :--- | :--- | :--- |
 | Ramsey sesgado (cap. 101, `tools/verify_cap101.py`) | `abs_err_phase_rad=0.031415927`; `common_scale=NaN`; `shot_budget_qga=NaN` | `phase_error_qga=5.0`; `qg_z_error_mqg=-26.844765`; `fisher_phase_per_shot=0.730208`; `shot_sigma_qga=1.862502`; `n_shots=10000` | Misma desviación física, expresada en escala común con presupuesto explícito |
-| GHZ vs producto (`tools/verify_cap11.py`) | $nT^2e^{-2T/T_2}$ | $n^2T^2e^{-2nT/T_2}$; mismo máximo $nT_2/(4e)$ | `no gain` bajo desfase markoviano |
+| GHZ vs producto (`tools/verify_cap11.py`) | $nT^2e^{-2T/T_2}$ | $n^2T^2e^{-2nT/T_2}$; mismo máximo de $F_Q/T$: $nT_2/(2e)$ | `no gain` bajo desfase markoviano |
 | Reescalado Fisher/qga (`tools/verify_cap09.py`) | CFI/QFI en radianes | Mismo contenido con factor $(2\pi/1000)^2$ | Cambio de unidades, no mitigación de `barren plateaus` |
 | Smoke áreas 1-9 (`tools/verify_areas_1_9.py`) | — | `ramsey_fisher_phi=0.81`; `shots_resolve_1m_3sigma=104.042229`; backend `jax` | Cálculo analítico reproducible, no benchmark de precisión |
 
@@ -69,6 +69,7 @@ Sí hay aportes: **ventaja operativa de representación y auditoría**. `qang` h
 
 - **Tratamiento ($T$):** elegir coordenada (`rad` vs. `qg_Z`/`qga`) y estimador (MLE vs. Bayes/Wilson).
 - **Desenlace ($Y$):** RMSE, sesgo, cobertura, `fisher_phase_per_shot`, `shot_sigma_qga`.
+- **Pre-registro / hipótesis no identificada:** `tools/verify_cap101.py` solo reexpresa los mismos conteos en la escala `qg` (con `fisher_phase_per_shot` y `shot_sigma_qga`); la comparación de estimadores (MLE vs. Bayes/Wilson) y las métricas RMSE, sesgo y cobertura no están identificadas por la evidencia registrada. El DAG describe el diseño a verificar, no un efecto medido.
 - **Confusores ($Z$):** unidades, $T_2$, pérdida, ruido $1/f$ y número de disparos $N$.
 - **Mediadores ($M$):** lectura `qg`, conversiones y cómputo de Fisher.
 - **Colisionador / sesgo de selección:** reportar solo configuraciones con métrica reportada.

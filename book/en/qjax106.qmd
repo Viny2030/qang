@@ -21,11 +21,11 @@ $$
 where $F_Q$ is the quantum Fisher information. Separable states give the standard quantum limit (SQL) $\Delta\theta\sim N^{-1/2}$; entangled states can reach the Heisenberg limit $\Delta\theta\sim N^{-1}$ only when the model, noise and resource accounting allow it. Under independent Markovian dephasing in Ramsey,
 
 $$
-F_{\mathrm{GHZ}}(T)=n^2T^2e^{-2nT/T_2},\quad T^*_{\mathrm{GHZ}}=\frac{T_2}{2n};\qquad
-F_{\mathrm{prod}}(T)=nT^2e^{-2T/T_2},\quad T^*_{\mathrm{prod}}=\frac{T_2}{2},
+F_{\mathrm{GHZ}}(T)=n^2T^2e^{-2nT/T_2},\quad \frac{F_{\mathrm{GHZ}}(T)}{T}=n^2Te^{-2nT/T_2},\quad T^*_{\mathrm{GHZ}}=\frac{T_2}{2n};\qquad
+F_{\mathrm{prod}}(T)=nT^2e^{-2T/T_2},\quad \frac{F_{\mathrm{prod}}(T)}{T}=nTe^{-2T/T_2},\quad T^*_{\mathrm{prod}}=\frac{T_2}{2},
 $$
 
-and both maxima equal $nT_2/(4e)$: **no asymptotic Heisenberg advantage** in that regime. A unit change therefore does not count as metrological gain.
+where $T^*$ maximizes Fisher per unit time; both maxima of $F_Q/T$ equal $nT_2/(2e)$ (`qang.qmetro.optimal_T`): **no asymptotic Heisenberg advantage** in that regime. A unit change therefore does not count as metrological gain.
 
 ## Quantum-metrology API in `qang`
 
@@ -51,7 +51,7 @@ python -m pytest -q --tb=no tests/test_qchronos.py tests/test_qmetro.py tests/te
 | Comparison | Baseline without `qang` | With `qang` | Reading |
 | :--- | :--- | :--- | :--- |
 | Biased Ramsey (ch. 101, `tools/verify_cap101.py`) | `abs_err_phase_rad=0.031415927`; `common_scale=NaN`; `shot_budget_qga=NaN` | `phase_error_qga=5.0`; `qg_z_error_mqg=-26.844765`; `fisher_phase_per_shot=0.730208`; `shot_sigma_qga=1.862502`; `n_shots=10000` | Same physical deviation, expressed on a common scale with explicit budget |
-| GHZ vs product (`tools/verify_cap11.py`) | $nT^2e^{-2T/T_2}$ | $n^2T^2e^{-2nT/T_2}$; same maximum $nT_2/(4e)$ | `no gain` under Markovian dephasing |
+| GHZ vs product (`tools/verify_cap11.py`) | $nT^2e^{-2T/T_2}$ | $n^2T^2e^{-2nT/T_2}$; same maximum of $F_Q/T$: $nT_2/(2e)$ | `no gain` under Markovian dephasing |
 | Fisher/qga rescaling (`tools/verify_cap09.py`) | CFI/QFI in radians | Same content with factor $(2\pi/1000)^2$ | Unit change, not `barren plateaus` mitigation |
 | Areas 1-9 smoke test (`tools/verify_areas_1_9.py`) | — | `ramsey_fisher_phi=0.81`; `shots_resolve_1m_3sigma=104.042229`; backend `jax` | Reproducible analytic calculation, not a precision benchmark |
 
@@ -69,6 +69,7 @@ There are contributions: an **operational advantage of representation and audit*
 
 - **Treatment ($T$):** choose coordinate (`rad` vs. `qg_Z`/`qga`) and estimator (MLE vs. Bayes/Wilson).
 - **Outcome ($Y$):** RMSE, bias, coverage, `fisher_phase_per_shot`, `shot_sigma_qga`.
+- **Pre-registration / unidentified hypothesis:** `tools/verify_cap101.py` only re-expresses the same counts on the `qg` scale (with `fisher_phase_per_shot` and `shot_sigma_qga`); the estimator comparison (MLE vs. Bayes/Wilson) and the RMSE, bias and coverage metrics are not identified by the recorded evidence. The DAG describes the design to be verified, not a measured effect.
 - **Confounders ($Z$):** units, $T_2$, loss, $1/f$ noise and shot count $N$.
 - **Mediators ($M$):** `qg` reading, conversions and Fisher computation.
 - **Collider / selection bias:** report only configurations with an available metric.
