@@ -11,11 +11,10 @@
 ## Verificación (2026-12-22)
 - Libro: `audit_causal` ES/EN 111 bloques/0 observaciones; `audit_causal_semantic` 102/111 sin flags (9 exenciones metodológicas); `check_book_api` 322 bloques/2675 llamadas/0 desajustes; `check_book_math`, `check_indices` (111/111 cap., 14/14 apéndices) y `check_book_parity` (105 cap., 2758 refs) OK.
 - Bloques Python ES: 73 OK / 0 FAIL / 3 TIMEOUT tras correcciones; targeted `qjax47:20`, `qjax89:227`, `qjax90:24` OK en ES y EN.
-- `tools/verify_cap36.py` OK; `pytest -q --tb=short tests/test_qarch.py tests/test_qdynamics.py tests/test_qmetro.py tests/test_qchem.py` → **13 passed**; suite completa en background.
+- `tools/verify_cap36.py` OK; `pytest -q --tb=short tests/test_qarch.py tests/test_qdynamics.py tests/test_qmetro.py tests/test_qchem.py` → **13 passed**; suite completa `pytest -q --tb=short` → **1995 passed, 31 skipped** (1922.90s).
 - Render Quarto de los 12 capítulos modificados (ES/EN) → 12/12 OK; `ruff check --output-format=concise qang/qarch.py` limpio (`qang/qdynamics.py` conserva 2 avisos preexistentes).
 
 ## Pendientes
-- Registrar resultado de la suite completa lanzada en background.
 - Confirmar render EN completo del libro y limpiar `.html` huérfanos de intentos previos.
 - Próximo renglón del backlog: `3.1–3.4` (Householder, Grover como reflexión y fórmula de transición), marcado 🔬.
 - Sin hardware ni datos reales: metrología, agujeros negros, CTC y relojes atómicos quedan `sin_verificar`.
