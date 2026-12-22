@@ -469,6 +469,7 @@ devices until a real run exists (Part X).
 
 ### Chapter 55. Bioexcitons, radicals, atmosphere, two-stream, geophysics, gravitation, polarimetry, space links, scrambling and UHE neutrinos
 55.0 written: front outlines with no measured results; `book/en/qjax55.qmd`
+55.1 verified: T17–T26 re-expressed `without qang` vs. `with qang`, max gap `0.000e+00`, `qg_Z` mean `0.189883`/std `0.569624`/variance `3.244712e−01`, `exact`, no `measured_gain`, physical parameters `sin_verificar`; `tools/verify_cap55.py`, `tests/test_verify_cap55.py`
 
 ### Chapter 56. v0.18 ledger: 26 preregistered fronts, eight implemented submeasures
 56.0 written: `load_ledger(book,7,52)`, 26 payloads and frozen digest; `book/en/qjax56.qmd`, `tools/verify_cap56.py`

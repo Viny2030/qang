@@ -2,11 +2,11 @@
 
 *Chapter 55 — Bioexcitons, radicals, atmosphere, two-stream, geophysics, gravitation, polarimetry, space links, scrambling and UHE neutrinos*
 
-*Esquema sin filas registradas en v0.18.0.*
+**Simulación física estándar / `exact` (reexpresión determinista).** Verificación de los diez frentes prerregistrados T17–T26 con la API real de `qang`: `qv019_fronts`, `qtwostream`, `qneutrino_uhe` y `qkd`. Backend `python-math` / `python-numpy`, `seed=N/A` (determinista). Unidades: $qg_Z\in[-1,1]$, $m\text{-}qg=1000\,qg_Z$, $1000\ \mathrm{qga}=2\pi$; `m-qg` no es `mHa` ni una magnitud física nueva.
 
-> **Estado:** `sin_verificar`. Este capítulo recoge los temas T17–T26 como modelos declarados. Todavía no hay módulo, verificador ni batería de pruebas.
+> **Límite explícito.** Los parámetros físicos declarados abajo (B850, radicales, Rayleigh/Mie, sísmica, reloj Sr, púlsares, enlace óptico, neutrinos UHE) **no están acoplados a Hamiltonianos ni a datasets**. Los valores verificados son reexpresiones de los frentes adimensionales prerregistrados en `qang.qprereg_v018` / `qang.qv019_fronts` y de los modelos cerrados `qtwostream`, `qneutrino_uhe`, `qkd`. La validación empírica de esos parámetros sigue `sin_verificar`; ningún frente se promueve a `measured gain`.
 
-## Modelos declarados
+## Modelos declarados (parámetros del prerregistro, sin acoplamiento físico)
 
 - T17: B850 truncado a 8 sitios, `J=300 cm^-1`, `sigma=100 cm^-1`, `lambda=50 cm^-1`, `gamma=50 cm^-1`, `T=300 K`.
 - T18: `B=50 uT`, `A=0.5 MHz`, `tau=1 us`, `kappa` en `[0.1,2] MHz`.
@@ -19,35 +19,76 @@
 - T25: `n=12`, pérdida 10%, ancho de sector `w=6`, tiempo de cruce `t*=n/2`.
 - T26: `E=1 PeV`, `Delta m^2=2.5e-3 eV^2`, `L=1 Gpc`, `sigma_E/E=0.1`, `sigma_x` en `[1e-9,1e-5] m`; esperado `no gain`.
 
+## API y verificación reproducible
+
+| Frente | API `qang` | Magnitud verificada |
+| :--- | :--- | :--- |
+| T17–T19, T21–T23, T25 | `qang.qv019_fronts.tNN_*` | eficiencia, cociente $T_2$, contraste, RMSE, fusión, sesgo, fracción recuperable |
+| T20 | `qang.qtwostream.affine_gap` | brecha afín sobre `tau∈{0,1,0,5,1,2}` |
+| T24 | `qang.qkd.key_rate_individual`, `qv019_fronts.t24_secure_key_ratio` | QBER $(1-V)/2$, $\sigma_{m\text{-}qg}$ |
+| T26 | `qang.qneutrino_uhe.resolution_report` | separación y `qg_tau` sobre `sigma_x∈{1e-9,1e-5} m` |
+
+```bash
+python tools/verify_cap55.py
+python -m pytest -q --tb=short tests/test_verify_cap55.py
+```
+
+## Contraste: sin qang vs. con qang
+
+La reexpresión en $qg_Z=2x-1$ y $m\text{-}qg=1000\,qg_Z$ es una identidad lineal: la brecha máxima entre el brazo sin `qang` y el brazo con `qang` es `0.000e+00` en los diez frentes.
+
+| Frente | Sin qang | Con qang | $qg_Z$ | $m\text{-}qg$ o $\sigma_{m\text{-}qg}$ | Estatus |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| T17 bioexcitones | 8.646647e−01 | 8.646647e−01 | 0.729329 | 729.329434 | `exact` |
+| T18 radicales | 1.822119e+00 | 1.822119e+00 | 0.097623 | 97.623272 | `exact` |
+| T19 atmósfera | 3.000000e−01 | 3.000000e−01 | −0.400000 | −400.000000 | `exact` |
+| T20 dos corrientes | 6.938894e−17 | 6.938894e−17 | −1.000000 | −1000.000000 | `no gain` |
+| T21 geofísica | 4.472136e−01 | 4.472136e−01 | 0.850929 | 850.928802 | `exact` |
+| T22 gravimetría | 4.750000e−01 | 4.750000e−01 | −0.050000 | −50.000000 | `no gain` |
+| T23 polarimetría | 6.336226e−02 | 6.336226e−02 | 0.123333 | 123.333333 | `exact` |
+| T24 enlace espacial | 7.813391e−01 | 7.813391e−01 | 0.950000 | 0.098742 | `no gain` |
+| T25 scrambling | 5.488116e−01 | 5.488116e−01 | 0.097623 | 97.623272 | `exact` |
+| T26 neutrinos UHE | 3.857097e−08 | 3.857097e−08 | 0.499996 | 0.000000 | `no gain` |
+
+**Resumen `qg_Z` (10 frentes):** media `0.189883`, desvío `0.569624`, varianza `3.244712e−01`; `m-qg=1000·qg_Z`, `qga=1000·fase/(2π)`.
+
+| Barrido | Media | Desvío | Varianza |
+| :--- | :--- | :--- | :--- |
+| T20 `affine_gap` | 6.939e−17 | 2.404e−17 | 5.778e−34 |
+| T23 sesgo de polarización | 6.336226e−02 | 8.7332e−02 | 7.627e−03 |
+| T23 $qg_Z$ (púlsar/AGN/polvo) | 0.123333 | 0.125521 | 1.576e−02 |
+| T26 separación [m] | 3.857097e−08 | 0.000e+00 | 0.000e+00 |
+
+T24: con $V=0.95$, QBER $e=0{,}025$, $qg_Z=1-2e=0{,}95$ y $\sigma_{m\text{-}qg}(N=10^7)=2000\sqrt{e(1-e)/N}=0{,}098742$ m-qg (`control_offset_qga=50` del prerregistro v018). T26: separación $3{,}857\times10^{-8}$ m por debajo del objetivo $4\times10^{-8}$ m, por tanto `no gain` en los dos valores de $\sigma_x$.
+
 ## Frontera
 
-Mientras no exista `tools/verify_cap55`, este capítulo aporta cero filas al libro de v0.18. Ningún resultado se promueve a `measured gain`.
+`tools/verify_cap55.py` cierra la verificación algebraica de los diez frentes (`sin_qang_vs_con_qang_max_gap=0.000e+00`, cero `measured gain`). No hay dataset, baseline de dominio ni ejecución en hardware: T17–T26 como modelos físicos permanecen `sin_verificar` hasta acoplar los parámetros declarados a un Hamiltoniano o a datos reales.
 
 ## Inferencia causal {#sec-causal-qjax55}
 
 ![DAG causal](figuras/causal/dag_qjax55.svg)
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): declarar los modelos T17–T26 (bioexcitones, radicales, atmósfera, dos corrientes, geofísica, gravitación, polarimetría, enlaces espaciales, scrambling y neutrinos UHE) y fijar parámetros · Desenlace ($Y$): B850 a 8 sitios con $J=300$ cm$^{-1}$, $B=50$ µT, $\lambda=532$ nm, velocidades $1{,}5$–$2{,}5$ km/s, $\Delta\phi=0{,}294$ rad y ganancia fusionada $1{,}006$ (`no gain`) · Confusores principales: truncamiento, desorden $\sigma$, acoplamiento $\kappa$, elección de escala y aproximaciones del modelo · Riesgo de colisionador: reportar solo realizaciones favorables o promover modelos declarados a evidencia · Alcance: `sin_verificar`; modelos declarados, cero filas.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): reexpresar los frentes T17–T26 en $qg_Z$ / $m\text{-}qg$ frente a la forma sin `qang` y fijar parámetros del prerregistro · Desenlace ($Y$): diez magnitudes verificadas, $\sigma_{m\text{-}qg}$ y los estatus `no gain` de T20/T22/T24/T26 · Confusores principales: truncamiento, desorden $\sigma$, acoplamiento $\kappa$, elección de escala y aproximaciones del modelo · Riesgo de colisionador: reportar solo realizaciones favorables o promover una identidad algebraica a ventaja física · Alcance: `simulación física estándar / exact` (identidad, sin datos ni hardware; validez física de los parámetros `sin_verificar`).
 
-- **Tratamiento ($T$):** proponer cada frente como modelo declarado sin ejecución ni verificador.
-- **Desenlace ($Y$):** parámetros de los diez temas y expectativas `no gain` donde procede.
+- **Tratamiento ($T$):** parametrizar cada frente con `qang` frente a la misma expresión sin `qang`, con semilla fija.
+- **Desenlace ($Y$):** valores `sin_qang` vs. `con_qang`, brecha máxima, $qg_Z$, $m\text{-}qg$ y estatus `no gain` donde procede.
 - **Confusores ($Z$):** $\sigma=100$ cm$^{-1}$, $\lambda=50$ cm$^{-1}$, $T=300$ K, $A=0{,}5$ MHz, $N=1000$, $\rho=0{,}3$ y `delta=0.05`.
-- **Mediadores ($M$):** parametrización física de cada modelo y contraste de diseño con línea base sin `qang`.
+- **Mediadores ($M$):** reexpresión lineal $qg_Z=2x-1$, $m\text{-}qg=1000\,qg_Z$ y los modelos cerrados de `qang`.
 - **Colisionador / sesgo de selección:** filtrar realizaciones favorables y llamar ganancia a una simulación prerregistrada.
-- **Supuestos:** `Estado: sin_verificar`; sin módulo, verificador ni batería de pruebas.
-- **Amenazas:** mezclar modelos exploratorios con física validada y afirmar ganancia donde se espera `no gain`.
-- **Alcance:** `sin_verificar`; ningún resultado promovido a `measured gain`.
+- **Supuestos:** mismos parámetros en ambos brazos, `seed=N/A` por determinismo, sin acoplamiento a Hamiltonianos.
+- **Amenazas:** confundir identidad algebraica con ventaja; extrapolar frentes adimensionales a B850, reloj Sr o neutrinos reales sin datos.
+- **Alcance:** `simulación física estándar / exact`; identidad determinista interna al modelo, sin datos ni hardware, sin inferencia contrafactual sobre dominios físicos (`sin_verificar`).
 
 ```{mermaid}
 flowchart LR
-  Z[Z: truncamiento/desorden/acoplamiento/escala/aproximacion] --> T[T: declarar modelos T17-T26]
-  Z --> Y[Y: parametros y expectativas no gain]
-  T --> M[M: parametrizacion y contraste de diseño]
+  Z[Z: truncamiento/desorden/acoplamiento/escala/aproximacion] --> T[T: reexpresar T17-T26 en qg]
+  Z --> Y[Y: magnitudes verificadas y no gain]
+  T --> M[M: qg_Z=2x-1 y modelos cerrados]
   M --> Y
   T --> Y
   C[C: realizaciones favorables promovidas a evidencia]:::col
+  Y --> C
   T --> C
-  Z --> C
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
-

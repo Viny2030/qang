@@ -468,6 +468,7 @@ hasta que exista una corrida real (Parte X).
 
 ### Capítulo 55. Bioexcitones, radicales, atmósfera, dos corrientes, geofísica, gravitación, polarimetría, enlaces espaciales, scrambling y neutrinos de ultraalta energía
 55.0 escrito: esquemas de frentes sin resultados medidos; `book/es/qjax55.qmd`
+55.1 verificado: T17–T26 reexpresados `sin_qang` vs. `con_qang`, brecha máx. `0.000e+00`, `qg_Z` media `0.189883`/desvío `0.569624`/varianza `3.244712e−01`, `exact`, sin `measured_gain`, parámetros físicos `sin_verificar`; `tools/verify_cap55.py`, `tests/test_verify_cap55.py`
 
 ### Capítulo 56. Libro de v0.18: 26 frentes prerregistrados, ocho submedidas implementadas
 56.0 escrito: `load_ledger(book,7,52)`, 26 cargas y hash congelado; `book/es/qjax56.qmd`, `tools/verify_cap56.py`

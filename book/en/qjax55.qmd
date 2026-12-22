@@ -1,10 +1,12 @@
 # Bioexcitons, radicals, atmosphere, two-stream, geophysics, gravitation, polarimetry, space links, scrambling and UHE neutrinos {#sec-qjax55-en}
 
-*Outline only — no Appendix H rows are registered in v0.18.0.*
+*Chapter 55 — Bioexcitons, radicals, atmosphere, two-stream, geophysics, gravitation, polarimetry, space links, scrambling and UHE neutrinos*
 
-> **Status:** `unverified`. This chapter collects topics T17–T26 as declared models. No module, verifier or test suite is claimed yet.
+**Standard physical simulation / `exact` (deterministic re-expression).** Verification of the ten preregistered fronts T17–T26 against the actual `qang` API: `qv019_fronts`, `qtwostream`, `qneutrino_uhe` and `qkd`. Backend `python-math` / `python-numpy`, `seed=N/A` (deterministic). Units: $qg_Z\in[-1,1]$, $m\text{-}qg=1000\,qg_Z$, $1000\ \mathrm{qga}=2\pi$; `m-qg` is not `mHa` nor a new physical quantity.
 
-## Declared models
+> **Explicit boundary.** The physical parameters declared below (B850, radicals, Rayleigh/Mie, seismicity, Sr clock, pulsars, optical link, UHE neutrinos) are **not coupled to Hamiltonians or datasets**. Verified values are re-expressions of the dimensionless fronts preregistered in `qang.qprereg_v018` / `qang.qv019_fronts` and of the closed models `qtwostream`, `qneutrino_uhe`, `qkd`. Empirical validation of those parameters remains `sin_verificar`; no front is promoted to `measured gain`.
+
+## Declared models (preregistration parameters, no physical coupling)
 
 - T17: B850 truncated to 8 sites, `J=300 cm^-1`, `sigma=100 cm^-1`, `lambda=50 cm^-1`, `gamma=50 cm^-1`, `T=300 K`.
 - T18: `B=50 uT`, `A=0.5 MHz`, `tau=1 us`, `kappa` in `[0.1,2] MHz`.
@@ -17,34 +19,76 @@
 - T25: `n=12`, 10% loss, sector width `w=6`, crossing time `t*=n/2`.
 - T26: `E=1 PeV`, `Delta m^2=2.5e-3 eV^2`, `L=1 Gpc`, `sigma_E/E=0.1`, `sigma_x` in `[1e-9,1e-5] m`; expected `no gain`.
 
-## Boundary
+## API and reproducible verification
 
-Until `tools/verify_cap55` exists, this chapter contributes zero rows to the v0.18 ledger. No result is promoted to `measured gain`.
+| Front | `qang` API | Verified magnitude |
+| :--- | :--- | :--- |
+| T17–T19, T21–T23, T25 | `qang.qv019_fronts.tNN_*` | efficiency, $T_2$ ratio, contrast, RMSE, fusion, bias, recoverable fraction |
+| T20 | `qang.qtwostream.affine_gap` | affine gap over `tau∈{0.1,0.5,1,2}` |
+| T24 | `qang.qkd.key_rate_individual`, `qv019_fronts.t24_secure_key_ratio` | QBER $(1-V)/2$, $\sigma_{m\text{-}qg}$ |
+| T26 | `qang.qneutrino_uhe.resolution_report` | separation and `qg_tau` over `sigma_x∈{1e-9,1e-5} m` |
 
-## Causal inference {#sec-causal-qjax55}
+```bash
+python tools/verify_cap55.py
+python -m pytest -q --tb=short tests/test_verify_cap55.py
+```
+
+## Contrast: without qang vs. with qang
+
+Re-expression in $qg_Z=2x-1$ and $m\text{-}qg=1000\,qg_Z$ is a linear identity: maximum gap between the without-`qang` and with-`qang` arms is `0.000e+00` across all ten fronts.
+
+| Front | Without qang | With qang | $qg_Z$ | $m\text{-}qg$ or $\sigma_{m\text{-}qg}$ | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| T17 bioexcitons | 8.646647e−01 | 8.646647e−01 | 0.729329 | 729.329434 | `exact` |
+| T18 radicals | 1.822119e+00 | 1.822119e+00 | 0.097623 | 97.623272 | `exact` |
+| T19 atmosphere | 3.000000e−01 | 3.000000e−01 | −0.400000 | −400.000000 | `exact` |
+| T20 two-stream | 6.938894e−17 | 6.938894e−17 | −1.000000 | −1000.000000 | `no gain` |
+| T21 geophysics | 4.472136e−01 | 4.472136e−01 | 0.850929 | 850.928802 | `exact` |
+| T22 gravimetry | 4.750000e−01 | 4.750000e−01 | −0.050000 | −50.000000 | `no gain` |
+| T23 polarimetry | 6.336226e−02 | 6.336226e−02 | 0.123333 | 123.333333 | `exact` |
+| T24 space link | 7.813391e−01 | 7.813391e−01 | 0.950000 | 0.098742 | `no gain` |
+| T25 scrambling | 5.488116e−01 | 5.488116e−01 | 0.097623 | 97.623272 | `exact` |
+| T26 UHE neutrinos | 3.857097e−08 | 3.857097e−08 | 0.499996 | 0.000000 | `no gain` |
+
+**Summary `qg_Z` (10 fronts):** mean `0.189883`, std `0.569624`, variance `3.244712e−01`; `m-qg=1000·qg_Z`, `qga=1000·phase/(2π)`.
+
+| Sweep | Mean | Std | Variance |
+| :--- | :--- | :--- | :--- |
+| T20 `affine_gap` | 6.939e−17 | 2.404e−17 | 5.778e−34 |
+| T23 polarization bias | 6.336226e−02 | 8.7332e−02 | 7.627e−03 |
+| T23 $qg_Z$ (pulsar/AGN/dust) | 0.123333 | 0.125521 | 1.576e−02 |
+| T26 separation [m] | 3.857097e−08 | 0.000e+00 | 0.000e+00 |
+
+T24: with $V=0.95$, QBER $e=0{,}025$, $qg_Z=1-2e=0{,}95$ and $\sigma_{m\text{-}qg}(N=10^7)=2000\sqrt{e(1-e)/N}=0{,}098742$ m-qg (`control_offset_qga=50` from v018 preregistration). T26: separation $3{,}857\times10^{-8}$ m below the $4\times10^{-8}$ m target, hence `no gain` for both $\sigma_x$ values.
+
+## Frontier
+
+`tools/verify_cap55.py` closes the algebraic verification of all ten fronts (`sin_qang_vs_con_qang_max_gap=0.000e+00`, zero `measured gain`). No dataset, domain baseline or hardware run exists: T17–T26 as physical models remain `sin_verificar` until the declared parameters are coupled to a Hamiltonian or to real data.
+
+## Causal inference {#sec-causal-qjax55-en}
 
 ![Causal DAG](figuras/causal/dag_qjax55.svg)
 
-> **Chapter causal inference:** Treatment ($T$): declare models T17–T26 (bioexcitons, radicals, atmosphere, two streams, geophysics, gravitation, polarimetry, space bonds, scrambling and UHE neutrinos) and set parameters · Outcome ($Y$): B850 at 8 sites with $J=300$ cm$^{-1}$, $B=50$ µT, $\lambda=532$ nm, velocities $1{,}5$–$2{,}5$ km/s, $\Delta\phi=0{,}294$ rad and fused gain $1{,}006$ (`no gain`) · Major confounders: truncation, disorder $\sigma$, coupling $\kappa$, scale choice and model approximations · Collider risk: report only realizations favorable or promote models declared to be evident · Scope: `unverified`; declared models, zero rows.
+> **Causal inference of the chapter:** Treatment ($T$): re-express fronts T17–T26 in $qg_Z$ / $m\text{-}qg$ versus the without-`qang` form and fix preregistration parameters · Outcome ($Y$): ten verified magnitudes, $\sigma_{m\text{-}qg}$ and the `no gain` statuses of T20/T22/T24/T26 · Main confounders: truncation, disorder $\sigma$, coupling $\kappa$, scale choice and model approximations · Collider risk: reporting only favorable realizations or promoting an algebraic identity to physical advantage · Scope: `standard physical simulation / exact` (identity, no data or hardware; physical validity of parameters `sin_verificar`).
 
-- **Treatment ($T$):** propose each front as a declared model without execution or verifier.
-- **Outcome ($Y$):** parameters of the ten themes and expectations `no gain` where applicable.
+- **Treatment ($T$):** parametrize each front with `qang` versus the same expression without `qang`, fixed seed.
+- **Outcome ($Y$):** `without qang` vs. `with qang` values, maximum gap, $qg_Z$, $m\text{-}qg$ and `no gain` status where applicable.
 - **Confounders ($Z$):** $\sigma=100$ cm$^{-1}$, $\lambda=50$ cm$^{-1}$, $T=300$ K, $A=0{,}5$ MHz, $N=1000$, $\rho=0{,}3$ and `delta=0.05`.
-- **Mediators ($M$):** physical parameterization of each model and design contrast with baseline without `qang`.
-- **Collider / selection bias:** filter favorable realizations and call a pre-registered simulation profit.
-- **Assumptions:** `status: unverified`; without module, verifier or test battery.
-- **Threats:** mix exploratory models with validated physics and claim gain where `no gain` is expected.
-- **Scope:** `unverified`; no results promoted to `measured gain`.
+- **Mediators ($M$):** linear re-expression $qg_Z=2x-1$, $m\text{-}qg=1000\,qg_Z$ and closed `qang` models.
+- **Collider / selection bias:** filtering favorable realizations and calling gain a preregistered simulation.
+- **Assumptions:** same parameters in both arms, `seed=N/A` by determinism, no Hamiltonian coupling.
+- **Threats:** confusing algebraic identity with advantage; extrapolating dimensionless fronts to real B850, Sr clocks or neutrinos without data.
+- **Scope:** `standard physical simulation / exact`; deterministic identity internal to the model, no data or hardware, no counterfactual inference on physical domains (`sin_verificar`).
 
 ```{mermaid}
 flowchart LR
-  Z[Z: truncation/disorder/coupling/scaling/approximation] --> T[T: declare models T17-T26]
-  Z --> Y[Y: parameters and expectations no gain]
-  T --> M[M: parameterization and design contrast]
+  Z[Z: truncation/disorder/coupling/scale/approximation] --> T[T: re-express T17-T26 in qg]
+  Z --> Y[Y: verified magnitudes and no gain]
+  T --> M[M: qg_Z=2x-1 and closed models]
   M --> Y
   T --> Y
   C[C: favorable realizations promoted to evidence]:::col
+  Y --> C
   T --> C
-  Z --> C
   classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
 ```
