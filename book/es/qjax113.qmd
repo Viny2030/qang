@@ -1,0 +1,78 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-23"
+lang: es
+---
+
+# Naturaleza N1–N4: contraste sin qang vs. con qang {#sec-qjax113}
+
+*Chapter 113 — Nature N1–N4: without-qang vs. with-qang contrast*
+
+**Simulación física estándar / `exact` (reexpresión determinista) + `simulado` en el smoke sintético de N1.** Cierre del renglón `naturaleza (N1-N4)` del catálogo (`book/es/apendice_h.qmd`). Se contrastan los ganchos declarados con la API real: `qang.integrations.sklearn`, `qang.integrations.torch` (N1), `qang.qscramble` y `qang.complementarity` (N2), `qang.integrations.jax` (N3/N4), `qang.channels` y `qang.geometric` (N4). Backend `python-numpy+torch`, `seed=175003`. Unidades: $qg_Z\in[-1,1]$, $m\text{-}qg=1000\,qg_Z$, $1000\ \mathrm{qga}=2\pi$.
+
+> **Límite explícito.** No hay dataset biológico ni ecológico acoplado, ni hardware. La brecha máxima `sin qang` vs. `con qang` es `1.612e−12` (precisión numérica del entrenamiento por diferencias finitas en N1; `0.000e+00`–`1.554e−15` en N2–N4): identidades de reexpresión, entropías y cierre de Kraus, **cero `measured_gain`**. La validez en biología/ecología sigue `sin_verificar`; «nature» y «natural gradient» no cuentan como dominio natural.
+
+## Frentes y parámetros declarados
+
+- **N1 (clasificador weight-conserving):** `WeightQNNClassifier` y `MultiClassQNNClassifier` (`qang=True` filtra por peso de Hamming vs. `qang=False` lee todos los resultados), `WeightQNNTorch`; 24 muestras sintéticas de 3 rasgos en $[-1,1]$, 4 qubits, `layers=2`, `epochs=10`, `lr=0.1`, `gamma=0`, `dephasing=0`, `seed=175003`.
+- **N2 (entropía y scrambling):** estados de Bell, producto y genérico de 2 qubits ($k=1$ y $k=2$ subsistemas); $r\in[0,1]$ y $qg_Z,qg_X\in[-1,1]$ en rejillas de 11 y 9 puntos.
+- **N3 (transición y trayectoria):** $q\in\{-0{,}75,-0{,}5,0{,}0{,}5,0{,}75\}$, $\varphi_1\in\{0{,}0{,}7\}$, $\varphi_2\in\{0{,}1{,}3\}$, $k\in\{0,\dots,5\}$.
+- **N4 (disipación y fase):** $r=(0{,}4,-0{,}2,0{,}5)$, desfase $\lambda=0{,}1$, trayecto de tres vectores de Bloch a $\theta=\pi/3$, $\varphi\in\{0,2\pi/3,4\pi/3\}$.
+
+## API y verificación reproducible
+
+| Frente | API `qang` | Magnitud verificada |
+| :--- | :--- | :--- |
+| N1 | `qang.integrations.sklearn.WeightQNNClassifier`, `MultiClassQNNClassifier`, `qang.integrations.torch.WeightQNNTorch` | `decision_function`, parámetros y logits con/sin filtro qg |
+| N2 | `qang.qscramble.renyi2_subsystem`, `qg_S_mean`, `qang.complementarity.von_neumann_entropy_bits`, `entropic_sum` | $S_2=-\log_2\mathrm{Tr}\rho_A^2$, $H((1+qg_Z)/2)$, $S(\rho)$, $S(Z)+S(X)$ |
+| N3 | `qang.integrations.jax.transition_matrix`, `transition_probability`, `chebyshev_trajectory` | $T(q)$, $\lvert\langle\psi_1\|\psi_2\rangle\rvert^2$, $T_{2k+1}(q_0)$ |
+| N4 | `qang.integrations.jax.dissipative_deficit`, `qang.channels.phase_damping`, `apply_kraus`, `qang.geometric.geometric_phase_qg` | $qg_\tau=\sqrt{1-\|r\|^2}$, $\sum K^\dagger K$, $r_z'$, $qg_\Phi$ |
+
+```bash
+python tools/verify_domain_naturaleza.py
+python -m pytest -q --tb=short tests/test_verify_domain_naturaleza.py
+```
+
+## Contraste: sin qang vs. con qang
+
+| Frente | Sin qang | Con qang | Brecha máx. | Estatus |
+| :--- | :--- | :--- | :--- | :--- |
+| N1 QNN binario / multiclase / Torch | `qang=False` (lectura sin filtro) | `qang=True` (filtro por peso) | `1.612e−12` | `exact` / `simulado` |
+| N2 $S_2$, $qg_S$, $S(\rho)$, $S(Z)+S(X)$ | $-\log_2\mathrm{Tr}\rho_A^2$, $H((1+qg_Z)/2)$ | `renyi2_subsystem`, `qg_S_mean`, `von_neumann_entropy_bits`, `entropic_sum` | `1.209e−14` | `exact` |
+| N3 transición y Chebyshev | $T(q)$, $\lvert\langle\psi_1\|\psi_2\rangle\rvert^2$, $\cos((2k+1)\arccos q_0)$ | `transition_matrix`, `transition_probability`, `chebyshev_trajectory` | `1.554e−15` | `exact` |
+| N4 déficit, desfase y fase | $\sqrt{1-\|r\|^2}$, $\sum K\rho K^\dagger$, $-\arg\prod\langle\psi_k\|\psi_{k+1}\rangle/2\pi$ | `dissipative_deficit`, `phase_damping`, `geometric_phase_qg` | `1.110e−16` | `exact` |
+| Ventaja en biología/ecología | — | — | ninguna | `no gain` |
+
+**Valores verificados (`seed=175003`):** N1 `binary_gap=5.986e−13`, `params_gap=2.589e−13`, `multiclass_gap=1.612e−12`, `torch_gap=2.220e−16`, exactitud sintética `0.583333` (sin sentido ecológico). N2 `renyi2_max=0.000e+00`, `qg_S_mean_max=0.000e+00`, `vn_gap=6.044e−15`, `entropic_sum_gap=1.209e−14`, $S_2(\text{Bell})=1{,}000000$, $S_2(\text{producto})=0{,}000000$; $qg_S$ es entropía de medición en Z, **no** entrelazamiento. N3 `matrix_gap=0.000e+00`, `prob_gap=4.441e−16`, `chebyshev_gap=1.554e−15`. N4 `deficit_gap=0.000e+00`, `kraus_cp=1.110e−16`, $\Delta r_z=0$, $\Delta r_x=0$, $qg_\Phi=0{,}840778$ en ambos brazos.
+
+## Frontera
+
+`tools/verify_domain_naturaleza.py` cierra las identidades de N1–N4 sobre los ganchos internos (`total_max_gap=1.612e−12`, cero `measured_gain`). El smoke de N1 usa 24 muestras sintéticas sin conexión con datos de biodiversidad; la validación ecológica permanece `sin_verificar`.
+
+## Inferencia causal {#sec-causal-qjax113}
+
+![DAG causal](figuras/causal/dag_qjax113.svg)
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): reexpresar los frentes N1–N4 con `qang` frente a la forma sin `qang`, con `seed=175003` · Desenlace ($Y$): brechas de `decision_function`, entropías $S_2$/$S(Z)$, probabilidades de transición, cierre de Kraus y $qg_\Phi$ · Confusores principales: muestra sintética, tamaño de malla de rejilla, parámetros de ruido $\gamma=0,\lambda=0{,}1$ y precisión numérica · Riesgo de colisionador: promover una identidad interna o el smoke sintético a ventaja ecológica · Alcance: `simulación física estándar / exact` (identidad; `simulado` en N1; sin datos ni hardware; validez biológica `sin_verificar`, `no gain`).
+
+- **Tratamiento ($T$):** `qang=True` frente a `qang=False` y reexpresión de N2–N4 en $qg_Z$/$m\text{-}qg$, con `seed=175003`.
+- **Desenlace ($Y$):** `total_max_gap`, `decision_function`, $S_2$, $qg_S$, $T(q)$, $qg_\tau$, $\sum K^\dagger K$ y $qg_\Phi$.
+- **Confusores ($Z$):** muestra sintética de 24×3, `epochs=10`, rejillas de $r$ y $q$, $\lambda=0{,}1$ y precisión float.
+- **Mediadores ($M$):** filtro por peso de Hamming, $qg_Z=2p_0-1$, $H((1+r)/2)$ y $\gamma=-\Omega/2$.
+- **Colisionador / sesgo de selección:** filtrar realizaciones favorables y llamar ganancia a una identidad algebraica o al smoke sintético.
+- **Supuestos:** mismos parámetros en ambos brazos, `seed=175003`, sin acoplamiento a datos ni hardware.
+- **Amenazas:** confundir $qg_S$ con entrelazamiento; extrapolar el smoke sintético a biodiversidad o ecología real.
+- **Alcance:** `simulación física estándar / exact` e identidad interna al modelo (`simulado` en N1); sin datos ni hardware, sin inferencia contrafactual sobre dominios naturales (`sin_verificar`, `no gain`).
+
+```{mermaid}
+flowchart LR
+  Z[Z: muestra/rejillas/ruido/precision] --> T[T: reexpresar N1-N4 en qg]
+  Z --> Y[Y: brechas/entropias/Kraus/qg_Phi]
+  T --> M[M: filtro de peso y H((1+r)/2)]
+  M --> Y
+  T --> Y
+  C[C: identidad promovida a evidencia]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

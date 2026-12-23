@@ -699,6 +699,9 @@ hasta que exista una corrida real (Parte X).
 ### Capítulo 112. Fluidos F1–F4: contraste sin qang vs. con qang. `book/es/qjax112.qmd`
 112.1 Cierre del renglón `fluidos (F1-F4)`: identidades de reexpresión sobre `qang.qfluids`, `qang.integrations.jax`, `qang.qstring`, `qang.channels` y `qang.geometric`; `tools/verify_domain_fluidos.py`, `tests/test_verify_domain_fluidos.py`, `book/es/qjax112.qmd`; `backend=python-numpy`, `seed=175002`, `total_max_gap=1.110e−16`, `qg_Z(T)=0.125081`, `m-qg=125.080678`, `sigma_mqg=9.921466`, `N_delta(10 m-qg)=9844`, `qg_Phi=0.840778`; `simulación física estándar / exact`, sin `measured_gain`, parámetros físicos `sin_verificar`, sin dataset ni hardware.
 
+### Capítulo 113. Naturaleza N1–N4: contraste sin qang vs. con qang. `book/es/qjax113.qmd`
+113.1 Cierre del renglón `naturaleza (N1-N4)`: identidades sobre `qang.integrations.sklearn`, `qang.integrations.torch`, `qang.qscramble`, `qang.complementarity`, `qang.integrations.jax`, `qang.channels` y `qang.geometric`; `tools/verify_domain_naturaleza.py`, `tests/test_verify_domain_naturaleza.py`, `book/es/qjax113.qmd`; `backend=python-numpy+torch`, `seed=175003`, `total_max_gap=1.612e−12`, N1 `binary_gap=5.986e−13`, `multiclass_gap=1.612e−12`, `torch_gap=2.220e−16`, N2 `renyi2_max=0.000e+00`, `vn_gap=6.044e−15`, `entropic_sum_gap=1.209e−14`, N3 `prob_gap=4.441e−16`, `chebyshev_gap=1.554e−15`, N4 `kraus_cp=1.110e−16`, `qg_Phi=0.840778`; `simulación física estándar / exact` (`simulado` en el smoke sintético N1), sin `measured_gain`, validez biológica/ecológica `sin_verificar`, sin dataset ni hardware.
+
 ---
 
 ## Apéndices
