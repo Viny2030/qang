@@ -1,0 +1,86 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-23"
+lang: en
+---
+
+# Fluids F1–F4: without-qang vs. with-qang contrast {#sec-qjax112-en}
+
+**Standard physical simulation / `exact` (deterministic re-expression).** Closure of the `fluids (F1-F4)` row of the catalogue (`book/en/appendix_h.qmd`). The declared hooks are checked against the real API: `qang.qfluids` (2D hydrodynamics and qg readings), `qang.integrations.jax` (F1/F2), `qang.qstring` (F2), `qang.channels` (F3) and `qang.geometric` (F4). Backend `python-numpy`, `seed=175002`. Units: $qg_Z\in[-1,1]$, $m\text{-qg}=1000\,qg_Z$, $1000\ \mathrm{qga}=2\pi$; `m-qg` is not pressure, temperature, velocity or density.
+
+> **Explicit limit.** The parameters declared below ($8\times8$ grid, $T_{\mathrm{ref}}=300$ K, $p_{\mathrm{ref}}=101325$ Pa, $c=1500$ m/s, $\alpha=10^{-3}$, $N=10^4$ shots) are coupled to no dataset and no hardware. The maximum `without qang` vs. `with qang` gap is `1.110e−16` (machine precision): re-expression identities and Kraus closure, **zero `measured gain`**. Physical models of real fluids remain `sin_verificar`.
+
+## Declared parameters and fronts
+
+- **A. `qang.qfluids` (ch. 92):** grid $N=8$, $\Delta x=\Delta y=0.1$, analytic Taylor–Green field $(u,v)$, $T_{\mathrm{ref}}=300$ K, $p_{\mathrm{ref}}=101325$ Pa, $N=10^4$ shots, $\alpha=10^{-3}$, $\Delta t=0.01$, $c=1500$ m/s, $\Delta t_{\mathrm{wave}}=10^{-5}$ s.
+- **F1:** $q\in\{-0.75,-0.5,0,0.5,0.75\}$, $\theta=\arccos q$, $p_0\in[0.1,0.9]$; transition and $qg_Z$ from $p_0$.
+- **F2:** 4 bits with weight $w=2$, 8 bits with a block of 4, seed `175002`; information curvature, dissipative deficit and block-weight variance.
+- **F3:** $r=(0.4,-0.2,0.5)$; damping $\gamma=0.1$, $\gamma_\phi=0.05$, thermal relaxation $(T_1=1.0,T_2=10.0,t=5.0,\rho_{\mathrm{th}}=0.2)$.
+- **F4:** three unit vectors at $\theta=\pi/3$, $\varphi\in\{0,2\pi/3,4\pi/3\}$; solid angle, Berry phase and $qg_\Phi$ turn.
+
+## API and reproducible verification
+
+| Front | `qang` API | Verified quantity |
+| :--- | :--- | :--- |
+| `qfluids` | `kinetic_energy_qg`, `enstrophy_qg`, `temperature_reading_qg`, `pressure_reading_qg`, `shot_noise_milliqang_fluid`, `shots_for_resolution_fluid`, `vorticity`, `heat_equation_step`, `acoustic_wave_step` | $K$, $\Omega$, $qg_Z^{(T)}$, $qg_Z^{(p)}$, $\sigma_{m\text{-}qg}$, $N_\delta$ |
+| F1 | `qang.integrations.jax.transition_matrix`, `qg_from_p0` | $T(q)$ and $qg_Z=2p_0-1$ |
+| F2 | `filtered_qg_z`, `information_curvature`, `dissipative_deficit`, `qang.qstring.block_weight_variance` | weight filter, $I(q)$, deficit and $\mathrm{Var}(w_4)$ |
+| F3 | `qang.channels.amplitude_damping`, `phase_damping`, `thermal_relaxation`, `apply_kraus`, `qg_after` | closure $\sum K^\dagger K=I$ and $r_z'$ |
+| F4 | `qang.geometric.solid_angle`, `berry_phase_from_solid_angle`, `geometric_phase_qg` | $\Omega$, $\gamma=-\Omega/2$, $qg_\Phi$ |
+
+```bash
+python tools/verify_domain_fluidos.py
+python -m pytest -q --tb=short tests/test_verify_domain_fluidos.py
+```
+
+## Contrast: without qang vs. with qang
+
+| Block | Without qang | With qang | Max gap | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `qfluids` $K$, $\Omega$, $qg_T$, $qg_p$, $\sigma_m$ | $0.5\rho\langle u^2+v^2\rangle$, $\langle\omega^2\rangle$, $(T-T_{\mathrm{ref}})/(T+T_{\mathrm{ref}})$, $(p-p_{\mathrm{ref}})/(p+p_{\mathrm{ref}})$, $1000\sqrt{1-qg_Z^2}/\sqrt N$ | `qfluids.*` | `0.000e+00` | `exact` |
+| F1 transition and $qg_Z(p_0)$ | $c^2,s^2$ with $\theta/2$; $2p_0-1$ | `transition_matrix`, `qg_from_p0` | `1.110e−16` | `exact` |
+| F2 filter, curvature, deficit, variance | $\langle qg_Z\rangle_w$, $1/(2\ln 2(1-q^2))$, $\sqrt{1-\|r\|^2}$, $\mathrm{Var}(w_4)$ | `filtered_qg_z`, `information_curvature`, `dissipative_deficit`, `block_weight_variance` | `0.000e+00` | `exact` |
+| F3 channels | $\rho'=\sum K\rho K^\dagger$ and $r_z'=\mathrm{Tr}(\sigma_z\rho')$ | `apply_kraus`, `qg_after` | `1.110e−16` | `exact` |
+| F4 geometric phase | $-\arg\prod\langle\psi_k\|\psi_{k+1}\rangle/(2\pi)\bmod 1$ | `geometric_phase_qg` | `0.000e+00` | `exact` |
+| Advantage on real fluids | — | — | none | `no gain` |
+
+**Verified values (`seed=175002`):** $K=0.249023$, $\Omega=41.203439$, $qg_Z^{(T)}=0.125081$ ($m\text{-qg}=125.080678$), $qg_Z^{(p)}=-0.000712$, $\sigma_m=9.921466$ m-qg, $N_\delta(10\ \mathrm{m\text{-}qg})=9844$. F1: `transition_gap=1.110e−16`, `qg_from_p0_gap=0.000e+00`. F2: `filter_gap=kept_gap=curv_gap=deficit_gap=block_var_gap=0.000e+00`, $\mathrm{Var}(w_4)=0.958708$. F3: Kraus closure $\le 1.110\times10^{-16}$ in all three channels. F4: $\Omega=2.000839$ rad, $\gamma=-1.000420$ rad, $qg_\Phi=0.840778$ in both arms.
+
+| Sweep (one evolution step) | Mean | Std | Variance |
+| :--- | :--- | :--- | :--- |
+| Heat $\Delta T$ | -8.916e-03 | 1.253e-02 | 1.569e-04 |
+| Wave $\Delta p$ | -4.441e-15 | 1.523e+01 | 2.321e+02 |
+
+Discrete vs. analytic vorticity differs by `1.361153e+01` (finite-difference error on the $8\times8$ grid, **not** an identity nor a `without qang`/`with qang` gap).
+
+## Boundary
+
+`tools/verify_domain_fluidos.py` closes the re-expression identities of F1–F4 on the internal hooks (`total_max_gap=1.110e−16`, zero `measured gain`). There is no fluid dataset, domain benchmark or hardware: the validity of the declared physical parameters remains `sin_verificar` and no identity is promoted to a physical advantage.
+
+## Causal inference {#sec-causal-qjax112-en}
+
+![Causal DAG](figuras/causal/dag_qjax112.svg)
+
+> **Chapter causal inference:** Treatment ($T$): re-express fronts F1–F4 and `qfluids` readings in $qg_Z$/$m\text{-}qg$ vs. the form without `qang` $\to$ Outcome ($Y$): ten compared magnitudes, $\sigma_{m\text{-}qg}$, $N_\delta$, Kraus closure and $qg_\Phi$ $\to$ Confounders: grid and finite differences, $T_{\mathrm{ref}}$/$p_{\mathrm{ref}}$, seed `175002`, noise parameters and float precision $\to$ Collider: promoting an internal identity to an advantage on real fluids $\to$ Scope: `standard physical simulation / exact` (identity, no data or hardware; physical validity `sin_verificar`, `no gain`).
+
+- **Treatment ($T$):** parameterize each front with `qang` vs. the same expression without `qang`, with `seed=175002`.
+- **Outcome ($Y$):** `without qang` vs. `with qang` values, `total_max_gap`, $qg_Z$, $m\text{-}qg$, $\sigma_{m\text{-}qg}$ and Kraus closure.
+- **Confounders ($Z$):** $8\times8$ grid, $\Delta x=\Delta y=0.1$, $T_{\mathrm{ref}}$, $p_{\mathrm{ref}}$, $c$, $\alpha$, channel parameters and machine precision.
+- **Mediators ($M$):** linear re-expression $qg_Z=2p_0-1$, $m\text{-}qg=1000\,qg_Z$, affine Bloch map and $\gamma=-\Omega/2$.
+- **Collider / selection bias:** filtering favorable realizations and calling an algebraic identity a gain.
+- **Assumptions:** same parameters in both arms, `seed=175002`, no coupling to data or hardware.
+- **Threats:** confusing a re-expression identity with advantage; extrapolating the synthetic grid to turbulence or oceanography.
+- **Scope:** `standard physical simulation / exact`; model-internal identity, no data or hardware, no counterfactual inference about real fluids (`sin_verificar`, `no gain`).
+
+```{mermaid}
+flowchart LR
+  Z[Z: grid/references/noise/precision] --> T[T: re-express F1-F4 in qg]
+  Z --> Y[Y: magnitudes and Kraus closure]
+  T --> M[M: qg_Z=2p0-1 and affine map]
+  M --> Y
+  T --> Y
+  C[C: identity promoted to evidence]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```
