@@ -1,0 +1,78 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-23"
+lang: es
+---
+
+# Ciencias de la Tierra E3: contraste sin qang vs. con qang en `qang.qseismo` {#sec-qjax114}
+
+*Chapter 114 — Earth sciences E3: without-qang vs. with-qang contrast in `qang.qseismo`*
+
+**Simulación física estándar / `exact` (conversiones y presupuesto) + `simulado` (diferencias finitas deterministas).** Cierre del renglón `ciencias de la Tierra (E1-E3)` del catálogo (`book/es/apendice_h.qmd`), tras los bloques de fluidos F1–F4 (cap. 112) y naturaleza N1–N4 (cap. 113). Corrección de inventario: la fila declaraba «E3: sin API de dominio verificada; solo análogos F2/F4», pero `qang.qseismo` sí existe y está documentado en `book/es/qjax100.qmd`. Backend `python-numpy`, `seed=175004`. Unidades: $qg_Z\in[-1,1]$, $m\text{-}qg=1000\,qg_Z$; **$m\text{-}qg$ no es metro, m/s ni Joule**.
+
+> **Límite explícito.** Medio homogéneo 1D sintético, sin inversión sismológica, estructura terrestre, atenuación, dispersión, predicción de terremotos, dataset ni hardware. El contraste documenta un cambio de representación y de presupuesto de disparo, **cero `measured_gain`**; la geofísica real sigue `sin_verificar`.
+
+## Observable y parametrización
+
+Onda elástica/acústica 1D $u_{tt}=c^2u_{xx}$ resuelta por diferencias finitas explícitas con fuente Ricker:
+
+$$c=\sqrt{M/\rho},\qquad \mathrm{CFL}=\frac{c\,\Delta t}{\Delta x},\qquad s(t;f_0,t_0)=(1-2a^2)e^{-a^2},\ a=\pi f_0(t-t_0).$$
+
+Parámetros declarados: $N_x=201$, $\Delta x=10\ \mathrm{m}$, $\Delta t=0{,}001\ \mathrm{s}$, $c=2000\ \mathrm{m/s}$ (CFL $=0{,}2$), $900$ pasos, fuente en índice $20$, receptor en $140$, $f_0=8\ \mathrm{Hz}$, $t_0=0{,}08\ \mathrm{s}$, umbral de llegada $10^{-8}$, referencias $u_\mathrm{ref}=10^{-6}\ \mathrm{m}$, $v_\mathrm{ref}=10^{-5}\ \mathrm{m/s}$, $E_\mathrm{ref}=10^{-9}$, $N=10000$ disparos y sesgo de celeridad $c_\mathrm{med}/c\in\{1{,}00,1{,}02,1{,}05\}$.
+
+## API y verificación reproducible
+
+| API `qang.qseismo` | Magnitud |
+| :--- | :--- |
+| `wave_speed_m_s`, `cfl_1d_wave`, `ricker_source`, `elastic_wave_step_1d`, `arrival_sample` | $c$, CFL, fuente, propagación, primera llegada |
+| `displacement_reading_qg`, `velocity_reading_qg`, `energy_reading_qg`, `error_reading_qg` | $(x-x_\mathrm{ref})/(x+x_\mathrm{ref})$ y $(x_\mathrm{med}-x_\mathrm{verdad})/(x_\mathrm{med}+x_\mathrm{verdad})$ |
+| `shot_noise_milliqang_seismo`, `shots_for_resolution_seismo` | $\sigma_{m\text{-}qg}=1000\sqrt{1-qg_Z^2}/\sqrt{N}$; $N(\Delta)$ |
+| `compare_without_qang`, `compare_with_qang` | errores en unidades mixtas vs. lectura $qg$/$m\text{-}qg$ y presupuesto |
+
+```bash
+python tools/verify_domain_tierra_e3.py
+python -m pytest -q --tb=short tests/test_verify_domain_tierra_e3.py
+```
+
+## Contraste: sin qang vs. con qang
+
+| Brazo | Magnitud | Resultado |
+| :--- | :--- | :--- |
+| Sin qang (`compare_without_qang`) | `abs_err_*` en m, m/s, s y unidad de energía; `common_scale`, `shot_budget_mqg` | escalas mixtas sin denominador común; ambos campos `NaN` |
+| Con qang (`compare_with_qang`) | $qg_Z$ y $m\text{-}qg$ sobre los mismos `truth`/`measured` + $\sigma_{m\text{-}qg}$ y $N(\Delta)$ | identidad algebraica exacta, presupuesto común |
+| Brecha máxima (`total_max_gap`) | 13 frentes verificados | `0.000e+00` |
+| Ventaja en geofísica real | — | ninguna (`no gain`) |
+
+**Métricas resumen (`seed=175004`):** `speed_gap=0.000e+00`, `ricker_gap=0.000e+00`, `baseline_gap=0.000e+00`, `readings_y_mqg_gap=0.000e+00`, `shot_sigma_gap=0.000e+00`. Barrido de celeridad: `abs_err_disp` media `1.192e−06`/desvío `1.032e−06`/varianza `1.066e−12`; `disp_error_mqg` media `12.558631`/desvío `10.931190`/varianza `1.194909e+02`. Rejilla $qg_Z\in[-0{,}9,0{,}9]$: $\sigma_{m\text{-}qg}$ media `8.169785`/desvío `1.804054`/varianza `3.254612e+00`; $N_\Delta(10\ m\text{-}qg,\ qg_Z=0{,}5)=7500$ (mínimo verificado). `common_scale=NaN` en el brazo base es una limitación deliberada del comparador, no una ventaja resource-normalized.
+
+## Frontera
+
+`tools/verify_domain_tierra_e3.py` y `tests/test_verify_domain_tierra_e3.py` (4 pruebas) cierran E3 sobre la API real y corrigen el inventario del apéndice H. E1 (`qang.clock_comparison`) y E2 (`qang.proportions`) permanecen documentados en la misma fila; ninguno de los tres frentes aporta `measured_gain` ni evidencia sobre la Tierra real.
+
+## Inferencia causal {#sec-causal-qjax114}
+
+![DAG causal](figuras/causal/dag_qjax114.svg)
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): leer la misma traza sintética con `compare_with_qang` frente a `compare_without_qang` (`seed=175004`) · Desenlace ($Y$): $qg_Z$, errores en $m\text{-}qg$, $\sigma_{m\text{-}qg}$ y $N_\Delta$ · Confusores principales: celeridad, CFL, referencias de lectura, $N=10000$ y discretización · Riesgo de colisionador: promover la escala común en $m\text{-}qg$ o el `NaN` del brazo base a ventaja sismológica · Alcance: `simulación física estándar / exact` para conversiones y presupuesto (`simulado` en las diferencias finitas); sin datos ni hardware, geofísica real `sin_verificar`, `no gain`.
+
+- **Tratamiento ($T$):** lectura `con qang` frente a `sin qang` sobre los mismos `truth`/`measured`, `seed=175004`.
+- **Desenlace ($Y$):** `total_max_gap`, `abs_err_*`, `displacement_error_mqg`, `sigma_mqg` y `N_delta`.
+- **Confusores ($Z$):** $c=2000\ \mathrm{m/s}$, $\mathrm{CFL}=0{,}2$, $N_x=201$, $900$ pasos, referencias y $N=10000$.
+- **Mediadores ($M$):** $(x-x_\mathrm{ref})/(x+x_\mathrm{ref})$, $(m-t)/(m+t)$ y $\sigma=1000\sqrt{1-qg_Z^2}/\sqrt{N}$.
+- **Colisionador / sesgo de selección:** filtrar realizaciones favorables o confundir `common_scale=NaN` del brazo base con una ganancia resource-normalized.
+- **Supuestos:** medio homogéneo, bordes fijos, sin atenuación ni ruido de instrumento.
+- **Amenazas:** identificar $m\text{-}qg$ con metros o segundos; extrapolar el medio 1D a la estructura terrestre.
+- **Alcance:** `simulación física estándar / exact` en conversiones y presupuesto, `simulado` en la propagación; sin datos ni hardware, geofísica real `sin_verificar`, `no gain`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: celeridad/CFL/referencias/N] --> T[T: lectura con qang vs sin qang]
+  Z --> Y[Y: qg_Z/error_mqg/sigma/N_delta]
+  T --> M[M: mapa afín de qg y presupuesto de disparo]
+  M --> Y
+  T --> Y
+  C[C: escala común promovida a ganancia]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

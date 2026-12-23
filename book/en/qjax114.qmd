@@ -1,0 +1,76 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-23"
+lang: en
+---
+
+# Earth sciences E3: without-qang vs. with-qang contrast in `qang.qseismo` {#sec-qjax114-en}
+
+**Standard physical simulation / `exact` (conversions and budget) + `simulado` (deterministic finite differences).** Closure of the `earth sciences (E1-E3)` row of the catalogue (`book/en/appendix_h.qmd`), after fluids F1–F4 (ch. 112) and nature N1–N4 (ch. 113). Inventory correction: the row stated «E3: no verified domain API; F2/F4 analogues only», but `qang.qseismo` does exist and is documented in `book/en/qjax100.qmd`. Backend `python-numpy`, `seed=175004`. Units: $qg_Z\in[-1,1]$, $m\text{-qg}=1000\,qg_Z$; **$m\text{-qg}$ is not a metre, m/s or joule**.
+
+> **Explicit limit.** Synthetic homogeneous 1-D medium; no seismic inversion, Earth structure, attenuation, dispersion, earthquake prediction, dataset or hardware. The contrast documents a change of representation and shot budget, **zero `measured_gain`**; real geophysics remains `sin_verificar`.
+
+## Observable and parameterization
+
+Linear 1-D elastic/acoustic wave $u_{tt}=c^2u_{xx}$ solved by explicit finite differences with a Ricker source:
+
+$$c=\sqrt{M/\rho},\qquad \mathrm{CFL}=\frac{c\,\Delta t}{\Delta x},\qquad s(t;f_0,t_0)=(1-2a^2)e^{-a^2},\ a=\pi f_0(t-t_0).$$
+
+Declared parameters: $N_x=201$, $\Delta x=10\ \mathrm{m}$, $\Delta t=0.001\ \mathrm{s}$, $c=2000\ \mathrm{m/s}$ (CFL $=0.2$), $900$ steps, source at index $20$, receiver at $140$, $f_0=8\ \mathrm{Hz}$, $t_0=0.08\ \mathrm{s}$, arrival threshold $10^{-8}$, references $u_\mathrm{ref}=10^{-6}\ \mathrm{m}$, $v_\mathrm{ref}=10^{-5}\ \mathrm{m/s}$, $E_\mathrm{ref}=10^{-9}$, $N=10000$ shots and speed bias $c_\mathrm{meas}/c\in\{1.00,1.02,1.05\}$.
+
+## API and reproducible verification
+
+| `qang.qseismo` API | Quantity |
+| :--- | :--- |
+| `wave_speed_m_s`, `cfl_1d_wave`, `ricker_source`, `elastic_wave_step_1d`, `arrival_sample` | $c$, CFL, source, propagation, first arrival |
+| `displacement_reading_qg`, `velocity_reading_qg`, `energy_reading_qg`, `error_reading_qg` | $(x-x_\mathrm{ref})/(x+x_\mathrm{ref})$ and $(x_\mathrm{meas}-x_\mathrm{truth})/(x_\mathrm{meas}+x_\mathrm{truth})$ |
+| `shot_noise_milliqang_seismo`, `shots_for_resolution_seismo` | $\sigma_{m\text{-qg}}=1000\sqrt{1-qg_Z^2}/\sqrt{N}$; $N(\Delta)$ |
+| `compare_without_qang`, `compare_with_qang` | mixed-unit errors vs. $qg$/$m\text{-qg}$ reading and shot budget |
+
+```bash
+python tools/verify_domain_tierra_e3.py
+python -m pytest -q --tb=short tests/test_verify_domain_tierra_e3.py
+```
+
+## Contrast: without qang vs. with qang
+
+| Arm | Quantity | Result |
+| :--- | :--- | :--- |
+| Without qang (`compare_without_qang`) | `abs_err_*` in m, m/s, s and energy proxy; `common_scale`, `shot_budget_mqg` | mixed scales, no common denominator; both fields `NaN` |
+| With qang (`compare_with_qang`) | $qg_Z$ and $m\text{-qg}$ on the same `truth`/`measured` + $\sigma_{m\text{-qg}}$ and $N(\Delta)$ | exact algebraic identity, common budget |
+| Max gap (`total_max_gap`) | 13 verified fronts | `0.000e+00` |
+| Advantage in real geophysics | — | none (`no gain`) |
+
+**Summary metrics (`seed=175004`):** `speed_gap=0.000e+00`, `ricker_gap=0.000e+00`, `baseline_gap=0.000e+00`, `readings_y_mqg_gap=0.000e+00`, `shot_sigma_gap=0.000e+00`. Speed bias sweep: `abs_err_disp` mean `1.192e−06`/std `1.032e−06`/variance `1.066e−12`; `disp_error_mqg` mean `12.558631`/std `10.931190`/variance `1.194909e+02`. Grid $qg_Z\in[-0.9,0.9]$: $\sigma_{m\text{-qg}}$ mean `8.169785`/std `1.804054`/variance `3.254612e+00`; $N_\Delta(10\ m\text{-qg},\ qg_Z=0.5)=7500$ (verified minimal). `common_scale=NaN` in the baseline arm is a deliberate comparator limitation, not a resource-normalized advantage.
+
+## Boundary
+
+`tools/verify_domain_tierra_e3.py` and `tests/test_verify_domain_tierra_e3.py` (4 tests) close E3 on the real API and correct the appendix H inventory. E1 (`qang.clock_comparison`) and E2 (`qang.proportions`) remain documented in the same row; none of the three fronts yields `measured_gain` or evidence about the real Earth.
+
+## Causal inference {#sec-causal-qjax114-en}
+
+![Causal DAG](figuras/causal/dag_qjax114.svg)
+
+> **Chapter causal inference:** Treatment ($T$): read the same synthetic trace with `compare_with_qang` vs. `compare_without_qang` (`seed=175004`) $\to$ Outcome ($Y$): $qg_Z$, errors in $m\text{-qg}$, $\sigma_{m\text{-qg}}$ and $N_\Delta$ $\to$ Confounders: speed, CFL, reading references, $N=10000$ and discretization $\to$ Collider: promoting the common $m\text{-qg}$ scale or the baseline `NaN` to seismic advantage $\to$ Scope: `standard physical simulation / exact` for conversions and budget (`simulado` for finite differences); no data or hardware, real geophysics `sin_verificar`, `no gain`.
+
+- **Treatment ($T$):** `with qang` vs. `without qang` reading on identical `truth`/`measured`, `seed=175004`.
+- **Outcome ($Y$):** `total_max_gap`, `abs_err_*`, `displacement_error_mqg`, `sigma_mqg` and `N_delta`.
+- **Confounders ($Z$):** $c=2000\ \mathrm{m/s}$, $\mathrm{CFL}=0.2$, $N_x=201$, $900$ steps, references and $N=10000$.
+- **Mediators ($M$):** $(x-x_\mathrm{ref})/(x+x_\mathrm{ref})$, $(m-t)/(m+t)$ and $\sigma=1000\sqrt{1-qg_Z^2}/\sqrt{N}$.
+- **Collider / selection bias:** filtering favorable realizations or mistaking `common_scale=NaN` in the baseline for a resource-normalized gain.
+- **Assumptions:** homogeneous medium, fixed boundaries, no attenuation or instrument noise.
+- **Threats:** identifying $m\text{-qg}$ with metres or seconds; extrapolating the 1-D medium to Earth structure.
+- **Scope:** `standard physical simulation / exact` in conversions and budget, `simulado` in propagation; no data or hardware, real geophysics `sin_verificar`, `no gain`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: speed/CFL/references/N] --> T[T: with-qang vs without-qang reading]
+  Z --> Y[Y: qg_Z/error_mqg/sigma/N_delta]
+  T --> M[M: affine qg map and shot budget]
+  M --> Y
+  T --> Y
+  C[C: common scale promoted to gain]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```
