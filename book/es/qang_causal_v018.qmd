@@ -1,0 +1,33 @@
+---
+title: "Inferencia Causal Clásica y Cuántica en el Espacio `qang` / Classical and Quantum Causal Inference in `qang`"
+author: "Dr. Vicente Humberto Monteverde (ORCID: 0000-0001-8884-4811)"
+date: "2026-12-24"
+format:
+html:
+toc: true
+code-fold: true
+---
+
+## Resumen / Abstract
+
+**ES:** Este capítulo consolida el submódulo `qang.causal` (v0.18) con el `CSI_qang` geodésico corregido, el *guardrail* polar ($r < r_{\min}$), la distancia de Bures y el testigo Bell–CHSH.
+
+**EN:** This chapter consolidates the `qang.causal` (v0.18) submodule with the corrected geodesic `CSI_qang`, the polar guardrail ($r < r_{\min}$), Bures distance, and the Bell–CHSH witness.
+
+## Verificación rápida / Quick Check
+import numpy as np
+from qang.causal import simulate_bloch_shots, qang_causal_estimate, correlator_matrix_t, chsh_max, csi_qang
+
+c0 = simulate_bloch_shots(0.60, 0.00, 0.80, shots=4096, seed=1)
+c1 = simulate_bloch_shots(0.00, 0.60, 0.80, shots=4096, seed=2)
+res = qang_causal_estimate(c0, c1, n_boot=1000, seed=10)
+
+psi_bell = np.array([1, 0, 0, 1], dtype=complex) / np.sqrt(2.0)
+t_mat = correlator_matrix_t(np.outer(psi_bell, psi_bell.conj()))
+
+print("code:", res["code"])
+print("csi_coherent_exact:", round(csi_qang(np.array([0.6, 0.0, 0.8]), np.array([0.0, 0.6, 0.8])), 4))
+print("chsh_max:", round(chsh_max(t_mat), 4))
+
+
+
