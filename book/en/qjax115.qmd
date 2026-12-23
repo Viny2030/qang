@@ -1,0 +1,73 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-23"
+lang: en
+---
+
+# SLAM: closure of the pre-registered `quantum_slam` hypothesis {#sec-qjax115-en}
+
+**Exploratory theoretical modelling / `unverified` (SLAM); `exact` only for algebraic identities on real `qang.qrobot` and `qang.qstring` primitives in a synthetic toy.** Closes the `navigation / SLAM` row of `book/en/appendix_h.qmd` and the future line in `book/en/qjax43.qmd:150`. Audited inventory: **no SLAM API exists in `qang`** (`domain_api=false`); the hypothesis «data association as search in a weight sector» still has no system, sensors, dataset or hardware. Backend `python-numpy`, `seed=175005`. Units: $qg_Z\in[-1,1]$, $m\text{-qg}=1000\,qg_Z$, $1000\ \mathrm{qga}=2\pi$.
+
+> **Strict separation.** What is verified is the identity of the search and level-sector primitives; **not** that such a mechanism solves real SLAM or beats a classical pipeline. Zero `measured_gain`; status `unverified` for `quantum_slam`.
+
+## Declared hypothesis and synthetic toy
+
+- **Without qang (classical baseline):** $N=2^8=256$ unstructured candidate associations, $M\in\{1,2,3,4\}$ marked candidates; expected evaluations $(N+1)/(M+1)$ (`qang.qrobot.classical_expected_queries`).
+- **With qang (real primitives):** Grover search with $k^\ast=\lfloor\pi/(4\theta_0)\rfloor$, $\theta_0=\arcsin\sqrt{M/N}$, success $\sin^2((2k^\ast+1)\theta_0)$ (`grover_success`), query ratio $(N+1)/((M+1)(k^\ast+1))$ (`grover_query_ratio`, `grover_break_even_overhead`). The ratio is an **oracle break-even condition**, not a gain in SLAM.
+- **Weight / level sector:** `qstring.level_sector_size`, `distinct_partitions`, `level_variance`, `level_vs_weight_blindness(4)`; plus `qj.filtered_qg_z` on the 4-qubit Hamming-weight-2 sector. Level-sector coefficients are those of $\prod_{k=1}^{8}(1+q^k)$, **not** $\binom{8}{N}$; `level_vs_weight_blindness` exhibits two exact confusions (preserving level changes weight; preserving weight changes level), so the level sector is not a weight-based association filter.
+
+## API and reproducible verification
+
+| Primitive | Contrasted identity |
+| :--- | :--- |
+| `qang.qrobot.classical_expected_queries`, `grover_optimal_iterations`, `grover_success`, `grover_query_ratio`, `grover_break_even_overhead` | $(N+1)/(M+1)$, $k^\ast$, $\sin^2((2k^\ast+1)\theta_0)$, ratio and break-even |
+| `qang.qstring.level_sector_size`, `distinct_partitions`, `level_variance`, `level_vs_weight_blindness` | $|S_N|=\mathrm{coef}_{q^N}\prod_{k\ge1}(1+q^k)$, $\mathrm{Var}(W)$, level/weight blindness |
+| `qang.integrations.jax.filtered_qg_z` | $qg_Z=1-2(\mathbf{p}\,m\!\cdot\!\mathbf{b})/(\mathbf{p}\!\cdot\!m)$ at weight 2 |
+
+```bash
+python tools/verify_domain_slam.py
+python -m pytest -q --tb=short tests/test_verify_domain_slam.py
+```
+
+## Contrast: without qang vs. with qang
+
+| Front | Without qang | With qang | Max gap | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| Association search (toy) | $(N+1)/(M+1)$ | `grover_success`, `grover_query_ratio` | `0.000e+00` | `exact` on primitive; `unverified` in SLAM |
+| Level / weight sector | $\prod_{k=1}^{8}(1+q^k)$, $\mathrm{Var}(W)$ | `level_sector_size`, `level_variance`, `level_vs_weight_blindness` | `0.000e+00` | `exact`; level/weight blindness `True` |
+| Weight-2 filter (4 qubits) | direct $qg_Z$ | `filtered_qg_z` | `2.220e−16` | `exact` |
+| Real SLAM / robotic advantage | — | — | none | `unverified`, `no gain` |
+
+**Summary metrics (`seed=175005`):** `total_max_gap=2.220e−16`, `slam_api=false`, `ceguera_exacta=True`. For $M=1,2,3,4$: $k^\ast=12,8,7,6$; classical queries `128.500`, `85.667`, `64.250`, `51.400`; quantum queries `13`, `9`, `8`, `7`; ratio `9.885`, `9.519`, `8.031`, `7.343` (mean `8.694310`, std `1.044296`, variance `1.090555e+00`). These numbers describe the ideal oracle of the toy; **they do not include the cost of building that oracle from sensor observations**.
+
+## Boundary
+
+`tools/verify_domain_slam.py` and `tests/test_verify_domain_slam.py` (4 tests) close the inventory of the row: `quantum_slam` remains `unverified` with no `measured_gain`. Real data association in SLAM requires a sensor model, map, noise and oracle complexity absent from `qang`; any future advantage must be pre-registered with a dataset and baseline.
+
+## Causal inference {#sec-causal-qjax115-en}
+
+![Causal DAG](figuras/causal/dag_qjax115.svg)
+
+> **Chapter causal inference:** Treatment ($T$): re-express the search toy with `qang` primitives vs. the classical without-qang baseline (`seed=175005`) $\to$ Outcome ($Y$): $k^\ast$, $\sin^2((2k^\ast+1)\theta_0)$, query ratio, sector size and level/weight blindness $\to$ Confounders: $N=256$, $M$, unmodelled oracle cost and sector choice (level vs. weight) $\to$ Collider: promoting the ideal-oracle ratio or a sector identity to real SLAM advantage $\to$ Scope: `exploratory theoretical modelling / unverified` for SLAM (`exact` only on toy identities); no sensors, dataset or hardware; `no gain`.
+
+- **Treatment ($T$):** `qang.qrobot` / `qang.qstring` primitives vs. classical baseline, `seed=175005`.
+- **Outcome ($Y$):** `grover_success`, `grover_query_ratio`, `total_max_gap`, `sector_gap`, `ceguera_exacta`.
+- **Confounders ($Z$):** $N=256$, $M\in\{1,2,3,4\}$, unmodelled oracle cost and level/weight choice.
+- **Mediators ($M$):** amplitude $\theta_0=\arcsin\sqrt{M/N}$ and level $W(x)=\sum_k k\,x_k$.
+- **Collider / selection bias:** filtering favorable realizations or taking the ideal-oracle ratio as evidence of real SLAM advantage.
+- **Assumptions:** ideal costless oracle, uniform candidates, no sensor noise or map dynamics.
+- **Threats:** confusing a level sector with a weight sector; extrapolating the toy to real autonomous navigation.
+- **Scope:** `exploratory theoretical modelling / unverified` for `quantum_slam`; `exact` identities only on toy primitives, no sensors, dataset or hardware, `no gain`, zero `measured_gain`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: N/M/oracle cost/sector] --> T[T: re-express toy with qang]
+  Z --> Y[Y: success/ratio/sector/blindness]
+  T --> M[M: theta_0 and level W x]
+  M --> Y
+  T --> Y
+  C[C: ideal ratio promoted to SLAM advantage]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

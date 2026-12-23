@@ -1,0 +1,75 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-23"
+lang: es
+---
+
+# SLAM: cierre de la hipótesis pre-registrada `quantum_slam` {#sec-qjax115}
+
+*Chapter 115 — SLAM: closure of the pre-registered `quantum_slam` hypothesis*
+
+**Modelado teórico exploratorio / `unverified` (SLAM); `exact` solo para identidades algebraicas sobre primitivas reales de `qang.qrobot` y `qang.qstring` en un juguete sintético.** Cierra el renglón `navegación / SLAM` de `book/es/apendice_h.qmd` y la línea futura de `book/es/qjax43.qmd:150`. Inventario auditado: **no existe API de SLAM en `qang`** (`domain_api=false`); la hipótesis «asociación de datos como búsqueda en un sector de peso» sigue sin sistema, sensores, dataset ni hardware. Backend `python-numpy`, `seed=175005`. Unidades: $qg_Z\in[-1,1]$, $m\text{-}qg=1000\,qg_Z$, $1000\ \mathrm{qga}=2\pi$.
+
+> **Separación estricta.** Lo verificado es la identidad de las primitivas de búsqueda y de sector nivelado; **no** se valida que tal mecanismo resuelva SLAM real ni que supere a un pipeline clásico. Cero `measured_gain`; estatus `unverified` para `quantum_slam`.
+
+## Hipótesis declarada y juguete sintético
+
+- **Sin qang (línea base clásica):** $N=2^8=256$ asociaciones candidatas sin estructura, $M\in\{1,2,3,4\}$ candidatos marcados; evaluaciones esperadas $(N+1)/(M+1)$ (`qang.qrobot.classical_expected_queries`).
+- **Con qang (primitivas reales):** búsqueda de Grover con $k^\ast=\lfloor\pi/(4\theta_0)\rfloor$, $\theta_0=\arcsin\sqrt{M/N}$, éxito $\sin^2((2k^\ast+1)\theta_0)$ (`grover_success`), cociente de consultas $(N+1)/((M+1)(k^\ast+1))$ (`grover_query_ratio`, `grover_break_even_overhead`). El cociente es una **condición de punto de equilibrio del oráculo**, no una ganancia en SLAM.
+- **Sector de peso / nivel:** `qstring.level_sector_size`, `distinct_partitions`, `level_variance` y `level_vs_weight_blindness(4)`; más `qj.filtered_qg_z` en el sector de peso de Hamming 2 con 4 qubits. Los coeficientes del sector nivelado son los de $\prod_{k=1}^{8}(1+q^k)$, **no** $\binom{8}{N}$; `level_vs_weight_blindness` demuestra dos confusiones exactas (conservar nivel cambia peso; conservar peso cambia nivel), por lo que el sector nivelado no es un filtro de asociación por peso.
+
+## API y verificación reproducible
+
+| Primitiva | Identidad contrastada |
+| :--- | :--- |
+| `qang.qrobot.classical_expected_queries`, `grover_optimal_iterations`, `grover_success`, `grover_query_ratio`, `grover_break_even_overhead` | $(N+1)/(M+1)$, $k^\ast$, $\sin^2((2k^\ast+1)\theta_0)$, cociente y punto de equilibrio |
+| `qang.qstring.level_sector_size`, `distinct_partitions`, `level_variance`, `level_vs_weight_blindness` | $|S_N|=\mathrm{coef}_{q^N}\prod_{k\ge1}(1+q^k)$, $\mathrm{Var}(W)$, ceguera nivel/peso |
+| `qang.integrations.jax.filtered_qg_z` | $qg_Z=1-2(\mathbf{p}\,m\!\cdot\!\mathbf{b})/(\mathbf{p}\!\cdot\!m)$ en peso 2 |
+
+```bash
+python tools/verify_domain_slam.py
+python -m pytest -q --tb=short tests/test_verify_domain_slam.py
+```
+
+## Contraste: sin qang vs. con qang
+
+| Frente | Sin qang | Con qang | Brecha máx. | Estatus |
+| :--- | :--- | :--- | :--- | :--- |
+| Búsqueda de asociación (juguete) | $(N+1)/(M+1)$ | `grover_success`, `grover_query_ratio` | `0.000e+00` | `exact` sobre primitiva; `unverified` en SLAM |
+| Sector nivelado / peso | $\prod_{k=1}^{8}(1+q^k)$, $\mathrm{Var}(W)$ | `level_sector_size`, `level_variance`, `level_vs_weight_blindness` | `0.000e+00` | `exact`; ceguera nivel/peso `True` |
+| Filtro de peso 2 (4 qubits) | $qg_Z$ directo | `filtered_qg_z` | `2.220e−16` | `exact` |
+| SLAM real / ventaja robótica | — | — | ninguna | `unverified`, `no gain` |
+
+**Métricas resumen (`seed=175005`):** `total_max_gap=2.220e−16`, `slam_api=false`, `ceguera_exacta=True`. Para $M=1,2,3,4$: $k^\ast=12,8,7,6$; consultas clásicas `128.500`, `85.667`, `64.250`, `51.400`; consultas cuánticas `13`, `9`, `8`, `7`; cociente `9.885`, `9.519`, `8.031`, `7.343` (media `8.694310`, desvío `1.044296`, varianza `1.090555e+00`). Estos números describen el oráculo ideal del juguete; **no** incluyen el costo de construir el oráculo desde observaciones de sensores.
+
+## Frontera
+
+`tools/verify_domain_slam.py` y `tests/test_verify_domain_slam.py` (4 pruebas) cierran el inventario del renglón: `quantum_slam` permanece `unverified` y sin `measured_gain`. La asociación de datos en SLAM real requiere un modelo de sensores, mapa, ruido y complejidad de oráculo ausentes en `qang`; cualquier ganancia futura debe prerregistrarse con dataset y baseline.
+
+## Inferencia causal {#sec-causal-qjax115}
+
+![DAG causal](figuras/causal/dag_qjax115.svg)
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): reexpresar el juguete de búsqueda con primitivas `qang` frente a la línea base clásica sin qang (`seed=175005`) · Desenlace ($Y$): $k^\ast$, $\sin^2((2k^\ast+1)\theta_0)$, cociente de consultas, tamaño de sector y ceguera nivel/peso · Confusores principales: $N=256$, $M$, costo del oráculo y elección de sector (nivel vs. peso) · Riesgo de colisionador: promover el cociente del oráculo ideal o una identidad de sector a ventaja en SLAM real · Alcance: `modelado teórico exploratorio / unverified` para SLAM (`exact` solo en identidades del juguete); sin sensores, dataset ni hardware; `no gain`.
+
+- **Tratamiento ($T$):** primitivas `qang.qrobot` / `qang.qstring` frente a la línea base clásica, `seed=175005`.
+- **Desenlace ($Y$):** `grover_success`, `grover_query_ratio`, `total_max_gap`, `sector_gap`, `ceguera_exacta`.
+- **Confusores ($Z$):** $N=256$, $M\in\{1,2,3,4\}$, costo de oráculo no modelado y elección nivel/peso.
+- **Mediadores ($M$):** amplitud $\theta_0=\arcsin\sqrt{M/N}$ y ponderación $W(x)=\sum_k k\,x_k$.
+- **Colisionador / sesgo de selección:** filtrar realizaciones favorables o tomar el cociente ideal del oráculo como evidencia de ventaja en SLAM.
+- **Supuestos:** oráculo ideal sin costo, candidatos uniformes, sin ruido de sensor ni dinámica de mapa.
+- **Amenazas:** confundir sector nivelado con sector de peso; extrapolar el juguete a navegación autónoma real.
+- **Alcance:** `modelado teórico exploratorio / unverified` para `quantum_slam`; identidades `exact` solo sobre primitivas del juguete, sin sensores, dataset ni hardware, `no gain`, cero `measured_gain`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: N/M/costo oraculo/sector] --> T[T: reexpresar juguete con qang]
+  Z --> Y[Y: exito/cociente/sector/ceguera]
+  T --> M[M: theta_0 y nivel W x]
+  M --> Y
+  T --> Y
+  C[C: cociente ideal promovido a ventaja SLAM]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

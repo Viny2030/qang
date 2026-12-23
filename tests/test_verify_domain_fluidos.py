@@ -9,6 +9,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
+pytest.importorskip("jax")  # verify_domain_fluidos importa qang.integrations.jax
 import verify_domain_fluidos as vdf  # noqa: E402
 
 

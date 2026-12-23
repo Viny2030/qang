@@ -9,6 +9,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
+for _dep in ("jax", "torch", "pennylane"):  # integraciones opcionales
+    pytest.importorskip(_dep)
 import verify_domain_naturaleza as vdn  # noqa: E402
 
 

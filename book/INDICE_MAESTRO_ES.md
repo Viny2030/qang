@@ -705,6 +705,9 @@ hasta que exista una corrida real (Parte X).
 ### Capítulo 114. Ciencias de la Tierra E3: contraste sin qang vs. con qang en `qang.qseismo`. `book/es/qjax114.qmd`
 114.1 Cierre del renglón `ciencias de la Tierra (E1-E3)` y corrección de inventario (`qang.qseismo` existe, cap. 100); `tools/verify_domain_tierra_e3.py`, `tests/test_verify_domain_tierra_e3.py`, `book/es/qjax114.qmd`; `backend=python-numpy`, `seed=175004`, `CFL=0.200000`, `total_max_gap=0.000e+00`, `baseline_gap=0.000e+00`, `readings_y_mqg_gap=0.000e+00`, `shot_sigma_gap=0.000e+00`; `disp_error_mqg` media `12.558631`/desvío `10.931190`/varianza `1.194909e+02`; `sigma_mqg` media `8.169785`/desvío `1.804054`/varianza `3.254612e+00`; `N_delta(10 m-qg)=7500`; `simulación física estándar / exact` (`simulado` en las diferencias finitas), sin `measured_gain`, geofísica real `sin_verificar`, sin dataset ni hardware.
 
+### Capítulo 115. SLAM: cierre de la hipótesis pre-registrada `quantum_slam`. `book/es/qjax115.qmd`
+115.1 Cierre del renglón `navegación / SLAM` y de `qjax43:150`: `slam_api=false`; contraste juguete `sin qang` (`(N+1)/(M+1)`) vs. `con qang` (`qang.qrobot`, `qang.qstring`, `filtered_qg_z`) con `tools/verify_domain_slam.py`, `tests/test_verify_domain_slam.py`, `book/es/qjax115.qmd`; `backend=python-numpy`, `seed=175005`, `total_max_gap=2.220e−16`, `N=256`, $M\in\{1,2,3,4\}$, `k*=(12,8,7,6)`, cociente media `8.694310`/desvío `1.044296`/varianza `1.090555e+00`, `ceguera_exacta=True`; `modelado teórico exploratorio / unverified` para SLAM (`exact` solo en identidades del juguete), sin sensores ni dataset, `no gain`, cero `measured_gain`.
+
 ---
 
 ## Apéndices

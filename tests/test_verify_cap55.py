@@ -9,6 +9,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
+pytest.importorskip("jax")  # verify_cap55 importa qang.qkd (extra jax)
 import verify_cap55  # noqa: E402
 
 
