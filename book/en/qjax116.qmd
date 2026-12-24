@@ -22,6 +22,18 @@ $$M_{ij}=\tfrac12\left(\langle\sigma_j\mid do(A{=}+i)\rangle-\langle\sigma_j\mid
 
 When the observed A is maximally mixed, $\Delta = C - M$ measures the part of the correlation that the intervention does not reproduce.
 
+## Causal graphs and the Bloch sphere {#sec-qjax116-graphs}
+
+![Causal graphs of the mechanisms studied. Solid nodes are measured systems; the dashed node is an unobserved shared source. In the mixture (c) the common cause acts with probability $p$ and the channel with probability $1-p$; intervening on A (d) removes the arrow into A.](figuras/cap116/fig1_graphs.png){#fig-qjax116-graphs}
+
+@fig-qjax116-bloch places the same graphs next to the Bloch vector of B, with exact values (no shots). For a direct cause, observing and intervening give the same vectors. For a common cause they differ: conditioning on A moves B, while $do(A)$ leaves it at the centre. With the Bell pair the three observed vectors form a left-handed set ($Y$ is reflected), which no unitary channel produces; the classical confounder keeps only the $Z$ vector.
+
+![Bloch vector of B for A = +X, +Y, +Z: observed (conditioned on outcome +1) and under intervention.](figuras/cap116/fig3_bloch.png){#fig-qjax116-bloch}
+
+@fig-qjax116-topologies extends the representation to four topologies. These are illustrations computed exactly from the stated operations; **the two-node rule of this chapter is not applied to them**. In the chain, B is a rotation of A and C a partially depolarised rotation of B. In the fork the marginals of $\Phi^+$ sit at the centre: the dependence lives only in the correlations. In the collider, C takes the state of one parent chosen at random. The diamond stands for two interferometer paths, $H R_z(\varphi) H$: the output moves from $|0\rangle$ to $|1\rangle$ with the relative phase, and the paths are not two independent copies of A.
+
+![Four causal topologies and the Bloch vectors of their nodes.](figuras/cap116/fig4_topologies.png){#fig-qjax116-topologies}
+
 ## What `qang.causal` v0.18 does and where it fails {#sec-qjax116-v018}
 
 `qang_causal_estimate` takes the X, Y, Z counts of **one** qubit before and after a treatment, compares the two Bloch vectors $\mathbf r_0,\mathbf r_1$ and returns `coherent`, `confounder`, `mixed` or `null`. Its four unit tests pass. Outside those four points there are three different kinds of problem.
@@ -91,6 +103,8 @@ The corrected rule projects $C$ onto the nearest compatible matrix, simulates sh
 
 ## Qiskit Aer experiment {#sec-qjax116-aer}
 
+![Representative circuits, all in the Z basis. In (a), A and B are the same qubit before and after the channel, and an ancilla makes A maximally mixed. In (d), the reset implements $do(A)$.](figuras/cap116/fig2_circuits.png){#fig-qjax116-circuits width=80%}
+
 2048 shots per setting, 40 repetitions. Noise: depolarising 0.002 (one qubit) and 0.01 (CX), readout error 0.02.
 
 | Mechanism | ideal | noisy | $do$ effect detected | $\lVert M\rVert$ / $\lVert C-M\rVert$ (ideal) |
@@ -105,6 +119,39 @@ The corrected rule projects $C$ onto the nearest compatible matrix, simulates sh
 : {#tbl-qjax116-aer}
 
 The classical confounder shows what intervention is for: observation alone does not decide, and the intervention shows no effect with $\lVert C-M\rVert\approx1$.
+
+## Hybrid QMC, QBN and QCN metrics {#sec-qjax116-metrics}
+
+They come from the author's exploratory `metrics_ext` notebooks and are **not part of the `qang` package**. They are tested here against known values (`tools/cap116_metrics.py`).
+
+| Metric | Definition | Equivalent known quantity | Test result |
+| :--- | :--- | :--- | :--- |
+| $\mathcal I_{\mathrm{QMC}}$ | sum of the positive increments of $qg_S$ along a chain of channels | linear entropy production | positive shot bias |
+| $\Sigma_{\mathrm{stat}}$ | change of $(\theta,\varphi)$ in the last step | angular distance between successive states | measures the rotation step |
+| $\mathrm{CSI}$ (notebook version) | $\Delta r_\perp/(\Delta r_\perp+\lvert\Delta r_\parallel\rvert)$ | tangential and radial parts | 0.681 for a pure rotation |
+| $\mathcal A_{A\leftrightarrow B}$ | $\mathrm{ATE}_{A\to B}-\mathrm{ATE}_{B\to A}$ | difference of effects in both directions | not computed: the reverse term was fixed at 0.08 |
+| $\mathcal D_{\mathrm{QBN}}$ | $\tfrac12\lVert\mathbf r_{\mathrm{post}}-\mathbf r_{\mathrm{prior}}\rVert$ | **trace distance** | identical: 0.171318 |
+| $\mathcal N_{\mathrm{do}}$ | distance between rotating and postselecting in either order | non-commutation of measurement and unitary | 0.779 in the example |
+| $\kappa_{\mathrm{drift}}$ | $\lvert\mathrm{ATE}_{\mathrm{noisy}}-\mathrm{ATE}\rvert/\mathrm{ATE}$ | relative error | not tested separately |
+
+: {#tbl-qjax116-metrics}
+
+With an 8-step $R_y(0.35)$ chain and 400 seeds:
+
+| noise $p$ | shots | $\mathcal I_{\mathrm{QMC}}$ exact / mean | $\Sigma_{\mathrm{stat}}$ exact / mean |
+| ---: | ---: | :--- | :--- |
+| 0.00 | 256 | 0.000 / 0.066 | 0.350 / 0.400 |
+| 0.00 | 4096 | 0.000 / 0.018 | 0.350 / 0.354 |
+| 0.07 | 256 | 0.396 / 0.425 | 0.350 / 0.560 |
+| 0.07 | 4096 | 0.396 / 0.395 | 0.350 / 0.370 |
+
+: {#tbl-qjax116-qmc}
+
+$\mathcal I_{\mathrm{QMC}}$ repeats the problem of @sec-qjax116-v018: a sum of non-negative terms does not average to zero when there is no effect. The v0.18 (geodesic) CSI already corrects the 0.681 in the table.
+
+### Is the proposal original?
+
+**As a theory, no.** Measuring quantum causal effect by the trace distance between intervened states is published (Hutter et al., *Quantifying quantum causal influences*, arXiv:2210.04306), and for one qubit it equals the Bloch distance up to a factor. Quantum causal and Bayesian networks, and the split of a Bloch-vector change into rotation and contraction, are also known. What is specific is the `qg` notation, the combination of indices and the tests in this chapter. A short search found no antecedent for the CSI ratio under that name; **that does not show it is new**, and it is a rescaling of known quantities.
 
 ## Limits {#sec-qjax116-limits}
 
@@ -121,6 +168,8 @@ There is no new API in `qang`: the two-qubit rule lives in `tools/cqi_cap116.py`
 ```bash
 python tools/verify_cap116.py      # v0.18 and criterion tables (NumPy)
 python tools/cap116_aer.py         # Qiskit Aer experiment (several minutes)
+python tools/cap116_figures.py     # the chapter figures
+python tools/cap116_metrics.py     # the hybrid metrics
 python -m pytest -q --tb=short tests/test_verify_cap116.py
 ```
 

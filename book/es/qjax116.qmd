@@ -22,6 +22,18 @@ $$M_{ij}=\tfrac12\left(\langle\sigma_j\mid do(A{=}+i)\rangle-\langle\sigma_j\mid
 
 Cuando el A observado es máximamente mezclado, $\Delta = C - M$ mide la parte de la correlación que la intervención no reproduce.
 
+## Grafos causales y esfera de Bloch {#sec-qjax116-grafos}
+
+![Grafos causales de los mecanismos estudiados. Los nodos llenos son sistemas medidos; el nodo punteado es una fuente compartida no observada. En la mezcla (c) actúa la causa común con probabilidad $p$ y el canal con probabilidad $1-p$; intervenir sobre A (d) corta la flecha que llega a A.](figuras/cap116/fig1_graphs.png){#fig-qjax116-grafos}
+
+En la @fig-qjax116-bloch los mismos grafos aparecen junto al vector de Bloch de B, con valores exactos (sin disparos). En la causa directa, observar e intervenir dan los mismos vectores. En la causa común no: condicionar en A mueve a B, y $do(A)$ lo deja en el centro. Con el par de Bell los tres vectores observados forman una terna levógira ($Y$ se refleja), cosa que ningún canal unitario produce; el confusor clásico solo conserva el vector $Z$.
+
+![Vector de Bloch de B para A = +X, +Y, +Z: observado (condicionado al resultado +1) y bajo intervención.](figuras/cap116/fig3_bloch.png){#fig-qjax116-bloch}
+
+La @fig-qjax116-topologias extiende la representación a cuatro topologías. Son ilustraciones calculadas de forma exacta a partir de las operaciones indicadas; **el criterio de dos nodos de este capítulo no se les aplica**. En la cadena, B es una rotación de A y C una rotación de B parcialmente despolarizada. En la bifurcación las marginales de $\Phi^+$ quedan en el centro: la dependencia vive solo en las correlaciones. En el colisionador, C toma al azar el estado de uno de sus dos padres. El diamante representa dos caminos de un interferómetro, $H R_z(\varphi) H$: la salida pasa de $|0\rangle$ a $|1\rangle$ con la fase relativa, y los caminos no son dos copias independientes de A.
+
+![Cuatro topologías causales y los vectores de Bloch de sus nodos.](figuras/cap116/fig4_topologies.png){#fig-qjax116-topologias}
+
 ## Qué hace `qang.causal` v0.18 y dónde falla {#sec-qjax116-v018}
 
 `qang_causal_estimate` recibe los conteos de **un** qubit en las bases X, Y, Z antes y después de un tratamiento. Compara los dos vectores de Bloch $\mathbf r_0,\mathbf r_1$ y devuelve `coherent`, `confounder`, `mixed` o `null`. Sus cuatro pruebas unitarias pasan. Al salir de esos cuatro puntos aparecen problemas de tres tipos distintos, que no conviene mezclar.
@@ -91,6 +103,8 @@ La regla corregida proyecta $C$ sobre la matriz compatible más cercana, simula 
 
 ## Experimento en Qiskit Aer {#sec-qjax116-aer}
 
+![Circuitos representativos, todos en la base Z. En (a), A y B son el mismo qubit antes y después del canal, y un ancilla deja a A máximamente mezclado. En (d), el *reset* implementa $do(A)$.](figuras/cap116/fig2_circuits.png){#fig-qjax116-circuitos width=80%}
+
 2048 disparos por configuración, 40 repeticiones. Modelo de ruido: despolarización 0.002 (un qubit) y 0.01 (CX), error de lectura 0.02.
 
 | Mecanismo | ideal | con ruido | efecto $do$ detectado | $\lVert M\rVert$ / $\lVert C-M\rVert$ (ideal) |
@@ -105,6 +119,39 @@ La regla corregida proyecta $C$ sobre la matriz compatible más cercana, simula 
 : {#tbl-qjax116-aer}
 
 El confusor clásico muestra para qué sirve intervenir: la observación sola no decide, y la intervención muestra efecto nulo con $\lVert C-M\rVert\approx1$.
+
+## Métricas híbridas QMC, QBN y QCN {#sec-qjax116-metricas}
+
+Proceden de los cuadernos exploratorios `metrics_ext` del autor y **no forman parte del paquete `qang`**. Se prueban aquí contra valores conocidos (`tools/cap116_metrics.py`).
+
+| Métrica | Definición | Magnitud conocida equivalente | Resultado de la prueba |
+| :--- | :--- | :--- | :--- |
+| $\mathcal I_{\mathrm{QMC}}$ | suma de los incrementos positivos de $qg_S$ en una cadena de canales | producción de entropía lineal | sesgo positivo por disparos |
+| $\Sigma_{\mathrm{stat}}$ | cambio de $(\theta,\varphi)$ en el último paso | distancia angular entre estados sucesivos | mide el paso de la rotación |
+| $\mathrm{CSI}$ (versión del cuaderno) | $\Delta r_\perp/(\Delta r_\perp+\lvert\Delta r_\parallel\rvert)$ | partes tangencial y radial | 0.681 en una rotación pura |
+| $\mathcal A_{A\leftrightarrow B}$ | $\mathrm{ATE}_{A\to B}-\mathrm{ATE}_{B\to A}$ | diferencia de efectos en los dos sentidos | sin calcular: el término inverso estaba fijado en 0.08 |
+| $\mathcal D_{\mathrm{QBN}}$ | $\tfrac12\lVert\mathbf r_{\mathrm{post}}-\mathbf r_{\mathrm{prior}}\rVert$ | **distancia de traza** | idéntica: 0.171318 |
+| $\mathcal N_{\mathrm{do}}$ | distancia entre rotar y postseleccionar en uno u otro orden | no conmutación de medida y unitaria | 0.779 en el ejemplo |
+| $\kappa_{\mathrm{drift}}$ | $\lvert\mathrm{ATE}_{\mathrm{ruido}}-\mathrm{ATE}\rvert/\mathrm{ATE}$ | error relativo | no se prueba aparte |
+
+: {#tbl-qjax116-metricas}
+
+Con una cadena de 8 pasos $R_y(0.35)$ y 400 semillas:
+
+| ruido $p$ | disparos | $\mathcal I_{\mathrm{QMC}}$ exacto / medio | $\Sigma_{\mathrm{stat}}$ exacto / medio |
+| ---: | ---: | :--- | :--- |
+| 0.00 | 256 | 0.000 / 0.066 | 0.350 / 0.400 |
+| 0.00 | 4096 | 0.000 / 0.018 | 0.350 / 0.354 |
+| 0.07 | 256 | 0.396 / 0.425 | 0.350 / 0.560 |
+| 0.07 | 4096 | 0.396 / 0.395 | 0.350 / 0.370 |
+
+: {#tbl-qjax116-qmc}
+
+$\mathcal I_{\mathrm{QMC}}$ repite el problema de la @sec-qjax116-v018: una suma de términos no negativos no promedia cero cuando no hay efecto. El CSI de la versión v0.18 (geodésico) ya corrige el 0.681 de la tabla.
+
+### ¿Es original la propuesta?
+
+**Como teoría, no.** La medida del efecto causal cuántico por distancia de traza entre estados intervenidos ya está publicada (Hutter y otros, *Quantifying quantum causal influences*, arXiv:2210.04306), y para un qubit coincide, salvo un factor, con la distancia de Bloch. Las redes causales y bayesianas cuánticas y la separación entre rotación y contracción del vector de Bloch también son conocidas. Lo propio es la notación `qg`, la combinación de índices y las pruebas de este capítulo. Para el cociente CSI una búsqueda breve no halló un antecedente con ese nombre; **eso no demuestra que sea nuevo**, y es un cambio de escala de cantidades conocidas.
 
 ## Límites {#sec-qjax116-limites}
 
@@ -121,6 +168,8 @@ No hay API nueva en `qang`: el criterio de dos qubits vive en `tools/cqi_cap116.
 ```bash
 python tools/verify_cap116.py      # tablas de v0.18 y del criterio (NumPy)
 python tools/cap116_aer.py         # experimento en Qiskit Aer (varios minutos)
+python tools/cap116_figures.py     # las figuras del capítulo
+python tools/cap116_metrics.py     # las métricas híbridas
 python -m pytest -q --tb=short tests/test_verify_cap116.py
 ```
 
