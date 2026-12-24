@@ -1,0 +1,151 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-24"
+lang: es
+---
+
+# Inferencia causal cuántica en `qang`: resultados, fallas y límites {#sec-qjax116}
+
+*Chapter 116 — Quantum causal inference in `qang`: results, failures and limits*
+
+**Simulación física estándar.** Todo lo que sigue se obtuvo con disparos simulados (NumPy y Qiskit Aer); **no hay hardware** (`unverified`). Unidades: $qg_Z\in[-1,1]$, $m\text{-}qg=1000\,qg_Z$.
+
+> **Qué aporta y qué no.** La física no es nueva: la matriz de influencia es tomografía de proceso [Chuang y Nielsen, 1997] y la distinción entre causa directa y causa común a partir de correlaciones es la de Ried y colaboradores (2015). El capítulo las expresa en el vocabulario `qg`, audita `qang.causal` v0.18 y declara dónde falla cada criterio. No propone una teoría nueva ni declara ventaja alguna.
+
+## La pregunta causal
+
+Dos sistemas, A y B, muestran correlación. Hay al menos tres explicaciones: A actúa sobre B a través de un canal; A y B comparten un origen (un estado entrelazado o una variable oculta); o las dos cosas a la vez. Contestar exige distinguir dos cantidades:
+
+- **Observar:** medir A en la base $\sigma_i$ y B en la base $\sigma_j$, y formar $C_{ij}=\langle a_i b_j\rangle$.
+- **Intervenir:** descartar A, prepararlo en $\pm i$ y medir B. Con ello
+$$M_{ij}=\tfrac12\left(\langle\sigma_j\mid do(A{=}+i)\rangle-\langle\sigma_j\mid do(A{=}-i)\rangle\right).$$
+
+Cuando el A observado es máximamente mezclado, $\Delta = C - M$ mide la parte de la correlación que la intervención no reproduce.
+
+## Qué hace `qang.causal` v0.18 y dónde falla {#sec-qjax116-v018}
+
+`qang_causal_estimate` recibe los conteos de **un** qubit en las bases X, Y, Z antes y después de un tratamiento. Compara los dos vectores de Bloch $\mathbf r_0,\mathbf r_1$ y devuelve `coherent`, `confounder`, `mixed` o `null`. Sus cuatro pruebas unitarias pasan. Al salir de esos cuatro puntos aparecen problemas de tres tipos distintos, que no conviene mezclar.
+
+### Defecto estadístico: falsos positivos
+
+Con $\mathbf r_0=\mathbf r_1=r\,(0.6,0,0.8)$ la intervención no hace nada. La etiqueta correcta es `null`.
+
+| $r$ | disparos por base | `coherent` (falso) | `null` |
+| ---: | ---: | ---: | ---: |
+| 1.00 | 256 | 0.350 | 0.643 |
+| 0.60 | 256 | 0.903 | 0.058 |
+| 0.30 | 1024 | 0.910 | 0.063 |
+| 0.15 | 4096 | 0.968 | 0.033 |
+
+: 400 semillas por fila, `n_boot=500`. {#tbl-qjax116-nulo}
+
+La causa: la significación coherente exige que el extremo inferior del intervalo bootstrap del ángulo geodésico supere `coh_tol=0.03`. Un ángulo no puede ser negativo, de modo que el ruido de disparos lo sesga hacia arriba, y el sesgo crece cuando $r$ disminuye. El guardrail `r_min=0.1` no cubre este régimen. Por la misma razón $\|\mathbf r_1-\mathbf r_0\|$, llamado `ate_qang`, promedia 0.117 con 256 disparos y 0.028 con 4096 cuando su valor verdadero es cero.
+
+### Límite de identificación: no lo arregla ningún umbral
+
+- **Confusor puro.** Una variable oculta fija a la vez el tratamiento y el estado de B (de $|0\rangle$ a $|{+}\rangle$), sin que el tratamiento actúe sobre B. v0.18 dice `coherent` con $\mathrm{CSI}=1$. Los dos estados condicionales son idénticos a los de una rotación real: la entrada del estimador no contiene la información que distingue ambos casos.
+- **Efecto invisible.** Una $R_z(90^\circ)$ aplicada sobre $|0\rangle$ cambia el canal y no cambia el estado. v0.18 dice `null`, correctamente para esa entrada; con una sola entrada el canal no se identifica.
+
+En consecuencia, las etiquetas de v0.18 describen **cómo cambió un estado**, y solo tienen lectura causal si el diseño experimental garantiza que $\mathbf r_1$ proviene de una intervención.
+
+### Nombres que sugieren más de lo que miden
+
+Un canal de amortiguamiento de amplitud o una despolarización aplicados por el experimentador salen `mixed`, y un *reset* sale `confounder`. Las tres son causas directas sin confusor. `confounder` significa en v0.18 «cambió la pureza».
+
+## Criterio para dos qubits {#sec-qjax116-criterio}
+
+Se toma la descomposición $C=O_1\,\mathrm{diag}(t)\,O_2^{T}$ con $O_1,O_2$ rotaciones propias. Con marginales máximamente mezcladas y mecanismo unital:
+
+- $C$ es compatible con un **canal** si $1+f\cdot t\ge0$ para los cuatro vectores $f\in\{(1,1,1),(1,-1,-1),(-1,1,-1),(-1,-1,1)\}$;
+- $C$ es compatible con un **estado compartido** si $1-f\cdot t\ge0$ para los mismos cuatro.
+
+| Canal | Estado | Veredicto | Lectura |
+| :--- | :--- | :--- | :--- |
+| compatible | rechazado | `directa` | compatible con un canal |
+| rechazado | compatible | `comun` | compatible con un origen compartido |
+| compatible | compatible | `indeterminado` | los datos no deciden |
+| rechazado | rechazado | `mezcla_u_otro` | ninguno solo explica los datos |
+
+: Veredictos observacionales. {#tbl-qjax116-veredictos}
+
+### El umbral y su corrección
+
+La primera versión rechazaba una explicación cuando el percentil superior del bootstrap de su margen era negativo. Falla en el caso más importante: los canales unitarios y los estados de Bell ideales están **sobre el borde** de la región compatible, y el margen estimado allí queda sesgado hacia abajo. Sin ruido simulado, la identidad y el par de Bell salían `mezcla_u_otro` en 200 de 200 corridas con 256, 2048 y 8192 disparos. Con ruido acertaban, porque el ruido aleja el punto del borde.
+
+La regla corregida proyecta $C$ sobre la matriz compatible más cercana, simula disparos desde ella y rechaza solo si el margen observado cae bajo el cuantil $\alpha=0.01$ de esa distribución.
+
+**La corrección se diseñó después de ver la falla y se evaluó sobre casos elegidos por el autor: no está preregistrada.**
+
+| Caso | verdad | 256 | 2048 | 8192 |
+| :--- | :--- | ---: | ---: | ---: |
+| identidad | directa | 0.975 | 0.985 | 0.980 |
+| par de Bell | común | 0.980 | 0.995 | 0.990 |
+| estado parcial (marginales no mezcladas) | común | 0.960 | 0.985 | 0.975 |
+| amortiguamiento 0.3 (no unital) | directa | 1.000 | 1.000 | 1.000 |
+| confusor clásico $Z$ | indeterminado | 0.955 | 0.945 | 0.935 |
+| Werner $p=0.25$ | indeterminado | 1.000 | 1.000 | 1.000 |
+| 50 % canal + 50 % Bell | mezcla | 1.000 | 1.000 | 1.000 |
+| **70 % canal + 30 % confusor** | mezcla | **0.020** | **0.020** | **0.040** |
+
+: Fracción de 200 corridas sin una afirmación falsa, por disparos por configuración. En las filas directa/común con veredicto correcto se cuenta solo ese veredicto, salvo en los casos de estado parcial y amortiguamiento, donde `indeterminado` también se acepta. {#tbl-qjax116-born}
+
+## Experimento en Qiskit Aer {#sec-qjax116-aer}
+
+2048 disparos por configuración, 40 repeticiones. Modelo de ruido: despolarización 0.002 (un qubit) y 0.01 (CX), error de lectura 0.02.
+
+| Mecanismo | ideal | con ruido | efecto $do$ detectado | $\lVert M\rVert$ / $\lVert C-M\rVert$ (ideal) |
+| :--- | :--- | :--- | ---: | :--- |
+| identidad | `directa` 39/40 | `directa` 40/40 | 1.00 | 1.732 / 0.014 |
+| $R_z(90^\circ)$ | `directa` 39/40 | `directa` 40/40 | 1.00 | 1.732 / 0.016 |
+| $R_y(60^\circ)$ | `directa` 39/40 | `directa` 40/40 | 1.00 | 1.731 / 0.012 |
+| Bell | `comun` 40/40 | `comun` 40/40 | 0.00 | 0.009 / 1.732 |
+| confusor clásico | `indeterminado` 36/40 | `indeterminado` 40/40 | 0.00 | 0.009 / 1.001 |
+| mezcla 50/50 | `mezcla_u_otro` 40/40 | `mezcla_u_otro` 40/40 | 1.00 | 0.865 / 0.868 |
+
+: {#tbl-qjax116-aer}
+
+El confusor clásico muestra para qué sirve intervenir: la observación sola no decide, y la intervención muestra efecto nulo con $\lVert C-M\rVert\approx1$.
+
+## Límites {#sec-qjax116-limites}
+
+1. **`directa` no significa «sin confusión».** Con 70 % de canal y 30 % de confusor, $C=\mathrm{diag}(0.7,0.7,1)$ sigue siendo compatible con un canal. La intervención da $M=0.7\,I$ y deja $\Delta=\mathrm{diag}(0,0,0.3)$. El código calcula $C-M$ pero **no tiene todavía una prueba de significación para $\Delta$**.
+2. **Error por encima del nominal.** Con el confusor clásico, donde los datos observacionales no deciden, el criterio se pronuncia entre 4.5 % y 6.5 % de las veces (estudio de NumPy), con $\alpha=0.01$ por explicación; en 2 % de las corridas dice `directa`, que es falso.
+3. **Supuestos.** El criterio se formula para marginales mezcladas y mecanismo unital. Un caso fuera de cada supuesto no produjo afirmaciones falsas; eso no lo demuestra en general.
+4. **Alcance experimental.** Un qubit por sistema, simulación, sin deriva, sin diafonía, sin postselección.
+5. **Novedad.** Ninguna en la física. La lectura en m-qg cambia la escala, no la información.
+
+## API y reproducción
+
+No hay API nueva en `qang`: el criterio de dos qubits vive en `tools/cqi_cap116.py` y **no** forma parte del paquete publicado.
+
+```bash
+python tools/verify_cap116.py      # tablas de v0.18 y del criterio (NumPy)
+python tools/cap116_aer.py         # experimento en Qiskit Aer (varios minutos)
+python -m pytest -q --tb=short tests/test_verify_cap116.py
+```
+
+Semillas: en la @tbl-qjax116-nulo, `2s+1` y `2s+2`; en la @tbl-qjax116-born, `10000+r`; en Aer, `1000r+17`.
+
+## Inferencia causal {#sec-causal-qjax116}
+
+- **Tratamiento ($T$):** aplicar un criterio causal (v0.18, regla inicial o regla calibrada) a mecanismos de estructura conocida.
+- **Desenlace ($Y$):** fracción de veredictos sin afirmaciones falsas.
+- **Confusores ($Z$):** disparos, polarización $r$, ruido del simulador, elección de casos.
+- **Mediadores ($M$):** margen estimado y su sesgo cerca del borde.
+- **Colisionador / sesgo de selección:** informar solo las corridas con ruido, donde la regla inicial acertaba.
+- **Supuestos:** disparos independientes; mecanismos estacionarios; intervención ideal.
+- **Amenazas:** corrección diseñada después de ver la falla; casos elegidos por el autor.
+- **Alcance:** `simulación física estándar`; hardware `unverified`; `no gain`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: disparos / r / ruido / casos] --> T[T: criterio aplicado]
+  Z --> Y[Y: veredicto]
+  T --> M[M: margen estimado y sesgo]
+  M --> Y
+```
+
+## Referencias del capítulo
+
+- I. L. Chuang y M. A. Nielsen, «Prescription for experimental determination of the dynamics of a quantum black box», *Journal of Modern Optics* **44**, 2455 (1997).
+- K. Ried, M. Agnew, L. Vermeyden, D. Janzing, R. W. Spekkens y K. J. Resch, «A quantum advantage for inferring causal structure», *Nature Physics* **11**, 414 (2015).
