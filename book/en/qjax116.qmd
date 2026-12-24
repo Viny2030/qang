@@ -1,0 +1,152 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-24"
+lang: en
+---
+
+# Quantum causal inference in `qang`: results, failures and limits {#sec-qjax116}
+
+*Capítulo 116 — Inferencia causal cuántica en `qang`: resultados, fallas y límites*
+
+**Standard physics simulation.** Everything below uses simulated shots (NumPy and Qiskit Aer); **there is no hardware** (`unverified`). Units: $qg_Z\in[-1,1]$, $m\text{-}qg=1000\,qg_Z$.
+
+> **What this adds and what it does not.** The physics is not new: the influence matrix is process tomography (Chuang and Nielsen, 1997), separating direct cause from common cause by correlations is due to Ried et al. (2015), and the two-tetrahedra geometry, mixtures included, is in Kübler and Braun (2018). This chapter restates them in `qg` vocabulary, audits `qang.causal` v0.18 and states where each rule fails. It proposes no new theory and claims no advantage.
+
+## The causal question
+
+Two systems, A and B, are correlated. A may act on B through a channel; A and B may share an origin (an entangled state or a hidden variable); or both. Two quantities must be kept apart:
+
+- **Observing:** measure A in basis $\sigma_i$ and B in basis $\sigma_j$, and form $C_{ij}=\langle a_i b_j\rangle$.
+- **Intervening:** discard A, prepare it in $\pm i$ and measure B:
+$$M_{ij}=\tfrac12\left(\langle\sigma_j\mid do(A{=}+i)\rangle-\langle\sigma_j\mid do(A{=}-i)\rangle\right).$$
+
+When the observed A is maximally mixed, $\Delta = C - M$ measures the part of the correlation that the intervention does not reproduce.
+
+## What `qang.causal` v0.18 does and where it fails {#sec-qjax116-v018}
+
+`qang_causal_estimate` takes the X, Y, Z counts of **one** qubit before and after a treatment, compares the two Bloch vectors $\mathbf r_0,\mathbf r_1$ and returns `coherent`, `confounder`, `mixed` or `null`. Its four unit tests pass. Outside those four points there are three different kinds of problem.
+
+### Statistical defect: false positives
+
+With $\mathbf r_0=\mathbf r_1=r\,(0.6,0,0.8)$ the intervention does nothing. The correct label is `null`.
+
+| $r$ | shots per basis | `coherent` (false) | `null` |
+| ---: | ---: | ---: | ---: |
+| 1.00 | 256 | 0.350 | 0.643 |
+| 0.60 | 256 | 0.903 | 0.058 |
+| 0.30 | 1024 | 0.910 | 0.063 |
+| 0.15 | 4096 | 0.968 | 0.033 |
+
+: 400 seeds per row, `n_boot=500`. {#tbl-qjax116-null}
+
+Cause: coherent significance requires the lower end of the bootstrap interval of the geodesic angle to exceed `coh_tol=0.03`. An angle cannot be negative, so shot noise biases it upwards, more so as $r$ decreases. The guardrail `r_min=0.1` does not cover this regime. For the same reason $\|\mathbf r_1-\mathbf r_0\|$, called `ate_qang`, averages 0.117 at 256 shots and 0.028 at 4096 when its true value is zero.
+
+### Identification limit: no threshold fixes it
+
+- **Pure confounder.** A hidden variable sets both the treatment and the state of B (from $|0\rangle$ to $|{+}\rangle$) while the treatment does not act on B. v0.18 says `coherent` with $\mathrm{CSI}=1$. The two conditional states equal those of a real rotation: the input does not carry the information that separates the cases.
+- **Invisible effect.** An $R_z(90^\circ)$ on $|0\rangle$ changes the channel and not the state. v0.18 says `null`, correctly for that input.
+
+So the v0.18 labels describe **how a state changed**, and are causal only if the design guarantees that $\mathbf r_1$ comes from an intervention.
+
+### Names that suggest more than they measure
+
+Amplitude damping or depolarisation applied by the experimenter read `mixed`, and a reset reads `confounder`. All three are direct causes without confounding. In v0.18 `confounder` means "purity changed".
+
+## Two-qubit criterion {#sec-qjax116-criterion}
+
+Take $C=O_1\,\mathrm{diag}(t)\,O_2^{T}$ with proper rotations $O_1,O_2$. With maximally mixed marginals and a unital mechanism:
+
+- $C$ is compatible with a **channel** if $1+f\cdot t\ge0$ for the four vectors $f\in\{(1,1,1),(1,-1,-1),(-1,1,-1),(-1,-1,1)\}$;
+- $C$ is compatible with a **shared state** if $1-f\cdot t\ge0$ for the same four.
+
+| Channel | State | Verdict (code label) | Reading |
+| :--- | :--- | :--- | :--- |
+| compatible | rejected | `directa` | compatible with a channel |
+| rejected | compatible | `comun` | compatible with a shared origin |
+| compatible | compatible | `indeterminado` | data do not decide |
+| rejected | rejected | `mezcla_u_otro` | neither alone explains the data |
+
+: Observational verdicts. {#tbl-qjax116-verdicts}
+
+### The threshold and its correction
+
+The first rule rejected an explanation when the upper bootstrap percentile of its margin was negative. It fails in the most important case: ideal unitary channels and Bell states sit **on the boundary** of the compatible region, where the estimated margin is biased downwards. Without simulated noise, the identity and the Bell pair read `mezcla_u_otro` in 200 of 200 runs at 256, 2048 and 8192 shots. With noise they passed, because noise moves the point away from the boundary.
+
+The corrected rule projects $C$ onto the nearest compatible matrix, simulates shots from it, and rejects only if the observed margin falls below the $\alpha=0.01$ quantile of that distribution.
+
+**The correction was designed after seeing the failure and evaluated on cases chosen by the author: it is not preregistered.**
+
+| Case | truth | 256 | 2048 | 8192 |
+| :--- | :--- | ---: | ---: | ---: |
+| identity | direct | 0.975 | 0.985 | 0.980 |
+| Bell pair | common | 0.980 | 0.995 | 0.990 |
+| partial state (non-mixed marginals) | common | 0.960 | 0.985 | 0.975 |
+| amplitude damping 0.3 (non-unital) | direct | 1.000 | 1.000 | 1.000 |
+| classical confounder $Z$ | undecidable | 0.955 | 0.945 | 0.935 |
+| Werner $p=0.25$ | undecidable | 1.000 | 1.000 | 1.000 |
+| 50 % channel + 50 % Bell | mixture | 1.000 | 1.000 | 1.000 |
+| **70 % channel + 30 % confounder** | mixture | **0.020** | **0.020** | **0.040** |
+
+: Fraction of 200 runs without a false statement, by shots per setting. For partial state and amplitude damping `indeterminado` is also accepted. {#tbl-qjax116-born}
+
+## Qiskit Aer experiment {#sec-qjax116-aer}
+
+2048 shots per setting, 40 repetitions. Noise: depolarising 0.002 (one qubit) and 0.01 (CX), readout error 0.02.
+
+| Mechanism | ideal | noisy | $do$ effect detected | $\lVert M\rVert$ / $\lVert C-M\rVert$ (ideal) |
+| :--- | :--- | :--- | ---: | :--- |
+| identity | `directa` 39/40 | `directa` 40/40 | 1.00 | 1.732 / 0.014 |
+| $R_z(90^\circ)$ | `directa` 39/40 | `directa` 40/40 | 1.00 | 1.732 / 0.016 |
+| $R_y(60^\circ)$ | `directa` 39/40 | `directa` 40/40 | 1.00 | 1.731 / 0.012 |
+| Bell | `comun` 40/40 | `comun` 40/40 | 0.00 | 0.009 / 1.732 |
+| classical confounder | `indeterminado` 36/40 | `indeterminado` 40/40 | 0.00 | 0.009 / 1.001 |
+| 50/50 mixture | `mezcla_u_otro` 40/40 | `mezcla_u_otro` 40/40 | 1.00 | 0.865 / 0.868 |
+
+: {#tbl-qjax116-aer}
+
+The classical confounder shows what intervention is for: observation alone does not decide, and the intervention shows no effect with $\lVert C-M\rVert\approx1$.
+
+## Limits {#sec-qjax116-limits}
+
+1. **`directa` does not mean "no confounding".** With 70 % channel and 30 % confounder, $C=\mathrm{diag}(0.7,0.7,1)$ is still compatible with a channel. Intervention gives $M=0.7\,I$ and leaves $\Delta=\mathrm{diag}(0,0,0.3)$. The code computes $C-M$ but has **no significance test for $\Delta$ yet**.
+2. **Error above nominal.** For the classical confounder, where observational data do not decide, the rule gives a verdict in 4.5 % to 6.5 % of runs (NumPy study) at $\alpha=0.01$ per explanation; in 2 % it says `directa`, which is false.
+3. **Assumptions.** The criterion is stated for mixed marginals and a unital mechanism. One case outside each assumption produced no false statement; that does not prove it in general.
+4. **Experimental scope.** One qubit per system, simulation, no drift, crosstalk or postselection.
+5. **Novelty.** None in the physics. Reading in m-qg changes the scale, not the information.
+
+## API and reproduction
+
+There is no new API in `qang`: the two-qubit rule lives in `tools/cqi_cap116.py` and is **not** part of the published package.
+
+```bash
+python tools/verify_cap116.py      # v0.18 and criterion tables (NumPy)
+python tools/cap116_aer.py         # Qiskit Aer experiment (several minutes)
+python -m pytest -q --tb=short tests/test_verify_cap116.py
+```
+
+Seeds: @tbl-qjax116-null uses `2s+1` and `2s+2`; @tbl-qjax116-born uses `10000+r`; Aer uses `1000r+17`.
+
+## Causal inference {#sec-causal-qjax116}
+
+- **Treatment ($T$):** applying a causal rule (v0.18, initial or calibrated) to mechanisms of known structure.
+- **Outcome ($Y$):** fraction of verdicts without false statements.
+- **Confounders ($Z$):** shots, polarisation $r$, simulator noise, choice of cases.
+- **Mediators ($M$):** estimated margin and its boundary bias.
+- **Collider / selection bias:** reporting only the noisy runs, where the initial rule passed.
+- **Assumptions:** independent shots; stationary mechanisms; ideal intervention.
+- **Threats:** correction designed after seeing the failure; author-chosen cases.
+- **Scope:** `standard physics simulation`; hardware `unverified`; `no gain`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: shots / r / noise / cases] --> T[T: rule applied]
+  Z --> Y[Y: verdict]
+  T --> M[M: estimated margin and bias]
+  M --> Y
+```
+
+## Chapter references
+
+- I. L. Chuang and M. A. Nielsen, "Prescription for experimental determination of the dynamics of a quantum black box", *Journal of Modern Optics* **44**, 2455 (1997).
+- K. Ried, M. Agnew, L. Vermeyden, D. Janzing, R. W. Spekkens and K. J. Resch, "A quantum advantage for inferring causal structure", *Nature Physics* **11**, 414 (2015).
+- J. Kübler and D. Braun, "Two-qubit causal structures and the geometry of positive qubit-maps", *New Journal of Physics* **20**, 083015 (2018).

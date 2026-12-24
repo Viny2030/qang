@@ -747,3 +747,6 @@ D-CTC (14.7) and the cost of postselection (14.8); larger black holes, the Page 
 
 ### Chapter 115. SLAM: closure of the pre-registered `quantum_slam` hypothesis. `book/en/qjax115.qmd`
 115.1 Closure of the `navigation / SLAM` row and `qjax43:150`: `slam_api=false`; toy contrast `without qang` (`(N+1)/(M+1)`) vs. `with qang` (`qang.qrobot`, `qang.qstring`, `filtered_qg_z`) with `tools/verify_domain_slam.py`, `tests/test_verify_domain_slam.py`, `book/en/qjax115.qmd`; `backend=python-numpy`, `seed=175005`, `total_max_gap=2.220e−16`, `N=256`, $M\in\{1,2,3,4\}$, `k*=(12,8,7,6)`, ratio mean `8.694310`/std `1.044296`/variance `1.090555e+00`, `ceguera_exacta=True`; `exploratory theoretical modelling / unverified` for SLAM (`exact` only on toy identities), no sensors or dataset, `no gain`, zero `measured_gain`.
+
+### Chapter 116. Quantum causal inference in `qang`: results, failures and limits. `book/en/qjax116.qmd`
+116.1 Audit of `qang.causal` v0.18 (false positives under a null effect, identification limits) and a two-qubit rule with a finite-shot calibrated threshold; `tools/verify_cap116.py`, `tests/test_verify_cap116.py`, `book/en/qjax116.qmd`; `standard physics simulation`, hardware `unverified`, `no gain`.

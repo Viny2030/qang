@@ -708,6 +708,9 @@ hasta que exista una corrida real (Parte X).
 ### Capítulo 115. SLAM: cierre de la hipótesis pre-registrada `quantum_slam`. `book/es/qjax115.qmd`
 115.1 Cierre del renglón `navegación / SLAM` y de `qjax43:150`: `slam_api=false`; contraste juguete `sin qang` (`(N+1)/(M+1)`) vs. `con qang` (`qang.qrobot`, `qang.qstring`, `filtered_qg_z`) con `tools/verify_domain_slam.py`, `tests/test_verify_domain_slam.py`, `book/es/qjax115.qmd`; `backend=python-numpy`, `seed=175005`, `total_max_gap=2.220e−16`, `N=256`, $M\in\{1,2,3,4\}$, `k*=(12,8,7,6)`, cociente media `8.694310`/desvío `1.044296`/varianza `1.090555e+00`, `ceguera_exacta=True`; `modelado teórico exploratorio / unverified` para SLAM (`exact` solo en identidades del juguete), sin sensores ni dataset, `no gain`, cero `measured_gain`.
 
+### Capítulo 116. Inferencia causal cuántica en `qang`: resultados, fallas y límites. `book/es/qjax116.qmd`
+116.1 Auditoría de `qang.causal` v0.18 (falsos positivos con efecto nulo, límites de identificación) y criterio de dos qubits con umbral calibrado para disparos finitos; `tools/verify_cap116.py`, `tests/test_verify_cap116.py`, `book/es/qjax116.qmd`; `simulación física estándar`, hardware `unverified`, `no gain`.
+
 ---
 
 ## Apéndices
