@@ -680,6 +680,8 @@ devices until a real run exists (Part X).
 105.1 Areas 1-9: orbits/spaceflight, sensors, metrology, satcom/QKD, atmosphere, ocean, seismology, exploratory black hole and Lindblad; physical parameters and `qg` metrics; `tools/verify_areas_1_9.py`; `95 passed`; `standard` except area 8 (`unverified`); no hardware or real data.
 ### Chapter 118. Quantum Transformer extension: Hamming sectors, multi-head, positional phase, encoder, temporality and falsifiable protocol. `book/en/qjax118.qmd`
 118.1 Blocks 5-12 in `qang.qtransformer` (`sector_attention_qg`, `multihead_sector_attention_qg`, `positional_phase_qga`, `QTransformerEncoder`, `temporal_q_transformer`, `trainability_diagnostics`, `robust_inference_pipeline`, `preregistered_gain_protocol`) contrasted with `qang.sectors`, `qang.qga`, `qang.qmitigation_alloc`, `qang.qshots` and `qang.qfalsify`; `tools/verify_qtransformer.py`, `tests/test_qtransformer.py` (119 tests), `book/en/qjax118.qmd`; `backend=python-numpy`, `seed=175006`, `total_max_gap=4.441e-12`, `kept=0.920000`, `leakage=0.080000`, `qg_ZZ=0.178707`, `berry_qga(mean=700.000)`, `qg(mean=0.600000, std=0.227870, variance=5.192485e-02)`, `gap_F4=2.220e-16`, `gap_raw=0.624743`, `alloc=4000`, `decision=sin_datos`, `measured_gain=0`; `exploratory theoretical modelling / unverified`, no dataset or hardware, `no gain`, zero `measured_gain`.
+### Chapter 119. The Mermin-Peres magic square in `qg` units: noise threshold and round budget. `book/en/qjax119.qmd`
+119.1 `qang.qmagic`: classical bound 8/9, quantum value 1, visibility, readout and T1 thresholds, and rounds; `tools/verify_qmagic.py`, `tests/test_qmagic.py`; simulated, no hardware and no advantage attributable to qang.
 
 
 ---

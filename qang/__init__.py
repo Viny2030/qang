@@ -139,7 +139,7 @@ from .sectors import (
     unmix_sector,
 )
 from . import qfalsify, qledger, qprereg_v018, qprereg_v019, qprereg_v023, qprereg_v024, qprereg_v027
-from . import formulation, qml, qsp, qtransformer
+from . import formulation, qmagic, qml, qsp, qtransformer
 try:  # qdist/qfisher need jax (optional extra)
     from . import qdist, qfisher
 except ImportError:  # noqa: BLE001
@@ -260,6 +260,7 @@ __all__ = [
     "qml",
     "qsp",
     "qtransformer",
+    "qmagic",
     "qatmos",
     "qchronos",
     "qfluids",

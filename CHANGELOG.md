@@ -10,6 +10,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+- `qang.qmagic` and chapter 119 (ES/EN): Mermin-Peres magic square game, exhaustive classical bound, noise
+  thresholds and round budget. Simulation only; the advantage belongs to the protocol, not to qang.
+
 ## [0.25.0] - 2026-12-26
 
 ### Added (highlights)

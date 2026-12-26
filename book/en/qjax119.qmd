@@ -1,0 +1,131 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-26"
+lang: en
+---
+
+# The Mermin-Peres magic square in `qg` units: noise threshold and round budget {#sec-qjax119}
+
+*Chapter 119 - The Mermin-Peres magic square in `qg` units: noise threshold and round budget*
+
+**A known quantum advantage, simulated and read with `qang.qmagic`.** `exact` for the classical value, the ideal quantum value and the thresholds of the noise model; `simulated` for the rounds. Backend `python-numpy`, `seed=175006`. No hardware.
+
+> **Strict separation.** The advantage belongs to the quantum protocol, known since Mermin and Peres. `qang` neither creates nor increases it: it expresses it in `m-qg`, computes how much noise it tolerates and how many rounds are needed to see it. On a single simulator or chip the players are not separated, so **this is not a test of nonlocality**.
+
+## The game
+
+A referee gives Alice a row $i$ and Bob a column $j$ of a $3\times3$ square; they cannot communicate. Alice answers three signs whose product is $+1$; Bob, three signs whose product is $-1$. They win if they agree on cell $(i,j)$.
+
+No table of nine signs satisfies all three rows and all three columns: the product of all signs would be $+1$ by rows and $-1$ by columns. An exhaustive search over deterministic strategies (`classical_value`) gives the maximum
+
+$$p_{\mathrm{cl}}=\frac89,\qquad m\text{-}qg_{\mathrm{cl}}=1000\,(2p_{\mathrm{cl}}-1)=\frac{7000}{9}\approx 777.778.$$
+
+## The quantum strategy
+
+Alice and Bob share two $\Phi^+$ pairs. Each cell is a two-qubit observable:
+
+| | column 1 | column 2 | column 3 | product |
+| :--- | :--- | :--- | :--- | :--- |
+| row 1 | $I\otimes Z$ | $Z\otimes I$ | $Z\otimes Z$ | $+1$ |
+| row 2 | $X\otimes I$ | $I\otimes X$ | $X\otimes X$ | $+1$ |
+| row 3 | $-X\otimes Z$ | $-Z\otimes X$ | $Y\otimes Y$ | $+1$ |
+| product | $-1$ | $-1$ | $-1$ | |
+
+The three observables of each row and each column commute. Alice measures those of her row and Bob those of his column (transposed). With ideal measurements $p=1$, that is $1000$ m-qg: a margin of $222.222$ m-qg over the classical bound.
+
+Each player measures two bits, the signs of the first two cells of the row or column, and deduces the third from the parity rule. The parity rules therefore always hold, and noise can only break the agreement on the shared cell.
+
+## How much noise it tolerates
+
+**Visibility.** If each pair is $v\,|\Phi^+\rangle\langle\Phi^+| + (1-v)\,I/4$ and each bit is misread with probability $e$,
+
+$$p(v,e)=\frac12+\frac1{18}\sum_{i,j} v^{w_{ij}}\,(1-2e)^{m_{ij}},$$
+
+where $w_{ij}$ is the number of non-identity qubits of the cell and $m_{ij}$ the number of read bits the shared cell depends on (a deduced sign uses two). With $e=0$ this is $p=\tfrac12+(4v+5v^2)/18$, and the advantage is lost at the root of $5v^2+4v-7$:
+
+$$v^\ast=\frac{-4+\sqrt{156}}{10}\approx 0.849000,$$
+
+a fidelity $(1+3v^\ast)/4\approx 0.887$ per pair.
+
+**Readout.** With $v=1$, the threshold is $e^\ast\approx 0.045307$ per bit. This value depends on which two cells are measured directly.
+
+**$T_1$ relaxation.** With amplitude damping $\gamma$ on all four qubits before measuring, $v=1$ and $e=0$, the threshold is $\gamma^\ast\approx 0.113275$ (numerical, from the density matrix).
+
+## How many rounds are needed
+
+Rounds are independent, with uniform questions, and **all of them count**: discarding or filtering rounds invalidates the comparison with $8/9$. The prediction $p>8/9$ is decided with the exact binomial test of `qang.qfalsify`; the rounds in the table give power $0.9$ at $\alpha=0.05$.
+
+| Noise | $p$ | m-qg | Rounds |
+| :--- | :--- | :--- | :--- |
+| ideal | $1.000000$ | $1000.000$ | 26 |
+| $v=0.95$ | $0.961806$ | $923.611$ | 127 |
+| $v=0.90$ | $0.925000$ | $850.000$ | 603 |
+| $e=0.01$ | $0.973819$ | $947.637$ | 80 |
+| $e=0.02$ | $0.948594$ | $897.188$ | 204 |
+| $\gamma=0.02$ | $0.978261$ | $956.523$ | 68 |
+| $\gamma=0.05$ | $0.947418$ | $894.836$ | 215 |
+
+One simulated run of 127 rounds with $v=0.95$ and `seed=175006` wins 117: the rule says **inconclusive**, although the true $p$ exceeds $8/9$. Power $0.9$ allows that outcome one time in ten. The run is not repeated with another seed to obtain a confirmation.
+
+## API and reproducible verification
+
+```bash
+python tools/verify_qmagic.py
+python -m pytest -q --tb=short tests/test_qmagic.py
+```
+
+```python
+from qang import qmagic
+
+p = qmagic.win_probability(v=0.95)
+print("classical:", qmagic.classical_value(), "noisy quantum:", p, qmagic.mqg(p))
+print("thresholds v/e/gamma:", qmagic.visibility_threshold(),
+      qmagic.readout_threshold(), qmagic.t1_threshold())
+n = qmagic.rounds_needed(p)
+wins = qmagic.simulate_rounds(n, v=0.95, seed=175006)
+print(n, wins, qmagic.evaluate_rounds(wins, n))
+```
+
+## Contrast: without qang vs. with qang
+
+| Aspect | Without qang | With qang (`qang.qmagic`, `qang.qfalsify`) | Status |
+| :--- | :--- | :--- | :--- |
+| Quantum value | $p=1$ | $1000$ m-qg | `exact`; same physics |
+| Classical bound | $8/9$ | $777.778$ m-qg | `exact` |
+| Noise thresholds | same values | computed and tested | `exact` within the model |
+| Rounds and decision | standard binomial | rule registered by hash | `simulated` |
+| Advantage due to qang | - | none | `no gain` |
+
+## Frontier
+
+Left out: non-uniform noise, gate errors of the circuit that prepares the pairs and changes basis, crosstalk, hardware and spatial separation of the players. A hardware run would require registering the prediction in a commit **before** measuring; the verifier's hash, without that commit, is not a time-stamped preregistration.
+
+**References.** N. D. Mermin, *Phys. Rev. Lett.* **65**, 3373 (1990). A. Peres, *Phys. Lett. A* **151**, 107 (1990). G. Brassard, A. Broadbent and A. Tapp, "Quantum pseudo-telepathy", *Found. Phys.* **35**, 1877 (2005), arXiv:quant-ph/0407221.
+
+## Causal inference {#sec-causal-qjax119}
+
+![Causal DAG](figuras/causal/dag_qjax119.svg)
+
+> **Causal inference of the chapter:** Treatment ($T$): play the two-pair quantum strategy instead of the best classical strategy → Outcome ($Y$): fraction of rounds won → Main confounders: visibility, readout error, $T_1$ and round selection → Scope: `simulated`; `exact` identities within the noise model; no hardware and no nonlocality test.
+
+- **Treatment ($T$):** shared resource (two $\Phi^+$ pairs) vs. classical strategy.
+- **Outcome ($Y$):** winning probability $p$ and its `m-qg` reading.
+- **Confounders ($Z$):** $v$, $e$, $\gamma$ and the choice of the two measured cells.
+- **Mediators ($M$):** correlation of the signs on the shared cell.
+- **Collider / selection bias:** discarding rounds according to the outcome.
+- **Assumptions:** uniform independent questions, identical rounds, no communication between players.
+- **Threats:** communication or crosstalk between Alice's and Bob's qubits, noise drift during the run.
+- **Scope:** `simulated`; the advantage belongs to the protocol, `no gain` attributable to `qang`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: v/e/gamma/measured cells] --> T[T: two shared pairs]
+  Z --> Y[Y: rounds won]
+  T --> M[M: correlation on the shared cell]
+  M --> Y
+  T --> Y
+  C[C: rounds discarded by outcome]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

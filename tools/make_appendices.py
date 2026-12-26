@@ -333,6 +333,8 @@ DESC = {
         'Work, heat, entropy and ergotropy in qg/qga.'),
     "qthermo_geom": ('Longitud termodinámica y radios de estabilidad en qga.',
         'Thermodynamic length and stability radii in qga.'),
+    "qmagic": ('Juego del cuadrado mágico de Mermin-Peres: límite clásico, umbrales de ruido y rondas (Capítulo 119).',
+               'Mermin-Peres magic square game: classical bound, noise thresholds and round budget (Chapter 119).'),
     "qtransformer": ('Bloques exploratorios para un Transformer cuántico (Capítulos 117 y 118).',
         'Exploratory blocks for a quantum Transformer (Chapters 117 and 118).'),
     "qtwostream": ('Modelo de dos flujos con canales afines de Bloch.',

@@ -1,0 +1,131 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-26"
+lang: es
+---
+
+# El cuadrado mágico de Mermin-Peres en unidades `qg`: umbral de ruido y presupuesto de rondas {#sec-qjax119}
+
+*Chapter 119 - The Mermin-Peres magic square in `qg` units: noise threshold and round budget*
+
+**Ventaja cuántica conocida, simulada y leída con `qang.qmagic`.** `exact` para el valor clásico, el valor cuántico ideal y los umbrales del modelo de ruido; `simulado` para las rondas. Backend `python-numpy`, `seed=175006`. Sin hardware.
+
+> **Separación estricta.** La ventaja es del protocolo cuántico, conocido desde Mermin y Peres. `qang` no la crea ni la aumenta: la expresa en `m-qg`, calcula cuánto ruido tolera y cuántas rondas hacen falta para verla. En un solo simulador o chip los jugadores no están separados, así que **no hay prueba de no localidad**.
+
+## El juego
+
+Un árbitro entrega a Alicia una fila $i$ y a Bob una columna $j$ de un cuadrado $3\times3$, sin que puedan comunicarse. Alicia responde tres signos cuyo producto es $+1$; Bob, tres signos cuyo producto es $-1$. Ganan si coinciden en la casilla $(i,j)$.
+
+No existe una tabla de nueve signos que cumpla a la vez las tres filas y las tres columnas: el producto de todos los signos sería $+1$ por filas y $-1$ por columnas. La búsqueda exhaustiva de las estrategias deterministas (`classical_value`) da el máximo
+
+$$p_{\mathrm{cl}}=\frac89,\qquad m\text{-}qg_{\mathrm{cl}}=1000\,(2p_{\mathrm{cl}}-1)=\frac{7000}{9}\approx 777.778.$$
+
+## La estrategia cuántica
+
+Alicia y Bob comparten dos pares $\Phi^+$. Cada casilla es un observable de dos qubits:
+
+| | columna 1 | columna 2 | columna 3 | producto |
+| :--- | :--- | :--- | :--- | :--- |
+| fila 1 | $I\otimes Z$ | $Z\otimes I$ | $Z\otimes Z$ | $+1$ |
+| fila 2 | $X\otimes I$ | $I\otimes X$ | $X\otimes X$ | $+1$ |
+| fila 3 | $-X\otimes Z$ | $-Z\otimes X$ | $Y\otimes Y$ | $+1$ |
+| producto | $-1$ | $-1$ | $-1$ | |
+
+Los tres observables de cada fila y de cada columna conmutan. Alicia mide los de su fila y Bob los de su columna (transpuestos). Con medidas ideales $p=1$, es decir $1000$ m-qg: un margen de $222.222$ m-qg sobre el límite clásico.
+
+Cada jugador mide dos bits, los signos de las dos primeras casillas de su fila o columna, y deduce el tercero por la regla de paridad. Así las reglas de paridad se cumplen siempre y el ruido solo puede romper la coincidencia en la casilla común.
+
+## Cuánto ruido tolera
+
+**Visibilidad.** Si cada par es $v\,|\Phi^+\rangle\langle\Phi^+| + (1-v)\,I/4$ y cada bit se lee mal con probabilidad $e$,
+
+$$p(v,e)=\frac12+\frac1{18}\sum_{i,j} v^{w_{ij}}\,(1-2e)^{m_{ij}},$$
+
+donde $w_{ij}$ es el número de qubits no triviales de la casilla y $m_{ij}$ el número de bits leídos de los que depende la casilla común (un signo deducido usa dos). Con $e=0$ queda $p=\tfrac12+(4v+5v^2)/18$, y la ventaja se pierde en la raíz de $5v^2+4v-7$:
+
+$$v^\ast=\frac{-4+\sqrt{156}}{10}\approx 0.849000,$$
+
+una fidelidad $(1+3v^\ast)/4\approx 0.887$ por par.
+
+**Lectura.** Con $v=1$, el umbral es $e^\ast\approx 0.045307$ por bit. Este valor depende de qué dos casillas se miden directamente.
+
+**Relajación $T_1$.** Con amortiguamiento de amplitud $\gamma$ en los cuatro qubits antes de medir, $v=1$ y $e=0$, el umbral es $\gamma^\ast\approx 0.113275$ (cálculo numérico con la matriz densidad).
+
+## Cuántas rondas hacen falta
+
+Las rondas son independientes, con preguntas uniformes, y **todas cuentan**: descartar o filtrar rondas invalida la comparación con $8/9$. La predicción $p>8/9$ se decide con la binomial exacta de `qang.qfalsify`; las rondas de la tabla dan potencia $0.9$ con $\alpha=0.05$.
+
+| Ruido | $p$ | m-qg | Rondas |
+| :--- | :--- | :--- | :--- |
+| ideal | $1.000000$ | $1000.000$ | 26 |
+| $v=0.95$ | $0.961806$ | $923.611$ | 127 |
+| $v=0.90$ | $0.925000$ | $850.000$ | 603 |
+| $e=0.01$ | $0.973819$ | $947.637$ | 80 |
+| $e=0.02$ | $0.948594$ | $897.188$ | 204 |
+| $\gamma=0.02$ | $0.978261$ | $956.523$ | 68 |
+| $\gamma=0.05$ | $0.947418$ | $894.836$ | 215 |
+
+Una corrida simulada de 127 rondas con $v=0.95$ y `seed=175006` gana 117: la regla dice **no concluyente**, aunque el $p$ verdadero supere $8/9$. La potencia $0.9$ admite ese resultado una de cada diez veces. No se repite la corrida con otra semilla para obtener una confirmación.
+
+## API y verificación reproducible
+
+```bash
+python tools/verify_qmagic.py
+python -m pytest -q --tb=short tests/test_qmagic.py
+```
+
+```python
+from qang import qmagic
+
+p = qmagic.win_probability(v=0.95)
+print("clásico:", qmagic.classical_value(), "cuántico con ruido:", p, qmagic.mqg(p))
+print("umbrales v/e/gamma:", qmagic.visibility_threshold(),
+      qmagic.readout_threshold(), qmagic.t1_threshold())
+n = qmagic.rounds_needed(p)
+wins = qmagic.simulate_rounds(n, v=0.95, seed=175006)
+print(n, wins, qmagic.evaluate_rounds(wins, n))
+```
+
+## Contraste: sin qang vs. con qang
+
+| Aspecto | Sin qang | Con qang (`qang.qmagic`, `qang.qfalsify`) | Estatus |
+| :--- | :--- | :--- | :--- |
+| Valor cuántico | $p=1$ | $1000$ m-qg | `exact`; misma física |
+| Límite clásico | $8/9$ | $777.778$ m-qg | `exact` |
+| Umbrales de ruido | mismos valores | calculados y probados | `exact` en el modelo |
+| Rondas y decisión | binomial estándar | regla registrada por hash | `simulado` |
+| Ventaja debida a qang | - | ninguna | `no gain` |
+
+## Frontera
+
+Quedan fuera: ruido no uniforme, errores de compuerta del circuito que prepara los pares y cambia de base, diafonía, hardware y separación espacial de los jugadores. Una corrida en hardware exigiría registrar la predicción en un commit **antes** de medir; el hash del verificador, sin ese commit, no es un prerregistro temporal.
+
+**Referencias.** N. D. Mermin, *Phys. Rev. Lett.* **65**, 3373 (1990). A. Peres, *Phys. Lett. A* **151**, 107 (1990). G. Brassard, A. Broadbent y A. Tapp, «Quantum pseudo-telepathy», *Found. Phys.* **35**, 1877 (2005), arXiv:quant-ph/0407221.
+
+## Inferencia causal {#sec-causal-qjax119}
+
+![DAG causal](figuras/causal/dag_qjax119.svg)
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): jugar con la estrategia cuántica de dos pares en lugar de la mejor estrategia clásica → Desenlace ($Y$): fracción de rondas ganadas → Confusores principales: visibilidad, error de lectura, $T_1$ y selección de rondas → Alcance: `simulado`; identidades `exact` en el modelo de ruido; sin hardware ni prueba de no localidad.
+
+- **Tratamiento ($T$):** recurso compartido (dos pares $\Phi^+$) frente a estrategia clásica.
+- **Desenlace ($Y$):** probabilidad de ganar $p$ y su lectura en `m-qg`.
+- **Confusores ($Z$):** $v$, $e$, $\gamma$ y la elección de las dos casillas medidas.
+- **Mediadores ($M$):** correlación de los signos en la casilla común.
+- **Colisionador / sesgo de selección:** descartar rondas según el resultado.
+- **Supuestos:** preguntas uniformes e independientes, rondas idénticas, sin comunicación entre jugadores.
+- **Amenazas:** comunicación o diafonía entre los qubits de Alicia y Bob, deriva del ruido durante la corrida.
+- **Alcance:** `simulado`; la ventaja es del protocolo, `no gain` atribuible a `qang`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: v/e/gamma/casillas medidas] --> T[T: dos pares compartidos]
+  Z --> Y[Y: rondas ganadas]
+  T --> M[M: correlación en la casilla común]
+  M --> Y
+  T --> Y
+  C[C: rondas descartadas según el resultado]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```
