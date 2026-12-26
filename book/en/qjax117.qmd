@@ -1,0 +1,101 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-26"
+lang: en
+---
+
+# Exploratory quantum Transformer blocks: `qga` embedding, RBS, kernel attention and QSP {#sec-qjax117}
+
+*Chapter 117 - Exploratory quantum Transformer blocks: `qga` embedding, RBS, kernel attention and QSP*
+
+**Exploratory theoretical modelling / `unverified`; `exact` only for algebraic identities on real primitives of `qang.qtransformer`, `qang.qml` and `qang.qsp` over a synthetic toy.** Backend `python-numpy`, `seed=175006`. Units: $qg_Z\in[-1,1]$, $m\text{-}qg=1000\,qg_Z$, $1000\ \mathrm{qga}=2\pi$, $\theta[\mathrm{rad}]=2\pi\,\theta_{\mathrm{qga}}/1000$.
+
+> **Strict separation.** What is verified is the exact equivalence of blocks 1–4 with `qang.qml.WeightQNN` and `qang.qsp`, and exact recovery of the ideal readout under equal T1 via the symmetry filter (F4). **No** full-scale quantum Transformer, advantage over a classical Transformer, dataset performance or hardware result is validated. Zero `measured_gain`.
+
+## The four blocks
+
+1. **Angular token embedding (unary, in `qga`).** For a token $x\in\mathbb{R}^{d}$ form $v=(x,1)/\|(x,1)\|\in\mathbb{R}^{n}$ with $n=d+1$ and load $|\psi\rangle=\sum_{k=0}^{n-1}v_k e^{i\,2\pi\phi_k/1000}|e_k\rangle$ in the Hamming-weight-1 sector. The positional phase $\phi_k=\mathrm{pos}\cdot\Delta\phi_{\mathrm{qga}}\cdot k$ preserves weight and norm. Readout: $qg_Z^{(q)}=1-2|v_q|^2$, $m\text{-}qg^{(q)}=1000\,qg_Z^{(q)}$ and $\theta_q^{\mathrm{qga}}=\mathrm{qga\_from\_p0}(|v_q|^2)$ (`TokenEmbeddingQGA`). With $\phi=0$ it matches `WeightQNN(n,1).encode`.
+2. **Weight-conserving Q-Linear (RBS/Givens).** Each sublayer applies rotations $R_{ab}(\theta)$ on the pairs $(a,b)$ of the grid, with $\theta=2\pi\,\theta_{\mathrm{qga}}/1000$. The rotations conserve Hamming weight, so the state space is $\binom{n}{1}=n$: the block is **classically simulable** and serves to study robustness and `qg` geometry, not advantage. The simulator propagates the exact block $\{\text{weight }0,\text{weight }1\}$ under equal T1 ($\gamma$) and dephasing ($d$), reproducing `WeightQNN.probs` (`QLinearRBS.forward`). Under equal T1, the symmetry filter recovers the ideal readout with kept fraction
+$$(1-\gamma)^{\,w\,\mathrm{depth}},\qquad w=1,\quad \mathrm{depth}=\mathrm{layers}\cdot|\mathrm{sublayers}|.$$
+3. **Quantum kernel attention.** With states $|\psi_i\rangle$ from block 1, the similarity matrix is the fidelity $K_{ij}=|\langle\psi_i|\psi_j\rangle|^2$, which in the weight-1 sector with real amplitudes is $(\mathbf v_i\cdot\mathbf v_j)^2$ (`unary_kernel`). Apply $\mathrm{softmax}(K/T)$ and mix the $qg_Z$ readings (**hybrid** model: quantum scores, classical softmax and combination). The baseline without quantum structure replaces $K$ by the readout kernel $K^{\mathrm{z}}_{ij}=\prod_q(1+qg_{Z,i}^{(q)}qg_{Z,j}^{(q)})/2$ (`z_only_kernel`). The mean entropy $H=-\frac1L\sum_i\sum_j A_{ij}\ln A_{ij}$ and the shot cost $N\sim \bar k(1-\bar k)/\sigma^2$ allow comparing concentration and budget (`kernel_attention_qg`).
+4. **QSP attention (polynomial re-weighting).** For each component $q=qg_Z^{(q)}$ take the signal $x=\sqrt{(1+q)/2}$ (`qsp.signal_from_qg`) and apply the single-qubit QSP polynomial $P(x)=\langle 0|U_{\boldsymbol\varphi}(x)|0\rangle$; the Hadamard-test ancilla readout is $qg_Z^{\mathrm{anc}}=\mathrm{Re}\,P(x)=2p_0-1$. With $\boldsymbol\varphi=0$ and $d$ steps one obtains $T_d(x)$ (Chebyshev). Attention scores are formed over $\mathrm{Re}\,P$ via the kernel in `qg`, and `shots` simulates the test with a binomial $\mathrm{Bin}(N,(1+\mathrm{Re}\,P)/2)$ (`qsp_attention_qg`). **It is not** a multi-qubit attention layer: it is a nonlinear re-mapping of `qg` readings.
+
+## API and reproducible verification
+
+| Block | Real primitives | Verified identity |
+| :--- | :--- | :--- |
+| 1 | `qang.qtransformer.TokenEmbeddingQGA`, `qang.qga.qga_from_p0` | $\|\psi\rangle$ = `WeightQNN.encode` ($\phi=0$); norm 1; weight 1; $m\text{-}qg=1000\,qg_Z$ |
+| 2 | `qang.qtransformer.QLinearRBS`, `qang.qml.WeightQNN`, `qang.qml.kept_fraction` | `probs`, `qg_z` under $\gamma,d$; F4 exact under equal T1 |
+| 3 | `qang.qtransformer.kernel_attention_qg` | $K_{ij}=|\langle\psi_i|\psi_j\rangle|^2$; $K^{\mathrm{z}}$; $\sum_j A_{ij}=1$ |
+| 4 | `qang.qtransformer.qsp_attention_qg`, `qang.qsp` | $\mathrm{Re}\,P=T_d(\mathrm{signal\_from\_qg}(q))$; $2p_0-1=\mathrm{Re}\,P$ |
+
+```bash
+python tools/verify_qtransformer.py
+python -m pytest -q --tb=short tests/test_qtransformer.py
+```
+
+```python
+import numpy as np
+from qang.qtransformer import (
+    QLinearRBS, TokenEmbeddingQGA, kernel_attention_qg, qsp_attention_qg,
+)
+from qang.qml import WeightQNN, kept_fraction
+
+rng = np.random.default_rng(175006)
+X = rng.uniform(-1.0, 1.0, (4, 4))                       # 4 tokens, 4 features
+lin = QLinearRBS(5, 2)                                   # 5 qubits, 2 RBS layers
+theta_qga = rng.uniform(0.0, 1000.0, lin.n_theta)        # angles in qga
+
+psi = TokenEmbeddingQGA(5).encode(X)                     # weight-1 sector
+out = lin.forward(theta_qga, psi, gamma=0.08, qang=True)
+attn = kernel_attention_qg(out["qg_z"], psi=psi)
+qsp_out = qsp_attention_qg(out["qg_z"], np.zeros(4), shots=2000, seed=175006)
+
+print("qg_z mean/std/var:", out["qg_z"].mean(), out["qg_z"].std(), out["qg_z"].var())
+print("kept_fraction:", kept_fraction(0.08, 1, lin.depth))
+print("H(kernel)/H(qsp):", attn["entropy"], qsp_out["entropy"])
+```
+
+## Contrast: without qang vs. with qang
+
+| Block | Without qang (baseline) | With qang (real primitives) | Max gap | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 Embedding | $v=(x,1)/\|(x,1)\|$ without phase | unary load in `qga` + positional phase | `0.000e+00` | `exact` vs. `WeightQNN.encode` |
+| 2 Q-Linear | `WeightQNN.probs` / `qg_z(raw)` | `QLinearRBS` + F4 filter under T1 | `7.772e-16` | `exact` on identity |
+| 3 Attention | `z_only_kernel` | fidelity $\|\langle\psi_i\|\psi_j\rangle\|^2$ | `4.441e-16` | `exact` on kernel; hybrid |
+| 4 QSP | linear readout $qg_Z$ | $T_d(\mathrm{signal\_from\_qg}(q))$, Hadamard test | `3.331e-16` | `exact`; `shot_error=0.063414` |
+| Full-scale Transformer / advantage | - | - | none | `unverified`, `no gain` |
+
+**Summary metrics (`backend=python-numpy`, `seed=175006`, $L=4$, $n=5$, `layers=2`):** `total_max_gap=7.772e−16`. Embedding: $qg_Z$ mean `0.600000`, std `0.312888`, variance `9.789900e−02`; $m\text{-}qg$ mean `600.000`, std `312.888`, variance `97899.003`. Q-Linear: `kept_fraction=0.606355`, `gap_vs_qml=2.498e−16`, `gap_F4=7.772e−16`. Fidelity attention: $H=1.319635$, `mean_offdiag_kernel=0.267695`, `shots_for_kernel=1.960e+03`; `z_only` entropy via the same API. QSP: $H=1.384194$, `shot_error=0.063414`, $qg_Z^{\mathrm{anc}}$ mean `0.237936`, std `0.551986`, variance `3.046884e−01`.
+
+## Frontier
+
+`qang/qtransformer.py`, `tools/verify_qtransformer.py` and `tests/test_qtransformer.py` (9 tests) close blocks 1–4 with exact identities on a 4-token, 5-qubit toy. A full encoder (item 8: Q-Attention + Q-FFN + Add&Norm), trainability diagnostics (Fisher and gradient variance) and a dataset contrast require new code, preregistration and a baseline; until then the proposal stays `unverified` with `measured_gain=0`. Weight-1 sector dimension is $n$ and is classically simulable: the results show consistency and robustness under T1, **not** quantum advantage.
+
+## Causal inference {#sec-causal-qjax117}
+
+![Causal DAG](figuras/causal/dag_qjax117.svg)
+
+> **Causal inference of the chapter:** Treatment ($T$): re-express the embedding, mixing and attention blocks with `qang` primitives vs. the classical baseline without qang (`seed=175006`) → Outcome ($Y$): `qg_Z`, `m-qg`, `kept_fraction`, entropy $H$ and max gap → Main confounders: $L=4$, $n=5$, `layers=2`, equal T1 and kernel choice → Scope: `exploratory theoretical modelling / unverified`, `exact` identities only on the toy; no dataset or hardware, `no gain`.
+
+- **Treatment ($T$):** `qang.qtransformer` / `qang.qsp` primitives vs. the baseline without qang, `seed=175006`.
+- **Outcome ($Y$):** `total_max_gap`, `qg_z`, `m_qg`, `kept_fraction`, `entropy`, `shot_error`.
+- **Confounders ($Z$):** $L=4$, $n=5$, `layers=2`, $\gamma=0.08$, kernel choice (fidelity vs. `z_only`).
+- **Mediators ($M$):** `qga` phase, Hamming-weight conservation and QSP signal $x=\sqrt{(1+qg_Z)/2}$.
+- **Collider / selection bias:** promoting a toy identity or a value of $H$ to an advantage of a real quantum Transformer.
+- **Assumptions:** equal T1 on every qubit, noiseless fidelity oracle, weight-1 sector without unmodelled phase noise.
+- **Threats:** extrapolating from $n=5$ to large registers (barren plateaus, $O(L^2)$ attention cost) and mistaking exact simulability for advantage.
+- **Scope:** `exploratory theoretical modelling / unverified`; no dataset, sensors or hardware, `no gain`, zero `measured_gain`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: L/n/layers/gamma/kernel] --> T[T: blocks with qang]
+  Z --> Y[Y: qg_Z/m_qg/kept/H/gap]
+  T --> M[M: qga phase/weight/QSP signal]
+  M --> Y
+  T --> Y
+  C[C: toy identity promoted to advantage]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

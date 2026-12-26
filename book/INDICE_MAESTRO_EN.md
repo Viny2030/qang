@@ -750,3 +750,6 @@ D-CTC (14.7) and the cost of postselection (14.8); larger black holes, the Page 
 
 ### Chapter 116. Quantum causal inference in `qang`: results, failures and limits. `book/en/qjax116.qmd`
 116.1 Audit of `qang.causal` v0.18 (false positives under a null effect, identification limits) and a two-qubit rule with a finite-shot calibrated threshold; `tools/verify_cap116.py`, `tests/test_verify_cap116.py`, `book/en/qjax116.qmd`; `standard physics simulation`, hardware `unverified`, `no gain`.
+
+### Chapter 117. Exploratory quantum Transformer blocks: `qga` embedding, RBS, kernel attention and QSP. `book/en/qjax117.qmd`
+117.1 Blocks 1–4 in `qang.qtransformer` (unary `qga` embedding, `QLinearRBS`, `kernel_attention_qg`, `qsp_attention_qg`) contrasted with `qang.qml.WeightQNN` and `qang.qsp`; `tools/verify_qtransformer.py`, `tests/test_qtransformer.py`, `book/en/qjax117.qmd`; `backend=python-numpy`, `seed=175006`, `total_max_gap=7.772e−16`, `qg(mean=0.600000, std=0.312888, variance=9.789900e−02)`, `m_qg(mean=600.000, std=312.888)`, `kept_fraction=0.606355`, `H(kernel)=1.319635`, `H(qsp)=1.384194`, `shot_error=0.063414`; `exploratory theoretical modelling / unverified` (`exact` only on toy identities), no dataset or hardware, `no gain`, zero `measured_gain`.
