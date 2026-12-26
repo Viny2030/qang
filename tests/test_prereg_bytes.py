@@ -35,3 +35,17 @@ def _pins() -> list[tuple[str, str, str]]:
 def test_checkout_keeps_the_registered_bytes(record: str, path: str, digest: str) -> None:
     target = str(ROOT / path)
     assert digest in (file_sha256(target), file_sha256_text(target)), f"{record}: {path}"
+
+
+SOURCES = ROOT / "examples" / "data" / "prereg_sources"
+
+
+@pytest.mark.parametrize("source", sorted(SOURCES.glob("*.py")), ids=lambda p: p.stem)
+def test_registered_source_matches_its_prereg(source: Path) -> None:
+    record = ROOT / "examples" / "data" / f"{source.stem}.prereg"
+    digest = record.read_text(encoding="utf-8").split()[0]
+    assert digest in (file_sha256(str(source)), file_sha256_text(str(source)))
+
+
+def test_all_recovered_sources_are_present() -> None:
+    assert len(list(SOURCES.glob("*.py"))) == 8
