@@ -330,8 +330,8 @@ def tetrahedra():
     ax.set(xticks=(-1, 0, 1), yticks=(-1, 0, 1), zticks=(-1, 0, 1))
     ax.set_box_aspect((1, 1, 1))
     ax.view_init(elev=20, azim=28)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 0.04), ncol=2, fontsize=8.5, frameon=False)
-    fig.subplots_adjust(left=0, right=1, top=1.02, bottom=0.14)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.02), ncol=2, fontsize=8.5, frameon=False)
+    fig.subplots_adjust(left=0, right=1, top=1.02, bottom=0.17)
     fig.savefig(target("fig6_tetrahedra.png"), dpi=220)
     plt.close(fig)
 
