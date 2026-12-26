@@ -1,0 +1,118 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-26"
+lang: es
+---
+
+# Extensión del Transformer cuántico: sectores de Hamming, multi-head, fase posicional, encoder, temporalidad y protocolo falsable {#sec-qjax118}
+
+*Chapter 118 - Quantum Transformer extension: Hamming sectors, multi-head, positional phase, encoder, temporality and falsifiable protocol*
+
+**Modelado teórico exploratorio / `unverified`; `exact` solo para identidades algebraicas sobre primitivas reales de `qang.qtransformer`, `qang.sectors`, `qang.qga`, `qang.qmitigation_alloc` y `qang.qshots` en un juguete sintético.** Backend `python-numpy`, `seed=175006`. Unidades: $qg_Z\in[-1,1]$, $m\text{-}qg=1000\,qg_Z$, $1000\ \mathrm{qga}=2\pi$, $\theta[\mathrm{rad}]=2\pi\,\theta_{\mathrm{qga}}/1000$.
+
+> **Separación estricta.** Lo verificado son identidades exactas de los bloques 5–12 sobre un juguete de 4 tokens y 5 qubits: conservación de peso, fracción conservada bajo T1 igual, recuperación de azimut y fase de Berry, recuperación exacta de la lectura ideal mediante el filtro F4, consistencia de diferencias finitas, presupuesto de shots y roundtrip de lectura. **No** se valida rendimiento en dataset, sensor o hardware, ni ventaja sobre un Transformer clásico: `measured_gain=0`.
+
+## Bloques 5–8: sectores, cabezas, fase y encoder
+
+5. **Self-attention en sector de Hamming (`sector_attention_qg`).** Cada token carga $v=\mathrm{softmax}(X_i)$ sobre las $\binom{n}{k}$ bases del sector de peso $k$, con amplitudes $\sqrt{v}$ y mezcla unitaria $U_{\mathrm{RBS}}$ por rotaciones Givens parametrizadas en `qga`. La matriz de kernel es $K_{ij}=|\langle\psi_i|\psi_j\rangle|^2$, la atención es $A=\mathrm{softmax}(K/T)$ y la lectura mezcla $A P$ con $P=|\psi|^2$. Bajo T1 igual ($\gamma$) en los $n$ qubits, solo el Kraus sin salto conserva el peso: la fracción retenida en el sector es exactamente $(1-\gamma)^k$ y el filtro `sectors.filter_distribution` renormaliza la distribución (`leakage = 1 - kept_fraction`). Dimensión $\binom{n}{k}$: **clásicamente simulable**.
+6. **Multi-head por sectores/registros (`multihead_sector_attention_qg`).** Los $D$ features se reparten en $H$ cabezas; cada cabeza corre en su propio registro de $n_h=D/H+k$ qubits y se fusionan por concatenación clásica. Para registros independientes, la correlación entre el qubit $a$ de una cabeza y el $b$ de otra factoriza token a token, $qg_{ZZ}^{ab}=\langle qg_{Z}^{(a)}\,qg_{Z}^{(b)}\rangle_{\text{tokens}}$ con $qg_Z^{(q)}=1-2\Pr[q=1]$ (`qg_zz_matrix`; `qg_zz` es el par $a=b=0$). Dentro de una cabeza los qubits no son independientes, y la media de la matriz no informa: el sector la fija en $(1-2k/n_h)^2$; el presupuesto de shots es la suma de los costos por cabeza, $N\sim\sum_h \bar k_h(1-\bar k_h)/\sigma^2$.
+7. **Positional encoding de fase (`positional_phase_qga`).** Fija el azimut $\phi_{\mathrm{qga}}=\mathrm{pos}\bmod 1000$ y la latitud $qg_Z=2p_0-1$, de modo que $qg_X=\sqrt{1-qg_Z^2}\cos(2\pi\phi_{\mathrm{qga}}/1000)$, $qg_Y=\sqrt{1-qg_Z^2}\sin(2\pi\phi_{\mathrm{qga}}/1000)$. Identidades: `azimuth_qga(qg_X,qg_Y)` recupera $\phi_{\mathrm{qga}}$, y la fase de Berry/Pancharatnam del cono $\Omega=2\pi(1-qg_Z)$ corresponde a $-\Omega/2$, que en `qga` es `cone_phase_qga(qg_Z)=500(1+qg_Z)$ (módulo 1000).
+8. **Encoder híbrido de $N$ capas (`QTransformerEncoder`).** Cada capa aplica Q-Attention (kernel o QSP), mezcla $A\psi$ renormalizada y Q-FFN RBS, y entrega el estado resultante a la capa siguiente; en modo QSP las lecturas se actualizan con un Add&Norm clásico, $F\leftarrow(F+qg_Z)/2$. En modo kernel la atención no depende de los ángulos del FFN, porque el kernel no cambia con una rotación común: las rotaciones de las capas se componen. El dephasing solo se admite con una capa. Bajo T1 igual, el filtro F4 recupera la lectura ideal con fracción conservada $\bigl[(1-\gamma)^{w\,\mathrm{depth}}\bigr]^{N}$, $\mathrm{depth}=\text{layers}\cdot|\text{sublayers}|$: sin filtro, la población perdida queda en el vacío ($qg_Z=+1$). La identidad exacta verifica consistencia del apilamiento, **no** entrenamiento ni escala.
+
+## Bloques 9–12: temporalidad, entrenabilidad, robustez y falsación
+
+9. **Q-Transformer temporal (`temporal_q_transformer`).** Ventanas deslizantes de una serie sintética $s_t=\sin(\omega t)$ se cargan como tokens ($n=\mathrm{window}+1$) y se proyectan con pesos fijos $w$ sobre $qg_Z$. Reporta RMSE, el RMSE de persistencia (repetir el último valor) como línea base, `phase_drift_qga` (deriva de `cone_phase_qga` sobre $\mathrm{sigmoid}(\hat y)$) y la brecha ideal/F4 vs. raw bajo T1 igual. Sin dataset ni ajuste: con pesos fijos el predictor es peor que la persistencia (1.306890 frente a 0.707107).
+10. **Diagnóstico de entrenabilidad (`trainability_diagnostics`).** Derivada central en `qga` de la observable lineal $\overline{qg_Z\cdot v}$ con dos pasos ($10^{-4}$, $5\times10^{-5}$) como control numérico (`fd_consistency_gap`), suma de gradientes al cuadrado $\sum_j g_j^2$ (no es información de Fisher), $\mathrm{var}(g)$ y fracción efectiva de parámetros activos. Las subcapas RBS no conmutantes generan armónicos 1 y 2 en $\theta$, por lo que la regla de desplazamiento de dos términos **no** es exacta aquí; no se afirma ley de escalado de barren plateau.
+11. **Pipeline robusto sim→ruido→filtro→shots (`robust_inference_pipeline`).** Propaga ideal, T1+dephasing y filtro F4; asigna `total_shots` mediante `qmitigation_alloc.optimal_allocation` y verifica el roundtrip de `qshots.invert_readout` con errores $e_{01}=0.02$, $e_{10}=0.03$. Siempre simulación, sin hardware.
+12. **Benchmark preregistrado (`preregistered_gain_protocol`).** Registra la predicción canónica con `qfalsify.register` y aplica la regla binomial `qfalsify.decide(k,n,p0)`. `measured_gain` solo puede ser positivo si la regla confirma y $\mathrm{gap\_raw}>\mathrm{gap\_qang}$, donde $k$ es el número de éxitos observados en $n$ ensayos y no forma parte del prerregistro. El juguete no tiene ensayos: `decision=sin_datos` y `measured_gain=0.0`.
+
+## API y verificación reproducible
+
+| Bloque | Primitivas reales | Identidad contrastada |
+| :--- | :--- | :--- |
+| 5 | `sector_attention_qg`, `qang.sectors.filter_distribution` | $\sum_j A_{ij}=1$; `kept=(1-gamma)**k`; `leakage=1-kept` |
+| 6 | `multihead_sector_attention_qg` | concatenación de cabezas; $qg_{ZZ}^{ab}=\langle qg_Z^{(a)}qg_Z^{(b)}\rangle$ entre cabezas |
+| 7 | `positional_phase_qga`, `azimuth_qga`, `cone_phase_qga` | azimut recuperado; fase de Berry $\equiv 500(1+qg_Z)$ |
+| 8 | `QTransformerEncoder` | `qg_z` F4 = ideal; `kept_fraction` = $(1-\gamma)^{N w\,\mathrm{depth}}$ |
+| 9 | `temporal_q_transformer` | `gap_vs_ideal` F4 $\approx 0$; deriva de fase en `qga` |
+| 10 | `trainability_diagnostics` | `fd_consistency_gap` $\approx 0$; $\sum_j g_j^2\ge 0$ |
+| 11 | `robust_inference_pipeline`, `qmitigation_alloc`, `qshots` | $\sum_j N_j=\mathrm{total\_shots}$; roundtrip de readout $=0$ |
+| 12 | `preregistered_gain_protocol`, `qfalsify` | hash canónico; `measured_gain=0` sin confirmación |
+
+```bash
+python tools/verify_qtransformer.py
+python -m pytest -q --tb=short tests/test_qtransformer.py
+```
+
+```python
+import numpy as np
+from qang.qtransformer import (
+    QTransformerEncoder, default_sublayers, multihead_sector_attention_qg,
+    positional_phase_qga, preregistered_gain_protocol, robust_inference_pipeline,
+    sector_attention_qg, temporal_q_transformer, trainability_diagnostics,
+)
+
+rng = np.random.default_rng(175006)
+X = rng.uniform(-1.0, 1.0, (4, 4))
+sub = default_sublayers(5)
+th = np.zeros(sum(len(s) for s in sub))
+a5 = sector_attention_qg(X, 5, 1, th, sub, gamma=0.08)
+a7 = positional_phase_qga([0, 125, 250, 375, 500], 0.7)
+enc = QTransformerEncoder(5, 2, 1)
+th_enc = rng.uniform(0.0, 1000.0, enc.n_theta)
+ideal = enc.forward(X, th_enc)
+f4 = enc.forward(X, th_enc, gamma=0.08, qang=True)
+pipe = robust_inference_pipeline(X, th_enc)
+proto = preregistered_gain_protocol(pipe["gap_raw"], pipe["gap_qang"])
+
+print("kept/leakage:", a5["kept_fraction"], a5["leakage"])
+print("berry_qga:", a7["berry_phase_qga"].mean())
+print("encoder gap_F4:", np.max(np.abs(f4["qg_z"] - ideal["qg_z"])))
+print("measured_gain:", proto["measured_gain"], proto["decision"])
+```
+
+## Contraste: sin qang vs. con qang
+
+| Bloque | Sin qang (línea base) | Con qang (primitivas reales) | Brecha máx. | Estatus |
+| :--- | :--- | :--- | :--- | :--- |
+| 5 Sector | distribución sin filtro de peso | RBS en sector $k$ + `filter_distribution` | `1.110e-16` | `exact` en $(1-\gamma)^k$ |
+| 6 Multi-head | concatenación sin correlación | sectores independientes + $qg_{ZZ}$ | `5.551e-17` | `exact` en factorización |
+| 7 Fase | fase clásica sin cono | `qga` + fase de Berry | `5.684e-14` | `exact` en azimut/cono |
+| 8 Encoder | `qg_z(raw)` bajo T1 | F4 por capa + Add&Norm | `2.220e-16` | `exact` vs. ideal (`gap_raw=0.279513`) |
+| 9 Temporal | predicción raw | F4 sobre ventanas | `2.220e-16` | `exact` vs. ideal (`gap_raw=0.248545`) |
+| 10–12 | shots uniformes / sin prerregistro | asignación óptima + `qfalsify` | `4.441e-12` | identidades; `measured_gain=0` |
+| Transformer de escala / ventaja | - | - | ninguna | `unverified`, `no gain` |
+
+**Métricas resumen (`backend=python-numpy`, `seed=175006`, $L=4$, $n=5$, `layers=2`, $\gamma=0.08$):** `total_max_gap=4.441e-12`. Sector: `kept=0.920000`, `leakage=0.080000`, $H=1.496555$. Multi-head: $H=1.036448$, `qg_ZZ=0.178707`, `shot_budget=1.178e+03`. Fase: `berry_qga(media=700.000)`. Encoder: $qg_Z$ media `0.600000`, desvío `0.227870`, varianza `5.192485e−02`, `kept_fraction=0.606355`, `gap_F4=2.220e−16`, `gap_raw=0.279513`. Temporal: `rmse=1.306890`, `rmse_persistence=0.707107`, `phase_drift_qga=250.039`, `gap_F4=2.220e−16`, `gap_raw=0.248545`. Entrenabilidad: `fd_gap=4.441e−12`, `grad_var=3.737e−06`, `grad_sq_sum=6.130e−05`. Robusto: `media=0.600000`, desvío `0.271151`, varianza `7.352302e−02`, `gap_qang=0.174595`, `gap_raw=0.624743`, `alloc=4000`. Protocolo: `decision=sin_datos`, `measured_gain=0.0`, `hash=203447c5e9b517df`.
+
+## Frontera
+
+`qang/qtransformer.py`, `tools/verify_qtransformer.py` y `tests/test_qtransformer.py` (19 pruebas) cierran los bloques 1–12 con identidades exactas sobre el juguete. Todos los sectores de peso $k$ son clásicamente simulables (dimensión $\binom{n}{k}$): la Robustez F4 y las identidades de `qga` muestran consistencia de la parametrización, **no** ventaja cuántica. Dataset real, ruido de hardware (`IQM Resonance` / `IonQ`), escalabilidad y ley de barren plateaus permanecen `unverified` con `measured_gain=0`.
+
+## Inferencia causal {#sec-causal-qjax118}
+
+![DAG causal](figuras/causal/dag_qjax118.svg)
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): extender los bloques 1–4 con sectores de Hamming, multi-head, fase `qga`, encoder, temporalidad, diagnóstico y filtro/shots frente a la línea base sin qang (`seed=175006`) → Desenlace ($Y$): `qg_Z`, `kept_fraction`, `qg_ZZ`, deriva de fase, gradientes y brechas → Confusores principales: $L=4$, $n=5$, `layers=2`, $\gamma=0.08$, $k=1$, $H=2$ → Alcance: `modelado teórico exploratorio / unverified`, sin dataset ni hardware, `measured_gain=0`.
+
+- **Tratamiento ($T$):** bloques 5–12 con primitivas `qang.qtransformer` frente a la línea base sin qang, `seed=175006`.
+- **Desenlace ($Y$):** `total_max_gap`, `qg_z`, `kept_fraction`, `leakage`, `qg_ZZ`, `berry_qga`, `grad_var`, `grad_sq_sum`, `rmse`, `phase_drift_qga`.
+- **Confusores ($Z$):** $L=4$, $n=5$, `layers=2`, $\gamma=0.08$, dephasing, peso $k=1$, $H=2$, `total_shots=4000`.
+- **Mediadores ($M$):** conservación del peso de Hamming, fase geométrica en `qga`, filtro F4 y asignación óptima de shots.
+- **Colisionador / sesgo de selección:** promover identidades del juguete o `gap_raw > gap_qang` a una ganancia medida sin prerregistro confirmado.
+- **Supuestos:** T1 y dephasing homogéneos, registros de cabezas independientes, errores de lectura $e_{01}=0.02$, $e_{10}=0.03$ conocidos.
+- **Amenazas:** extrapolar de $\binom{n}{k}$ pequeño a registros grandes, confundir simulabilidad clásica con ventaja y usar la regla de dos términos fuera de subcapas conmutantes.
+- **Alcance:** `modelado teórico exploratorio / unverified`; sin dataset, sensores ni hardware, `no gain`, cero `measured_gain`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: L/n/layers/gamma/k/H/shots] --> T[T: bloques 5-12 con qang]
+  Z --> Y[Y: qg_Z/kept/qg_ZZ/fase/gradiente/gap]
+  T --> M[M: peso Hamming/fase qga/F4/shots]
+  M --> Y
+  T --> Y
+  C[C: identidad de juguete promovida a ganancia]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

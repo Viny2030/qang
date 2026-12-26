@@ -1,0 +1,118 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-26"
+lang: en
+---
+
+# Quantum Transformer extension: Hamming sectors, multi-head, positional phase, encoder, temporality and falsifiable protocol {#sec-qjax118}
+
+*Chapter 118 - Quantum Transformer extension: Hamming sectors, multi-head, positional phase, encoder, temporality and falsifiable protocol*
+
+**Exploratory theoretical modelling / `unverified`; `exact` only for algebraic identities on real primitives of `qang.qtransformer`, `qang.sectors`, `qang.qga`, `qang.qmitigation_alloc` and `qang.qshots` over a synthetic toy.** Backend `python-numpy`, `seed=175006`. Units: $qg_Z\in[-1,1]$, $m\text{-}qg=1000\,qg_Z$, $1000\ \mathrm{qga}=2\pi$, $\theta[\mathrm{rad}]=2\pi\,\theta_{\mathrm{qga}}/1000$.
+
+> **Strict separation.** What is verified is exact identities of blocks 5–12 on a 4-token, 5-qubit toy: weight conservation, kept fraction under equal T1, recovery of azimuth and Berry phase, exact recovery of the ideal readout via the F4 filter, finite-difference consistency, shot budget and readout roundtrip. **No** performance on any dataset, sensor or hardware, nor advantage over a classical Transformer, is validated: `measured_gain=0`.
+
+## Blocks 5–8: sectors, heads, phase and encoder
+
+5. **Self-attention in a Hamming sector (`sector_attention_qg`).** Each token loads $v=\mathrm{softmax}(X_i)$ over the $\binom{n}{k}$ basis states of weight $k$, with amplitudes $\sqrt{v}$ and a unitary $U_{\mathrm{RBS}}$ mix by Givens rotations parameterized in `qga`. The kernel is $K_{ij}=|\langle\psi_i|\psi_j\rangle|^2$, attention is $A=\mathrm{softmax}(K/T)$ and the readout mixes $A P$ with $P=|\psi|^2$. Under equal T1 ($\gamma$) on all $n$ qubits, only the no-jump Kraus operator preserves weight: the fraction kept in the sector is exactly $(1-\gamma)^k$, and `sectors.filter_distribution` renormalizes the distribution (`leakage = 1 - kept_fraction`). Dimension $\binom{n}{k}$: **classically simulable**.
+6. **Multi-head by sectors/registers (`multihead_sector_attention_qg`).** The $D$ features are split into $H$ heads; each head runs in its own register of $n_h=D/H+k$ qubits and they are merged by classical concatenation. For independent registers, the correlation between qubit $a$ of one head and qubit $b$ of another factorizes token by token, $qg_{ZZ}^{ab}=\langle qg_{Z}^{(a)}\,qg_{Z}^{(b)}\rangle_{\text{tokens}}$ with $qg_Z^{(q)}=1-2\Pr[q=1]$ (`qg_zz_matrix`; `qg_zz` is the pair $a=b=0$). Qubits within one head are not independent, and the matrix mean carries no information: the sector fixes it at $(1-2k/n_h)^2$; the shot budget is the sum of per-head costs, $N\sim\sum_h \bar k_h(1-\bar k_h)/\sigma^2$.
+7. **Positional encoding in phase (`positional_phase_qga`).** Fixes the azimuth $\phi_{\mathrm{qga}}=\mathrm{pos}\bmod 1000$ and latitude $qg_Z=2p_0-1$, so $qg_X=\sqrt{1-qg_Z^2}\cos(2\pi\phi_{\mathrm{qga}}/1000)$, $qg_Y=\sqrt{1-qg_Z^2}\sin(2\pi\phi_{\mathrm{qga}}/1000)$. Identities: `azimuth_qga(qg_X,qg_Y)` recovers $\phi_{\mathrm{qga}}$, and the Berry/Pancharatnam phase of the cone $\Omega=2\pi(1-qg_Z)$ corresponds to $-\Omega/2$, which in `qga` is `cone_phase_qga(qg_Z)=500(1+qg_Z)` (mod 1000).
+8. **Hybrid $N$-layer encoder (`QTransformerEncoder`).** Each layer applies Q-Attention (kernel or QSP), renormalized $A\psi$ and Q-FFN RBS, and hands the resulting state to the next layer; in QSP mode the readouts are updated by a classical Add&Norm, $F\leftarrow(F+qg_Z)/2$. In kernel mode attention does not depend on the FFN angles, because the kernel is invariant under a common rotation: the layer rotations compose. Dephasing is supported with one layer only. Under equal T1, the F4 filter recovers the ideal readout with kept fraction $\bigl[(1-\gamma)^{w\,\mathrm{depth}}\bigr]^{N}$, $\mathrm{depth}=\text{layers}\cdot|\text{sublayers}|$: without the filter the lost population stays in the vacuum ($qg_Z=+1$). The exact identity verifies stacking consistency, **not** training or scale.
+
+## Blocks 9–12: temporality, trainability, robustness and falsification
+
+9. **Temporal Q-Transformer (`temporal_q_transformer`).** Sliding windows of a synthetic series $s_t=\sin(\omega t)$ are loaded as tokens ($n=\mathrm{window}+1$) and projected with fixed weights $w$ on $qg_Z$. Reports RMSE, the persistence RMSE (repeat the last value) as a baseline, `phase_drift_qga` (drift of `cone_phase_qga` over $\mathrm{sigmoid}(\hat y)$) and the ideal/F4 vs. raw gap under equal T1. No dataset or fitting: with fixed weights the predictor is worse than persistence (1.306890 vs. 0.707107).
+10. **Trainability diagnostics (`trainability_diagnostics`).** Central derivative in `qga` of the linear observable $\overline{qg_Z\cdot v}$ with two steps ($10^{-4}$, $5\times10^{-5}$) as numerical control (`fd_consistency_gap`), sum of squared gradients $\sum_j g_j^2$ (not Fisher information), $\mathrm{var}(g)$ and effective active-parameter fraction. Non-commuting RBS sublayers generate harmonics 1 and 2 in $\theta$, so the two-term parameter-shift rule is **not** exact here; no barren-plateau scaling law is claimed.
+11. **Robust sim→noise→filter→shots pipeline (`robust_inference_pipeline`).** Propagates ideal, T1+dephasing and F4 filter; allocates `total_shots` with `qmitigation_alloc.optimal_allocation` and checks the `qshots.invert_readout` roundtrip with errors $e_{01}=0.02$, $e_{10}=0.03$. Simulation only, no hardware.
+12. **Preregistered benchmark (`preregistered_gain_protocol`).** Registers the canonical prediction with `qfalsify.register` and applies the binomial rule `qfalsify.decide(k,n,p0)`. `measured_gain` can be positive only if the rule confirms and $\mathrm{gap\_raw}>\mathrm{gap\_qang}$, where $k$ is the number of observed successes in $n$ trials and is not part of the preregistration. The toy has no trials: `decision=sin_datos` (no data) and `measured_gain=0.0`.
+
+## API and reproducible verification
+
+| Block | Real primitives | Verified identity |
+| :--- | :--- | :--- |
+| 5 | `sector_attention_qg`, `qang.sectors.filter_distribution` | $\sum_j A_{ij}=1$; `kept=(1-gamma)**k`; `leakage=1-kept` |
+| 6 | `multihead_sector_attention_qg` | head concatenation; $qg_{ZZ}^{ab}=\langle qg_Z^{(a)}qg_Z^{(b)}\rangle$ across heads |
+| 7 | `positional_phase_qga`, `azimuth_qga`, `cone_phase_qga` | azimuth recovered; Berry phase $\equiv 500(1+qg_Z)$ |
+| 8 | `QTransformerEncoder` | F4 `qg_z` = ideal; `kept_fraction` = $(1-\gamma)^{N w\,\mathrm{depth}}$ |
+| 9 | `temporal_q_transformer` | F4 `gap_vs_ideal` $\approx 0$; phase drift in `qga` |
+| 10 | `trainability_diagnostics` | `fd_consistency_gap` $\approx 0$; $\sum_j g_j^2\ge 0$ |
+| 11 | `robust_inference_pipeline`, `qmitigation_alloc`, `qshots` | $\sum_j N_j=\mathrm{total\_shots}$; readout roundtrip $=0$ |
+| 12 | `preregistered_gain_protocol`, `qfalsify` | canonical hash; `measured_gain=0` without confirmation |
+
+```bash
+python tools/verify_qtransformer.py
+python -m pytest -q --tb=short tests/test_qtransformer.py
+```
+
+```python
+import numpy as np
+from qang.qtransformer import (
+    QTransformerEncoder, default_sublayers, multihead_sector_attention_qg,
+    positional_phase_qga, preregistered_gain_protocol, robust_inference_pipeline,
+    sector_attention_qg, temporal_q_transformer, trainability_diagnostics,
+)
+
+rng = np.random.default_rng(175006)
+X = rng.uniform(-1.0, 1.0, (4, 4))
+sub = default_sublayers(5)
+th = np.zeros(sum(len(s) for s in sub))
+a5 = sector_attention_qg(X, 5, 1, th, sub, gamma=0.08)
+a7 = positional_phase_qga([0, 125, 250, 375, 500], 0.7)
+enc = QTransformerEncoder(5, 2, 1)
+th_enc = rng.uniform(0.0, 1000.0, enc.n_theta)
+ideal = enc.forward(X, th_enc)
+f4 = enc.forward(X, th_enc, gamma=0.08, qang=True)
+pipe = robust_inference_pipeline(X, th_enc)
+proto = preregistered_gain_protocol(pipe["gap_raw"], pipe["gap_qang"])
+
+print("kept/leakage:", a5["kept_fraction"], a5["leakage"])
+print("berry_qga:", a7["berry_phase_qga"].mean())
+print("encoder gap_F4:", np.max(np.abs(f4["qg_z"] - ideal["qg_z"])))
+print("measured_gain:", proto["measured_gain"], proto["decision"])
+```
+
+## Contrast: without qang vs. with qang
+
+| Block | Without qang (baseline) | With qang (real primitives) | Max gap | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| 5 Sector | distribution without weight filter | RBS in sector $k$ + `filter_distribution` | `1.110e-16` | `exact` on $(1-\gamma)^k$ |
+| 6 Multi-head | concatenation without correlation | independent sectors + $qg_{ZZ}$ | `5.551e-17` | `exact` on factorization |
+| 7 Phase | classical phase without cone | `qga` + Berry phase | `5.684e-14` | `exact` on azimuth/cone |
+| 8 Encoder | `qg_z(raw)` under T1 | per-layer F4 + Add&Norm | `2.220e-16` | `exact` vs. ideal (`gap_raw=0.279513`) |
+| 9 Temporal | raw prediction | F4 over windows | `2.220e-16` | `exact` vs. ideal (`gap_raw=0.248545`) |
+| 10–12 | uniform shots / no preregistration | optimal allocation + `qfalsify` | `4.441e-12` | identities; `measured_gain=0` |
+| Full-scale Transformer / advantage | - | - | none | `unverified`, `no gain` |
+
+**Summary metrics (`backend=python-numpy`, `seed=175006`, $L=4$, $n=5$, `layers=2`, $\gamma=0.08$):** `total_max_gap=4.441e-12`. Sector: `kept=0.920000`, `leakage=0.080000`, $H=1.496555$. Multi-head: $H=1.036448$, `qg_ZZ=0.178707`, `shot_budget=1.178e+03`. Phase: `berry_qga(mean=700.000)`. Encoder: $qg_Z$ mean `0.600000`, std `0.227870`, variance `5.192485e−02`, `kept_fraction=0.606355`, `gap_F4=2.220e−16`, `gap_raw=0.279513`. Temporal: `rmse=1.306890`, `rmse_persistence=0.707107`, `phase_drift_qga=250.039`, `gap_F4=2.220e−16`, `gap_raw=0.248545`. Trainability: `fd_gap=4.441e−12`, `grad_var=3.737e−06`, `grad_sq_sum=6.130e−05`. Robust: `mean=0.600000`, std `0.271151`, variance `7.352302e−02`, `gap_qang=0.174595`, `gap_raw=0.624743`, `alloc=4000`. Protocol: `decision=sin_datos`, `measured_gain=0.0`, `hash=203447c5e9b517df`.
+
+## Frontier
+
+`qang/qtransformer.py`, `tools/verify_qtransformer.py` and `tests/test_qtransformer.py` (19 tests) close blocks 1–12 with exact identities on the toy. Every weight-$k$ sector is classically simulable (dimension $\binom{n}{k}$): the F4 robustness and `qga` identities show consistency of the parameterization, **not** quantum advantage. Real datasets, hardware noise (`IQM Resonance` / `IonQ`), scalability and a barren-plateau scaling law remain `unverified` with `measured_gain=0`.
+
+## Causal inference {#sec-causal-qjax118}
+
+![Causal DAG](figuras/causal/dag_qjax118.svg)
+
+> **Causal inference of the chapter:** Treatment ($T$): extend blocks 1–4 with Hamming sectors, multi-head, `qga` phase, encoder, temporality, diagnostics and filter/shots vs. the baseline without qang (`seed=175006`) → Outcome ($Y$): `qg_Z`, `kept_fraction`, `qg_ZZ`, phase drift, gradients and gaps → Main confounders: $L=4$, $n=5$, `layers=2`, $\gamma=0.08$, $k=1$, $H=2$ → Scope: `exploratory theoretical modelling / unverified`, no dataset or hardware, `measured_gain=0`.
+
+- **Treatment ($T$):** blocks 5–12 with `qang.qtransformer` primitives vs. the baseline without qang, `seed=175006`.
+- **Outcome ($Y$):** `total_max_gap`, `qg_z`, `kept_fraction`, `leakage`, `qg_ZZ`, `berry_qga`, `grad_var`, `grad_sq_sum`, `rmse`, `phase_drift_qga`.
+- **Confounders ($Z$):** $L=4$, $n=5$, `layers=2`, $\gamma=0.08$, dephasing, weight $k=1$, $H=2$, `total_shots=4000`.
+- **Mediators ($M$):** Hamming-weight conservation, geometric phase in `qga`, F4 filter and optimal shot allocation.
+- **Collider / selection bias:** promoting toy identities or `gap_raw > gap_qang` to a measured gain without confirmed preregistration.
+- **Assumptions:** homogeneous T1 and dephasing, independent head registers, known readout errors $e_{01}=0.02$, $e_{10}=0.03$.
+- **Threats:** extrapolating from small $\binom{n}{k}$ to large registers, mistaking classical simulability for advantage and applying the two-term rule outside commuting sublayers.
+- **Scope:** `exploratory theoretical modelling / unverified`; no dataset, sensors or hardware, `no gain`, zero `measured_gain`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: L/n/layers/gamma/k/H/shots] --> T[T: blocks 5-12 with qang]
+  Z --> Y[Y: qg_Z/kept/qg_ZZ/phase/gradient/gap]
+  T --> M[M: Hamming weight/qga phase/F4/shots]
+  M --> Y
+  T --> Y
+  C[C: toy identity promoted to gain]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

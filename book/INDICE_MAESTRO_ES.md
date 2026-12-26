@@ -713,6 +713,9 @@ hasta que exista una corrida real (Parte X).
 
 ### Capítulo 117. Bloques exploratorios de Transformer cuántico: embedding `qga`, RBS, atención por kernel y QSP. `book/es/qjax117.qmd`
 117.1 Bloques 1–4 en `qang.qtransformer` (embedding unario en `qga`, `QLinearRBS`, `kernel_attention_qg`, `qsp_attention_qg`) contrastados con `qang.qml.WeightQNN` y `qang.qsp`; `tools/verify_qtransformer.py`, `tests/test_qtransformer.py`, `book/es/qjax117.qmd`; `backend=python-numpy`, `seed=175006`, `total_max_gap=7.772e−16`, `qg(media=0.600000, desvío=0.312888, varianza=9.789900e−02)`, `m_qg(media=600.000, desvío=312.888)`, `kept_fraction=0.606355`, `H(kernel)=1.319635`, `H(qsp)=1.384194`, `shot_error=0.063414`; `modelado teórico exploratorio / unverified` (`exact` solo en identidades del juguete), sin dataset ni hardware, `no gain`, cero `measured_gain`.
+### Capítulo 118. Extensión del Transformer cuántico: sectores de Hamming, multi-head, fase posicional, encoder, temporalidad y protocolo falsable. `book/es/qjax118.qmd`
+118.1 Bloques 5-12 en `qang.qtransformer` (`sector_attention_qg`, `multihead_sector_attention_qg`, `positional_phase_qga`, `QTransformerEncoder`, `temporal_q_transformer`, `trainability_diagnostics`, `robust_inference_pipeline`, `preregistered_gain_protocol`) contrastados con `qang.sectors`, `qang.qga`, `qang.qmitigation_alloc`, `qang.qshots` y `qang.qfalsify`; `tools/verify_qtransformer.py`, `tests/test_qtransformer.py` (119 pruebas), `book/es/qjax118.qmd`; `backend=python-numpy`, `seed=175006`, `total_max_gap=4.441e-12`, `kept=0.920000`, `leakage=0.080000`, `qg_ZZ=0.178707`, `berry_qga(media=700.000)`, `qg(media=0.600000, desvío=0.227870, varianza=5.192485e-02)`, `gap_F4=2.220e-16`, `gap_raw=0.624743`, `alloc=4000`, `decision=sin_datos`, `measured_gain=0`; `modelado teórico exploratorio / unverified`, sin dataset ni hardware, `no gain`, cero `measured_gain`.
+
 
 ---
 

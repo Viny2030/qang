@@ -1,4 +1,4 @@
-"""Tests identidad de qang.qtransformer (bloques 1-4) contra qang.qml y qang.qsp.
+"""Tests identidad de qang.qtransformer (bloques 1-12) contra qang primitivas.
 
 Exploratorio / unverified: solo identidades algebraicas sobre juguete;
 no se afirma ventaja ni ganancia medida.
@@ -6,14 +6,23 @@ no se afirma ventaja ni ganancia medida.
 import numpy as np
 import pytest
 
-from qang import qsp
-from qang.qga import QGA_PER_TURN, qga_from_p0, radians_from_qga
+from qang import qsp, sectors
+from qang.qga import QGA_PER_TURN, azimuth_qga, cone_phase_qga, qga_from_p0, radians_from_qga
 from qang.qml import WeightQNN, kept_fraction as qml_kept
 from qang.qtransformer import (
     QLinearRBS,
+    QTransformerEncoder,
     TokenEmbeddingQGA,
+    default_sublayers,
     kernel_attention_qg,
+    multihead_sector_attention_qg,
+    positional_phase_qga,
+    preregistered_gain_protocol,
     qsp_attention_qg,
+    robust_inference_pipeline,
+    sector_attention_qg,
+    temporal_q_transformer,
+    trainability_diagnostics,
 )
 
 
@@ -35,7 +44,8 @@ def test_embedding_unary_matches_qml_and_keeps_sector():
     assert np.allclose((np.abs(psi[:, idx]) ** 2).sum(axis=1), 1.0)
     rd = emb.readout(psi)
     assert np.allclose(rd["m_qg"], 1000.0 * rd["qg_z"])
-    assert np.allclose(rd["qga"], np.vectorize(qga_from_p0)((1 - rd["qg_z"]) / 2))
+    assert np.allclose(rd["qga"], np.vectorize(qga_from_p0)((1 + rd["qg_z"]) / 2))
+    assert np.allclose(np.cos(2 * np.pi * rd["qga"] / QGA_PER_TURN), rd["qg_z"])
     with pytest.raises(ValueError):
         emb.encode(X[:, :2])
 
@@ -119,3 +129,139 @@ def test_qsp_attention_chebyshev_and_shots():
     assert np.allclose(2 * qsp.hadamard_test_p0(x, phis) - 1, cheb)
     with pytest.raises(ValueError):
         qsp_attention_qg(np.array([[1.2]]), phis)
+
+
+def test_sector_attention_keeps_weight_and_t1_kept_exact():
+    rng = np.random.default_rng(175006)
+    X = rng.uniform(-1, 1, (4, 4))
+    sub = default_sublayers(5)
+    th = np.zeros(sum(len(s) for s in sub))
+    clean = sector_attention_qg(X, 5, 1, th, sub)
+    noisy = sector_attention_qg(X, 5, 1, th, sub, gamma=0.08)
+    assert np.allclose(clean["weights"].sum(axis=1), 1.0)
+    assert np.allclose(clean["probs"].sum(axis=1), 1.0)
+    assert clean["leakage"] == 0.0
+    assert abs(noisy["kept_fraction"] - 0.92) < 1e-12
+    assert abs(noisy["leakage"] - 0.08) < 1e-12
+    assert np.allclose(noisy["probs"].sum(axis=1), 1.0)
+    # filter_distribution aplicada fila a fila reproduce la fraccion conservada
+    filt = [sectors.filter_distribution(row, 5, 1) for row in noisy["probs_raw"]]
+    assert abs(np.mean([f for _, f in filt]) - 0.92) < 1e-12
+    assert np.allclose(np.array([p for p, _ in filt]), noisy["probs"])
+    with pytest.raises(ValueError):
+        sector_attention_qg(X, 5, 1, th[:-1], sub)
+
+
+def test_multihead_sector_factorizes_zz_and_concatenates():
+    rng = np.random.default_rng(23)
+    X = rng.uniform(-1, 1, (3, 4))
+    n3 = sum(len(s) for s in default_sublayers(3))
+    res = multihead_sector_attention_qg(X, np.zeros(2 * n3), n_heads=2)
+    assert res["out"].shape == (3, 2 * 8)
+    assert np.array_equal(res["out"], np.concatenate([h["out"] for h in res["heads"]], axis=1))
+    # <Z_a Z_b> entre cabezas calculado desde la distribucion conjunta de cada token
+    zq = np.array([[1.0 - 2.0 * ((st >> (2 - q)) & 1) for q in range(3)] for st in range(8)])
+    P0, P1 = (h["probs"] for h in res["heads"])
+    joint = P0[:, :, None] * P1[:, None, :]
+    zz = np.einsum("tij,ia,jb->ab", joint, zq, zq) / len(X)
+    assert np.allclose(res["qg_zz_matrix"], zz)
+    assert res["qg_zz"] == res["qg_zz_matrix"][0, 0]
+    assert abs(zz.mean() - 1.0 / 9.0) < 1e-12  # fijado por el sector de peso 1
+    assert res["shot_budget"] > 0.0
+    with pytest.raises(ValueError):
+        multihead_sector_attention_qg(X, np.zeros(2 * n3), n_heads=3)
+
+
+def test_positional_phase_qga_azimuth_and_berry():
+    pos = np.array([0.0, 125.0, 250.0, 375.0, 500.0])
+    res = positional_phase_qga(pos, 0.7)
+    assert np.allclose(res["azimuth_recovered"], pos, atol=1e-10)
+    assert np.allclose(res["azimuth_recovered"], np.vectorize(azimuth_qga)(res["qg_x"], res["qg_y"]))
+    assert np.allclose(res["berry_phase_qga"], 700.0, atol=1e-10)
+    assert np.allclose(res["berry_phase_qga"], np.vectorize(cone_phase_qga)(res["qg_z"]))
+
+
+def test_encoder_f4_recovers_ideal_and_kept_fraction():
+    rng = np.random.default_rng(29)
+    X = rng.uniform(-1, 1, (4, 4))
+    enc = QTransformerEncoder(5, 2, 1)
+    th = rng.uniform(0, QGA_PER_TURN, enc.n_theta)
+    ideal = enc.forward(X, th)
+    f4 = enc.forward(X, th, gamma=0.08, qang=True)
+    raw = enc.forward(X, th, gamma=0.08, qang=False)
+    assert np.allclose(f4["qg_z"], ideal["qg_z"], atol=1e-12)
+    assert np.allclose(f4["m_qg"], 1000.0 * f4["qg_z"])
+    assert abs(f4["kept_fraction"] - qml_kept(0.08, 1, enc.layers * enc.ffn.depth)) < 1e-12
+    assert np.max(np.abs(raw["qg_z"] - ideal["qg_z"])) > 1e-3
+    with pytest.raises(ValueError):
+        enc.forward(X, th[:-1])
+
+
+def test_mean_offdiag_excludes_diagonal():
+    rng = np.random.default_rng(41)
+    X = rng.uniform(-1, 1, (4, 4))
+    psi = TokenEmbeddingQGA(5).encode(X)
+    res = kernel_attention_qg(TokenEmbeddingQGA(5).readout(psi)["qg_z"], psi=psi)
+    off = res["kernel"][~np.eye(4, dtype=bool)]
+    assert abs(res["mean_offdiag_kernel"] - off.mean()) < 1e-12
+
+
+@pytest.mark.parametrize("mode", ["kernel", "qsp"])
+def test_encoder_layers_stack(mode):
+    rng = np.random.default_rng(43)
+    X = rng.uniform(-1, 1, (4, 4))
+    enc = QTransformerEncoder(5, 3, 1, mode=mode)
+    th = rng.uniform(0, QGA_PER_TURN, enc.n_theta)
+    other = th.copy()
+    first = enc.n_phi + enc.ffn.n_theta
+    other[enc.n_phi:first] = rng.uniform(0, QGA_PER_TURN, enc.ffn.n_theta)
+    base = enc.forward(X, th)["qg_z"]
+    assert np.max(np.abs(base - enc.forward(X, other)["qg_z"])) > 1e-3
+    f4 = enc.forward(X, th, gamma=0.08)
+    raw = enc.forward(X, th, gamma=0.08, qang=False)
+    assert np.allclose(f4["qg_z"], base, atol=1e-12)
+    kept = f4["kept_fraction"]
+    assert np.allclose(raw["qg_z"], 1 - kept + kept * base, atol=1e-12)
+    with pytest.raises(ValueError):
+        enc.forward(X, th, dephasing=0.02)
+
+
+def test_temporal_q_transformer_f4_and_raw():
+    series = np.sin(np.linspace(0, 3 * np.pi, 10))
+    f4 = temporal_q_transformer(series, 4, gamma=0.08)
+    raw = temporal_q_transformer(series, 4, gamma=0.08, qang=False)
+    assert f4["gap_vs_ideal"] < 1e-12
+    assert raw["gap_vs_ideal"] > 1e-3
+    assert f4["phase_drift_qga"] >= 0.0
+    assert f4["backend"] == "python-numpy" and f4["seed"] == 175006
+
+
+def test_trainability_fd_consistency_and_positive_fisher():
+    rng = np.random.default_rng(31)
+    X = rng.uniform(-1, 1, (4, 4))
+    th = rng.uniform(0, QGA_PER_TURN, 10)
+    res = trainability_diagnostics(X, th, 5, 2)
+    assert res["fd_consistency_gap"] < 1e-8
+    assert res["grad_var_qga"] >= 0.0 and res["grad_sq_sum"] > 0.0
+    assert 0.0 <= res["effective_rank_fraction"] <= 1.0
+    with pytest.raises(ValueError):
+        trainability_diagnostics(X, th[:-1], 5, 2)
+
+
+def test_robust_pipeline_and_falsifiable_protocol():
+    rng = np.random.default_rng(37)
+    X = rng.uniform(-1, 1, (4, 4))
+    th = rng.uniform(0, QGA_PER_TURN, 10)
+    res = robust_inference_pipeline(X, th)
+    assert res["alloc_sum"] == 4000
+    assert res["readout_roundtrip_gap"] < 1e-12
+    assert res["gap_raw"] > res["gap_qang"] >= 0.0
+    proto = preregistered_gain_protocol(res["gap_raw"], res["gap_qang"])
+    assert len(proto["prediction_hash"]) == 64
+    assert proto["measured_gain"] == 0.0
+    assert proto["status"] == "exploratory_unverified"
+    assert proto["decision"] == "sin_datos"
+    win = preregistered_gain_protocol(0.5, 0.1, n=100, k=90)
+    assert win["decision"] == "confirmada" and np.isclose(win["measured_gain"], 0.4)
+    assert preregistered_gain_protocol(0.5, 0.1, n=100, k=10)["measured_gain"] == 0.0
+    assert win["prediction_hash"] == proto["prediction_hash"]
