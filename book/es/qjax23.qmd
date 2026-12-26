@@ -60,6 +60,16 @@ $U=R_Z(\phi_0)\prod_{k=1}^d W(a)R_Z(\phi_k)$, $W(a)=R_X$ con $\cos(\theta/2)=a$.
 ## Bloque JAX (`qang/qweightqnn.py`)
 
 ```python
+from qang.qweightqnn import (
+    unary_loader,
+    weight_qnn,
+    sector_readout,
+    amplitude_damping_probs,
+    qsp_readout,
+)
+```
+
+```text
 def unary_loader(x, n):                 # |x> = Σ x_k |e_k> con n−1 RBS (signo final por arctan2(x_{n-1}, x_{n-2}))
 @partial(jax.jit, static_argnames=("n", "pairs"))
 def weight_qnn(theta_qga, psi_in, n, pairs):   # Π RBS(θ_k·2π/1000) sobre pairs
@@ -188,7 +198,7 @@ $$
 
 `examples/cayley_qang.py`. `cayley_Q`, `CayleyBlock4`, `qg_s`, `mqg_shot_deviation`, `CayleyAdapterQangAudit`. `MILLIQANG_PER_QANG`. `CayleyAdapterQangAudit(adapter,to_qg_z,n_shots)`. `to_qg_z` obligatorio; output→`qg_Z` acotado; `clamp` oculta `range_violation`; `m-qg` no aplica a output LLM arbitrario. `audit_forward` `(y,report)`; `y` no cambia; `forward`. `mqg_shot_deviation`. `report` `m_qg_ideal`,`m_qg_est`,`delta_m_qg`,`sigma_m_pred`,`qg_s_ideal`,`qg_s_est`,`n_shots`. `k`, `n_shots`, `seed`. `m-qg`, no `mHa`. `CayleyBlock4` verificado `orthogonality_error=0.0`, `Q(0)=I`, shot `δm`, `Var[δm]`, `σ_m`. No es `CayleyAdapter` LLM completo; no `W_V`, attention, perplexity, LoRA, hardware. `torch.binomial` diagnóstico no diferenciable; no `m-qg`,`Δm-qg`,`σ`,`qg_S`,`m-qg`,`Fisher`,`gradient_variance` inyectados en `loss`. `tests/test_cayley_qang.py`.
 
-```python
+```text
 audit = CayleyAdapterQangAudit(adapter, to_qg_z=explicit_bounded_probe, n_shots=1000)
 y, report = audit.audit_forward(tokens)
 loss = downstream_loss(y)  # diagnóstico `report`, no inyectado silenciosamente
@@ -264,7 +274,7 @@ $$
 
 `examples/qautoencoder_qang.py`. `QuantumAutoencoderAudit`, `qang_discard_diagnostic`, `persistent_alarm`, `evaluate_detector`, `run_fair_benchmark`. `tests/test_qautoencoder_qang.py`. `MILLIQANG_PER_QANG`.
 
-```python
+```text
 qae = QuantumAutoencoderAudit(n_shots=1000, seed=175002)
 D = qae.discard_scores(Z_test, weights)   # Z: train-normal loc/scale; shape (n,8)
 report = qae.diagnostic(D)                # D,P0000,qg_Z,m_qg,qg_S,sigma_D,sigma_m_qg

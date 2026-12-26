@@ -58,6 +58,19 @@ $K$ of $n$ elements ⇒ $\overline{qg_Z}=1-2K/n$ (250 m-qg for $K=3,n=8$) and fe
 ## JAX block (`qang/qchem.py`)
 
 ```python
+from qang.qchem import (
+    mean_qz_ideal,
+    witness_mqg,
+    hubbard_dimer,
+    sector_projector,
+    filtered_energy,
+    pca_unary,
+    givens_decomposition,
+    qaoa_optimize,
+)
+```
+
+```text
 def mean_qz_ideal(n, N):        return 1.0 - 2.0 * N / n
 def witness_mqg(qz, N):         return float(1000.0 * (jnp.mean(qz) - mean_qz_ideal(qz.shape[0], N)))
 def hubbard_dimer(t, U):        # (H, H_Z, H_hop, N, Sz) via Jordan–Wigner, 4 qubits
@@ -133,6 +146,8 @@ verify_exp28_1: OK
 
 **Quantitative falsification criterion.** Set `N=65536` shots, `sigma=0.622 qga`, `delta_5sigma=3.108 qga`, `p0=2*delta/1000=0.006216`, `alpha=0.05`, `M=600` independent estimates, `e01=0.02`, `e10=0.06` and `seed=21` (`exact`). Hits are compared with the decision of `qang.qfalsify.decide` via `binom_upper`: 600/600 hits give decision `confirmada` (`simulated`), and the shifted control +50 qga (450.0 qga) is `refutada` (`simulated`). `tools/verify_exp_f5.py` prints `verify_exp_f5: OK` (`simulated`).
 
+**What this experiment checks.** The predicted number is encoded as the phase of a qubit and estimated $M=600$ times from counts: 65\_536 shots in $X$ and as many in $Y$, drawn with the Born rule, with readout error and affine inversion (`tools/verify_exp_common.py`). It checks how that number is encoded and read, **not** the physical model it comes from. “`confirmada`” means the hit fraction exceeds $p_0=0.006216$, the value a random phase would give.
+
 **Result.**
 
 | Quantity | Value | Status |
@@ -155,7 +170,7 @@ verify_exp28_1: OK
 | `theta` | `68 deg` | `exact` |
 | `Phi_T` | `0.56 -> 0.74` | `exact` |
 | `phase_pred` | `400.0 qga` | `exact` |
-| `phase_mean` | `400.011086 qga` | `simulated` |
+| `phase_mean` | `400.009394 qga` | `simulated` |
 | `hits` | `600/600` | `simulated` |
 | `decision` | `confirmada` | `simulated` |
 | `control` | `450.0 qga refutada` | `simulated` |

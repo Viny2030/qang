@@ -82,11 +82,23 @@ Las cifras siguientes son de las corridas de IBM guardadas (notas §137–§150)
 ## Bloque (`qang/qarch.py`)
 
 ```python
+from qang.qarch import (
+    requires,
+    group_modules,
+    parse_pyproject,
+    check_extras,
+    installed_by,
+    unguarded_tests,
+    convention_error_mqg,
+)
+```
+
+```text
 def requires(qang_dir)                         # {módulo: {paquetes de terceros al importar}}, transitivo
 def group_modules(req)                         # 'core' o los paquetes extra que exige
-def parse_pyproject(text); check_extras(ex)    # núcleo=numpy, iqm aislado, jax<0.9
-def installed_by(ex, "all")                    # lo que instala pip install -e ".[all]"
-def unguarded_tests(tests, qang, available, local_dirs)   # pruebas que fallarían al recolectar
+def parse_pyproject(text); check_extras(extras)    # núcleo=numpy, iqm aislado, jax<0.9
+def installed_by(extras, "all")                    # lo que instala pip install -e ".[all]"
+def unguarded_tests(tests_dir, qang_dir, available, local_dirs)   # pruebas que fallarían al recolectar
 def convention_error_mqg(counts, sdk_true, sdk_wrong)     # desvío del perfil qg_Z en m-qg
 ```
 
@@ -144,6 +156,8 @@ Commit: `docs(cap36): auditoría de arquitectura y multi-SDK + qang.qarch + veri
 **Diseño del circuito.** Un qubit, $\varphi=125$ qga, $N=65536$ shots, `seed=21` y $M=600$ estimaciones. Statevectors reales: `qiskit.quantum_info.Statevector`, `pennylane.state` y `cirq.final_state_vector`; lectura con `qang.geometric.bloch_from_state`, `qga.azimuth_qga`, `QangPhi.from_complex`, `qecho.invert_readout` y `qang.qfalsify.decide`/`binom_upper` (`exact`; `tools/verify_exp_f12.py`). Prerregistro SHA-256 `44e9bbfc85602d6891654b22a2d89f8b962ad6e3157232fd17ff9a282e128682`, calculado antes de medir.
 
 **Criterio cuantitativo de falsación.** $\sigma=0{,}621699$ qga, $\delta_{5\sigma}=3{,}108$ qga, $p_0=0{,}006216$, $\alpha=0{,}05$. Los tres azimuts deben concordar con $125$ qga dentro de $10^{-3}$ qga y la desviación máxima de Bloch ser $<10^{-6}$; el muestreo exige 600/600 aciertos y control +50 qga con 0/600 y decisión `refutada` (`simulado`).
+
+**Qué comprueba este experimento.** El número predicho se codifica como la fase de un qubit y se estima $M=600$ veces a partir de conteos: 65\_536 disparos en $X$ y otros tantos en $Y$, sorteados con la regla de Born, con error de lectura e inversión afín (`tools/verify_exp_common.py`). Comprueba la codificación y la lectura de ese número, **no** el modelo físico del que sale. «`confirmada`» significa que la fracción de aciertos supera $p_0=0{,}006216$, el valor que daría una fase al azar.
 
 **Resultado.**
 

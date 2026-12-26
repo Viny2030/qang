@@ -5,7 +5,8 @@ Hipotesis H3 (propuesta, `unverified`): qg_Z(tau) es impar en tau para
 H=omega Z/2 desde |+>, de modo que invertir tau desplaza la fase 71.945 qga
 bajo la codificacion qg_Phi usada; no se sigue ninguna flecha fisica del
 tiempo solo de la dinamica unitaria.
-Teorema T3 (`exact`): qg_Z(tau) = -tanh(omega*tau).
+Teorema T3 (`exact`): en tiempo imaginario, exp(-H tau)|+>, qg_Z(tau) = -tanh(omega*tau).
+En evolucion unitaria qg_Z(tau) = 0.
 """
 from __future__ import annotations
 
@@ -34,8 +35,9 @@ from tools.verify_exp_common import (
 
 
 def qg_z_tau(omega: float, tau: float) -> float:
-    """Identidad exacta T3: qg_Z(tau) = -tanh(omega*tau)."""
-    return -math.tanh(omega * tau)
+    """T3: qg_Z de exp(-H tau)|+> normalizado, H = omega Z / 2 (tiempo imaginario)."""
+    amp0, amp1 = math.exp(-omega * tau / 2.0), math.exp(omega * tau / 2.0)
+    return (amp0**2 - amp1**2) / (amp0**2 + amp1**2)
 
 
 def pancharatnam_loop_qga(qg_z: float) -> float:
@@ -58,6 +60,8 @@ def main() -> None:
     tau = 2.0
     qg_z_fwd = qg_z_tau(omega, tau)
     qg_z_rev = qg_z_tau(omega, -tau)
+    assert abs(qg_z_fwd + math.tanh(omega * tau)) < 1e-12
+    assert abs(qg_z_rev - math.tanh(omega * tau)) < 1e-12
     signal_fwd = abs(qg_z_fwd)
     pred_fwd = signal_phase_qga(signal_fwd)
     pred_rev = signal_phase_qga(-signal_fwd)

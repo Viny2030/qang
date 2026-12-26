@@ -3,8 +3,8 @@ de carga central y limite de lectura local con resolucion angular 65536 shots.
 
 Hipotesis H2 (propuesta, `unverified`): las lecturas qg locales no ven la
 carga central; la geometria emergente no es verificable con qg local.
-Teorema T2 (`exact`): S(l)=(c/6)log2[(2n/pi)sin(pi*l/n)]+s0;
-qg_ZZ^c = -4 C_ij^2; c(n)->1 en cadena XX a medio llenado.
+Teorema T2 (`exact`): qg_ZZ^c(i,j) = -4 C_ij^2 (sitios desde 0). La forma de
+Calabrese-Cardy de S(l) es asintotica y c_fit -> 1 es evidencia numerica.
 """
 from __future__ import annotations
 
@@ -17,6 +17,15 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from qang.geometric import state_from_bloch
+from qang.qcft import (
+    block_entropy_bits,
+    connected_qgzz,
+    correlation_matrix,
+    exact_state_xx,
+    fit_central_charge,
+    spin_block_entropy_bits,
+    spin_zz_connected,
+)
 from tools.verify_exp_common import (
     DELTA_5SIGMA_QGA,
     N_ESTIMATES,
@@ -54,9 +63,10 @@ def main() -> None:
     n_chain = 8
     c_central = 1.0
     fit_n = [32, 64, 128, 256, 512]
-    fit_c = [1.1165, 1.0648, 1.0337, 1.0171, 1.0086]
-    qg_zz_c = -244.84
-    s4 = 0.8220
+    corr = correlation_matrix(n_chain)
+    fit_c = [round(float(fit_central_charge(n)[0]), 4) for n in fit_n]
+    qg_zz_c = round(1000.0 * connected_qgzz(corr, 1, 2), 2)
+    s4 = round(float(block_entropy_bits(corr, 4)), 4)
     s4_formula = calabrese_cardy_s2(4, n_chain, c=1.0, s0=0.0)
     signal = abs(qg_zz_c) / 1000.0
     prediction = signal_phase_qga(signal)
@@ -97,9 +107,14 @@ def main() -> None:
             ),
         ],
     )
+    # Comprobacion independiente con el estado completo de la cadena (2^n amplitudes).
+    psi = exact_state_xx(n_chain)
+    assert abs(connected_qgzz(corr, 1, 2) - spin_zz_connected(psi, n_chain, 1, 2)) < 1e-12
+    assert abs(block_entropy_bits(corr, 4) - spin_block_entropy_bits(psi, n_chain, 4)) < 1e-10
     assert abs(qg_zz_c + 244.84) < 1e-9
     assert abs(s4 - 0.8220) < 1e-9
-    assert len(fit_n) == len(fit_c) == 5
+    errors = [abs(c - 1.0) for c in fit_c]
+    assert all(later < earlier for earlier, later in zip(errors, errors[1:])) and errors[-1] < 0.01
     assert abs(cone - panch) < 1e-6
     assert abs(signal - 0.24484) < 1e-12
     assert abs(prediction - 244.84) < 1e-6

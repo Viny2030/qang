@@ -9,7 +9,7 @@
 
 ## XY conserva el peso: la caminata cuántica es una secuencia de RBS
 
-**ES.** $H_{XY}=J\sum_k(X_kX_{k+1}+Y_kY_{k+1})/2$ conmuta con el peso de Hamming; en el sector de peso 1 es la matriz de adyacencia $J A_n$ (caminata cuántica continua de un excitón). El propagador de un enlace es exactamente una compuerta RBS (Givens) de ángulo $Jt$ — la misma compuerta del cargador unario (Cap. 23) — así que el Trotter par-impar es una red RBS con $\Sigma p=1$ **exacta** y el filtro de simetría del Cap. 24 se aplica sin cambios a la dinámica. Error de Trotter de primer orden ($n=6$, $J=1$, $t=2$): $0.317$ (1 paso, RBS de $318$ qga), $0.111$ (4), $0.029$ (16), $0.0073$ (64 pasos, RBS de $5.0$ qga) ∝ $dt$ (`exact`). Lectura por sitio $qg_Z^{(k)}=1-2p_k$: $[998,735,168,366,787,947]$ m-qg en $t=2$.
+**ES.** $H_{XY}=J\sum_k(X_kX_{k+1}+Y_kY_{k+1})/2$ conmuta con el peso de Hamming; en el sector de peso 1 es la matriz de adyacencia $J A_n$ (caminata cuántica continua de un excitón). El propagador de un enlace es una compuerta RBS (Givens) de ángulo $Jt$ salvo fases locales fijas ($i^k$ en el sitio $k$), que no cambian las poblaciones — la misma compuerta del cargador unario (Cap. 23) — así que el Trotter par-impar es una red RBS con $\Sigma p=1$ **exacta** y el filtro de simetría del Cap. 24 se aplica sin cambios a la dinámica. Error de Trotter de primer orden ($n=6$, $J=1$, $t=2$): $0.317$ (1 paso, RBS de $318$ qga), $0.111$ (4), $0.029$ (16), $0.0073$ (64 pasos, RBS de $5.0$ qga) ∝ $dt$ (`exact`). Lectura por sitio $qg_Z^{(k)}=1-2p_k$: $[998,735,168,366,787,947]$ m-qg en $t=2$.
 
 **EN.** XY dynamics in the weight-1 sector is a Givens/RBS network: weight conservation is exact, the symmetry filter transfers verbatim, and first-order Trotter error scales as $dt$ (`exact`).
 
@@ -50,6 +50,16 @@ $H=\omega Z/2$ desde $|+\rangle$: $qg_Z(\tau)=-\tanh(\omega\tau)$ (exact). Con e
 ## Bloque JAX (`qang/qdynamics.py`)
 
 ```python
+from qang.qdynamics import (
+    xy_sector_hamiltonian,
+    exact_walk,
+    trotter_walk_rbs,
+    imaginary_time_qz_exact,
+    varqte_ry_mclachlan,
+)
+```
+
+```text
 def xy_sector_hamiltonian(n, J=1.0, periodic=False)   # adyacencia J·A_n en el sector de peso 1
 def exact_walk(n, t, start=0, J=1.0)                   # |<e_k|e^{−iHt}|e_start>|²
 def trotter_walk_rbs(n, t, steps, start=0, J=1.0)      # capas par-impar de RBS(J dt); (p_k, ángulo en qga)
@@ -97,11 +107,15 @@ Commit: `docs(cap27): XY/caminata con RBS, canales afines y varQTE sobre Cap. 1-
 
 **Hipótesis H3 (`unverified`).** $qg_Z(\tau)$ es impar en $\tau$ para $H=\omega Z/2$ desde $|+\rangle$; invertir $\tau$ desplaza la fase 71.94484 qga bajo la codificación `qg_Phi`, y no se sigue flecha física del tiempo de dinámica unitaria (`unverified`). Hipótesis operativa validada para esta verificación; `unverified` como afirmación física.
 
-**Teorema T3 (`exact`).** $qg_Z(\tau)=-\tanh(\omega\tau)$ (`exact`).
+**Teorema T3 (`exact`).** Bajo evolución en **tiempo imaginario**, $|\psi(\tau)\rangle\propto e^{-H\tau}|+\rangle$ con $H=\omega Z/2$, se tiene $qg_Z(\tau)=-\tanh(\omega\tau)$ (`exact`). Bajo la evolución unitaria $e^{-iH\tau}$, en cambio, $qg_Z(\tau)=0$ para todo $\tau$.
+
+**Demostración.** $e^{-H\tau}|+\rangle=(e^{-\omega\tau/2}|0\rangle+e^{+\omega\tau/2}|1\rangle)/\sqrt2$; al normalizar, $qg_Z=(e^{-\omega\tau}-e^{\omega\tau})/(e^{-\omega\tau}+e^{\omega\tau})=-\tanh(\omega\tau)$. La evolución unitaria solo añade fases relativas y deja $|\langle0|\psi\rangle|^2=|\langle1|\psi\rangle|^2=1/2$ (`tests/test_book_theorems.py`).
 
 **Diseño del circuito.** Un qubit en $|+\rangle$, $RZ(\omega\tau)$ y lectura $X/Y$, con `QangPhi.from_complex` (`exact`). Llamadas reales de la API: `QangPhi.from_complex`, `qga.azimuth_qga`, `qecho.invert_readout` y `qang.qfalsify.decide`/`binom_upper` (`exact`; `tools/verify_exp_f3.py`).
 
 **Criterio cuantitativo de falsación.** Se fija `N=65536` shots, `sigma=0.622 qga`, `delta_5sigma=3.108 qga`, `p0=2*delta/1000=0.006216`, `alpha=0.05` y `M=600` estimaciones independientes, `e01=0.02`, `e10=0.06` y `seed=21` (`exact`). Los `hits` se contrastan con la decisión de `qang.qfalsify.decide` vía `binom_upper`: las dos direcciones dan 600/600 y decisión `confirmada` (`simulado`), y el control desplazado +50 qga queda `refutada` (`simulado`). `tools/verify_exp_f3.py` imprime `verify_exp_f3: OK` (`simulado`).
+
+**Qué comprueba este experimento.** El número predicho se codifica como la fase de un qubit y se estima $M=600$ veces a partir de conteos: 65\_536 disparos en $X$ y otros tantos en $Y$, sorteados con la regla de Born, con error de lectura e inversión afín (`tools/verify_exp_common.py`). Comprueba la codificación y la lectura de ese número, **no** el modelo físico del que sale. «`confirmada`» significa que la fracción de aciertos supera $p_0=0{,}006216$, el valor que daría una fase al azar.
 
 **Resultado.**
 
@@ -121,8 +135,8 @@ Commit: `docs(cap27): XY/caminata con RBS, canales afines y varQTE sobre Cap. 1-
 | `phase_pred_fwd` | `964.02758 qga` | `exact` |
 | `phase_pred_rev` | `35.97242 qga` | `exact` |
 | `separation` | `71.94484 qga` | `exact` |
-| `phase_mean_fwd` | `964.038666 qga` | `simulado` |
-| `phase_mean_rev` | `35.977672 qga` | `simulado` |
+| `phase_mean_fwd` | `964.042113 qga` | `simulado` |
+| `phase_mean_rev` | `35.974491 qga` | `simulado` |
 | `hits_fwd` | `600/600 confirmada` | `simulado` |
 | `hits_rev` | `600/600 confirmada` | `simulado` |
 | `control` | `refutada` | `simulado` |
@@ -136,11 +150,15 @@ Commit: `docs(cap27): XY/caminata con RBS, canales afines y varQTE sobre Cap. 1-
 
 **Hipótesis H4 (`unverified`).** La fase de transferencia FMO es lineal en $\Delta\epsilon\,t$ y resoluble a $5\sigma$ para $t=10$ fs; el cálculo usa exclusivamente el Hamiltoniano FMO de Adolphs–Renger, por lo que `APC` queda fuera del alcance cuantitativo (`unverified` como identificación). Hipótesis operativa validada para esta verificación; `unverified` como afirmación física.
 
-**Teorema T4 (`exact`).** El propagador de un enlace es $RBS(Jt)$ y `phase_qga=1000*(omega*t mod 1)` (`exact`).
+**Teorema T4 (`exact`).** Para un enlace con energías de sitio $\varepsilon_1,\varepsilon_2$, acoplo $J$, $\Delta=\varepsilon_2-\varepsilon_1$ y $\Omega=\sqrt{\Delta^2+4J^2}$ (en rad/fs), la probabilidad de transferencia es $P_{1\to2}(t)=(4J^2/\Omega^2)\,\sin^2(\Omega t/2)$ (`exact`). Solo si $\Delta=0$ se reduce a $\sin^2(Jt)$, la de una compuerta $RBS(Jt)$. La fase `phase_qga=1000*(Δ·t/2π mod 1)` es la fase relativa de los dos sitios **sin acoplo** ($J=0$).
+
+**Demostración.** $H=\bar\varepsilon\,I-(\Delta/2)Z+JX$; la parte proporcional a $I$ es una fase global y $(JX-\Delta Z/2)^2=(\Omega/2)^2I$, así que $e^{-iHt}\simeq\cos(\Omega t/2)\,I-i\,\sin(\Omega t/2)\,(2JX-\Delta Z)/\Omega$, cuyo elemento fuera de la diagonal da la fórmula. Con $\Delta=120$ y $J=-87.7$ cm⁻¹ la transferencia máxima es $0.681$; a $100$ fs vale $0.562$, mientras $RBS(Jt)$ daría $0.993$. A $t=10$ fs ambas casi coinciden ($0.0269$ y $0.0270$) (`tests/test_book_theorems.py`). El diseño de abajo usa $RBS$, por lo que solo es válido como aproximación de tiempo corto.
 
 **Diseño del circuito.** Siete sitios en el sector de peso 1 con una compuerta RBS entre los sitios 1 y 2 y filtro `sectors.filter_distribution(probs,7,1)` (`exact`). Llamadas reales de la API: `QangPhi.from_complex`, `qga.azimuth_qga`, `qecho.invert_readout`, `qang.qfalsify.decide`/`binom_upper` y `sectors.filter_distribution` (`exact`; `tools/verify_exp_f4.py`).
 
 **Criterio cuantitativo de falsación.** Se fija `N=65536` shots, `sigma=0.622 qga`, `delta_5sigma=3.108 qga`, `p0=2*delta/1000=0.006216`, `alpha=0.05` y `M=600` estimaciones independientes, `e01=0.02`, `e10=0.06` y `seed=21` (`exact`). Los `hits` se contrastan con la decisión de `qang.qfalsify.decide` vía `binom_upper`: 600/600 aciertos dan decisión `confirmada` (`simulado`), y el control desplazado +50 qga queda `refutada` (`simulado`). `tools/verify_exp_f4.py` imprime `verify_exp_f4: OK` (`simulado`).
+
+**Qué comprueba este experimento.** El número predicho se codifica como la fase de un qubit y se estima $M=600$ veces a partir de conteos: 65\_536 disparos en $X$ y otros tantos en $Y$, sorteados con la regla de Born, con error de lectura e inversión afín (`tools/verify_exp_common.py`). Comprueba la codificación y la lectura de ese número, **no** el modelo físico del que sale. «`confirmada`» significa que la fracción de aciertos supera $p_0=0{,}006216$, el valor que daría una fase al azar.
 
 **Resultado.**
 
@@ -160,9 +178,11 @@ Commit: `docs(cap27): XY/caminata con RBS, canales afines y varQTE sobre Cap. 1-
 | `1 cm^-1` | `1.8836516e-4 rad/fs = 0.0299792458 qga/fs` | `exact` |
 | `Delta_epsilon` | `120 cm^-1` | `exact` |
 | `Delta_epsilon rate` | `3.5975095 qga/fs` | `exact` |
+| `transferencia a 10 fs (exacta / RBS)` | `0.0269 / 0.0270` | `exact` |
+| `transferencia a 100 fs (exacta / RBS)` | `0.5624 / 0.9934` | `exact` |
 | `t` | `10 fs` | `exact` |
 | `phase_pred` | `35.975095 qga` | `exact` |
-| `phase_mean` | `35.986181 qga` | `simulado` |
+| `phase_mean` | `35.96284 qga` | `simulado` |
 | `hits` | `600/600` | `simulado` |
 | `decisión` | `confirmada` | `simulado` |
 | `control` | `refutada` | `simulado` |
@@ -182,6 +202,8 @@ Commit: `docs(cap27): XY/caminata con RBS, canales afines y varQTE sobre Cap. 1-
 **Diseño del circuito.** Cuatro qubits en $|-\rangle^4$, $RX(\pi(1-\epsilon))$, acoplos $ZZ$ de largo alcance, $RZ(D_i)$ y medición $X$, con filtro de peso 2 (`exact`). Llamadas reales de la API: `QangPhi.from_complex`, `qga.azimuth_qga`, `qecho.invert_readout`, `qang.qfalsify.decide`/`binom_upper` y `sectors.filter_distribution` (`exact`; `tools/verify_exp_f8.py`).
 
 **Criterio cuantitativo de falsación.** Se fija `N=65536` shots, `sigma=0.622 qga`, `delta_5sigma=3.108 qga`, `p0=2*delta/1000=0.006216`, `alpha=0.05` y `M=600` estimaciones independientes, `e01=0.02`, `e10=0.06` y `seed=21` (`exact`). Los `hits` se contrastan con la decisión de `qang.qfalsify.decide` vía `binom_upper`: 600/600 aciertos dan decisión `confirmada` (`simulado`), y los controles desplazado +50 qga (550.0 qga) y par (0.0 qga) quedan `refutada` (`simulado`). `tools/verify_exp_f8.py` imprime `verify_exp_f8: OK` (`simulado`).
+
+**Qué comprueba este experimento.** El número predicho se codifica como la fase de un qubit y se estima $M=600$ veces a partir de conteos: 65\_536 disparos en $X$ y otros tantos en $Y$, sorteados con la regla de Born, con error de lectura e inversión afín (`tools/verify_exp_common.py`). Comprueba la codificación y la lectura de ese número, **no** el modelo físico del que sale. «`confirmada`» significa que la fracción de aciertos supera $p_0=0{,}006216$, el valor que daría una fase al azar.
 
 **Resultado.**
 
@@ -206,7 +228,7 @@ Commit: `docs(cap27): XY/caminata con RBS, canales afines y varQTE sobre Cap. 1-
 | `odd_pred` | `500.0 qga` | `exact` |
 | `even_pred` | `0.0 qga` | `exact` |
 | `separation` | `500.0 qga` | `exact` |
-| `phase_mean` | `500.011086 qga` | `simulado` |
+| `phase_mean` | `500.019728 qga` | `simulado` |
 | `hits` | `600/600` | `simulado` |
 | `decisión` | `confirmada` | `simulado` |
 | `control` | `550.0 refutada` | `simulado` |

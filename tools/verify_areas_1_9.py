@@ -12,7 +12,63 @@ sys.path.insert(0, str(ROOT))
 
 
 def _r(x):
-    return round(float(x), 6) if isinstance(x, (int, float, np.floating)) else x
+    if not isinstance(x, (int, float, np.floating)):
+        return x
+    # round(x, 6) convertia en 0.0 magnitudes como raan_dot ~ 2e-7
+    return float(f"{x:.6e}") if 0.0 < abs(x) < 1e-6 else round(float(x), 6)
+
+
+def _check(out: dict) -> None:
+    """Contrasta cada metrica con su formula escrita aparte de qang."""
+    close = math.isclose
+    mu, j2, re_km = 398600.4418, 1.08262668e-3, 6378.137
+    n1, n2 = math.sqrt(mu / 7000.0**3), math.sqrt(mu / 7000.1**3)
+    o = out["orbit"]
+    assert close(o["max_abs_error_mqg"], 1000 * 0.1 / 14000.1, rel_tol=1e-9)
+    dphi = abs(0.0002 + (n2 - n1) * 5400.0)
+    assert close(o["phase_err_qga"], 1000 * dphi / (2 * math.pi), rel_tol=1e-6)
+    phase = 0.1002 + n2 * 5400.0
+    assert close(o["phase_shot_sigma_mqg"], 10 * abs(math.sin(phase)), rel_tol=1e-6)
+    raan = -1.5 * j2 * (re_km / (7000.0 * (1 - 0.001**2))) ** 2 * n1 * math.cos(math.radians(98.7))
+    assert close(o["raan_dot_rad_s"], raan, rel_tol=1e-4)
+
+    s = out["sensors"]
+    assert close(s["nv_radius_qg"], math.sqrt(0.1**2 + 0.2**2 + 0.95**2), rel_tol=1e-12)
+    assert close(s["shot_sigma_mqg"], 10 * math.sqrt(1 - 0.95**2), rel_tol=1e-12)
+    assert close(s["readout_corrected_mqg"], (900 - 10) / 0.95, rel_tol=1e-12)
+
+    m = out["metrology"]
+    assert close(m["ramsey_fisher_phi"], 0.81, rel_tol=1e-6)
+    redshift = 2 * math.pi * 429e12 * 9.80665 / 299792458.0**2
+    assert close(m["shots_resolve_1m_3sigma"], (3 / redshift) ** 2, rel_tol=1e-4)
+
+    q = out["satcom_qkd"]
+    qber = 0.25 * 0.1 * (1 - 0.02) + 0.02 / 2
+    h2 = -qber * math.log2(qber) - (1 - qber) * math.log2(1 - qber)
+    assert close(q["bell_fidelity_demo"], 1.0, abs_tol=1e-9)
+    assert close(q["qber"], qber, rel_tol=1e-6)
+    assert close(q["key_rate"], 1 - h2 - 2 * qber, rel_tol=1e-5)
+
+    mean_blob = 2 * math.pi * 2.0 * 2.0 / 256  # masa de la gaussiana / celdas
+    assert close(out["atmos"]["mean_qg"], (mean_blob - 1) / (mean_blob + 1), abs_tol=2e-4)
+
+    neighbour = math.exp(-0.5 * (100.0 / 500.0) ** 2)
+    eta = 1 + 9.81 * 50.0 * 0.5**2 / 100.0**2 * (2 * neighbour - 2)
+    assert close(out["ocean"]["eta0_qg"], (eta - 1) / (eta + 1), rel_tol=1e-6)
+    assert close(out["ocean"]["cfl"], math.sqrt(9.81 * 50.0) * 0.5 / 100.0, rel_tol=1e-9)
+
+    assert close(out["seismo"]["cfl"], 0.1, rel_tol=1e-12)
+    assert close(out["seismo"]["peak_displacement_qg"], (1e-6 - 1) / (1e-6 + 1), rel_tol=1e-12)
+
+    rs = 2 * 1.32712440018e20 / 299792458.0**2 / 1000.0  # km, una masa solar
+    reading = lambda r: (r - rs) / (r + rs)
+    bh = out["black_hole"]
+    assert close(bh["rs_error_mqg"], 1000 * (reading(29540.0) - reading(29533.9)), rel_tol=1e-3)
+    assert close(bh["shot_sigma_mqg"], 10 * math.sqrt(1 - reading(29533.9) ** 2), rel_tol=1e-3)
+
+    # |0> es estacionario bajo amortiguamiento: el smoke no ejercita la dinamica.
+    assert close(out["open_lindblad"]["qg_z"], 1.0, abs_tol=1e-12)
+    assert close(out["open_lindblad"]["qg_s"], 0.0, abs_tol=1e-9)
 
 
 def main() -> None:
@@ -156,6 +212,12 @@ def main() -> None:
 
     for k, v in out.items():
         print(k + ":", {kk: _r(vv) for kk, vv in v.items()})
+    _check(out)
+
+    # Dinamica que el smoke no cubria: desde |1>, qg_Z(t) = 1 - 2 exp(-gamma t).
+    excited = np.array([[0, 0], [0, 1]], dtype=complex)
+    decayed = qopen.evolve(excited, H, jumps, t_max=1.0, steps=100)[-1]
+    assert math.isclose(qopen.qg_readings(decayed)["qg_z"], 1 - 2 * math.exp(-0.1), abs_tol=1e-8)
     print("VERIFY_AREAS_1_9: OK")
 
 

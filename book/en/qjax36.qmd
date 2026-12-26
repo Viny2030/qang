@@ -82,11 +82,23 @@ The following figures are from the stored IBM runs (notes §137–§150) and fro
 ## Block (`qang/qarch.py`)
 
 ```python
+from qang.qarch import (
+    requires,
+    group_modules,
+    parse_pyproject,
+    check_extras,
+    installed_by,
+    unguarded_tests,
+    convention_error_mqg,
+)
+```
+
+```text
 def requires(qang_dir)                         # {module: {third-party packages on import}}, transitive
 def group_modules(req)                         # 'core' or the extra packages it requires
-def parse_pyproject(text); check_extras(ex)    # core=numpy, iqm isolated, jax<0.9
-def installed_by(ex, "all")                    # what pip install -e ".[all]" installs
-def unguarded_tests(tests, qang, available, local_dirs)   # tests that would fail at collection
+def parse_pyproject(text); check_extras(extras)    # core=numpy, iqm isolated, jax<0.9
+def installed_by(extras, "all")                    # what pip install -e ".[all]" installs
+def unguarded_tests(tests_dir, qang_dir, available, local_dirs)   # tests that would fail at collection
 def convention_error_mqg(counts, sdk_true, sdk_wrong)     # qg_Z profile shift in m-qg
 ```
 
@@ -144,6 +156,8 @@ Commit: `docs(cap36): architecture and multi-SDK audit + qang.qarch + verify_cap
 **Circuit design.** One qubit, $\varphi=125$ qga, $N=65536$ shots, `seed=21` and $M=600$ estimates. Real statevectors: `qiskit.quantum_info.Statevector`, `pennylane.state` and `cirq.final_state_vector`; readout with `qang.geometric.bloch_from_state`, `qga.azimuth_qga`, `QangPhi.from_complex`, `qecho.invert_readout` and `qang.qfalsify.decide`/`binom_upper` (`exact`; `tools/verify_exp_f12.py`). SHA-256 preregistration `44e9bbfc85602d6891654b22a2d89f8b962ad6e3157232fd17ff9a282e128682`, computed before measuring.
 
 **Quantitative falsification criterion.** $\sigma=0.621699$ qga, $\delta_{5\sigma}=3.108$ qga, $p_0=0.006216$, $\alpha=0.05$. The three azimuths must agree with $125$ qga within $10^{-3}$ qga and the maximum Bloch deviation stay below $10^{-6}$; sampling requires 600/600 hits and a +50 qga control with 0/600 and decision `refutada` (`simulado`).
+
+**What this experiment checks.** The predicted number is encoded as the phase of a qubit and estimated $M=600$ times from counts: 65\_536 shots in $X$ and as many in $Y$, drawn with the Born rule, with readout error and affine inversion (`tools/verify_exp_common.py`). It checks how that number is encoded and read, **not** the physical model it comes from. “`confirmada`” means the hit fraction exceeds $p_0=0.006216$, the value a random phase would give.
 
 **Result.**
 

@@ -16,7 +16,7 @@ from typing import Iterable, List, Sequence, Tuple
 import numpy as np
 
 from qang.geometric import geometric_phase_qg, pancharatnam_phase
-from qang.qecho import invert_readout, readout_affine
+from qang.qecho import invert_readout
 from qang.qfalsify import binom_upper, decide
 from qang.qga import angle_sigma_qga, azimuth_qga
 from qang.phase import QangPhi
@@ -55,16 +55,32 @@ def signal_phase_qga(signal_turns: float) -> float:
     return phase_qga_from_complex(cmath.exp(2j * math.pi * float(signal_turns)))
 
 
+def born_p0(signal_turns: float, basis: str) -> float:
+    """P(0) del circuito H - RZ(2 pi s) medido en la base X o Y (regla de Born)."""
+    h = np.array([[1, 1], [1, -1]], dtype=complex) / math.sqrt(2)
+    phi = 2.0 * math.pi * float(signal_turns)
+    rz = np.diag([cmath.exp(-0.5j * phi), cmath.exp(0.5j * phi)])
+    psi = rz @ h @ np.array([1.0, 0.0], dtype=complex)
+    rotation = h if basis == "X" else h @ np.diag([1.0, -1.0j])
+    return float(abs((rotation @ psi)[0]) ** 2)
+
+
 def noisy_phase_samples(signal_turns: float, rng: np.random.Generator) -> np.ndarray:
-    """Muestrea estimaciones de fase con la resolucion fijada y lectura affine invertida."""
-    phi_true = signal_phase_qga(signal_turns)
-    sigma_rad = 2.0 * math.pi * SIGMA_QGA / QGA_PER_TURN
-    theta = 2.0 * math.pi * phi_true / QGA_PER_TURN + rng.normal(0.0, sigma_rad, N_ESTIMATES)
-    x_true = QGA_PER_TURN * np.cos(theta)
-    y_true = QGA_PER_TURN * np.sin(theta)
-    x_obs = np.asarray([readout_affine(float(x), E01, E10) for x in x_true])
-    x_cor = np.asarray([invert_readout(float(x), E01, E10) for x in x_obs])
-    return np.asarray([azimuth_qga(float(x), float(y)) for x, y in zip(x_cor, y_true)])
+    """Estima la fase M veces a partir de conteos: SHOTS disparos en X y en Y.
+
+    Cada disparo sale de la regla de Born del circuito, sufre el error de lectura
+    (e01, e10) y la media se corrige con la inversion afin. La dispersion de las
+    estimaciones viene del muestreo, no de un sigma impuesto. Comprueba como se
+    codifica y se lee un numero, no el modelo fisico del que sale ese numero.
+    """
+    means = []
+    for basis in ("X", "Y"):
+        p0 = born_p0(signal_turns, basis)
+        p0_read = p0 * (1.0 - E01) + (1.0 - p0) * E10
+        counts = rng.binomial(SHOTS, min(max(p0_read, 0.0), 1.0), size=N_ESTIMATES)
+        mqg = 1000.0 * (2.0 * counts / SHOTS - 1.0)
+        means.append([invert_readout(float(m), E01, E10) for m in mqg])
+    return np.asarray([azimuth_qga(float(x), float(y)) for x, y in zip(*means)])
 
 
 def falsify_angular(prediction_qga: float, samples: Sequence[float]) -> Tuple[str, int, float]:

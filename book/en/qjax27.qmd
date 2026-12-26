@@ -10,7 +10,7 @@
 
 ## XY conserves the weight: the quantum walk is a sequence of RBS
 
-$H_{XY}=J\sum_k(X_kX_{k+1}+Y_kY_{k+1})/2$ commutes with the Hamming weight; in the weight-1 sector it is the adjacency matrix $J A_n$ (continuous-time quantum walk of one exciton). The propagator of one link is exactly an RBS (Givens) gate of angle $Jt$ — the same gate as the unary loader (Ch. 23) — so the even-odd Trotter step is an RBS network with $\Sigma p=1$ **exact**, and the symmetry filter of Ch. 24 applies unchanged to the dynamics. First-order Trotter error ($n=6$, $J=1$, $t=2$): $0.317$ (1 step, RBS of $318$ qga), $0.111$ (4), $0.029$ (16), $0.0073$ (64 steps, RBS of $5.0$ qga) ∝ $dt$ (`exact`). Per-site reading $qg_Z^{(k)}=1-2p_k$: $[998,735,168,366,787,947]$ m-qg at $t=2$. XY dynamics in the weight-1 sector is a Givens/RBS network: weight conservation is exact, the symmetry filter transfers verbatim, and first-order Trotter error scales as $dt$.
+$H_{XY}=J\sum_k(X_kX_{k+1}+Y_kY_{k+1})/2$ commutes with the Hamming weight; in the weight-1 sector it is the adjacency matrix $J A_n$ (continuous-time quantum walk of one exciton). The propagator of one link is an RBS (Givens) gate of angle $Jt$ up to fixed local phases ($i^k$ on site $k$), which do not change the populations — the same gate as the unary loader (Ch. 23) — so the even-odd Trotter step is an RBS network with $\Sigma p=1$ **exact**, and the symmetry filter of Ch. 24 applies unchanged to the dynamics. First-order Trotter error ($n=6$, $J=1$, $t=2$): $0.317$ (1 step, RBS of $318$ qga), $0.111$ (4), $0.029$ (16), $0.0073$ (64 steps, RBS of $5.0$ qga) ∝ $dt$ (`exact`). Per-site reading $qg_Z^{(k)}=1-2p_k$: $[998,735,168,366,787,947]$ m-qg at $t=2$. XY dynamics in the weight-1 sector is a Givens/RBS network: weight conservation is exact, the symmetry filter transfers verbatim, and first-order Trotter error scales as $dt$.
 
 ## Affine Bloch channels: a single calibration (M,c)
 
@@ -33,6 +33,16 @@ $H=\omega Z/2$ from $|+\rangle$: $qg_Z(\tau)=-\tanh(\omega\tau)$ (exact). With t
 ## JAX block (`qang/qdynamics.py`)
 
 ```python
+from qang.qdynamics import (
+    xy_sector_hamiltonian,
+    exact_walk,
+    trotter_walk_rbs,
+    imaginary_time_qz_exact,
+    varqte_ry_mclachlan,
+)
+```
+
+```text
 def xy_sector_hamiltonian(n, J=1.0, periodic=False)   # adjacency J·A_n in the weight-1 sector
 def exact_walk(n, t, start=0, J=1.0)                   # |<e_k|e^{−iHt}|e_start>|²
 def trotter_walk_rbs(n, t, steps, start=0, J=1.0)      # even-odd layers of RBS(J dt); (p_k, angle in qga)
@@ -79,11 +89,15 @@ Commit: `docs(cap27): XY walk with RBS, affine channels and varQTE rewritten on 
 
 **Hypothesis H3 (`unverified`).** $qg_Z(\tau)$ is odd in $\tau$ for $H=\omega Z/2$ from $|+\rangle$; reversing $\tau$ shifts the phase by 71.94484 qga under the `qg_Phi` encoding, and no physical arrow of time follows from unitary dynamics (`unverified`). Operational hypothesis validated for this verification; `unverified` as a physical claim.
 
-**Theorem T3 (`exact`).** $qg_Z(\tau)=-\tanh(\omega\tau)$ (`exact`).
+**Theorem T3 (`exact`).** Under **imaginary-time** evolution, $|\psi(\tau)\rangle\propto e^{-H\tau}|+\rangle$ with $H=\omega Z/2$, one has $qg_Z(\tau)=-\tanh(\omega\tau)$ (`exact`). Under the unitary evolution $e^{-iH\tau}$, instead, $qg_Z(\tau)=0$ for every $\tau$.
+
+**Proof.** $e^{-H\tau}|+\rangle=(e^{-\omega\tau/2}|0\rangle+e^{+\omega\tau/2}|1\rangle)/\sqrt2$; after normalising, $qg_Z=(e^{-\omega\tau}-e^{\omega\tau})/(e^{-\omega\tau}+e^{\omega\tau})=-\tanh(\omega\tau)$. Unitary evolution only adds relative phases and leaves $|\langle0|\psi\rangle|^2=|\langle1|\psi\rangle|^2=1/2$ (`tests/test_book_theorems.py`).
 
 **Circuit design.** One qubit in $|+\rangle$, $RZ(\omega\tau)$ and $X/Y$ readout, with `QangPhi.from_complex` (`exact`). Real API calls: `QangPhi.from_complex`, `qga.azimuth_qga`, `qecho.invert_readout` and `qang.qfalsify.decide`/`binom_upper` (`exact`; `tools/verify_exp_f3.py`).
 
 **Quantitative falsification criterion.** Set `N=65536` shots, `sigma=0.622 qga`, `delta_5sigma=3.108 qga`, `p0=2*delta/1000=0.006216`, `alpha=0.05`, `M=600` independent estimates, `e01=0.02`, `e10=0.06` and `seed=21` (`exact`). Hits are compared with the decision of `qang.qfalsify.decide` via `binom_upper`: both directions give 600/600 and decision `confirmada` (`simulated`), and the shifted control +50 qga is `refutada` (`simulated`). `tools/verify_exp_f3.py` prints `verify_exp_f3: OK` (`simulated`).
+
+**What this experiment checks.** The predicted number is encoded as the phase of a qubit and estimated $M=600$ times from counts: 65\_536 shots in $X$ and as many in $Y$, drawn with the Born rule, with readout error and affine inversion (`tools/verify_exp_common.py`). It checks how that number is encoded and read, **not** the physical model it comes from. “`confirmada`” means the hit fraction exceeds $p_0=0.006216$, the value a random phase would give.
 
 **Result.**
 
@@ -103,8 +117,8 @@ Commit: `docs(cap27): XY walk with RBS, affine channels and varQTE rewritten on 
 | `phase_pred_fwd` | `964.02758 qga` | `exact` |
 | `phase_pred_rev` | `35.97242 qga` | `exact` |
 | `separation` | `71.94484 qga` | `exact` |
-| `phase_mean_fwd` | `964.038666 qga` | `simulated` |
-| `phase_mean_rev` | `35.977672 qga` | `simulated` |
+| `phase_mean_fwd` | `964.042113 qga` | `simulated` |
+| `phase_mean_rev` | `35.974491 qga` | `simulated` |
 | `hits_fwd` | `600/600 confirmada` | `simulated` |
 | `hits_rev` | `600/600 confirmada` | `simulated` |
 | `control` | `refutada` | `simulated` |
@@ -117,11 +131,15 @@ Commit: `docs(cap27): XY walk with RBS, affine channels and varQTE rewritten on 
 
 **Hypothesis H4 (`unverified`).** The FMO transfer phase is linear in $\Delta\epsilon\,t$ and resolvable at $5\sigma$ for $t=10$ fs; the calculation uses only the Adolphs–Renger FMO Hamiltonian, so `APC` is out of quantitative scope (`unverified` as identification). Operational hypothesis validated for this verification; `unverified` as a physical claim.
 
-**Theorem T4 (`exact`).** The one-link propagator is $RBS(Jt)$ and `phase_qga=1000*(omega*t mod 1)` (`exact`).
+**Theorem T4 (`exact`).** For one link with site energies $\varepsilon_1,\varepsilon_2$, coupling $J$, $\Delta=\varepsilon_2-\varepsilon_1$ and $\Omega=\sqrt{\Delta^2+4J^2}$ (in rad/fs), the transfer probability is $P_{1\to2}(t)=(4J^2/\Omega^2)\,\sin^2(\Omega t/2)$ (`exact`). Only for $\Delta=0$ does it reduce to $\sin^2(Jt)$, that of an $RBS(Jt)$ gate. The phase `phase_qga=1000*(Δ·t/2π mod 1)` is the relative phase of the two sites **without coupling** ($J=0$).
+
+**Proof.** $H=\bar\varepsilon\,I-(\Delta/2)Z+JX$; the part proportional to $I$ is a global phase and $(JX-\Delta Z/2)^2=(\Omega/2)^2I$, so $e^{-iHt}\simeq\cos(\Omega t/2)\,I-i\,\sin(\Omega t/2)\,(2JX-\Delta Z)/\Omega$, whose off-diagonal element gives the formula. With $\Delta=120$ and $J=-87.7$ cm⁻¹ the maximum transfer is $0.681$; at $100$ fs it is $0.562$, whereas $RBS(Jt)$ would give $0.993$. At $t=10$ fs the two nearly coincide ($0.0269$ and $0.0270$) (`tests/test_book_theorems.py`). The design below uses $RBS$, so it is valid only as a short-time approximation.
 
 **Circuit design.** Seven sites in the weight-1 sector with an RBS gate between sites 1 and 2 and the filter `sectors.filter_distribution(probs,7,1)` (`exact`). Real API calls: `QangPhi.from_complex`, `qga.azimuth_qga`, `qecho.invert_readout`, `qang.qfalsify.decide`/`binom_upper` and `sectors.filter_distribution` (`exact`; `tools/verify_exp_f4.py`).
 
 **Quantitative falsification criterion.** Set `N=65536` shots, `sigma=0.622 qga`, `delta_5sigma=3.108 qga`, `p0=2*delta/1000=0.006216`, `alpha=0.05`, `M=600` independent estimates, `e01=0.02`, `e10=0.06` and `seed=21` (`exact`). Hits are compared with the decision of `qang.qfalsify.decide` via `binom_upper`: 600/600 hits give decision `confirmada` (`simulated`), and the shifted control +50 qga is `refutada` (`simulated`). `tools/verify_exp_f4.py` prints `verify_exp_f4: OK` (`simulated`).
+
+**What this experiment checks.** The predicted number is encoded as the phase of a qubit and estimated $M=600$ times from counts: 65\_536 shots in $X$ and as many in $Y$, drawn with the Born rule, with readout error and affine inversion (`tools/verify_exp_common.py`). It checks how that number is encoded and read, **not** the physical model it comes from. “`confirmada`” means the hit fraction exceeds $p_0=0.006216$, the value a random phase would give.
 
 **Result.**
 
@@ -141,9 +159,11 @@ Commit: `docs(cap27): XY walk with RBS, affine channels and varQTE rewritten on 
 | `1 cm^-1` | `1.8836516e-4 rad/fs = 0.0299792458 qga/fs` | `exact` |
 | `Delta_epsilon` | `120 cm^-1` | `exact` |
 | `Delta_epsilon rate` | `3.5975095 qga/fs` | `exact` |
+| `transfer at 10 fs (exact / RBS)` | `0.0269 / 0.0270` | `exact` |
+| `transfer at 100 fs (exact / RBS)` | `0.5624 / 0.9934` | `exact` |
 | `t` | `10 fs` | `exact` |
 | `phase_pred` | `35.975095 qga` | `exact` |
-| `phase_mean` | `35.986181 qga` | `simulated` |
+| `phase_mean` | `35.96284 qga` | `simulated` |
 | `hits` | `600/600` | `simulated` |
 | `decision` | `confirmada` | `simulated` |
 | `control` | `refutada` | `simulated` |
@@ -162,6 +182,8 @@ Commit: `docs(cap27): XY walk with RBS, affine channels and varQTE rewritten on 
 **Circuit design.** Four qubits in $|-\rangle^4$, $RX(\pi(1-\epsilon))$, long-range $ZZ$ couplings, $RZ(D_i)$ and $X$ measurement, with a weight-2 filter (`exact`). Real API calls: `QangPhi.from_complex`, `qga.azimuth_qga`, `qecho.invert_readout`, `qang.qfalsify.decide`/`binom_upper` and `sectors.filter_distribution` (`exact`; `tools/verify_exp_f8.py`).
 
 **Quantitative falsification criterion.** Set `N=65536` shots, `sigma=0.622 qga`, `delta_5sigma=3.108 qga`, `p0=2*delta/1000=0.006216`, `alpha=0.05`, `M=600` independent estimates, `e01=0.02`, `e10=0.06` and `seed=21` (`exact`). Hits are compared with the decision of `qang.qfalsify.decide` via `binom_upper`: 600/600 hits give decision `confirmada` (`simulated`), and the shifted +50 qga (550.0 qga) and even (0.0 qga) controls are `refutada` (`simulated`). `tools/verify_exp_f8.py` prints `verify_exp_f8: OK` (`simulated`).
+
+**What this experiment checks.** The predicted number is encoded as the phase of a qubit and estimated $M=600$ times from counts: 65\_536 shots in $X$ and as many in $Y$, drawn with the Born rule, with readout error and affine inversion (`tools/verify_exp_common.py`). It checks how that number is encoded and read, **not** the physical model it comes from. “`confirmada`” means the hit fraction exceeds $p_0=0.006216$, the value a random phase would give.
 
 **Result.**
 
@@ -186,7 +208,7 @@ Commit: `docs(cap27): XY walk with RBS, affine channels and varQTE rewritten on 
 | `odd_pred` | `500.0 qga` | `exact` |
 | `even_pred` | `0.0 qga` | `exact` |
 | `separation` | `500.0 qga` | `exact` |
-| `phase_mean` | `500.011086 qga` | `simulated` |
+| `phase_mean` | `500.019728 qga` | `simulated` |
 | `hits` | `600/600` | `simulated` |
 | `decision` | `confirmada` | `simulated` |
 | `control` | `550.0 refutada` | `simulated` |

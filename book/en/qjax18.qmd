@@ -12,7 +12,7 @@
 
 Message $A$ ($d_A=2$) entangled with the reference $R$; black hole $B$ ($n_B=3$) maximally entangled with the early radiation $B'$; dynamics $U$ on $AB$; late radiation $D$ ($n_D=2$). The decoder applies $U^*$ on $A'B'$ (with $A'R'$ in EPR) and **projects** $DD'$ onto EPR: success with probability $P_{\text{EPR}}$ and fidelity $F_{\text{EPR}}=\langle\text{EPR}|\rho_{RR'}|\text{EPR}\rangle$. Identity (Yoshida–Kitaev):
 $$P_{\text{EPR}}\cdot F_{\text{EPR}}=\frac1{d_A^2}=\frac14\quad\text{for all }U,$$
-verified to $10^{-12}$ for Haar $U$ and $U=I$. For Haar $U$: $P\approx d_A^{-2}+d_D^{-2}=0.3125$ (measured $0.298\pm0.003$ with finite-size corrections), $F\approx0.84$. The fidelity is read with **three correlators** of $(R,R')$ (Ch. 15): $F=(1+qg_{XX}-qg_{YY}+qg_{ZZ})/4$, coinciding with the direct projection to $10^{-12}$ (`exact`). Budget: $\times1/P_{\text{EPR}}\approx3.4$ shots per heralded decoding. The probabilistic decoder obeys $P\cdot F=1/d_A^2$ exactly; the fidelity is read from three $(R,R')$ correlators, no tomography.
+verified to $10^{-12}$ for Haar $U$ and $U=I$. For Haar $U$: $P\approx d_A^{-2}+d_D^{-2}=0.3125$ to leading order (exact Haar mean at this size, $\frac{d^2}{d^2-1}(d_A^{-2}+d_D^{-2}-d_A^{-2}d_D^{-2}-d^{-2})=5/17=0.29412$; measured $0.298\pm0.003$), $F\approx0.84$. The fidelity is read with **three correlators** of $(R,R')$ (Ch. 15): $F=(1+qg_{XX}-qg_{YY}+qg_{ZZ})/4$, coinciding with the direct projection to $10^{-12}$ (`exact`). Budget: $\times1/P_{\text{EPR}}\approx3.4$ shots per heralded decoding. The probabilistic decoder obeys $P\cdot F=1/d_A^2$ exactly; the fidelity is read from three $(R,R')$ correlators, no tomography.
 
 ## OTOC as a scrambling diagnostic
 
@@ -35,6 +35,10 @@ Haar state of $n=8$ qubits. Rényi-2 of the $k$-qubit subsystem (from the purity
 ## JAX block (`qang/qscramble.py`, core)
 
 ```python
+from qang.qscramble import yoshida_kitaev, otoc, renyi2_subsystem, qg_S_mean
+```
+
+```text
 def yoshida_kitaev(U, nB, nD):          # (P_EPR, F_EPR, F via qg_XX, qg_YY, qg_ZZ of (R,R'))
     psi = initial_state(nB)             # EPR(R,A) ⊗ EPR(B_i,B'_i) ⊗ EPR(A',R')
     psi = _apply(psi, U, AB, n); psi = _apply(psi, jnp.conj(U), ABp, n)
@@ -127,6 +131,8 @@ verify_exp18_2: OK
 
 **Quantitative falsification criterion.** Set `N=65536` shots, `sigma=0.622 qga`, `delta_5sigma=3.108 qga`, `p0=2*delta/1000=0.006216`, `alpha=0.05`, `M=600` independent estimates, `e01=0.02`, `e10=0.06` and `seed=21` (`exact`). Hits are compared with the decision of `qang.qfalsify.decide` via `binom_upper`: 600/600 hits give decision `confirmada` (`simulated`), and the shifted control +50 qga gives 0/600 and decision `refutada` (`simulated`). `tools/verify_exp_f1.py` prints `verify_exp_f1: OK` (`simulated`).
 
+**What this experiment checks.** The predicted number is encoded as the phase of a qubit and estimated $M=600$ times from counts: 65\_536 shots in $X$ and as many in $Y$, drawn with the Born rule, with readout error and affine inversion (`tools/verify_exp_common.py`). It checks how that number is encoded and read, **not** the physical model it comes from. “`confirmada`” means the hit fraction exceeds $p_0=0.006216$, the value a random phase would give.
+
 **Result.**
 
 | Quantity | Value | Status |
@@ -138,11 +144,12 @@ verify_exp18_2: OK
 | `alpha` | `0.05` | `exact` |
 | `M` | `600` | `exact` |
 | `S2_Page_k1..7` | `0.983,1.918,2.684,3.006,2.684,1.918,0.983` | `exact` |
-| `P_Haar asymptotic` | `0.3125` | `exact` |
+| `P_Haar asymptotic` | `0.3125` | `exact` (leading order) |
+| `P_Haar exact mean (d=16)` | `5/17 = 0.29412` | `exact` |
 | `P_repo` | `0.298 +/- 0.003` | `simulated` |
 | `F` | `0.84` | `simulated` |
 | `phase_pred` | `250.0 qga` | `exact` |
-| `phase_mean` | `250.011086 qga` | `simulated` |
+| `phase_mean` | `250.000537 qga` | `simulated` |
 | `hits` | `600/600` | `simulated` |
 | `decision` | `confirmada` | `simulated` |
 | `control` | `0/600 refutada` | `simulated` |

@@ -63,6 +63,31 @@ def two_qubit_rates(name: str, shots: int, calibrated: bool, reps: int = 200) ->
     return dict(tally)
 
 
+# Cifras impresas en las tablas del capitulo 116 (semillas fijas).
+BOOK_V018_COHERENT = {"r1.0_n256": 0.350, "r0.6_n256": 0.903, "r0.3_n1024": 0.910, "r0.15_n4096": 0.968}
+BOOK_CALIBRATED = {  # fraccion de veredictos correctos con 256, 2048 y 8192 disparos
+    "directa_identidad": (0.975, 0.985, 0.980),
+    "comun_Bell": (0.980, 0.995, 0.990),
+    "estado_parcial": (0.960, 0.985, 0.975),
+    "amortiguacion_0.3": (1.000, 1.000, 1.000),
+    "comun_clasica_Z": (0.955, 0.945, 0.935),
+    "werner_0.25": (1.000, 1.000, 1.000),
+    "mezcla_50_50": (1.000, 1.000, 1.000),
+    "70_directa_30_confusor": (0.020, 0.020, 0.040),
+}
+
+
+def check_chapter_tables(out: dict) -> None:
+    for key, printed in BOOK_V018_COHERENT.items():
+        computed = out[f"v018_nulo_{key}"].get("coherent", 0.0)
+        assert abs(computed - printed) <= 5e-4 + 1e-12, (key, computed, printed)
+    for name, row in BOOK_CALIBRATED.items():
+        for shots, printed in zip((256, 2048, 8192), row):
+            tally = out[f"calibrado_{name}_{shots}"]
+            computed = sum(tally.get(v, 0) for v in CASES[name][1]) / sum(tally.values())
+            assert abs(computed - printed) <= 5e-4 + 1e-12, (name, shots, computed, printed)
+
+
 def main() -> None:
     out: dict[str, object] = {}
     for r, n in ((1.0, 256), (0.6, 256), (0.3, 1024), (0.15, 4096)):
@@ -75,8 +100,10 @@ def main() -> None:
                 out[f"{label}_{name}_{n}"] = tally
                 acc = sum(tally.get(v, 0) for v in ok) / 200
                 print(f"{n:5d} {name:24s} {label:9s} ok={acc:.3f} {tally}")
+    check_chapter_tables(out)
     (ROOT / "reports").mkdir(exist_ok=True)
     (ROOT / "reports" / "cap116_born.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    print("verify_cap116: OK (tablas del capitulo reproducidas)")
 
 
 if __name__ == "__main__":

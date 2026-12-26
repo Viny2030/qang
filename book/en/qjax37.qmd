@@ -82,6 +82,23 @@ With $C=0.3$ and $N_b=444\,444$: the approximation gives **10.00 m-qg** and the 
 ## Block (`qang/qnano.py`)
 
 ```python
+from qang.qnano import (
+    barrier_T,
+    conductance_from_qg,
+    recover_two_channels,
+    theta_std_sqrtN,
+    occupancy_qgz,
+    fit_kT_mle,
+    fit_kT_artanh,
+    thermometry,
+    readout_affine,
+    nv_sigma_mqg,
+    nv_photons_for,
+    odmr_fisher_crb_hz,
+)
+```
+
+```text
 def barrier_T(a_nm, E_eV=0.5, V_eV=1.0)       # exact transmission
 def conductance_from_qg(T); recover_two_channels(G, S)
 def theta_std_sqrtN(T, N)                      # σ(θ̂)·√N with the exact binomial
@@ -150,6 +167,8 @@ Commit: `docs(cap37): nanoquantum systems read with qang + qang.qnano + verify_c
 
 **Quantitative falsification criterion.** Set `N=65536` shots, `sigma=0.622 qga`, `delta_5sigma=3.108 qga`, `p0=2*delta/1000=0.006216`, `alpha=0.05`, `M=600` independent estimates, `e01=0.02`, `e10=0.06` and `seed=21` (`exact`). Hits are compared with the decision of `qang.qfalsify.decide` via `binom_upper`: 600/600 hits give decision `confirmada` (`simulated`), and the shifted +50 qga (160.0) and zero (0.0 qga) controls are `refutada` (`simulated`). `tools/verify_exp_f6.py` prints `verify_exp_f6: OK` (`simulated`).
 
+**What this experiment checks.** The predicted number is encoded as the phase of a qubit and estimated $M=600$ times from counts: 65\_536 shots in $X$ and as many in $Y$, drawn with the Born rule, with readout error and affine inversion (`tools/verify_exp_common.py`). It checks how that number is encoded and read, **not** the physical model it comes from. “`confirmada`” means the hit fraction exceeds $p_0=0.006216$, the value a random phase would give.
+
 **Result.**
 
 | Quantity | Value | Status |
@@ -167,7 +186,7 @@ Commit: `docs(cap37): nanoquantum systems read with qang + qang.qnano + verify_c
 | `dG_AT` | `+0.57 kcal/mol` | `exact` |
 | `dG_GC` | `-0.11 kcal/mol` | `exact` |
 | `phase_pred` | `110.0 qga` | `exact` |
-| `phase_mean` | `110.011086 qga` | `simulated` |
+| `phase_mean` | `109.98979 qga` | `simulated` |
 | `hits` | `600/600` | `simulated` |
 | `decision` | `confirmada` | `simulated` |
 | `control` | `160.0 refutada` | `simulated` |

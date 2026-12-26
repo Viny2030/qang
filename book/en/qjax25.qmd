@@ -35,9 +35,9 @@ Monte Carlo ($4000$ replicas, row 1): MSE$_{\text{raw}}=3400$ (theory 3312), MSE
 
 ## Drag-free readout (F7): the sector filter lowers the error from O(e) to O(e01e10)
 
-In the weight-1 sector, **one** readout flip takes the string out of the sector (the filter removes it); reaching **another** weight-1 string requires two flips, probability $e_{10}e_{01}$. Maximum filtered bias: $0.0013$ ($\approx e_{01}e_{10}=0.0012$) versus the first-order $0.060$ without filter ($\times46$); with $e=0.01$: $\times196$. Combined with Ch. 24: the filter removes $T_1$ exactly and the readout to second order **without calibrating or inverting** — the "drag-free readout" (`exact` for the independent-flip model; `hardware unverified`).
+In the weight-1 sector, **one** readout flip takes the string out of the sector (the filter removes it); reaching **another** weight-1 string requires two flips, probability $e_{10}e_{01}$. Maximum filtered bias: $0.0013$ ($\approx e_{01}e_{10}=0.0012$) versus the first-order $0.060$ without filter ($\times46$); with $e=0.01$: $\times196$. These figures are for $n=4$ and the distribution $p=(0.5,0.3,0.15,0.05)$. For $n$ qubits, the worst case over all distributions is $(n-1)r/(1+(n-1)r)$, with $r=e_{01}e_{10}/[(1-e_{01})(1-e_{10})]$: $0.0039$ for $n=4$, $0.0078$ for $n=7$ and $0.076$ for $n=64$ (`exact`). Combined with Ch. 24: the filter removes $T_1$ exactly and the readout to second order **without calibrating or inverting** — the "drag-free readout" (`exact` for the independent-flip model; `hardware unverified`).
 
-**Integrated demonstration (order scope).** The $O(e_{01}e_{10})$ result assumes independent readout flips and postselection to the weight-1 sector. It is a property of the code/sector, not of physical hardware: readout correlations, crosstalk or leakage break the independence hypothesis and must be measured before declaring the order. The reported $\times46$ gain is `exact` under that model; on hardware it remains `unverified`.
+**Integrated demonstration (order scope).** The $O(e_{01}e_{10})$ result assumes independent readout flips and postselection to the weight-1 sector, **at fixed $n$**: the prefactor grows with $n$. The probability of keeping the string is $(1-e_{10})(1-e_{01})^{n-1}$ and that of hopping to each of the other $n-1$ is $e_{10}e_{01}(1-e_{01})^{n-2}$; after normalising, the bias of each entry is $r(1-np_i)/(1+(n-1)r)$, maximal at $p_i=1$. It is a property of the code/sector, not of physical hardware: readout correlations, crosstalk or leakage break the independence hypothesis and must be measured before declaring the order. The reported $\times46$ gain is `exact` under that model; on hardware it remains `unverified`.
 
 ## Operational contrast: Without qang vs. With qang
 
@@ -52,6 +52,16 @@ In the weight-1 sector, **one** readout flip takes the string out of the sector 
 ## Block (`qang/qecho.py`)
 
 ```python
+from qang.qecho import (
+    readout_affine,
+    drag_free_point,
+    invert_readout,
+    mse_raw_vs_inverted,
+    sector_readout_error_order,
+)
+```
+
+```text
 def readout_affine(m, e01, e10):  return (1 - e01 - e10) * m + 1000 * (e10 - e01)
 def drag_free_point(e01, e10):    return 1000 * (e10 - e01) / (e01 + e10)
 def invert_readout(m_obs, e01, e10): return (m_obs - 1000 * (e10 - e01)) / (1 - e01 - e10)

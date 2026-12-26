@@ -6,7 +6,8 @@ Hipotesis H4 (propuesta, `unverified`): la fase de transferencia excitonica en
 el modelo toy FMO es lineal en Delta_epsilon*t y resoluble a 5 sigma para
 t=10 fs; el calculo usa solo parametros FMO de Adolphs-Renger, por lo que
 APC queda fuera de alcance (`unverified` como identificacion).
-Teorema T4 (`exact` identidad): propagador de un enlace = RBS(Jt);
+Teorema T4 (`exact`): P(1->2) = (4J^2/Omega^2) sin^2(Omega t/2), Omega^2 = Delta^2 + 4J^2;
+solo con Delta = 0 es la de RBS(Jt). La fase Delta*t es la de los sitios sin acoplo;
 phase_qga = 1000*(omega*t mod 1).
 """
 from __future__ import annotations
@@ -65,6 +66,19 @@ def main() -> None:
     t_fs = 10.0
     phase_t10_qga = (delta_qga_per_fs * t_fs) % QGA_PER_TURN
     signal = phase_t10_qga / QGA_PER_TURN
+    k = CM_INV_TO_RAD_PER_FS
+    hamiltonian = k * np.array(
+        [[site_energies_cm[0], coupling_12_cm], [coupling_12_cm, site_energies_cm[1]]]
+    )
+    energies, vectors = np.linalg.eigh(hamiltonian)
+    omega_rabi = math.hypot(delta_eps_cm, 2.0 * coupling_12_cm) * k
+    transfer = {}
+    for time_fs in (t_fs, 100.0):
+        propagator = (vectors * np.exp(-1j * energies * time_fs)) @ vectors.conj().T
+        exact = float(abs(propagator[1, 0]) ** 2)
+        formula = (2.0 * coupling_12_cm * k / omega_rabi) ** 2 * math.sin(omega_rabi * time_fs / 2.0) ** 2
+        assert abs(exact - formula) < 1e-12
+        transfer[time_fs] = (exact, math.sin(coupling_12_cm * k * time_fs) ** 2)
     prediction = signal_phase_qga(signal)
     samples = noisy_phase_samples(signal, rng)
     verdict, hits, p_value = falsify_angular(prediction, samples)
@@ -95,6 +109,10 @@ def main() -> None:
             ("cm_inv_to_qga_per_fs", CM_INV_TO_QGA_PER_FS, "exact"),
             ("delta_epsilon_cm_inv", delta_eps_cm, "exact"),
             ("delta_qga_per_fs", round(delta_qga_per_fs, 7), "exact"),
+            ("transfer_exact_t10", round(transfer[t_fs][0], 4), "exact"),
+            ("transfer_rbs_t10", round(transfer[t_fs][1], 4), "exact"),
+            ("transfer_exact_t100", round(transfer[100.0][0], 4), "exact"),
+            ("transfer_rbs_t100", round(transfer[100.0][1], 4), "exact"),
             ("t_fs", t_fs, "exact"),
             ("phase_t10_qga", round(phase_t10_qga, 6), "exact"),
             ("phase_pred_qga", round(prediction, 6), "exact"),

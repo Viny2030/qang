@@ -1,5 +1,7 @@
 ﻿from __future__ import annotations
 
+import math
+
 import numpy as np
 
 from qang.qwillow_sim import (
@@ -39,6 +41,20 @@ def main() -> None:
     print("[3] Limit case (error intra-sector, no mejora con filtro):")
     print(f"    kept_fraction        = {res_lim['kept_fraction']:.4f}")
     print(f"    sin qang vs con qang = {res_lim['abs_err_without_qang']:.4f} vs {res_lim['abs_err_with_qang']:.4f}")
+
+    # Comprobaciones contra formulas cerradas y conteo directo.
+    expected_shift = 1000.0 * (math.exp(-0.25 / 75.0) - 1.0) * (0.30 + 1.0)
+    assert abs(shift_mqg - expected_shift) < 1e-9
+    kept = [b for b in shots_t1 if b in valid]
+    assert res_t1["kept_fraction"] == len(kept) / 2000
+    assert abs(res_t1["m_qg_raw"] - 1000.0 * (2 * sum(b[0] == "0" for b in shots_t1) / 2000 - 1)) < 1e-9
+    assert abs(res_t1["m_qg_filtered"] - 1000.0 * (2 * kept.count("01") / len(kept) - 1)) < 1e-9
+    # Distribucion generadora: 01 0.5525, 10 0.2975, 00 y 11 0.075 cada uno.
+    assert abs(res_t1["kept_fraction"] - 0.85) < 5 * math.sqrt(0.85 * 0.15 / 2000)
+    assert abs(res_t1["m_qg_raw"] - 255.0) < 5 * 2000 * math.sqrt(0.6275 * 0.3725 / 2000)
+    assert abs(res_t1["m_qg_filtered"] - 300.0) < 5 * 2000 * math.sqrt(0.65 * 0.35 / len(kept))
+    assert res_lim["kept_fraction"] == 1.0
+    assert res_lim["abs_err_without_qang"] == res_lim["abs_err_with_qang"]
 
     print("verify_qwillow_sim: OK (simulated / unverified on hardware)")
 

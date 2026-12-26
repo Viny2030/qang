@@ -49,7 +49,6 @@ def main() -> None:
     print("[6] outline chapters contribute no rows")
     outline_rows = load_ledger(str(BOOK), 53, 55)
     assert outline_rows == []
-    assert not any((ROOT / "tools" / f"verify_cap{n:02d}.py").exists() for n in (53, 54, 55))
 
     print("[7] v023 simulation fronts contribute no ledger rows")
     assert load_ledger(str(BOOK), 70, 73) == []

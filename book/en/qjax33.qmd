@@ -59,6 +59,18 @@ At the center of the chain with $n=128$: $\lvert qg_Z\rvert\le1.8\cdot10^{-12}$ 
 ## Block (`qang/qcft.py`)
 
 ```python
+from qang.qcft import (
+    correlation_matrix,
+    local_qgz,
+    connected_qgzz,
+    block_entropy_bits,
+    fit_central_charge,
+    zz_power_law_exponent,
+    exact_state_xx,
+)
+```
+
+```text
 def correlation_matrix(n, N=None)         # C_ij = <c†_i c_j>, Slater determinant
 def local_qgz(C):                          return 1.0 - 2.0 * np.diag(C)
 def connected_qgzz(C, i, j):               return -4.0 * C[i, j] ** 2
@@ -108,11 +120,15 @@ Commit: `docs(cap33): scope of qang versus the c=1 CFT and string theory + qang.
 
 **Hypothesis H2 (`unverified`).** Local qg readings cannot detect the central charge; emergent geometry is not verifiable with local qg (`unverified`). Operational hypothesis validated for this verification; `unverified` as a physical claim.
 
-**Theorem T2 (`exact`).** $S(l)=\frac c6\log_2\!\big[(2n/\pi)\sin(\pi l/n)\big]+s_0$, $qg_{ZZ}^c=-4C_{ij}^2$ and $c_{\text{fit}}(n)\to1$ (`exact`).
+**Theorem T2 (`exact`).** In the half-filled XX chain, $qg_{ZZ}^c(i,j)=-4C_{ij}^2$ for $i\neq j$ (`exact`, Wick's theorem: $\langle n_in_j\rangle_c=-|C_{ij}|^2$ and $Z=1-2n$). Sites are numbered from $0$.
+
+**Asymptotic formula and numerical evidence (not theorems of this chapter).** $S(l)\simeq\frac c6\log_2\!\big[(2n/\pi)\sin(\pi l/n)\big]+s_0$ is the Calabrese–Cardy form for $1\ll l\ll n$, with oscillating corrections; the fit $c_{\text{fit}}(n)$ tends to $1$ over the sizes computed ($n\le512$).
 
 **Circuit design.** An open XX chain of $n=8$ sites at half filling and even blocks (`exact`). Real API calls: `QangPhi.from_complex`, `qga.azimuth_qga`, `qecho.invert_readout`, `qang.qfalsify.decide`/`binom_upper`, `geometric_phase_qg` and `pancharatnam_phase` (`exact`; `tools/verify_exp_f2.py`). The local readout does not give $c$ (`unverified`).
 
 **Quantitative falsification criterion.** Set `N=65536` shots, `sigma=0.622 qga`, `delta_5sigma=3.108 qga`, `p0=2*delta/1000=0.006216`, `alpha=0.05`, `M=600` independent estimates, `e01=0.02`, `e10=0.06` and `seed=21` (`exact`). Hits are compared with the decision of `qang.qfalsify.decide` via `binom_upper`: 600/600 hits give decision `confirmada` (`simulated`), and the shifted control +50 qga is `refutada` (`simulated`). `tools/verify_exp_f2.py` prints `verify_exp_f2: OK` (`simulated`).
+
+**What this experiment checks.** The predicted number is encoded as the phase of a qubit and estimated $M=600$ times from counts: 65\_536 shots in $X$ and as many in $Y$, drawn with the Born rule, with readout error and affine inversion (`tools/verify_exp_common.py`). It checks how that number is encoded and read, **not** the physical model it comes from. “`confirmada`” means the hit fraction exceeds $p_0=0.006216$, the value a random phase would give.
 
 **Result.**
 
@@ -131,7 +147,7 @@ Commit: `docs(cap33): scope of qang versus the c=1 CFT and string theory + qang.
 | `S(4)` | `0.8220 bits` | `exact` |
 | `s0` | `0.391417` | `exact` |
 | `phase_pred` | `244.84 qga` | `exact` |
-| `phase_mean` | `244.851086 qga` | `simulated` |
+| `phase_mean` | `244.835616 qga` | `simulated` |
 | `hits` | `600/600` | `simulated` |
 | `decision` | `confirmada` | `simulated` |
 | `control` | `refutada` | `simulated` |

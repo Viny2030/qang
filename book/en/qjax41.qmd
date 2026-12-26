@@ -157,6 +157,8 @@ D-CTC convergence: the fixed point is reached in 1 iteration; 100000 P-CTC attem
 
 **Quantitative falsification criterion.** Set `N=65536` shots, `sigma=0.621699 qga`, `delta_5sigma=3.108 qga`, `p0=2*delta/1000=0.006216`, `alpha=0.05` and `M=600` independent estimates (`exact`). Hits are compared with the decision of `qang.qfalsify.decide` via `binom_upper`: 600/600 hits give decision `confirmada` (`simulated`), and the shifted +50 qga control gives 0/600 and decision `refutada` (`simulated`). The balance is checked over 2000 random $(a,\theta)$ pairs (`exact`). `tools/verify_exp_f10.py` prints `verify_exp_f10: OK` (`simulated`).
 
+**What this experiment checks.** The predicted number is encoded as the phase of a qubit and estimated $M=600$ times from counts: 65\_536 shots in $X$ and as many in $Y$, drawn with the Born rule, with readout error and affine inversion (`tools/verify_exp_common.py`). It checks how that number is encoded and read, **not** the physical model it comes from. “`confirmada`” means the hit fraction exceeds $p_0=0.006216$, the value a random phase would give.
+
 **Result.**
 
 | Quantity | Value | Status |
@@ -174,7 +176,7 @@ D-CTC convergence: the fixed point is reached in 1 iteration; 100000 P-CTC attem
 | `F_total_per_copy` | `1.0` | `exact` |
 | `max abs(F−1)` over 2000 pairs | `5.154766e-12` | `exact` |
 | `shots for 1000 successes` | `3998.8` | `exact` |
-| `phase predicted / mean` | `6.365084 / 6.384463 qga` | `exact` / `simulated` |
+| `phase predicted / mean` | `6.365084 / 6.359152 qga` | `exact` / `simulated` |
 | `hits` | `600/600` | `simulated` |
 | `decision` | `confirmada` | `simulated` |
 | `control +50 qga` | `0/600 refutada` | `simulated` |
@@ -189,7 +191,7 @@ D-CTC convergence: the fixed point is reached in 1 iteration; 100000 P-CTC attem
 
 ![Causal DAG](figuras/causal/dag_qjax41.svg)
 
-> **Chapter causal inference:** Treatment ($T$): post-select a Deutsch CTC with $C=2\,\mathrm{diag}(1,a)$ and vary $a,\theta$ · Outcome ($Y$): $\tan(\theta'/2)=a\tan(\theta/2)$, amplification to $1/a$, $p_\mathrm{post}\approx0{,}25$, balance $pF_\mathrm{acc}+F_\mathrm{failure}=1$ to $5{,}2\cdot10^{-12}$ and phase $6{,}365084/6{,}384463$ qga · Main confounders: $a$, $\theta$, attempts needed and seed · Collider risk: condition on post-selection success and rule out failures, reporting only amplified regimes · Scope: `exact` for maps; `simulated` in sampling; retrocausality `unverified`.
+> **Chapter causal inference:** Treatment ($T$): post-select a Deutsch CTC with $C=2\,\mathrm{diag}(1,a)$ and vary $a,\theta$ · Outcome ($Y$): $\tan(\theta'/2)=a\tan(\theta/2)$, amplification to $1/a$, $p_\mathrm{post}\approx0{,}25$, balance $pF_\mathrm{acc}+F_\mathrm{failure}=1$ to $5{,}2\cdot10^{-12}$ and phase $6{,}365084/6{,}359152$ qga · Main confounders: $a$, $\theta$, attempts needed and seed · Collider risk: condition on post-selection success and rule out failures, reporting only amplified regimes · Scope: `exact` for maps; `simulated` in sampling; retrocausality `unverified`.
 
 - **Treatment ($T$):** apply the P-CTC map by postselection against the self-consistency D-CTC of Chap. 17.
 - **Outcome ($Y$):** $\max|\Delta\tan(\theta/2)|\approx2$ near the south pole, $3998{,}8$ shoots for 1000 successes and `hits` 600/600 with refuted control 0/600.

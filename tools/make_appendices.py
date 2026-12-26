@@ -1184,7 +1184,7 @@ The script checks it on two qubits with the normalized Pauli basis, $E_P=P/2$. I
 $\\rho\\mapsto\\mathrm{Tr}(\\rho\\,Z\\otimes I)$ and gets $Z\\otimes I$ with error %s. For a population readout with random
 weights, $\\rho\\mapsto\\sum_x w_x\\langle x|\\rho|x\\rangle$, it gets $\\mathrm{diag}(w)$ with error %s.""") % (sci(e1, lang), sci(e2, lang)), "",
              t("## Lo que no tiene representante: $qg_S$ {#sec-f-qgs}", "## What has no representative: $qg_S$ {#sec-f-qgs}"), "",
-             t("""$qg_S(\\rho)=H(\\langle0|\\rho|0\\rangle)$ es estrictamente cóncava en $\\rho$, no lineal, así que ningún operador la
+             t("""$qg_S(\\rho)=H(\\langle0|\\rho|0\\rangle)$ es cóncava en $\\rho$ (estrictamente en $p_0$, pero no en las coherencias) y no es lineal, así que ningún operador la
 representa. El ejemplo más corto: $|0\\rangle\\langle0|$ y $|1\\rangle\\langle1|$ tienen $qg_S=0$ los dos, y su mezcla por mitades
 tiene $qg_S=1$ bit; una lectura lineal daría el promedio, 0. Con $qg_Z$ el promedio sí se cumple: $(+1-1)/2=0$.
 
@@ -1194,7 +1194,7 @@ El mismo hecho estructural está detrás de dos resultados de las notas:
   Jensen). La tabla da el sesgo exacto, por suma binomial, de los dos estimadores directos.
 - **§7.1:** la identidad $qg_S=H\\big((1+qg_Z)/2\\big)$ escribe la métrica no lineal como una función escalar fija de la lineal.
   $qg_S$ no lleva información del estado más allá de la que ya extrae el representante de $qg_Z$.""",
-               """$qg_S(\\rho)=H(\\langle0|\\rho|0\\rangle)$ is strictly concave in $\\rho$, not linear, so no operator represents it. The
+               """$qg_S(\\rho)=H(\\langle0|\\rho|0\\rangle)$ is concave in $\\rho$ (strictly in $p_0$, but not in the coherences) and not linear, so no operator represents it. The
 shortest example: $|0\\rangle\\langle0|$ and $|1\\rangle\\langle1|$ both have $qg_S=0$, and their equal mixture has $qg_S=1$ bit;
 a linear readout would give the average, 0. With $qg_Z$ the average does hold: $(+1-1)/2=0$.
 

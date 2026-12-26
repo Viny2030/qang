@@ -36,9 +36,9 @@ Monte Carlo ($4000$ réplicas, fila 1): MSE$_{\text{raw}}=3400$ (teoría 3312), 
 
 ## Lectura sin arrastre (F7): el filtro de sector baja el error de O(e) a O(e01e10)
 
-En el sector de peso 1, **un** flip de lectura saca el string del sector (lo elimina el filtro); llegar a **otro** string de peso 1 exige dos flips, probabilidad $e_{10}e_{01}$. Sesgo máximo filtrado: $0.0013$ ($\approx e_{01}e_{10}=0.0012$) frente a $0.060$ de primer orden sin filtro ($\times46$); con $e=0.01$: $\times196$. Combinado con Cap. 24: el filtro elimina $T_1$ exactamente y la lectura a segundo orden **sin calibrar ni invertir** — la “lectura sin arrastre” (`exact` modelo de flips independientes; `hardware unverified`).
+En el sector de peso 1, **un** flip de lectura saca el string del sector (lo elimina el filtro); llegar a **otro** string de peso 1 exige dos flips, probabilidad $e_{10}e_{01}$. Sesgo máximo filtrado: $0.0013$ ($\approx e_{01}e_{10}=0.0012$) frente a $0.060$ de primer orden sin filtro ($\times46$); con $e=0.01$: $\times196$. Estas cifras son para $n=4$ y la distribución $p=(0.5,0.3,0.15,0.05)$. Para $n$ qubits, el peor caso sobre todas las distribuciones es $(n-1)r/(1+(n-1)r)$, con $r=e_{01}e_{10}/[(1-e_{01})(1-e_{10})]$: $0.0039$ para $n=4$, $0.0078$ para $n=7$ y $0.076$ para $n=64$ (`exact`). Combinado con Cap. 24: el filtro elimina $T_1$ exactamente y la lectura a segundo orden **sin calibrar ni invertir** — la “lectura sin arrastre” (`exact` modelo de flips independientes; `hardware unverified`).
 
-**Demostración integrada (alcance del orden).** El resultado $O(e_{01}e_{10})$ supone flips de lectura independientes y postselección al sector de peso 1. Es una propiedad del código/sector, no del hardware físico: correlaciones de lectura, crosstalk o leakage rompen la hipótesis independiente y deben medirse antes de declarar el orden. La ganancia $\times46$ reportada es `exact` bajo ese modelo; en hardware permanece `unverified`.
+**Demostración integrada (alcance del orden).** El resultado $O(e_{01}e_{10})$ supone flips de lectura independientes y postselección al sector de peso 1, **con $n$ fijo**: el prefactor crece con $n$. La probabilidad de conservar el string es $(1-e_{10})(1-e_{01})^{n-1}$ y la de saltar a cada uno de los otros $n-1$ es $e_{10}e_{01}(1-e_{01})^{n-2}$; al normalizar, el sesgo de cada entrada es $r(1-np_i)/(1+(n-1)r)$, máximo en $p_i=1$. Es una propiedad del código/sector, no del hardware físico: correlaciones de lectura, crosstalk o leakage rompen la hipótesis independiente y deben medirse antes de declarar el orden. La ganancia $\times46$ reportada es `exact` bajo ese modelo; en hardware permanece `unverified`.
 
 ## Contraste operativo: Sin qang vs. Con qang
 
@@ -53,6 +53,16 @@ En el sector de peso 1, **un** flip de lectura saca el string del sector (lo eli
 ## Bloque (`qang/qecho.py`)
 
 ```python
+from qang.qecho import (
+    readout_affine,
+    drag_free_point,
+    invert_readout,
+    mse_raw_vs_inverted,
+    sector_readout_error_order,
+)
+```
+
+```text
 def readout_affine(m, e01, e10):  return (1 - e01 - e10) * m + 1000 * (e10 - e01)
 def drag_free_point(e01, e10):    return 1000 * (e10 - e01) / (e01 + e10)
 def invert_readout(m_obs, e01, e10): return (m_obs - 1000 * (e10 - e01)) / (1 - e01 - e10)

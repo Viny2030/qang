@@ -81,6 +81,23 @@ Con $C=0.3$ y $N_b=444\,444$: la aproximación da **10.00 m-qg** y la fórmula e
 ## Bloque (`qang/qnano.py`)
 
 ```python
+from qang.qnano import (
+    barrier_T,
+    conductance_from_qg,
+    recover_two_channels,
+    theta_std_sqrtN,
+    occupancy_qgz,
+    fit_kT_mle,
+    fit_kT_artanh,
+    thermometry,
+    readout_affine,
+    nv_sigma_mqg,
+    nv_photons_for,
+    odmr_fisher_crb_hz,
+)
+```
+
+```text
 def barrier_T(a_nm, E_eV=0.5, V_eV=1.0)       # transmisión exacta
 def conductance_from_qg(T); recover_two_channels(G, S)
 def theta_std_sqrtN(T, N)                      # σ(θ̂)·√N con la binomial exacta
@@ -150,6 +167,8 @@ Commit: `docs(cap37): nanocuántica leída con qang + qang.qnano + verify_cap37`
 
 **Criterio cuantitativo de falsación.** Se fija `N=65536` shots, `sigma=0.622 qga`, `delta_5sigma=3.108 qga`, `p0=2*delta/1000=0.006216`, `alpha=0.05` y `M=600` estimaciones independientes, `e01=0.02`, `e10=0.06` y `seed=21` (`exact`). Los `hits` se contrastan con la decisión de `qang.qfalsify.decide` vía `binom_upper`: 600/600 aciertos dan decisión `confirmada` (`simulado`), y los controles desplazado +50 qga (160.0) y cero (0.0 qga) quedan `refutada` (`simulado`). `tools/verify_exp_f6.py` imprime `verify_exp_f6: OK` (`simulado`).
 
+**Qué comprueba este experimento.** El número predicho se codifica como la fase de un qubit y se estima $M=600$ veces a partir de conteos: 65\_536 disparos en $X$ y otros tantos en $Y$, sorteados con la regla de Born, con error de lectura e inversión afín (`tools/verify_exp_common.py`). Comprueba la codificación y la lectura de ese número, **no** el modelo físico del que sale. «`confirmada`» significa que la fracción de aciertos supera $p_0=0{,}006216$, el valor que daría una fase al azar.
+
 **Resultado.**
 
 | Magnitud | Valor | Estado |
@@ -167,7 +186,7 @@ Commit: `docs(cap37): nanocuántica leída con qang + qang.qnano + verify_cap37`
 | `dG_AT` | `+0.57 kcal/mol` | `exact` |
 | `dG_GC` | `-0.11 kcal/mol` | `exact` |
 | `phase_pred` | `110.0 qga` | `exact` |
-| `phase_mean` | `110.011086 qga` | `simulado` |
+| `phase_mean` | `109.98979 qga` | `simulado` |
 | `hits` | `600/600` | `simulado` |
 | `decisión` | `confirmada` | `simulado` |
 | `control` | `160.0 refutada` | `simulado` |

@@ -11,11 +11,11 @@
 
 **ES.** Mensaje $A$ ($d_A=2$) entrelazado con la referencia $R$; agujero negro $B$ ($n_B=3$) maximalmente entrelazado con la radiación temprana $B'$; dinámica $U$ en $AB$; radiación tardía $D$ ($n_D=2$). El decodificador aplica $U^*$ sobre $A'B'$ (con $A'R'$ en EPR) y **proyecta** $DD'$ sobre EPR: éxito con probabilidad $P_{\text{EPR}}$ y fidelidad $F_{\text{EPR}}=\langle\text{EPR}|\rho_{RR'}|\text{EPR}\rangle$. Identidad (Yoshida–Kitaev):
 $$P_{\text{EPR}}\cdot F_{\text{EPR}}=\frac1{d_A^2}=\frac14\quad\text{para toda }U,$$
-verificada a $10^{-12}$ para $U$ Haar y $U=I$. Para $U$ Haar: $P\approx d_A^{-2}+d_D^{-2}=0.3125$ (medido $0.298\pm0.003$ con correcciones de tamaño finito), $F\approx0.84$. La fidelidad se lee con **tres correladores** de $(R,R')$ (Cap. 15): $F=(1+qg_{XX}-qg_{YY}+qg_{ZZ})/4$, coincidente con la proyección directa a $10^{-12}$ (`exact`). Presupuesto: $\times1/P_{\text{EPR}}\approx3.4$ disparos por decodificación anunciada.
+verificada a $10^{-12}$ para $U$ Haar y $U=I$. Para $U$ Haar: $P\approx d_A^{-2}+d_D^{-2}=0.3125$ a orden dominante (media Haar exacta para este tamaño, $5/17=0.29412$; medido $0.298\pm0.003$), $F\approx0.84$. La fidelidad se lee con **tres correladores** de $(R,R')$ (Cap. 15): $F=(1+qg_{XX}-qg_{YY}+qg_{ZZ})/4$, coincidente con la proyección directa a $10^{-12}$ (`exact`). Presupuesto: $\times1/P_{\text{EPR}}\approx3.4$ disparos por decodificación anunciada.
 
 **EN.** The probabilistic decoder obeys $P\cdot F=1/d_A^2$ exactly; the fidelity is read from three $(R,R')$ correlators, no tomography (`exact`).
 
-El protocolo implementado es el decodificador probabilístico de Yoshida–Kitaev para el experimento de Hayden–Preskill: se aplica $U^*$ a la copia simulada $(A'B')$, se proyecta cada par $(D_j,D'_j)$ sobre EPR y se acepta solo si todas las proyecciones tienen éxito. En el artículo original la probabilidad de éxito se denota $\Delta$ y escala como $1/(d_A d_R)+1/d_D^2$ para $U$ aleatorio y buen scrambling; con $d_R=d_A=2$ y $d_D=4$ eso da $0.25+0.0625=0.3125$, mientras la media de 20 muestras Haar del verificador es $0.2980\pm0.0027$. La diferencia es de tamaño finito: el promedio Haar exacto incluye correcciones $O(1/(d^2-1))$, ausentes en la forma asintótica.
+El protocolo implementado es el decodificador probabilístico de Yoshida–Kitaev para el experimento de Hayden–Preskill: se aplica $U^*$ a la copia simulada $(A'B')$, se proyecta cada par $(D_j,D'_j)$ sobre EPR y se acepta solo si todas las proyecciones tienen éxito. En el artículo original la probabilidad de éxito se denota $\Delta$ y escala como $1/(d_A d_R)+1/d_D^2$ para $U$ aleatorio y buen scrambling; con $d_R=d_A=2$ y $d_D=4$ eso da $0.25+0.0625=0.3125$, mientras la media de 20 muestras Haar del verificador es $0.2980\pm0.0027$. La diferencia es de tamaño finito: el promedio Haar exacto es $\langle P\rangle=\frac{d^2}{d^2-1}\big(d_A^{-2}+d_D^{-2}-d_A^{-2}d_D^{-2}-d^{-2}\big)$, que con $d=16$, $d_A=2$, $d_D=4$ da $5/17=0.29412$ (`exact`).
 
 La identidad reportada debe leerse con su dominio. Yoshida–Kitaev dan la cota $F\ge 1/(d_A d_R P)$ (aquí $d_A d_R=4$), que en este caso qubit a qubit se satura en los tres $U$ probados: $P\cdot F=1/4$ a $10^{-12}$. Por eso el capítulo usa $1/d_A^2=1/4$: vale porque $d_R=d_A=2$. No se afirma la misma igualdad para $d_R\ne d_A$, ruido, $U$ desconocido ni thermalidad real; el resultado es propiedad del modelo ideal de EPR máximamente entrelazado y del proyector EPR empleado.
 
@@ -50,6 +50,10 @@ La curva de Page del verificador es $S_2=-\log_2\mathrm{Tr}\rho_k^2$ para **una*
 ## Bloque JAX (`qang/qscramble.py`, núcleo)
 
 ```python
+from qang.qscramble import yoshida_kitaev, otoc, renyi2_subsystem, qg_S_mean
+```
+
+```text
 def yoshida_kitaev(U, nB, nD):          # (P_EPR, F_EPR, F vía qg_XX, qg_YY, qg_ZZ de (R,R'))
     psi = initial_state(nB)             # EPR(R,A) ⊗ EPR(B_i,B'_i) ⊗ EPR(A',R')
     psi = _apply(psi, U, AB, n); psi = _apply(psi, jnp.conj(U), ABp, n)
@@ -143,6 +147,8 @@ verify_exp18_2: OK
 
 **Criterio cuantitativo de falsación.** Se fija `N=65536` shots, `sigma=0.622 qga`, `delta_5sigma=3.108 qga`, `p0=2*delta/1000=0.006216`, `alpha=0.05` y `M=600` estimaciones independientes, `e01=0.02`, `e10=0.06` y `seed=21` (`exact`). Los `hits` se contrastan con la decisión de `qang.qfalsify.decide` mediante el límite superior binomial `binom_upper`: 600/600 aciertos dan decisión `confirmada` (`simulado`), y el control desplazado +50 qga da 0/600 y decisión `refutada` (`simulado`). `tools/verify_exp_f1.py` imprime `verify_exp_f1: OK` (`simulado`).
 
+**Qué comprueba este experimento.** El número predicho se codifica como la fase de un qubit y se estima $M=600$ veces a partir de conteos: 65\_536 disparos en $X$ y otros tantos en $Y$, sorteados con la regla de Born, con error de lectura e inversión afín (`tools/verify_exp_common.py`). Comprueba la codificación y la lectura de ese número, **no** el modelo físico del que sale. «`confirmada`» significa que la fracción de aciertos supera $p_0=0{,}006216$, el valor que daría una fase al azar.
+
 **Resultado.**
 
 | Magnitud | Valor | Estado |
@@ -154,11 +160,12 @@ verify_exp18_2: OK
 | `alpha` | `0.05` | `exact` |
 | `M` | `600` | `exact` |
 | `S2_Page_k1..7` | `0.983,1.918,2.684,3.006,2.684,1.918,0.983` | `exact` |
-| `P_Haar asintótico` | `0.3125` | `exact` |
+| `P_Haar asintótico` | `0.3125` | `exact` (orden dominante) |
+| `P_Haar media exacta (d=16)` | `5/17 = 0.29412` | `exact` |
 | `P_repo` | `0.298 +/- 0.003` | `simulado` |
 | `F` | `0.84` | `simulado` |
 | `phase_pred` | `250.0 qga` | `exact` |
-| `phase_mean` | `250.011086 qga` | `simulado` |
+| `phase_mean` | `250.000537 qga` | `simulado` |
 | `hits` | `600/600` | `simulado` |
 | `decisión` | `confirmada` | `simulado` |
 | `control` | `0/600 refutada` | `simulado` |
