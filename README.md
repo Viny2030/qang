@@ -1,5 +1,7 @@
 # qang — measurement-level quantum computing in Python
 
+![qang: quantum causal inference library](https://raw.githubusercontent.com/Viny2030/qang/main/qang/assets/qang_banner.jpg)
+
 [![PyPI](https://img.shields.io/pypi/v/qang.svg)](https://pypi.org/project/qang/) · [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/) · [![Tests](https://github.com/Viny2030/qang/actions/workflows/tests.yml/badge.svg)](https://github.com/Viny2030/qang/actions/workflows/tests.yml)
 [![Qiskit Ecosystem](https://qisk.it/e-16c304f9)](https://qisk.it/e) · [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22832150.svg)](https://doi.org/10.5281/zenodo.22832150) · [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT) · [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Viny2030/qang/blob/main/notebooks/qang_full_reference.ipynb)
 
@@ -278,6 +280,12 @@ Full list in [CHANGELOG.md](CHANGELOG.md).
 Every public name of every module: Appendix D of the book ([English](https://viny2030.github.io/qang/en/), generated from the code).
 
 ---
+
+## Experimental: `qang.causal`
+
+`qang.causal` is **experimental**: its interface and decision criteria may change between releases without notice, and its
+results should not be used as causal evidence without independent validation. Its `qg_S` is the linear entropy
+`(1 - r^2)/2`, in [0, 0.5], not the Shannon entropy `H((1 + qg_Z)/2)` of `qang.core`.
 
 ## The idea in one figure
 

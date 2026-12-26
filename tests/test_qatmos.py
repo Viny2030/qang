@@ -86,3 +86,11 @@ def test_cap98_verifier():
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     assert module.check() == []
+
+
+@pytest.mark.parametrize("qg_z", [1.5, -1.0001])
+def test_shot_functions_reject_qg_out_of_range(qg_z):
+    with pytest.raises(ValueError, match="qg_z must lie in"):
+        A.shot_noise_milliqang_atmos(qg_z, 10000)
+    with pytest.raises(ValueError, match="qg_z must lie in"):
+        A.shots_for_resolution_atmos(10.0, qg_z)

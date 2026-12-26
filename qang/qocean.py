@@ -45,6 +45,13 @@ def _finite(value: float, name: str) -> float:
     return v
 
 
+def _qg_in_range(value: float, name: str) -> float:
+    v = _finite(value, name)
+    if not -1.0 <= v <= 1.0:
+        raise ValueError(f"{name} must lie in [-1, 1], got {v}.")
+    return v
+
+
 def _positive(value: float, name: str) -> float:
     v = _finite(value, name)
     if v <= 0.0:
@@ -198,7 +205,7 @@ def error_reading_qg(measured: float, truth: float) -> float:
 
 def shot_noise_milliqang_ocean(qg_z: float, n_shots: int) -> float:
     """Desviación de disparo de una lectura `qg_Z` en m-qg."""
-    qg = _finite(qg_z, "qg_z")
+    qg = _qg_in_range(qg_z, "qg_z")
     n = int(n_shots)
     if n <= 0:
         raise ValueError("n_shots must be positive.")
@@ -208,7 +215,7 @@ def shot_noise_milliqang_ocean(qg_z: float, n_shots: int) -> float:
 def shots_for_resolution_ocean(delta_mqg: float, qg_z: float) -> int:
     """Disparos necesarios para resolver ``delta_mqg`` con una lectura `qg_Z`."""
     delta = _positive(delta_mqg, "delta_mqg")
-    qg = _finite(qg_z, "qg_z")
+    qg = _qg_in_range(qg_z, "qg_z")
     denom = 1000.0 * math.sqrt(max(0.0, 1.0 - qg * qg))
     if denom <= 0.0:
         return 1

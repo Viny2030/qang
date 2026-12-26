@@ -51,6 +51,13 @@ def _check_finite(value: float, name: str) -> float:
     return v
 
 
+def _qg_in_range(value: float, name: str) -> float:
+    v = _check_finite(value, name)
+    if not -1.0 <= v <= 1.0:
+        raise ValueError(f"{name} must lie in [-1, 1], got {v}.")
+    return v
+
+
 def circular_orbit_period_s(a_km: float, mu: float = MU_EARTH_KM3_S2) -> float:
     """Periodo orbital circular [s]."""
     a_km = _check_pos(a_km, "a_km")
@@ -182,7 +189,7 @@ def shot_noise_milliqang_orbit(qg_z: float, n_shots: int) -> float:
     sigma = 1000 * sqrt(1 - qg_Z^2) / sqrt(N). El signo de qg_Z no afecta
     la desviación; la fórmula es la de qang.probability para qg_Z = cos(theta).
     """
-    qg_z = _check_finite(qg_z, "qg_z")
+    qg_z = _qg_in_range(qg_z, "qg_z")
     n_shots = int(n_shots)
     if n_shots <= 0:
         raise ValueError("n_shots must be positive.")
@@ -191,7 +198,7 @@ def shot_noise_milliqang_orbit(qg_z: float, n_shots: int) -> float:
 
 def shots_for_resolution_orbit(delta_mqg: float, qg_z: float) -> int:
     """Disparos para resolver delta_mqg en una lectura orbital."""
-    qg_z = _check_finite(qg_z, "qg_z")
+    qg_z = _qg_in_range(qg_z, "qg_z")
     delta_mqg = _check_pos(delta_mqg, "delta_mqg")
     denom = 1000.0 * math.sqrt(max(0.0, 1.0 - qg_z * qg_z))
     if denom <= 0.0:

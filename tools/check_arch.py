@@ -45,7 +45,7 @@ from qang import qarch  # noqa: E402
 QANG_DIR = os.path.join(ROOT, "qang")
 TESTS_DIR = os.path.join(ROOT, "tests")
 # `examples` matters: its scripts are local modules, not third-party packages.
-LOCAL_DIRS = [os.path.join(ROOT, d) for d in ("qang", "tests", "tools", "examples")]
+LOCAL_DIRS = [os.path.join(ROOT, d) for d in ("qang", "tests", "tools", "examples", "experiments")]
 
 
 def main() -> int:

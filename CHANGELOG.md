@@ -10,6 +10,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Changed
+- `qorbit`, `qocean`, `qseismo`, `qatmos`: the shot-noise and shot-budget functions now raise `ValueError` for `qg_z`
+  outside [-1, 1] instead of returning zero uncertainty. `compare_with_qang` in `qseismo` can raise for a displacement
+  reading out of range (e.g. a negative peak displacement).
+- `qang.causal` is marked experimental.
+
 ### Added
 - `examples/qg_classical_gating_comparison.py` + `tests/test_qg_classical_gating_comparison.py`: paired `tanh`, `sigmoid`, `cos_sigmoid_qg` (`cos(pi*sigmoid(x))`) classic gating; accuracy, saturation, gradient variance/norm, runtime; Chapter 23 ES/EN includes reproducible `n=3` pilot. No advantage for `cos_sigmoid_qg` is confirmed; optional PennyLane/PyTorch tests skip when unavailable.
 - `examples/qang_embedding_comparison.py` + `tests/test_qang_embedding_comparison.py`: minimal scalar `RY` embedding comparison (`baseline_angle`, `qg_tanh`, `hybrid_qg_tanh`) vs. classical Euclidean input; `qg_Z`, `qg_S`, `m-qg`, saturation, shot-noise and registered falsification; Chapter 23 ES/EN includes unverified contrast. No empirical advantage is claimed.

@@ -99,3 +99,11 @@ def test_cap100_verifier():
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     assert module.check() == []
+
+
+@pytest.mark.parametrize("qg_z", [1.5, -1.0001])
+def test_shot_functions_reject_qg_out_of_range(qg_z):
+    with pytest.raises(ValueError, match="qg_z must lie in"):
+        S.shot_noise_milliqang_seismo(qg_z, 10000)
+    with pytest.raises(ValueError, match="qg_z must lie in"):
+        S.shots_for_resolution_seismo(10.0, qg_z)

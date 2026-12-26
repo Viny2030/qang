@@ -8,6 +8,7 @@ E0 = (U − sqrt(U² + 16 t²))/2 y permite verificar cada afirmación sin integ
 """
 from __future__ import annotations
 
+from functools import lru_cache
 from itertools import combinations
 from typing import List, Sequence, Tuple
 
@@ -212,10 +213,15 @@ def _x_mixer(n: int) -> np.ndarray:
     return H
 
 
+@lru_cache(maxsize=None)
+def _mixer_eigh(n: int, mixer: str) -> Tuple[np.ndarray, np.ndarray]:
+    """Diagonalización del mezclador (no depende de los parámetros: se calcula una vez)."""
+    return np.linalg.eigh(_xy_ring(n) if mixer == "xy" else _x_mixer(n))
+
+
 def qaoa_state(c: np.ndarray, n: int, params: np.ndarray, mixer: str, psi0: np.ndarray) -> np.ndarray:
     """p capas exp(−iβ H_M) exp(−iγ C); params = [γ1,β1,γ2,β2,…]."""
-    Hm = _xy_ring(n) if mixer == "xy" else _x_mixer(n)
-    w, V = np.linalg.eigh(Hm)
+    w, V = _mixer_eigh(n, mixer)
     psi = psi0.copy()
     for k in range(len(params) // 2):
         g, b = params[2 * k], params[2 * k + 1]
@@ -233,11 +239,14 @@ def qaoa_optimize(c: np.ndarray, n: int, K: int, p: int, mixer: str, penalty: fl
     psi0 = dicke_state(n, K) if mixer == "xy" else np.ones(2 ** n, dtype=complex) / np.sqrt(2 ** n)
     rng = np.random.default_rng(seed)
     best = None
+
+    def energy(x):
+        psi = qaoa_state(cost, n, x, mixer, psi0)
+        return float(np.real(np.vdot(psi, cost * psi)))
+
     for _ in range(restarts):
         x0 = rng.uniform(0, np.pi, size=2 * p)
-        r = minimize(lambda x: float(np.real(np.vdot(qaoa_state(cost, n, x, mixer, psi0),
-                                                     cost * qaoa_state(cost, n, x, mixer, psi0)))),
-                     x0, method="Nelder-Mead", options={"xatol": 1e-6, "fatol": 1e-10, "maxiter": 2000})
+        r = minimize(energy, x0, method="Nelder-Mead", options={"xatol": 1e-6, "fatol": 1e-10, "maxiter": 2000})
         if best is None or r.fun < best.fun:
             best = r
     return best.x, qaoa_state(cost, n, best.x, mixer, psi0)

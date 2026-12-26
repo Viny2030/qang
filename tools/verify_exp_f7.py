@@ -2,10 +2,14 @@
 de brecha 2Delta/(kB Tc) de H3S frente a BCS debil y del control de 50 qga,
 con resolucion angular 65536 shots.
 
-Hipotesis H7 (propuesta, `unverified`): la razon 3.43 de H3S es distinguishable
-del valor BCS 3.52 a la resolucion fija de 5 sigma; la correspondencia entre
-datos de brecha de hidruros y un E_J de Josephson no esta verificada.
-Teorema T7 (`exact`-derived): 2Delta/(kB Tc) = 60 meV/(kB*203 K) = 3.43.
+Hipotesis H7 (propuesta): la razon de H3S es distinguible del valor BCS 3.52 a
+la resolucion fija de 5 sigma. NO se sostiene: con la brecha medida la razon es
+3.54 +- 0.18. La correspondencia entre datos de brecha de hidruros y un E_J de
+Josephson no esta verificada.
+Teorema T7 (`exact`-derived): 2Delta/(kB Tc) = 58 meV/(kB*190 K) = 3.54, con
+Delta = 29 meV y Tc (resistencia nula) de la misma muestra H3S-S1, por tunel
+(Du et al. 2025, DOI 10.1038/s41586-025-08895-2). El DOI 10.1038/nature14964
+da Tc = 203 K pero no mide la brecha.
 """
 from __future__ import annotations
 
@@ -33,9 +37,10 @@ from tools.verify_exp_common import (
 )
 
 KB_EV_PER_K = 8.617333262e-5
-TC_H3S_K = 203.0
-P_H3S_GPA = 155.0
-TWO_DELTA_H3S_MEV = 60.0
+TC_H3S_K = 190.0
+P_H3S_GPA = 158.0
+TWO_DELTA_H3S_MEV = 58.0
+TWO_DELTA_ERR_MEV = 3.0
 TC_LAH10_K = 250.0
 P_LAH10_GPA = 170.0
 DELTA_LAH10_MEV = 53.0
@@ -60,6 +65,7 @@ def main() -> None:
     rng = np.random.default_rng(SEED)
     ratio_measured = (TWO_DELTA_H3S_MEV * 1e-3) / (KB_EV_PER_K * TC_H3S_K)
     ratio_stated = round(ratio_measured, 2)
+    ratio_error = (TWO_DELTA_ERR_MEV * 1e-3) / (KB_EV_PER_K * TC_H3S_K)
     ratio_lah10 = (2.0 * DELTA_LAH10_MEV * 1e-3) / (KB_EV_PER_K * TC_LAH10_K)
     signal = ratio_stated / 10.0
     bcs_signal = BCS_WEAK_RATIO / 10.0
@@ -86,14 +92,16 @@ def main() -> None:
             ("Tc_H3S_K", TC_H3S_K, "exact"),
             ("P_H3S_GPa", P_H3S_GPA, "exact"),
             ("2Delta_H3S_meV", TWO_DELTA_H3S_MEV, "exact"),
+            ("2Delta_error_meV", TWO_DELTA_ERR_MEV, "exact"),
             ("Tc_LaH10_K", TC_LAH10_K, "exact"),
             ("P_LaH10_GPa", P_LAH10_GPA, "exact"),
-            ("Delta_LaH10_meV", DELTA_LAH10_MEV, "exact"),
+            ("Delta_LaH10_meV", DELTA_LAH10_MEV, "unverified"),
             ("EJ_over_h_GHz_toy", EJ_OVER_H_GHZ, "exact"),
             ("ratio_measured", round(ratio_measured, 9), "exact"),
             ("ratio_stated", ratio_stated, "exact"),
+            ("ratio_error", round(ratio_error, 2), "exact"),
             ("ratio_BCS_weak", BCS_WEAK_RATIO, "exact"),
-            ("ratio_LaH10", round(ratio_lah10, 9), "exact"),
+            ("ratio_LaH10", round(ratio_lah10, 9), "unverified"),
             ("signal_mod1", signal, "exact"),
             ("phase_pred_qga", round(prediction, 6), "exact"),
             ("control_pred_qga", round(control_prediction, 6), "exact"),
@@ -119,15 +127,17 @@ def main() -> None:
             ),
         ],
     )
-    assert abs(ratio_measured - 3.429906834) < 1e-8
-    assert ratio_stated == 3.43
-    assert abs(signal - 0.343) < 1e-12
-    assert abs(prediction - 343.0) < 1e-6
+    assert abs(ratio_measured - 58e-3 / (KB_EV_PER_K * 190.0)) < 1e-12
+    assert ratio_stated == 3.54
+    assert abs(signal - 0.354) < 1e-12
+    assert abs(prediction - 354.0) < 1e-6
     assert abs(control_separation - 50.0) < 1e-6
-    assert abs(bcs_separation - 9.0) < 1e-6
-    assert bcs_separation > DELTA_5SIGMA_QGA
-    assert verdict == "confirmada"
-    assert control_verdict == "refutada" and bcs_verdict == "refutada"
+    assert abs(bcs_separation - 2.0) < 1e-6
+    # H7 rechazada: BCS queda dentro de la resolucion y muy dentro del error experimental.
+    assert bcs_separation < DELTA_5SIGMA_QGA
+    assert abs(ratio_measured - BCS_WEAK_RATIO) < ratio_error
+    assert verdict == "confirmada" and bcs_verdict == "confirmada"
+    assert control_verdict == "refutada"
     assert abs(cone - panch) < 1e-6
     print("verify_exp_f7: OK")
 

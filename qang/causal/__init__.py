@@ -1,3 +1,10 @@
+"""qang.causal — EXPERIMENTAL.
+
+La interfaz y los criterios de decisión pueden cambiar sin aviso entre
+versiones; no usar sus resultados como evidencia causal sin validarlos.
+Aquí qg_S es la entropía lineal (1 - r^2)/2, entre 0 y 0.5, y no la entropía de
+Shannon H((1 + qg_Z)/2) de ``qang.core``.
+"""
 from .types import BlochCounts, TwoQubitCounts
 from .metrics import (
     wrap_angle,

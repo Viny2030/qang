@@ -94,3 +94,11 @@ def test_cap99_verifier():
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     assert module.check() == []
+
+
+@pytest.mark.parametrize("qg_z", [1.5, -1.0001])
+def test_shot_functions_reject_qg_out_of_range(qg_z):
+    with pytest.raises(ValueError, match="qg_z must lie in"):
+        O.shot_noise_milliqang_ocean(qg_z, 10000)
+    with pytest.raises(ValueError, match="qg_z must lie in"):
+        O.shots_for_resolution_ocean(10.0, qg_z)
