@@ -6,9 +6,6 @@ English are currently maintained:
 - `book/es/` - *Computación, información y física cuántica en el espacio qang* (Spanish)
 - `book/en/` - *Quantum Computing, Information and Physics in qang Space* (English)
 
-The French, Italian and Portuguese editions remain archived on disk but are disabled in the registry, so they are not
-rendered or published.
-
 Each active edition has a master index (`INDICE_MAESTRO_<LANG>.md`). `tools/make_book_skeleton.py` rebuilds each
 `_quarto.yml` from it and creates any missing chapter as a draft; it never overwrites a chapter that exists.
 `tools/make_book_landing.py` regenerates the cards in `book/index.html` from the same registry.
