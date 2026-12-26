@@ -49,7 +49,8 @@ def main() -> None:
     assert transverse_fisher_qga(250.0, 1000) > transverse_fisher_qga(0.0, 1000)
 
     print("[4] concentration")
-    assert abs(levy_tail(1.0, 1.0) - 0.31731050786291415) < 1e-12
+    assert abs(levy_tail(1.0, 1.0) - 0.6826894921370859) < 1e-12
+    assert levy_tail(100.0, 1.0) < levy_tail(1.0, 1.0)
     assert haar_exceedance([0.1, 0.5, 0.9], 0.5) == 1.0 / 3.0
     rng = np.random.default_rng(7)
     uniform = rng.uniform(1e-6, 1.0 - 1e-6, 20000)

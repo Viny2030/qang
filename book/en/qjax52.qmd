@@ -2,7 +2,7 @@
 
 > **Analysis and update date:** November 28, 2026
 
-> **Abstract.** Four P0 fronts are made executable at measurement level. **`exact`**: Richardson weights for noise orders `(1,2,3)` are `(3,-3,1)`, so a base variance of `1` with `gamma=0.01` extrapolates to `19.3`; with rescaled nodes `lambda_i=1+gamma*order_i` the weights become `(5253,-10403,5151)`; a linear curvature from `(0,1,4)` is `2`; a uniform shot allocation of 10 into 3 groups is `(4,3,3)`; a residual sector-readout bias is bounded by `e01*e10`. **`simulated`**: the +50 qga control is registered but not executed. No hardware run and no `measured gain`. Verification: `tools/verify_cap52.py`, tests in `tests/test_qresearch_v018_ch52.py`.
+> **Abstract.** Four P0 fronts are made executable at measurement level. **`exact`**: Richardson weights for noise orders `(1,2,3)` are `(3,-3,1)`, so a base variance of `1` with `gamma=0.01` extrapolates to `19.3`; with rescaled nodes `lambda_i=1+gamma*order_i` the weights become `(5253,-10403,5151)`; a linear curvature from `(0,1,4)` is `2`; a uniform shot allocation of 10 into 3 groups is `(4,3,3)`; a residual sector-readout bias is bounded by `(n-1)r/(1+(n-1)r)`, with `r=e01 e10/[(1-e01)(1-e10)]`. **`simulated`**: the +50 qga control is registered but not executed. No hardware run and no `measured gain`. Verification: `tools/verify_cap52.py`, tests in `tests/test_qresearch_v018_ch52.py`.
 
 ---
 
@@ -35,7 +35,7 @@ select_pair_min_curvature([0, 1, 2, 3], [0, 1, 4, 9])
 
 ## Heterogeneous leakage (T07, `exact`)
 
-For `n` weight-one strings with error rates `e01` and `e10`, a single flip leaves the sector and a hop to another weight-one string needs two flips, with probability `e01*e10`. `hetero_filter_bias` propagates a non-uniform sector distribution and returns the normalized filtered distribution, the maximum bias and the bound. `zz_coherence_factor` is the purity of that distribution; `t1_ratio_bias` compares heterogeneous `T1` decay with a common-mean approximation.
+For `n` weight-one strings with error rates `e01` and `e10`, a single flip leaves the sector and a hop to another weight-one string needs two flips, with probability `e01*e10`. `hetero_filter_bias` propagates a non-uniform sector distribution and returns the normalized filtered distribution, the maximum bias and the bound. With `r=e01 e10/[(1-e01)(1-e10)]` the bias is `r (1-n p_i)/(1+(n-1)r)`, so the bound is `(n-1)r/(1+(n-1)r)`: it is attained with all the mass on one string, grows with `n`, and only for `n=2` is of the size of `e01*e10`. `zz_coherence_factor` is the purity of that distribution; `t1_ratio_bias` compares heterogeneous `T1` decay with a common-mean approximation.
 
 ```python
 from qang.qleakage_hetero import acceptance_fraction, hetero_filter_bias, t1_ratio_bias, zz_coherence_factor
@@ -66,7 +66,7 @@ prereg_with_code({"topic": "T08"}, "qang/qaudit.py")
 | :--- | :--- | :--- | :--- | :--- |
 | T05 | uniform shots, informal ZNE | `zne_weights`, `optimal_allocation`, `mse_mqg` | variance and bias priced separately | `exact` |
 | T06 | flat pair chosen by eye | `pulse_curvature_mqg`, `branch_sign_step` | curvature and branch tracked | `exact` |
-| T07 | uniform sector assumed | `hetero_filter_bias`, `zz_coherence_factor` | `e01*e10` bound made explicit | `exact` |
+| T07 | uniform sector assumed | `hetero_filter_bias`, `zz_coherence_factor` | worst-case bound made explicit | `exact` |
 | T08 | per-batch z without correction | `batch_z`, `holm_mask`, `lag1_autocorr` | multiplicity and autocorrelation visible | `exact` |
 | Control | implicit baseline | +50 qga in every preregistration | same trajectory, shifted phase | `unverified` on hardware |
 
@@ -78,7 +78,7 @@ The four payload digests are `46541b73…` (T05), `2fc979ac…` (T06), `bfec264f
 | :--- | :--- | :--- | :--- | :--- |
 | `H52.1` | T05 extrapolation variance | `sigma^2 sum w_i^2 (1+gamma*order_i)` | `zne_weights`, `zne_variance`, `verify_cap52.py` | `exact` |
 | `H52.2` | T06 curvature | `2[(m3-m2)/d2 - (m2-m1)/d1]/(theta3-theta1)` | `pulse_curvature_mqg`, `branch_sign_step`, `verify_cap52.py` | `exact` |
-| `H52.3` | T07 residual sector bias | `max abs(p_f-p) <= e01 e10` | `hetero_filter_bias`, `zz_coherence_factor`, `verify_cap52.py` | `exact` |
+| `H52.3` | T07 residual sector bias | `max abs(p_f-p) <= (n-1)r/(1+(n-1)r)` | `hetero_filter_bias`, `zz_coherence_factor`, `verify_cap52.py` | `exact` |
 | `H52.4` | T08 audit | `z=(k/n-p0)/sqrt(p0(1-p0)/n)` | `batch_z`, `holm_mask`, `verify_cap52.py` | `exact` |
 
 Run `python tools/verify_cap52.py` and `python -m pytest tests/test_qresearch_v018_ch52.py`. The registered +50 qga control remains `unverified` on hardware.
@@ -87,7 +87,7 @@ Run `python tools/verify_cap52.py` and `python -m pytest tests/test_qresearch_v0
 
 ![Causal DAG](figuras/causal/dag_qjax52.svg)
 
-> **Chapter causal inference:** Treatment ($T$): Extrapolate Richardson to zero noise with $\lambda_i=1+\gamma\,\mathrm{order}_i$ nodes, match by curvature, mix sectors, and audit read bias · Outcome ($Y$): $(3,-3,1)$ and $(5253,-10403,5151)$ weights, $1\to19{,}3$ variance, $2$ curvature, $(4,3,3)$ partition, and $e_{01}e_{10}$ bound · Main confounders: noise orders, $\gamma$, heterogeneous leakage profiles, reading rate and groups · Collider risk: report only assignments that lower the variance or results with accepted reading and hide the control +50 qga · Scope: `exact` weights and bounds; control +50 qga `unverified` in hardware.
+> **Chapter causal inference:** Treatment ($T$): Extrapolate Richardson to zero noise with $\lambda_i=1+\gamma\,\mathrm{order}_i$ nodes, match by curvature, mix sectors, and audit read bias · Outcome ($Y$): $(3,-3,1)$ and $(5253,-10403,5151)$ weights, $1\to19{,}3$ variance, $2$ curvature, $(4,3,3)$ partition, and $(n-1)r/(1+(n-1)r)$ bound · Main confounders: noise orders, $\gamma$, heterogeneous leakage profiles, reading rate and groups · Collider risk: report only assignments that lower the variance or results with accepted reading and hide the control +50 qga · Scope: `exact` weights and bounds; control +50 qga `unverified` in hardware.
 
 - **Treatment ($T$):** choose weights `w` with $A^T w=e_0$, rescale nodes and distribute shots between groups.
 - **Outcome ($Y$):** extrapolated variance, estimated curvature, gain and residual sector reading bias.

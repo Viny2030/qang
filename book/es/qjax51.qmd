@@ -4,7 +4,7 @@
 
 > **Día de análisis y actualización:** 28 de noviembre de 2026
 
-> **Resumen.** Cuatro frentes de bajo riesgo se convierten en objetos de nivel de medición: el tamaño efectivo de muestra de un flujo AR(1) en qang, el sesgo de segundo orden del método delta para una función no lineal de qg, la métrica inducida por un sector de peso fijo y el exponente de cola de una muestra de Haar. **`exact`**: con `rho=0.5` y `n=1000`, `n_eff=333.778371`; una deriva de `2 m-qg` por lote durante cinco lotes añade `4 m-qg` de sesgo; una escala de Lévy 1 da `P(X>1)=erfc(1/sqrt(2))=0.3173105`; `Z` solo aporta información de Fisher azimutal nula. **`simulado`**: el control de v0.18 es siempre la misma trayectoria desplazada **+50 qga**; sin corrida en hardware y sin `measured gain`. Verificación: `tools/verify_cap51.py`, pruebas en `tests/test_qresearch_v018_ch51.py`.
+> **Resumen.** Cuatro frentes de bajo riesgo se convierten en objetos de nivel de medición: el tamaño efectivo de muestra de un flujo AR(1) en qang, el sesgo de segundo orden del método delta para una función no lineal de qg, la métrica inducida por un sector de peso fijo y el exponente de cola de una muestra de Haar. **`exact`**: con `rho=0.5` y `n=1000`, `n_eff=333.778371`; una deriva de `2 m-qg` por lote durante cinco lotes añade `4 m-qg` de sesgo; una escala de Lévy 1 da `P(X>1)=erf(1/sqrt(2))=0.6826895`; `Z` solo aporta información de Fisher azimutal nula. **`simulado`**: el control de v0.18 es siempre la misma trayectoria desplazada **+50 qga**; sin corrida en hardware y sin `measured gain`. Verificación: `tools/verify_cap51.py`, pruebas en `tests/test_qresearch_v018_ch51.py`.
 
 ---
 
@@ -43,7 +43,7 @@ acceptance_fisher(0.25, 0.5)
 
 ## Geometría de un sector de peso fijo (T03, `exact`)
 
-Para un sector de `n` qubits con peso `w`, `dim=C(n,w)`. La métrica de Fubini–Study inducida es la métrica de un qubit multiplicada por esa dimensión; a 250 qga las entradas polar y azimutal coinciden. La información de Fisher polar desde `Z` es `N/(1-qg_Z^2)` y diverge en los polos, mientras que la información azimutal desde `Z` es identicamente cero. Las lecturas transversales aportan `N F_qga sin^2(theta)`.
+Para un sector de `n` qubits con peso `w`, `dim=C(n,w)`. La función adopta por convención la métrica de un qubit multiplicada por esa dimensión; no es la métrica de Fubini–Study inducida por el circuito (una rotación RBS entre dos estados del sector tiene la métrica de un qubit, sin factor de dimensión); a 250 qga las entradas polar y azimutal coinciden. La información de Fisher polar desde `Z` es `N/(1-qg_Z^2)` y diverge en los polos, mientras que la información azimutal desde `Z` es identicamente cero. Las lecturas transversales aportan `N F_qga sin^2(theta)`.
 
 ```python
 from qang.qgeom_sector import azimuth_fisher_z, induced_metric_rbs, transverse_fisher_qga, z_fisher_polar
@@ -56,7 +56,7 @@ transverse_fisher_qga(250.0, 1000)
 
 ## Concentración de medida (T04, `exact` a nivel de fórmula)
 
-Para una variable de Lévy con escala `sigma` y localización `mu`, `P(X>x)=erfc(sqrt(sigma/(2(x-mu))))`; la densidad decae como `x^{-3/2}` y la supervivencia como `x^{-1/2}`. Para una muestra de Haar, `haar_exceedance` es la fracción empírica por encima de un umbral y `tail_exponent` ajusta `P(X>x) ~ x^{-alpha}` en el decil más alto. Estos son diagnósticos de concentración, no evidencia de ventaja cuántica.
+Para una variable de Lévy con escala `sigma` y localización `mu`, `P(X>x)=erf(sqrt(sigma/(2(x-mu))))`; la densidad decae como `x^{-3/2}` y la supervivencia como `x^{-1/2}`. Para una muestra de Haar, `haar_exceedance` es la fracción empírica por encima de un umbral y `tail_exponent` ajusta `P(X>x) ~ x^{-alpha}` en el decil más alto. Estos son diagnósticos de concentración, no evidencia de ventaja cuántica.
 
 ```python
 from qang.qconcentration import haar_exceedance, levy_tail, tail_exponent
@@ -93,7 +93,7 @@ Ejecutar `python tools/verify_cap51.py` y `python -m pytest tests/test_qresearch
 
 ![DAG causal](figuras/causal/dag_qjax51.svg)
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): modelar un flujo AR(1) no IID, corregir el sesgo de segundo orden del método delta, inducir una métrica de sector y muestrear una cola de Lévy · Desenlace ($Y$): $n_\mathrm{eff}=333{,}778371$ para $\rho=0{,}5,n=1000$, $+4$ m-qg de sesgo por deriva, $P(X>1)=\operatorname{erfc}(1/\sqrt2)=0{,}3173105$ e información azimutal nula de $Z$ · Confusores principales: $\rho$, deriva por lote, escala de Lévy, semilla y control +50 qga · Riesgo de colisionador: condicionar en trayectorias del control desplazado o descartar lotes con deriva desfavorable · Alcance: `exact` verificador; `simulado` control +50 qga; hardware `sin_verificar`.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): modelar un flujo AR(1) no IID, corregir el sesgo de segundo orden del método delta, inducir una métrica de sector y muestrear una cola de Lévy · Desenlace ($Y$): $n_\mathrm{eff}=333{,}778371$ para $\rho=0{,}5,n=1000$, $+4$ m-qg de sesgo por deriva, $P(X>1)=\operatorname{erf}(1/\sqrt2)=0{,}6826895$ e información azimutal nula de $Z$ · Confusores principales: $\rho$, deriva por lote, escala de Lévy, semilla y control +50 qga · Riesgo de colisionador: condicionar en trayectorias del control desplazado o descartar lotes con deriva desfavorable · Alcance: `exact` verificador; `simulado` control +50 qga; hardware `sin_verificar`.
 
 - **Tratamiento ($T$):** sustituir el promedio IID por tamaño efectivo de muestra y propagar no linealidades de `qg`.
 - **Desenlace ($Y$):** $n_\mathrm{eff}$, sesgo acumulado en cinco lotes, exponente de cola y Fisher azimutal de $Z$.

@@ -42,7 +42,7 @@ Instancia de `tools/verify_cap08.py` §§4-5.
 | :--- | :--- | :--- | :--- | :--- |
 | Parametrización de distribución | $2^n-1$ amplitudes/probabilidades | Momentos $qg_S$, familia k-local $O(n^k)$ | $n=4,k=2$: 15→10 coords | `exact` |
 | Disparos para $\sigma_I\le0.01$ | Regla genérica $\varepsilon^{-2}$ | $N^\star=g^\top\Sigma g/\sigma_I^2=3277$ en caso verificado | $-67\%$ vs $10^4$ | `exact` |
-| Inversión de momentos | MSE en probabilidad | IQAN en qga, regularización de área mínima | Recupera parámetros con $\|\Delta\theta\|<0.05$ qga | `exact` sim. / `hardware unverified` |
+| Inversión de momentos | MSE en probabilidad | IQAN en qga, regularización de área mínima | Ajusta los momentos ≤2 (pérdida $1.3\cdot10^{-6}$); no recupera la distribución completa (TV residual $0.055$) | `exact` sim. / `hardware unverified` |
 | Fidelidad/JS en qg | JS/fidelidad en probabilidades | $D_{JS}^{qg}$, $F_{qg}$, $D_{KL}^{qg}$ sobre momentos | Misma información, misma escala qg | `exact` |
 | Distribuciones sin entrelazamiento en Z | Mismo límite informacional | $I_Z$ no es testigo de entrelazamiento | Ninguna ganancia como testigo | `no gain` / `against` |
 
@@ -143,7 +143,7 @@ Commit: `feat(qdist): momentos Walsh qg, truncación k-local y presupuesto de di
 
 ![DAG causal](figuras/causal/dag_qjax08.svg)
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): truncación $k$-local de momentos $qg_{Z_S}$ ($|S|\le k$, $k=2$) e inversión IQAN en qga frente al histograma completo · Desenlace ($Y$): $\mathbb E[\mathrm{TV}]$, cota $\tfrac12\sqrt{M/N}$, presupuesto $N^\star=M/(4\varepsilon^2)$, sesgo $\mathrm{TV}(p_{(k)},p)$ y $\|\Delta\theta\|<0.05$ qga · Confusores principales: estado subyacente (fija el sesgo de truncación), presupuesto $N$, muestreo binomial, convención big-endian y previa Beta$(1,1)$ · Riesgo de colisionador: reportar el ahorro $1-M_k/(2^n-1)$ condicionado a la familia truncada, omitiendo el sesgo de truncación · Alcance: `exact` en identidades y cotas; `mixed` en el sesgo; `exact` sim. / hardware `unverified` en la inversión; `against` como testigo de entrelazamiento.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): truncación $k$-local de momentos $qg_{Z_S}$ ($|S|\le k$, $k=2$) e inversión IQAN en qga frente al histograma completo · Desenlace ($Y$): $\mathbb E[\mathrm{TV}]$, cota $\tfrac12\sqrt{M/N}$, presupuesto $N^\star=M/(4\varepsilon^2)$, sesgo $\mathrm{TV}(p_{(k)},p)$ y pérdida de momentos ≤2 · Confusores principales: estado subyacente (fija el sesgo de truncación), presupuesto $N$, muestreo binomial, convención big-endian y previa Beta$(1,1)$ · Riesgo de colisionador: reportar el ahorro $1-M_k/(2^n-1)$ condicionado a la familia truncada, omitiendo el sesgo de truncación · Alcance: `exact` en identidades y cotas; `mixed` en el sesgo; `exact` sim. / hardware `unverified` en la inversión; `against` como testigo de entrelazamiento.
 
 - **Tratamiento ($T$):** retener momentos de orden $\le k$ y reconstruir por inversa de Walsh/IQAN en qga.
 - **Desenlace ($Y$):** TV y su cota, $N^\star$, MSE/KL de la inversión, $\sigma=31.58$ m-qg en el ecuador.

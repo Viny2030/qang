@@ -47,6 +47,8 @@ def main() -> None:
     filtered, bias, bound = hetero_filter_bias([0.7, 0.3], 0.02, 0.06)
     assert abs(filtered.sum() - 1.0) < 1e-12
     assert 0.0 <= bias <= bound
+    _, worst, limit = hetero_filter_bias([1.0] + [0.0] * 9, 0.1, 0.1)
+    assert abs(worst - limit) < 1e-12 and abs(limit - 0.1) < 1e-12
     assert acceptance_fraction([0.25, 0.5, 0.25], [True, False, True]) == 0.5
     assert abs(zz_coherence_factor([0.5, 0.5]) - 0.5) < 1e-12
     assert t1_ratio_bias([1.0, 2.0, 3.0], 0.5) < 0.0

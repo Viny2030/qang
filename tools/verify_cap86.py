@@ -36,7 +36,7 @@ def _Rx(th):
 
 
 def _depolarizing_kraus(lam):
-    return [np.sqrt(1 - lam) * I2, np.sqrt(lam / 3) * SX, np.sqrt(lam / 3) * SY, np.sqrt(lam / 3) * SZ]
+    return [np.sqrt(1 - 3 * lam / 4) * I2, np.sqrt(lam / 4) * SX, np.sqrt(lam / 4) * SY, np.sqrt(lam / 4) * SZ]
 
 
 def _quantum_switch(rho_c, rho_S, Aks, Bks):
@@ -145,7 +145,7 @@ def main() -> None:
     seq = _QFI_theta(0.3, 0.5, "seq", rho_S0, rho_c_plus)
     qs = _QFI_theta(0.3, 0.5, "QS", rho_S0, rho_c_plus)
     assert qs > seq + 1e-6, "QS advantage not reproduced"
-    assert abs(qs - 0.4411) < 1e-2 and abs(seq - 0.1111) < 1e-2
+    assert abs(qs - 0.4984) < 1e-3 and abs(seq - 0.25) < 1e-3
 
     # cota valor débil anómalo m-qg: |qg_Z^w| <= 1/|<Phi|Psi>| ; m-qg^w <= 1000/sqrt(p_post)
     Phi = np.array([1, 1e-3], complex)

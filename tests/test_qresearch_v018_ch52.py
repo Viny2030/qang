@@ -36,7 +36,9 @@ def test_leakage_helpers():
     filtered, bias, bound = hetero_filter_bias([0.7, 0.3], 0.02, 0.06)
     assert abs(filtered.sum() - 1.0) < 1e-12
     assert 0.0 <= bias <= bound
-    assert bound == pytest.approx(0.0012)
+    assert bound == pytest.approx(0.0012 / 0.9212 / (1.0 + 0.0012 / 0.9212))
+    _, worst, limit = hetero_filter_bias([1.0] + [0.0] * 9, 0.1, 0.1)
+    assert worst == pytest.approx(limit) == pytest.approx(0.1)
     assert acceptance_fraction([0.25, 0.5, 0.25], [True, False, True]) == pytest.approx(0.5)
     assert zz_coherence_factor([0.5, 0.5]) == pytest.approx(0.5)
     assert t1_ratio_bias([1.0, 2.0, 3.0], 0.5) == pytest.approx(-0.04476505580245549)

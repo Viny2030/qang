@@ -4,7 +4,7 @@
 
 > **Día de análisis y actualización:** 28 de noviembre de 2026
 
-> **Resumen.** Cuatro frentes P0 se vuelven ejecutables a nivel de medición. **`exact`**: los pesos de Richardson para órdenes de ruido `(1,2,3)` son `(3,-3,1)`, por lo que una varianza base `1` con `gamma=0.01` extrapola a `19.3`; con nodos reescalados `lambda_i=1+gamma*order_i` los pesos cambian a `(5253,-10403,5151)`; una curvatura lineal a partir de `(0,1,4)` vale `2`; una asignación uniforme de 10 disparos en 3 grupos es `(4,3,3)`; el sesgo residual de lectura de sector está acotado por `e01*e10`. **`simulado`**: el control +50 qga está registrado pero no ejecutado. Sin corrida en hardware y sin `measured gain`. Verificación: `tools/verify_cap52.py`, pruebas en `tests/test_qresearch_v018_ch52.py`.
+> **Resumen.** Cuatro frentes P0 se vuelven ejecutables a nivel de medición. **`exact`**: los pesos de Richardson para órdenes de ruido `(1,2,3)` son `(3,-3,1)`, por lo que una varianza base `1` con `gamma=0.01` extrapola a `19.3`; con nodos reescalados `lambda_i=1+gamma*order_i` los pesos cambian a `(5253,-10403,5151)`; una curvatura lineal a partir de `(0,1,4)` vale `2`; una asignación uniforme de 10 disparos en 3 grupos es `(4,3,3)`; el sesgo residual de lectura de sector está acotado por `(n-1)r/(1+(n-1)r)`, con `r=e01 e10/[(1-e01)(1-e10)]`. **`simulado`**: el control +50 qga está registrado pero no ejecutado. Sin corrida en hardware y sin `measured gain`. Verificación: `tools/verify_cap52.py`, pruebas en `tests/test_qresearch_v018_ch52.py`.
 
 ---
 
@@ -37,7 +37,7 @@ select_pair_min_curvature([0, 1, 2, 3], [0, 1, 4, 9])
 
 ## Fuga heterogénea (T07, `exact`)
 
-Para `n` cadenas de peso uno con tasas de error `e01` y `e10`, un solo flip sale del sector y un salto a otra cadena de peso uno requiere dos flips, con probabilidad `e01*e10`. `hetero_filter_bias` propaga una distribución no uniforme del sector y devuelve la distribución filtrada normalizada, el sesgo máximo y la cota. `zz_coherence_factor` es la pureza de esa distribución; `t1_ratio_bias` compara la decadencia heterogénea de `T1` con una aproximación de media común.
+Para `n` cadenas de peso uno con tasas de error `e01` y `e10`, un solo flip sale del sector y un salto a otra cadena de peso uno requiere dos flips, con probabilidad `e01*e10`. `hetero_filter_bias` propaga una distribución no uniforme del sector y devuelve la distribución filtrada normalizada, el sesgo máximo y la cota. Con `r=e01 e10/[(1-e01)(1-e10)]` el sesgo es `r (1-n p_i)/(1+(n-1)r)`, así que la cota es `(n-1)r/(1+(n-1)r)`: se alcanza con toda la masa en una cadena, crece con `n` y sólo para `n=2` es del tamaño de `e01*e10`. `zz_coherence_factor` es la pureza de esa distribución; `t1_ratio_bias` compara la decadencia heterogénea de `T1` con una aproximación de media común.
 
 ```python
 from qang.qleakage_hetero import acceptance_fraction, hetero_filter_bias, t1_ratio_bias, zz_coherence_factor
@@ -68,7 +68,7 @@ prereg_with_code({"topic": "T08"}, "qang/qaudit.py")
 | :--- | :--- | :--- | :--- | :--- |
 | T05 | disparos uniformes y ZNE informal | `zne_weights`, `optimal_allocation`, `mse_mqg` | varianza y sesgo tarifados por separado | `exact` |
 | T06 | par plano elegido a ojo | `pulse_curvature_mqg`, `branch_sign_step` | curvatura y rama tracking | `exact` |
-| T07 | sector uniforme asumido | `hetero_filter_bias`, `zz_coherence_factor` | cota `e01*e10` explícita | `exact` |
+| T07 | sector uniforme asumido | `hetero_filter_bias`, `zz_coherence_factor` | cota de peor caso explícita | `exact` |
 | T08 | z por lote sin corrección | `batch_z`, `holm_mask`, `lag1_autocorr` | multiplicidad y autocorrelación visibles | `exact` |
 | Control | línea base implícita | +50 qga en cada prerregistro | misma trayectoria, fase desplazada | `sin_verificar` en hardware |
 
@@ -80,7 +80,7 @@ Los cuatro digests son `46541b73…` (T05), `2fc979ac…` (T06), `bfec264f…` (
 | :--- | :--- | :--- | :--- | :--- |
 | `H52.1` | T05 varianza extrapolada | `sigma^2 sum w_i^2 (1+gamma*order_i)` | `zne_weights`, `zne_variance`, `verify_cap52.py` | `exact` |
 | `H52.2` | T06 curvatura | `2[(m3-m2)/d2 - (m2-m1)/d1]/(theta3-theta1)` | `pulse_curvature_mqg`, `branch_sign_step`, `verify_cap52.py` | `exact` |
-| `H52.3` | T07 sesgo residual de sector | `max abs(p_f-p) <= e01 e10` | `hetero_filter_bias`, `zz_coherence_factor`, `verify_cap52.py` | `exact` |
+| `H52.3` | T07 sesgo residual de sector | `max abs(p_f-p) <= (n-1)r/(1+(n-1)r)` | `hetero_filter_bias`, `zz_coherence_factor`, `verify_cap52.py` | `exact` |
 | `H52.4` | T08 auditoría | `z=(k/n-p0)/sqrt(p0(1-p0)/n)` | `batch_z`, `holm_mask`, `verify_cap52.py` | `exact` |
 
 Ejecutar `python tools/verify_cap52.py` y `python -m pytest tests/test_qresearch_v018_ch52.py`. El control +50 qga registrado permanece `sin_verificar` en hardware.
@@ -89,7 +89,7 @@ Ejecutar `python tools/verify_cap52.py` y `python -m pytest tests/test_qresearch
 
 ![DAG causal](figuras/causal/dag_qjax52.svg)
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): extrapolar Richardson a ruido cero con nodos $\lambda_i=1+\gamma\,\mathrm{order}_i$, aparear por curvatura, mezclar sectores y auditar el sesgo de lectura · Desenlace ($Y$): pesos $(3,-3,1)$ y $(5253,-10403,5151)$, varianza $1\to19{,}3$, curvatura $2$, reparto $(4,3,3)$ y cota $e_{01}e_{10}$ · Confusores principales: órdenes de ruido, $\gamma$, perfiles heterogéneos de fuga, tasa de lectura y grupos · Riesgo de colisionador: reportar solo asignaciones que bajan la varianza o resultados con lectura aceptada y ocultar el control +50 qga · Alcance: `exact` pesos y cotas; control +50 qga `sin_verificar` en hardware.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): extrapolar Richardson a ruido cero con nodos $\lambda_i=1+\gamma\,\mathrm{order}_i$, aparear por curvatura, mezclar sectores y auditar el sesgo de lectura · Desenlace ($Y$): pesos $(3,-3,1)$ y $(5253,-10403,5151)$, varianza $1\to19{,}3$, curvatura $2$, reparto $(4,3,3)$ y cota $(n-1)r/(1+(n-1)r)$ · Confusores principales: órdenes de ruido, $\gamma$, perfiles heterogéneos de fuga, tasa de lectura y grupos · Riesgo de colisionador: reportar solo asignaciones que bajan la varianza o resultados con lectura aceptada y ocultar el control +50 qga · Alcance: `exact` pesos y cotas; control +50 qga `sin_verificar` en hardware.
 
 - **Tratamiento ($T$):** elegir pesos `w` con $A^T w=e_0$, reescalar nodos y repartir disparos entre grupos.
 - **Desenlace ($Y$):** varianza extrapolada, curvatura estimada, ganancia y sesgo residual de lectura de sector.

@@ -2,7 +2,7 @@
 
 > **Analysis and update date:** November 28, 2026
 
-> **Abstract.** Four low-risk fronts are converted into measurement-level objects: the effective sample size of an AR(1) qang stream, the second-order delta-method bias of a nonlinear qg function, the metric induced by a fixed-weight sector, and the tail exponent of a Haar sample. **`exact`**: with `rho=0.5`, `n=1000` gives `n_eff=333.778371`; a linear drift of `2 m-qg` per batch over five batches adds `4 m-qg` of bias; a Lévy scale of 1 has `P(X>1)=erfc(1/sqrt(2))=0.3173105`; Z alone carries zero azimuthal Fisher information. **`simulated`**: the v0.18 control is always the same trajectory shifted by **+50 qga**; no hardware run and no `measured gain`. Verification: `tools/verify_cap51.py`, tests in `tests/test_qresearch_v018_ch51.py`.
+> **Abstract.** Four low-risk fronts are converted into measurement-level objects: the effective sample size of an AR(1) qang stream, the second-order delta-method bias of a nonlinear qg function, the metric induced by a fixed-weight sector, and the tail exponent of a Haar sample. **`exact`**: with `rho=0.5`, `n=1000` gives `n_eff=333.778371`; a linear drift of `2 m-qg` per batch over five batches adds `4 m-qg` of bias; a Lévy scale of 1 has `P(X>1)=erf(1/sqrt(2))=0.6826895`; Z alone carries zero azimuthal Fisher information. **`simulated`**: the v0.18 control is always the same trajectory shifted by **+50 qga**; no hardware run and no `measured gain`. Verification: `tools/verify_cap51.py`, tests in `tests/test_qresearch_v018_ch51.py`.
 
 ---
 
@@ -41,7 +41,7 @@ acceptance_fisher(0.25, 0.5)
 
 ## Geometry of a fixed-weight sector (T03, `exact`)
 
-For a sector of `n` qubits at weight `w`, `dim = C(n,w)`. The induced Fubini–Study metric is the single-qubit metric multiplied by that dimension; at 250 qga the polar and azimuthal entries coincide. The polar Fisher information from `Z` is `N/(1-qg_Z^2)` and diverges at the poles, while the azimuthal information from `Z` is identically zero. Transverse readings supply `N F_qga sin^2(theta)`.
+For a sector of `n` qubits at weight `w`, `dim = C(n,w)`. The function adopts by convention the single-qubit metric multiplied by that dimension; it is not the Fubini–Study metric induced by the circuit (an RBS rotation between two states of the sector has the single-qubit metric, with no dimension factor); at 250 qga the polar and azimuthal entries coincide. The polar Fisher information from `Z` is `N/(1-qg_Z^2)` and diverges at the poles, while the azimuthal information from `Z` is identically zero. Transverse readings supply `N F_qga sin^2(theta)`.
 
 ```python
 from qang.qgeom_sector import azimuth_fisher_z, induced_metric_rbs, transverse_fisher_qga, z_fisher_polar
@@ -54,7 +54,7 @@ transverse_fisher_qga(250.0, 1000)
 
 ## Concentration of measure (T04, `exact` at formula level)
 
-For a Lévy variable with scale `sigma` and location `mu`, `P(X>x)=erfc(sqrt(sigma/(2(x-mu))))`; the density decays as `x^{-3/2}` and the survival function as `x^{-1/2}`. For a Haar sample, `haar_exceedance` is the empirical fraction above a threshold and `tail_exponent` fits `P(X>x) ~ x^{-alpha}` on the largest decile. These are concentration diagnostics, not evidence of a quantum advantage.
+For a Lévy variable with scale `sigma` and location `mu`, `P(X>x)=erf(sqrt(sigma/(2(x-mu))))`; the density decays as `x^{-3/2}` and the survival function as `x^{-1/2}`. For a Haar sample, `haar_exceedance` is the empirical fraction above a threshold and `tail_exponent` fits `P(X>x) ~ x^{-alpha}` on the largest decile. These are concentration diagnostics, not evidence of a quantum advantage.
 
 ```python
 from qang.qconcentration import haar_exceedance, levy_tail, tail_exponent
@@ -91,7 +91,7 @@ Run `python tools/verify_cap51.py` and `python -m pytest tests/test_qresearch_v0
 
 ![Causal DAG](figuras/causal/dag_qjax51.svg)
 
-> **Chapter causal inference:** Treatment ($T$): model a non-IID AR(1) flow, correct for second-order bias of the delta method, induce a sector metric, and sample a Lévy tail · Outcome ($Y$): $n_\mathrm{eff}=333{,}778371$ for $\rho=0{,}5,n=1000$, $+4$ m-qg drift bias, $P(X>1)=\operatorname{erfc}(1/\sqrt2)=0{,}3173105$, and $Z$ null azimuthal information · Top confounders: $\rho$, batch drift, Lévy scale, seed and control +50 qga · Collider risk: condition on shifted control trajectories or discard batches with drift unfavorable · Scope: `exact` verifier; `simulated` control +50 qga; hardware `unverified`.
+> **Chapter causal inference:** Treatment ($T$): model a non-IID AR(1) flow, correct for second-order bias of the delta method, induce a sector metric, and sample a Lévy tail · Outcome ($Y$): $n_\mathrm{eff}=333{,}778371$ for $\rho=0{,}5,n=1000$, $+4$ m-qg drift bias, $P(X>1)=\operatorname{erf}(1/\sqrt2)=0{,}6826895$, and $Z$ null azimuthal information · Top confounders: $\rho$, batch drift, Lévy scale, seed and control +50 qga · Collider risk: condition on shifted control trajectories or discard batches with drift unfavorable · Scope: `exact` verifier; `simulated` control +50 qga; hardware `unverified`.
 
 - **Treatment ($T$):** replace the average IID with effective sample size and propagate `qg` nonlinearities.
 - **Outcome ($Y$):** $n_\mathrm{eff}$, cumulative bias in five batches, tail exponent and Fisher azimuthal of $Z$.

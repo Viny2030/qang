@@ -162,7 +162,7 @@ def run_checks() -> Dict[str, Any]:
         "reproducibility": {
             "seed": SEED,
             "backend": BACKEND,
-            "script": str(Path(__file__).resolve()),
+            "script": "examples/radiation.py",
             "script_sha256": file_sha256(str(Path(__file__).resolve())),
             "results_json": "examples/radiation_results.json",
             "shots": None,

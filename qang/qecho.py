@@ -44,7 +44,7 @@ def mse_raw_vs_inverted(m: float, e01: float, e10: float, N: int, N_cal: int):
 def sector_readout_error_order(p_sector: np.ndarray, e01: float, e10: float):
     """n strings de peso 1 con flips independientes: masa que permanece en peso 1 tras los flips.
     Un flip saca del sector (filtrado); llegar a OTRO string de peso 1 exige 2 flips (prob e01·e10):
-    sesgo residual O(e01·e10). Devuelve (p filtrada, sesgo máximo, cota e01·e10)."""
+    sesgo residual O(e01·e10). Devuelve (p filtrada, sesgo máximo, orden e01·e10; no es una cota)."""
     n = len(p_sector)
     stay = (1 - e10) * (1 - e01) ** (n - 1)             # ningún flip
     hop = e10 * e01 * (1 - e01) ** (n - 2)              # el 1 cae y un 0 sube: salto e_k → e_j

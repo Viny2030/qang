@@ -22,7 +22,10 @@ def hetero_filter_bias(weights, e01: float, e10: float) -> tuple:
             if target != index:
                 filtered[target] += probability[index] * hop
     filtered /= filtered.sum()
-    return filtered, float(np.max(np.abs(filtered - probability))), float(e01 * e10)
+    # Sesgo exacto: hop*(1 - n*p_i)/(stay + (n-1)*hop); la cota es su peor caso (p = delta).
+    ratio = e01 * e10 / ((1.0 - e01) * (1.0 - e10))
+    bound = (n - 1) * ratio / (1.0 + (n - 1) * ratio)
+    return filtered, float(np.max(np.abs(filtered - probability))), float(bound)
 
 
 def acceptance_fraction(weights, mask) -> float:

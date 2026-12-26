@@ -4,7 +4,7 @@
 
 > **Analysis and update date:** November 23, 2026
 
-> Partial rewrite of the cross-cutting chapter on the basis of Ch. 1–37. Module: `qang.qtransv` (exact NumPy). Verification: `tools/verify_cap38.py`. **It covers seven of the thirteen phenomena of the previous chapter; the others (H₂ UCC, Kitaev chain, Jarzynski, GHZ Fisher, Fubini–Study, OTOC, level ladders) are cited without re-running (`unverified`). Everything is a closed formula, exact diagonalization or 2×2/4×4 algebra: no figure comes from an experiment.**
+> Partial rewrite of the cross-cutting chapter on the basis of Ch. 1–37. Module: `qang.qtransv` (exact NumPy). Verification: `tools/verify_cap38.py`. **It covers seven phenomena of the previous chapter; seven others (H₂ UCC, Kitaev chain, Jarzynski, GHZ Fisher, Fubini–Study, OTOC, level ladders) are cited without re-running (`unverified`). Everything is a closed formula, exact diagonalization or 2×2/4×4 algebra: no figure comes from an experiment.**
 > **Abstract.** Seven phenomena are recomputed exactly: the fermionic exchange sign is the difference between the two poles of $qg_X$ ($-1000$ vs $+1000$ m-qg); the Hahn echo reads $qg_X=1.000000$ for static detuning and 179 m-qg lower under 10 % drift; the transverse-field Ising peak sits at $\theta=\pi/4$ only in the thermodynamic limit; Aharonov–Bohm gives $qg_Z=\cos(2\pi\Phi/\Phi_0)$; Wigner rotation $18.92^\circ$; Fresnel; and $\theta/2=\operatorname{gd}(r)$ for the Unruh vacuum weight. Six others are cited, not re-run.
 
 ---
@@ -64,7 +64,7 @@ Each reduced mode is thermal with $\tanh^2r=e^{-2\pi\omega c/a}$. The vacuum wei
 
 ## Cited, not re-run (`unverified`)
 
-From the previous chapter, without a verifier here: H₂ UCC ($t^\ast=-0.1118$ rad, $E=-1.1373060$ Ha = FCI to $5\cdot10^{-14}$, $p_0=0.9876$ or $+975.1$ m-qg); Kitaev chain (exponential protection in length; braiding mimicked as a gate has infidelity quadratic in the error, $6.2\cdot10^{-5}$ at 1 %); Jarzynski, GHZ Fisher, Fubini–Study, OTOC and level statistics. Each is in `book/es/qjax34.qmd` with its script `tools/make_cap34_figures.py`; they were not run again.
+From the previous chapter, without a verifier here: H₂ UCC ($t^\ast=-0.1118$ rad, $E=-1.1373060$ Ha = FCI to $5\cdot10^{-14}$, $p_0=0.9876$ or $+975.1$ m-qg); Kitaev chain (exponential protection in length; braiding mimicked as a gate has infidelity quadratic in the error, $6.2\cdot10^{-5}$ at 1 %); Jarzynski, GHZ Fisher, Fubini–Study, OTOC and level statistics. The figures come from the previous text, which is no longer part of the published book; they were not run again.
 
 ## Operational contrast: without `qang` versus with `qang`
 
@@ -143,7 +143,7 @@ def test_brewster(): assert abs(fresnel(1.0, 1.5, math.atan(1.5))[1]) < 1e-15
 | id | family | formula | function | status |
 | :--- | :--- | :--- | :--- | :--- |
 | `jw_exchange_sign` | cross-cutting | $qg_X=-1$ (fermion) versus $+1$ (SWAP) | `exchange_qgx`, `anticommutation_error` | `exact` |
-| `jw_exchange_sign_shots` | cross-cutting | $-1000$ vs $+1000$ m-qg, $\sigma\approx7.07$ with 20000 shots | `tools/verify_exp38_1.py` | `exact` (sim.); hardware `unverified` |
+| `jw_exchange_sign_shots` | cross-cutting | $-1000$ vs $+1000$ m-qg, $\sigma\le7.07$ with 20000 shots | `tools/verify_exp38_1.py` | `exact` (sim.); hardware `unverified` |
 | `hahn_echo_qgx` | cross-cutting | static echo 1; 10 % drift: $e^{-(0.1\sigma\tau)^2/2}$ | `hahn_echo_ensemble`, `hahn_echo_qgx_drift` | `exact` |
 | `hahn_echo_shots` | cross-cutting | static $1.000000$ vs drift $0.8209$ (179 m-qg) | `tools/verify_exp38_2.py` | `exact` (sim.); hardware `unverified` |
 | `tfim_finite_size_mx` | cross-cutting | $m_X(g=J)$: 894.4 → 732.3 → 636.6 | `tfim_mx_mqg` | `exact` |
@@ -160,7 +160,7 @@ Commit: `docs(cap38): cross-cutting applications (7 of 13 recomputed) + qang.qtr
 
 ## Experiment 38.1 — Exchange sign under shot noise
 
-**Hypothesis.** The Jordan–Wigner exchange sign is an $qg_X$ reading: the fermionic operator gives $-1000$ m-qg and a qubit SWAP gives $+1000$ m-qg, a $2000$ m-qg separation; with $N=20000$ shots, $\sigma\approx7.07$ m-qg.
+**Hypothesis.** The Jordan–Wigner exchange sign is an $qg_X$ reading: the fermionic operator gives $-1000$ m-qg and a qubit SWAP gives $+1000$ m-qg, a $2000$ m-qg separation; with $N=20000$ shots, $\sigma\le7.07$ m-qg.
 
 **Method.** `tools/verify_exp38_1.py` uses `qang.qtransv.anticommutation_error` and `exchange_qgx`, and synthesises binomial counts with `qang.probability.p0_from_milliqang` and `analyze`.
 
@@ -171,7 +171,7 @@ fermion: k0=    0/20000  reading=-1000.00 m-qg (ideal -1000, σ=7.07)
 fermion↔SWAP separation = 2000 m-qg; σ=7.07 m-qg
 ```
 
-**Reading.** At this ideal point the signal is $\sim283\sigma$; the physical content is the **sign**, not the magnitude. `exact` in simulation; hardware `unverified`.
+**Reading.** At the ideal points $\pm1000$ the binomial variance is zero; $7.07$ m-qg is the bound at $qg=0$, and the separation is $\sim283$ times that bound; the physical content is the **sign**, not the magnitude. `exact` in simulation; hardware `unverified`.
 
 ## Experiment 38.2 — Hahn echo under 10 % detuning drift
 
@@ -248,7 +248,7 @@ sampled separation=176.50 m-qg (ideal 179.13, σ=7.07)
 - **Collider / selection bias:** take the peak of $N=2$–4 as a transition and hide that $\theta=\pi/4$ is just the thermodynamic limit.
 - **Assumptions:** closed formula, exact diagonalization and 2×2/4×4 algebra; UCC of H₂, Kitaev, Jarzynski, GHZ, Fubini–Study, OTOC and stairs cited without re-execution.
 - **Threats:** confuse periodicity of $\Phi$ with periodicity of `qg`, lose the sign without $qg_Y$ and extrapolate the transition to a short chain.
-- **Scope:** `exact` in the seven re-executed phenomena; `unverified` in the remaining six.
+- **Scope:** `exact` in the seven re-executed phenomena; `unverified` in the remaining seven.
 
 ```{mermaid}
 flowchart LR

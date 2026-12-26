@@ -87,6 +87,8 @@ def sha_audit():
     out = []
     for f in sorted(glob.glob(os.path.join(DATA, "*.prereg"))):
         h, path = open(f, encoding="utf-8").read().split()[:2]
+        if not os.path.isfile(os.path.join(ROOT, path)):
+            continue  # multi-row registry (v018 onwards), not a single hashed script
         rel = os.path.relpath(f, ROOT).replace("\\", "/")
         now = hashlib.sha256(open(os.path.join(ROOT, path), "rb").read().replace(b"\r\n", b"\n")).hexdigest() == h
         added = git("log", "--diff-filter=A", "--format=%h %ct", "--", rel).split()

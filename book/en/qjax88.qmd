@@ -52,13 +52,13 @@ A(s)=2\sqrt2G_FN_e(s)E=1.52\times10^{-4}\,Y_e(s)\rho(s)[{\mathrm g\,cm^{-3}}]\,E
 $$
 `A` eV². `a=A/\Delta m^2`. Matter angle (Ch. 13 `qang.neutrino.solar_matter_angle`, effective `a`):
 $$
-\sin^22\theta_m=\frac{\sin^22\theta}{\cos^22\theta+a^2},\quad
+\sin^22\theta_m=\frac{\sin^22\theta}{(\cos2\theta-a)^2+\sin^22\theta},\quad
 \theta_m=\tfrac12\arctan\!\left(\frac{\sin2\theta}{\cos2\theta-a}\right),
 $$
 MSW resonance (`exact` model): $a=\cos2\theta$; $P_c$/adiabaticity model, not repeated. `qang.neutrino.two_flavour_qg_z` (two-flavour; `qg_Z`, not physical `m-qg`):
 $$
 qg_Z^{(2)}=\cos^2(2\theta)+\sin^2(2\theta)\cos\Delta,\quad
-\Delta=\int\frac{\Delta m^2_{\mathrm eff}(s)}{4\hbar cE(s)}\,ds,
+\Delta=\int\frac{\Delta m^2_{\mathrm eff}(s)}{2\hbar cE(s)}\,ds,
 $$
 $$
 \theta_m\ \text{enters }\theta\to\theta_m(s),\quad P_{\nu_e\to\nu_\mu}\ \text{from circuit/slab; }qg_Z=1-2P(\nu_\mu).
@@ -163,7 +163,7 @@ from qang.interop import canonical_counts, filtered_qg_z_profile, qg_z_profile
 from qang.neutrino import NUFIT_NO, matter_potential, two_flavour_qg_z
 
 SEED = 175002
-HBARC_EV_KM = 1.973269804e-8  # hbar*c in eV*km; verify version/source
+HBARC_EV_KM = 1.973269804e-10  # hbar*c in eV*km; verify version/source
 
 def read_profile(path: str) -> np.ndarray:
     """CSV s_km,rho_g_cm3,Ye. No PREM invented."""
@@ -205,7 +205,7 @@ def msw_profile(profile: np.ndarray, E_GeV: float, params: dict | None = None) -
         A_cur = matter_potential(float(cur[1]), E_GeV, float(cur[2]))
         A_mid = 0.5 * (A_prev + A_cur)
         dm_eff = math.sqrt((dm21 * cos2 - A_mid) ** 2 + (dm21 * sin2) ** 2)
-        delta = dm_eff * ds / (4.0 * E_eV * HBARC_EV_KM)
+        delta = dm_eff * ds / (2.0 * E_eV * HBARC_EV_KM)
         theta = out[j]["theta_m_rad"]
         qg = two_flavour_qg_z(theta, delta)
         out[j]["dm_eff_eV2"] = dm_eff

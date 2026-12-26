@@ -49,7 +49,7 @@ $$
 
 **Observables `qg`.** control `qg_Z(c)`,`m-qg(c)`, `qg_X(c),qg_Y(c)`, coherencia $\langle0|\rho_c|1\rangle$; sistema `qg`; testigo de orden `m-qg` $\mathcal W=\mathrm{Tr}[(M_{AB}-M_{BA})\rho]$ ($M_{AB},M_{BA}$ superoperadores/observables); **causal non-separability `unverified`**; `qg` no mide causalidad por sí solo; no `qang` nativo. 
 
-**Canal despolarizante.** $D_\lambda(\rho)=(1-\lambda)\rho+\lambda I/2$; Kraus $[\sqrt{1-\lambda}I,\sqrt{\lambda/3}\sigma_{x,y,z}]$; `qang.channels.depolarizing`, `qang.qdynamics.AffineChannel`; **$D_\lambda$ conmuta con unitarios** $D_\lambda(U\rho U^\dagger)=U D_\lambda(\rho)U^\dagger$; $D_{\lambda_1}\!\circ D_{\lambda_2}=D_{1-(1-\lambda_1)(1-\lambda_2)}$; T1 `amplitude_damping`,`thermal_relaxation`, `qang.channels`. 
+**Canal despolarizante.** $D_\lambda(\rho)=(1-\lambda)\rho+\lambda I/2$; Kraus $[\sqrt{1-3\lambda/4}\,I,\sqrt{\lambda/4}\,\sigma_{x,y,z}]$; `qang.channels.depolarizing`, `qang.qdynamics.AffineChannel`; **$D_\lambda$ conmuta con unitarios** $D_\lambda(U\rho U^\dagger)=U D_\lambda(\rho)U^\dagger$; $D_{\lambda_1}\!\circ D_{\lambda_2}=D_{1-(1-\lambda_1)(1-\lambda_2)}$; T1 `amplitude_damping`,`thermal_relaxation`, `qang.channels`. 
 
 ## Formalismo de dos vectores de estado (TSVF) + valores débiles + acotación `m-qg` + postselección + precio en disparos
 
@@ -84,12 +84,12 @@ Escenario concreto **computado** (no se inventa): estimar $\theta$ en $A=U_\thet
 | $\lambda$ | secuencial QFI | QS QFI (control no rastreado) | razón QS/seq | razón si se **rastrea control** |
 |---:|---:|---:|---:|---:|
 | 0.00 | 1.0000 | 1.0000 | 1.000 | 1.000 |
-| 0.05 | 0.8711 | 0.9048 | 1.039 | 1.000 |
-| 0.10 | 0.7511 | 0.8182 | 1.089 | 1.000 |
-| 0.20 | 0.5378 | 0.6712 | 1.248 | 1.000 |
-| 0.50 | 0.1111 | 0.4411 | 3.970 | 1.000 |
+| 0.05 | 0.9025 | 0.9278 | 1.028 | 1.000 |
+| 0.10 | 0.8100 | 0.8604 | 1.062 | 1.000 |
+| 0.20 | 0.6400 | 0.7404 | 1.157 | 1.000 |
+| 0.50 | 0.2500 | 0.4984 | 1.993 | 1.000 |
 
-**Honestidad (no se afirma ventaja universal).** En este escenario $A,B$ **conmutan** (`D_λ∘U=U∘D_λ`) y secuencial `A∘B=B∘A`; la ventaja QS aparece **metiendo el control** ($\rho_{cS}$, medir `qg_Z(c)`,`qg_X/Y(c)`, coherencia; **no rastrear control**). `QFI` total `ρ_cS`; `qang.qfisher` (pure `fubini_study_metric`,`classical_fisher_z`, 1q `QFI_1Q_QGA`) no calcula QFI mixta; usar QFI SLD explícito. **No se afirma ventaja en todo escenario**; en puro `D_λ∘D_λ` + rastreo, QS==secuencial (QFI 25.686, verificado); canales commutantes + control rastreado → sin ventaja. Shots: QS `+1` ancilla; `kept=1` ideal; sin postselección. `m-qg` no es `mHa`. 
+**Honestidad (no se afirma ventaja universal).** En este escenario $A,B$ **conmutan** (`D_λ∘U=U∘D_λ`) y secuencial `A∘B=B∘A`; la ventaja QS aparece **metiendo el control** ($\rho_{cS}$, medir `qg_Z(c)`,`qg_X/Y(c)`, coherencia; **no rastrear control**). `QFI` total `ρ_cS`; `qang.qfisher` (pure `fubini_study_metric`,`classical_fisher_z`, 1q `QFI_1Q_QGA`) no calcula QFI mixta; usar QFI SLD explícito. **No se afirma ventaja en todo escenario**; en puro `D_λ∘D_λ` + rastreo, QS==secuencial (aquí el parámetro estimado es `λ`, no `θ`: QFI=19.46 en `λ=0.05`, verificado); canales commutantes + control rastreado → sin ventaja. Shots: QS `+1` ancilla; `kept=1` ideal; sin postselección. `m-qg` no es `mHa`. 
 
 ### Script de simulación con `qang` (Python autocontenido; `exact` CPTP + `simulado` + `unverified`; no hardware)
 
@@ -108,7 +108,7 @@ SZ = np.diag([1, -1]).astype(complex); I2 = np.eye(2)
 def apply_kraus(rho, Ks): return sum(K @ rho @ K.conj().T for K in Ks)
 def Rx(th): return np.cos(th / 2) * I2 - 1j * np.sin(th / 2) * SX
 def depolarizing_kraus(lam):                                      # D_lam(rho)=(1-lam)rho + lam I/2
-    return [np.sqrt(1 - lam) * I2, np.sqrt(lam / 3) * SX, np.sqrt(lam / 3) * SY, np.sqrt(lam / 3) * SZ]
+    return [np.sqrt(1 - 3 * lam / 4) * I2, np.sqrt(lam / 4) * SX, np.sqrt(lam / 4) * SY, np.sqrt(lam / 4) * SZ]
 
 def quantum_switch(rho_c, rho_S, Aks, Bks):                       # forma verificada CPTP (§86.2)
     n = rho_S.shape[0]; blocks = {}

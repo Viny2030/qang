@@ -439,7 +439,7 @@ def run_checks() -> Dict[str, Any]:
             "samples": 512,
             "shots": None,
             "noise": None,
-            "script": str(script_path),
+            "script": "examples/regularized_energy.py",
             "script_sha256": file_sha256(str(script_path)),
             "results_json": "examples/regularized_energy_results.json",
         },

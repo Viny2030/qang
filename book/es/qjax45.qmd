@@ -67,7 +67,7 @@ El estado se prepara con `H` y `RZ(phi)` en los stacks con statevector real. La 
 | Braket | fallback analítico | 250,0 | 6,75698 | 600/600 · 0/600 refutado | `unverified` |
 | modelo IonQ | fallback analítico | 250,0 | 6,75698 | 600/600 · 0/600 refutado | `unverified` |
 
-Los tres statevectors reales concuerdan en el azimut corregido dentro de $10^{-3}$ qga; las tres filas ausentes no afirman que esos SDK ejecutaran el circuito. El error crudo mostrado corresponde al canal de despolarización y supera $\delta_{5\sigma}=3{,}108$ qga en los seis casos (`simulado`).
+Los tres statevectors reales concuerdan en el azimut corregido dentro de $10^{-3}$ qga; las tres filas ausentes no afirman que esos SDK ejecutaran el circuito. El error crudo mostrado es el de despolarización más lectura y supera $\delta_{5\sigma}=3{,}108$ qga en los seis casos (`simulado`).
 
 ## Ganancia de MSE, no ganancia medida
 
@@ -76,6 +76,8 @@ Los tres statevectors reales concuerdan en el azimut corregido dentro de $10^{-3
 | despolarización $p=0{,}02$ | 243,24302 | 6,75698 | 1615,234375 | 19,369143 | 83,392143 |
 | amortiguamiento $\gamma=0{,}05$ | 243,207753 | 6,792247 | 1311,145935 | 19,201737 | 68,282675 |
 | solo lectura $e_{01},e_{10}$ | 243,372378 | 6,627622 | 1615,234375 | 19,369143 | 83,392143 |
+
+Cada fila combina el canal indicado con el error de lectura: la despolarización por sí sola no mueve el azimut. El MSE de la tabla es el de $qg_X$ únicamente, no el del azimut.
 
 Todas las cifras de esta tabla son `simulado`; los sesgos de lectura ($40$ m-qg, $36$ m-qg y $40$ m-qg) y la desviación $\approx3{,}90$ m-qg son `exact`. La mejora es una consecuencia de corregir un sesgo conocido con calibración de 65_536 disparos, no una ventaja cuántica medida. El libro sigue con cero `measured gain`.
 
@@ -112,7 +114,7 @@ El verificador comprueba el prerregistro, calcula los blochs reales donde hay SD
 | `T13_amplitude_damping_bloch` | metrología | $(x,y,z)\to(\sqrt{1-\gamma}x,\sqrt{1-\gamma}y,\gamma+(1-\gamma)z)$ | `tools/verify_exp_f13.py` | `exact` |
 | `T13_readout_affine_inversion` | metrología | $\hat m=(m'-40)/0{,}92$ | `qang.qecho.invert_readout`, `qang.qecho.readout_affine` | `exact` |
 | `T13_fisher_resolution` | metrología | $\sigma=159{,}1549/\sqrt N$; $\delta_{5\sigma}=3{,}108$ | `qang.qga.angle_sigma_qga`, `qang.qfalsify.binom_upper` | `exact` |
-| `T13_mse_gain` | metrología | MSE 1615,234375 → 19,369143 en despolarización | `qang.qecho.mse_raw_vs_inverted` | `simulado` |
+| `T13_mse_gain` | metrología | MSE 1615,234375 → 19,369143 en despolarización | `qang.qecho.mse_raw_vs_inverted` | `exact` (sim.) |
 | `T13_sector_filter` | metrología | peso 1 conserva 0,4 de la distribución | `qang.sectors.filter_distribution` | `exact` |
 | `H13_noise_benchmark` | metrología | qecho y filtro bajan el error angular | `tools/verify_exp_f13.py` | `unverified` |
 | `five_stack_hardware` | interoperabilidad | Qiskit/PennyLane/Cirq/QuTiP/Braket + IonQ en QPU | — | `unverified` |

@@ -66,7 +66,7 @@ The state is prepared with `H` and `RZ(phi)` in the stacks with real statevector
 | Braket | analytic fallback | 250.0 | 6.75698 | 600/600 · 0/600 refuted | `unverified` |
 | IonQ noise model | analytic fallback | 250.0 | 6.75698 | 600/600 · 0/600 refuted | `unverified` |
 
-The three real statevectors agree in corrected azimuth within $10^{-3}$ qga; the three absent rows do not claim those SDKs executed the circuit. The raw error shown corresponds to the depolarizing channel and exceeds $\delta_{5\sigma}=3.108$ qga in all six cases (`simulado`).
+The three real statevectors agree in corrected azimuth within $10^{-3}$ qga; the three absent rows do not claim those SDKs executed the circuit. The raw error shown is that of depolarizing noise plus readout error and exceeds $\delta_{5\sigma}=3.108$ qga in all six cases (`simulado`).
 
 ## MSE gain, not measured gain
 
@@ -75,6 +75,8 @@ The three real statevectors agree in corrected azimuth within $10^{-3}$ qga; the
 | depolarizing $p=0.02$ | 243.24302 | 6.75698 | 1615.234375 | 19.369143 | 83.392143 |
 | amplitude damping $\gamma=0.05$ | 243.207753 | 6.792247 | 1311.145935 | 19.201737 | 68.282675 |
 | readout only $e_{01},e_{10}$ | 243.372378 | 6.627622 | 1615.234375 | 19.369143 | 83.392143 |
+
+Each row combines the named channel with the readout error: depolarizing noise alone does not move the azimuth. The MSE in the table is that of $qg_X$ only, not of the azimuth.
 
 Every figure in this table is `simulado`; the readout biases ($40$ m-qg, $36$ m-qg and $40$ m-qg) and the deviation $\approx3.90$ m-qg are `exact`. The improvement is a consequence of correcting a known bias with 65_536-shot calibration, not a measured quantum advantage. The book still records zero `measured gain`.
 
@@ -111,7 +113,7 @@ The verifier checks the preregistration, computes real Bloch vectors where an SD
 | `T13_amplitude_damping_bloch` | metrology | $(x,y,z)\to(\sqrt{1-\gamma}x,\sqrt{1-\gamma}y,\gamma+(1-\gamma)z)$ | `tools/verify_exp_f13.py` | `exact` |
 | `T13_readout_affine_inversion` | metrology | $\hat m=(m'-40)/0.92$ | `qang.qecho.invert_readout`, `qang.qecho.readout_affine` | `exact` |
 | `T13_fisher_resolution` | metrology | $\sigma=159.1549/\sqrt N$; $\delta_{5\sigma}=3.108$ | `qang.qga.angle_sigma_qga`, `qang.qfalsify.binom_upper` | `exact` |
-| `T13_mse_gain` | metrology | MSE 1615.234375 → 19.369143 under depolarizing noise | `qang.qecho.mse_raw_vs_inverted` | `simulado` |
+| `T13_mse_gain` | metrology | MSE 1615.234375 → 19.369143 under depolarizing noise | `qang.qecho.mse_raw_vs_inverted` | `exact` (sim.) |
 | `T13_sector_filter` | metrology | weight 1 keeps 0.4 of the distribution | `qang.sectors.filter_distribution` | `exact` |
 | `H13_noise_benchmark` | metrology | qecho and filter lower the angular error | `tools/verify_exp_f13.py` | `unverified` |
 | `five_stack_hardware` | interoperability | Qiskit/PennyLane/Cirq/QuTiP/Braket + IonQ on QPU | — | `unverified` |

@@ -104,7 +104,7 @@ def verify() -> dict:
     q26_mean, q26_std, q26_var = _stats(seps)
     qg_tau = [r["qg_tau"] for r in reports]
     z26_mean, _z26_std, _z26_var = _stats(qg_tau)
-    rows.append(("T26", "neutrinos UHE", q26_mean, q26_mean, z26_mean, 0.0, "no gain" if not any(r["resolved"] for r in reports) else "exact"))
+    rows.append(("T26", "neutrinos UHE", q26_mean, q26_mean, z26_mean, 1000.0 * z26_mean, "no gain" if not any(r["resolved"] for r in reports) else "exact"))
 
     return {
         "rows": rows,
