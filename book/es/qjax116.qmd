@@ -24,7 +24,7 @@ Cuando el A observado es máximamente mezclado, $\Delta = C - M$ mide la parte d
 
 ## Grafos causales y esfera de Bloch {#sec-qjax116-grafos}
 
-![Grafos causales de los mecanismos estudiados. Los nodos llenos son sistemas medidos; el nodo punteado es una fuente compartida no observada. En la mezcla (c) actúa la causa común con probabilidad $p$ y el canal con probabilidad $1-p$; intervenir sobre A (d) corta la flecha que llega a A.](figuras/cap116/fig1_graphs.png){#fig-qjax116-grafos}
+![Grafos causales de los mecanismos estudiados. Los nodos de línea continua son sistemas medidos; el nodo punteado es una fuente compartida no observada. En la mezcla (c) actúa la causa común con probabilidad $p$ y el canal con probabilidad $1-p$; intervenir sobre A (d) corta la flecha que llega a A.](figuras/cap116/fig1_graphs.png){#fig-qjax116-grafos}
 
 En la @fig-qjax116-bloch los mismos grafos aparecen junto al vector de Bloch de B, con valores exactos (sin disparos). En la causa directa, observar e intervenir dan los mismos vectores. En la causa común no: condicionar en A mueve a B, y $do(A)$ lo deja en el centro. Con el par de Bell los tres vectores observados forman una terna levógira ($Y$ se refleja), cosa que ningún canal unitario produce; el confusor clásico solo conserva el vector $Z$.
 
@@ -34,9 +34,24 @@ La @fig-qjax116-topologias extiende la representación a cuatro topologías. Son
 
 ![Cuatro topologías causales y los vectores de Bloch de sus nodos.](figuras/cap116/fig4_topologies.png){#fig-qjax116-topologias}
 
+## Grafos cuánticos: nodos divididos y geometría {#sec-qjax116-cuanticos}
+
+En un grafo causal cuántico cada nodo se parte en dos sistemas, la entrada que llega y la salida que se envía [Costa y Shrapnel, 2016; Allen y otros, 2017]. Las flechas son operadores: un estado o un canal (su operador de Choi $J^{\mathcal E}$). Intervenir es sustituir lo que un nodo envía.
+
+![Grafos cuánticos de nodo dividido. (a) El canal une la salida de A con la entrada de B. (b) Un estado compartido alimenta las dos entradas y ninguna salida interviene. (c) $do(A)$ descarta la entrada de A y prepara $\sigma$ en su salida.](figuras/cap116/fig5_split_nodes.png){#fig-qjax116-nodos}
+
+La @fig-qjax116-geometria es la versión geométrica del criterio de la @sec-qjax116-criterio. Los canales unitales forman un tetraedro en $(t_1,t_2,t_3)$, los estados con marginales mezcladas forman el tetraedro opuesto, y su intersección es un octaedro donde los datos observacionales no deciden. La identidad y el par de Bell son vértices: por eso el ruido de disparos los empuja fuera. La mezcla 50/50 queda fuera de ambos. La mezcla 70/30 cae sobre una **arista** del tetraedro de los canales: es compatible con un canal, y por eso el criterio la llama `directa`.
+
+![Los dos tetraedros de correlaciones y los casos del capítulo, con valores exactos. La figura es una proyección: la posición respecto de cada cuerpo la dan las coordenadas de la leyenda.](figuras/cap116/fig6_tetrahedra.png){#fig-qjax116-geometria width=90%}
+
 ## Qué hace `qang.causal` v0.18 y dónde falla {#sec-qjax116-v018}
 
 `qang_causal_estimate` recibe los conteos de **un** qubit en las bases X, Y, Z antes y después de un tratamiento. Compara los dos vectores de Bloch $\mathbf r_0,\mathbf r_1$ y devuelve `coherent`, `confounder`, `mixed` o `null`. Sus cuatro pruebas unitarias pasan. Al salir de esos cuatro puntos aparecen problemas de tres tipos distintos, que no conviene mezclar.
+
+::: {.callout-warning}
+## Dos magnitudes llamadas `qg_S`
+En el núcleo (`qang.core`) $qg_S=H\big((1+qg_Z)/2\big)$, la entropía de Shannon del resultado en Z, entre 0 y 1. En `qang.causal` es la entropía lineal $1-\mathrm{Tr}\,\rho^2=(1-r^2)/2$, entre 0 y 0.5. En $|{+}\rangle$ la primera vale 1 y la segunda 0. En este capítulo, $qg_S$ es la de `qang.causal`.
+:::
 
 ### Defecto estadístico: falsos positivos
 
@@ -170,7 +185,7 @@ python tools/verify_cap116.py      # tablas de v0.18 y del criterio (NumPy)
 python tools/cap116_aer.py         # experimento en Qiskit Aer (varios minutos)
 python tools/cap116_figures.py     # las figuras del capítulo
 python tools/cap116_metrics.py     # las métricas híbridas
-python -m pytest -q --tb=short tests/test_verify_cap116.py
+python -m pytest -q --tb=short tests/test_verify_cap116.py tests/test_cap116_identidades.py
 ```
 
 Semillas: en la @tbl-qjax116-nulo, `2s+1` y `2s+2`; en la @tbl-qjax116-born, `10000+r`; en Aer, `1000r+17`.
@@ -200,5 +215,9 @@ flowchart LR
 
 ## Referencias del capítulo
 
+- F. Costa y S. Shrapnel, «Quantum causal modelling», *New Journal of Physics* **18**, 063032 (2016).
+- J.-M. A. Allen, J. Barrett, D. C. Horsman, C. M. Lee y R. W. Spekkens, «Quantum common causes and quantum causal models», *Physical Review X* **7**, 031021 (2017).
+- L. Hutter, R. Chaves, R. Nery, G. Moreno y D. J. Brod, «Quantifying quantum causal influences», arXiv:2210.04306.
+- J. Kübler y D. Braun, «Two-qubit causal structures and the geometry of positive qubit-maps», *New Journal of Physics* **20**, 083015 (2018).
 - I. L. Chuang y M. A. Nielsen, «Prescription for experimental determination of the dynamics of a quantum black box», *Journal of Modern Optics* **44**, 2455 (1997).
 - K. Ried, M. Agnew, L. Vermeyden, D. Janzing, R. W. Spekkens y K. J. Resch, «A quantum advantage for inferring causal structure», *Nature Physics* **11**, 414 (2015).

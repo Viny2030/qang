@@ -17,6 +17,19 @@ sys.path.insert(0, str(ROOT / "tools"))
 LANG = "en"
 ES = {
     "(a) Direct cause": "(a) Causa directa",
+    "discarded": "descartado",
+    "(a) Direct cause: channel": "(a) Causa directa: canal",
+    "(b) Common cause: shared state": "(b) Causa común: estado compartido",
+    "(c) Intervention do(A)": "(c) Intervención do(A)",
+    "prepare": "preparar",
+    "Channel (direct cause)": "Canal (causa directa)",
+    "Shared state (common cause)": "Estado compartido (causa común)",
+    "Both: undetermined": "Ambos: indeterminado",
+    "identity": "identidad",
+    "Bell pair": "par de Bell",
+    "classical confounder": "confusor clásico",
+    "50% channel + 50% Bell": "50 % canal + 50 % Bell",
+    "70% channel + 30% confounder": "70 % canal + 30 % confusor",
     "(b) Common cause": "(b) Causa común",
     "(c) Probabilistic mixture": "(c) Mezcla probabilística",
     "(d) Intervention do(A) on (c)": "(d) Intervención do(A) sobre (c)",
@@ -235,6 +248,94 @@ def topologies():
     plt.close(fig)
 
 
+def split_nodes():
+    """Grafos cuánticos de nodo dividido: cada nodo tiene entrada y salida."""
+    fig, axes = plt.subplots(3, 1, figsize=(7.5, 6.6))
+
+    def box(ax, x, y, text, dashed=False):
+        ax.add_patch(plt.Rectangle((x - 0.42, y - 0.24), 0.84, 0.48, fc="white", ec="black", lw=1.4,
+                                   ls="--" if dashed else "-", zorder=2))
+        ax.text(x, y, text, ha="center", va="center", fontsize=10, zorder=3)
+
+    def wire(ax, a, b, text="", color="black"):
+        ax.add_patch(FancyArrowPatch(a, b, arrowstyle="-|>", mutation_scale=12, lw=1.6,
+                                     color=color, shrinkA=0, shrinkB=0, zorder=1))
+        if text:
+            ax.text((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.17, text, ha="center", fontsize=10, color=color)
+
+    titles = ("(a) Direct cause: channel", "(b) Common cause: shared state", "(c) Intervention do(A)")
+    formulas = (r"$W=\rho_{A_{in}}\otimes J^{\mathcal{E}}_{A_{out}B_{in}}\otimes I_{B_{out}}$",
+                r"$W=\rho_{A_{in}B_{in}}\otimes I_{A_{out}B_{out}}$",
+                r"$\rho_B=\mathrm{Tr}_{A_{out}}[J^{\mathcal{E}}(\sigma^{T}\otimes I)]$")
+    for ax, title, formula in zip(axes, titles, formulas):
+        ax.set(xlim=(-0.2, 8.2), ylim=(-0.65, 1.55))
+        ax.axis("off")
+        ax.set_title(tr(title), fontsize=11, loc="left")
+        for x, name in ((2.0, "A"), (5.6, "B")):
+            ax.add_patch(plt.Rectangle((x - 0.55, -0.12), 2.1, 0.82, fc="#f0f0f0", ec="none", zorder=0))
+            ax.text(x + 0.5, -0.33, name, ha="center", fontsize=11, fontweight="bold")
+        box(ax, 2.0, 0.3, r"$A_{in}$")
+        box(ax, 3.0, 0.3, r"$A_{out}$")
+        box(ax, 5.6, 0.3, r"$B_{in}$")
+        box(ax, 6.6, 0.3, r"$B_{out}$")
+        ax.text(4.0, -0.58, formula, ha="center", fontsize=10)
+
+    ax = axes[0]
+    box(ax, 0.4, 0.3, r"$\rho$", True)
+    wire(ax, (0.82, 0.3), (1.58, 0.3))
+    wire(ax, (3.42, 0.3), (5.18, 0.3), r"$\mathcal{E}$", "#0072B2")
+    ax = axes[1]
+    box(ax, 4.0, 1.2, r"$\rho_{AB}$", True)
+    wire(ax, (3.58, 1.15), (2.0, 0.55), color="#D55E00")
+    wire(ax, (4.42, 1.15), (5.6, 0.55), color="#D55E00")
+    ax = axes[2]
+    wire(ax, (3.42, 0.3), (5.18, 0.3), r"$\mathcal{E}$", "#0072B2")
+    box(ax, 3.0, 1.2, r"$\sigma$")
+    wire(ax, (3.0, 0.96), (3.0, 0.55))
+    ax.text(3.6, 1.2, tr("prepare"), va="center", fontsize=9)
+    ax.plot([1.75, 2.25], [0.08, 0.52], color="#D55E00", lw=2.5, zorder=4)
+    ax.text(1.15, 0.3, tr("discarded"), ha="right", va="center", fontsize=9)
+    fig.tight_layout()
+    fig.savefig(target("fig5_split_nodes.png"), dpi=220)
+    plt.close(fig)
+
+
+def tetrahedra():
+    """Geometría de los valores singulares con signo de C (Kübler y Braun, 2018)."""
+    from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+    from cqi_cap116 import canonical_t
+
+    channel = np.array([[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]], float)
+    faces = ((0, 1, 2), (0, 1, 3), (0, 2, 3), (1, 2, 3))
+    octa = [[(a, 0, 0), (0, b, 0), (0, 0, c)] for a in (1, -1) for b in (1, -1) for c in (1, -1)]
+    fig = plt.figure(figsize=(7.5, 6.6))
+    ax = fig.add_subplot(projection="3d")
+    for verts, color, label in ((channel, "#0072B2", "Channel (direct cause)"),
+                                (-channel, "#D55E00", "Shared state (common cause)")):
+        ax.add_collection3d(Poly3DCollection([verts[list(f)] for f in faces], fc=color, alpha=0.07,
+                                             ec=color, lw=1.2))
+        ax.plot([], [], color=color, lw=3, label=tr(label))
+    ax.add_collection3d(Poly3DCollection(octa, fc="#777777", alpha=0.25, ec="#555555", lw=0.6))
+    ax.plot([], [], color="#777777", lw=6, alpha=0.5, label=tr("Both: undetermined"))
+
+    bell, zz, one = np.diag([1.0, -1, 1]), np.diag([0.0, 0, 1]), np.eye(3)
+    points = (("identity", one, "o"), ("Bell pair", bell, "s"), ("classical confounder", zz, "^"),
+              ("50% channel + 50% Bell", 0.5 * one + 0.5 * bell, "X"),
+              ("70% channel + 30% confounder", 0.7 * one + 0.3 * zz, "*"))
+    for label, c, marker in points:
+        t = canonical_t(c)
+        ax.scatter(*t, marker=marker, s=130 if marker == "*" else 70, color="black", depthshade=False,
+                   label=f"{tr(label)}  ({t[0]:.1f}, {t[1]:.1f}, {t[2]:.1f})")
+    ax.set(xlim=(-1, 1), ylim=(-1, 1), zlim=(-1, 1), xlabel="$t_1$", ylabel="$t_2$", zlabel="$t_3$")
+    ax.set(xticks=(-1, 0, 1), yticks=(-1, 0, 1), zticks=(-1, 0, 1))
+    ax.set_box_aspect((1, 1, 1))
+    ax.view_init(elev=20, azim=28)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 0.04), ncol=2, fontsize=8.5, frameon=False)
+    fig.subplots_adjust(left=0, right=1, top=1.02, bottom=0.14)
+    fig.savefig(target("fig6_tetrahedra.png"), dpi=220)
+    plt.close(fig)
+
+
 def circuits():
     from cap116_aer import GATES, classical_obs, common_do, common_obs, direct_obs
     panels = [("(a) Direct cause, observation (Z, Z)", direct_obs("Z", "Z", "ry60")),
@@ -257,3 +358,5 @@ if __name__ == "__main__":
         bloch_graphs()
         topologies()
         circuits()
+        split_nodes()
+        tetrahedra()
