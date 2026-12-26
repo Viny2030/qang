@@ -287,6 +287,13 @@ Every public name of every module: Appendix D of the book ([English](https://vin
 results should not be used as causal evidence without independent validation. Its `qg_S` is the linear entropy
 `(1 - r^2)/2`, in [0, 0.5], not the Shannon entropy `H((1 + qg_Z)/2)` of `qang.core`.
 
+## Exploratory: `qang.qtransformer`
+
+Building blocks for a quantum Transformer in qang coordinates: token embedding in qga, weight-conserving RBS mixing,
+kernel and QSP attention, Hamming-sector and multi-head attention and a small encoder (book chapters 117 and 118).
+It is a NumPy toy that is classically simulable: no dataset, no hardware and no measured advantage over a classical
+Transformer.
+
 ## The idea in one figure
 
 ![From the unit circle to qang](examples/unit_circle_qg.png)

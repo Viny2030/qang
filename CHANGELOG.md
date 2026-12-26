@@ -10,6 +10,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-26
+
+### Added (highlights)
+- `qang.causal` (**experimental**): two-qubit causal diagnostics in qang coordinates (CSI, Bures distance, correlator
+  matrix, CHSH maximum, shot simulation). Stress tests give false positives; do not use it as causal evidence.
+- `qang.qtransformer` (**exploratory**): qga token embedding, weight-conserving RBS layer, kernel and QSP attention,
+  Hamming-sector and multi-head attention, positional phase, encoder, temporal model, gradient diagnostics, noise
+  pipeline and gain protocol; chapters 117 and 118. Classically simulable toy: no dataset, hardware or measured gain.
+- New modules: `qacoustics`, `qdecibel`, `qopen`, `qqudit`, `qtelemetry`, `qu3g`, `theorems_lab` (exploratory; its
+  with/without qang comparisons show no advantage).
+- Banner image in the README.
+
+
 ### Fixed
 
 - Experiment verifiers F1-F4, F6 and F7: the "cone" phase was computed on a four-point loop (a square on the sphere). The exact cone phase is 1000*p0: 625, 750 and 875 qga instead of 655.96, 795.17 and 909.67.
@@ -22,6 +35,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   outside [-1, 1] instead of returning zero uncertainty. `compare_with_qang` in `qseismo` can raise for a displacement
   reading out of range (e.g. a negative peak displacement).
 - `qang.causal` is marked experimental.
+- `qang.qconcentration.levy_tail` returns P(X > x), and the readout bias bound in `qang.qleakage_hetero` is now the
+  exact worst case.
 
 ### Added
 - `examples/qg_classical_gating_comparison.py` + `tests/test_qg_classical_gating_comparison.py`: paired `tanh`, `sigmoid`, `cos_sigmoid_qg` (`cos(pi*sigmoid(x))`) classic gating; accuracy, saturation, gradient variance/norm, runtime; Chapter 23 ES/EN includes reproducible `n=3` pilot. No advantage for `cos_sigmoid_qg` is confirmed; optional PennyLane/PyTorch tests skip when unavailable.
