@@ -15,6 +15,7 @@ from typing import Iterable, List, Sequence, Tuple
 
 import numpy as np
 
+from qang.qga import cone_phase_qga
 from qang.geometric import geometric_phase_qg, pancharatnam_phase
 from qang.qecho import invert_readout
 from qang.qfalsify import binom_upper, decide
@@ -26,6 +27,7 @@ SHOTS: int = 65_536
 E01: float = 0.02
 E10: float = 0.06
 SEED: int = 21
+CONE_LOOP_POINTS = 4096
 N_ESTIMATES: int = 600
 ALPHA: float = 0.05
 SIGMA_QGA: float = float(angle_sigma_qga(SHOTS))
@@ -91,14 +93,23 @@ def falsify_angular(prediction_qga: float, samples: Sequence[float]) -> Tuple[st
 
 
 def geometric_cone_qga(qg_z: float) -> float:
-    """Fase geometrica de un cono cerrado, leida con geometric_phase_qg."""
-    theta = math.acos(max(-1.0, min(1.0, float(qg_z))))
+    """Fase geometrica exacta de un cono cerrado: 1000*p0 mod 1000 (angulo solido)."""
+    return float(cone_phase_qga(max(-1.0, min(1.0, float(qg_z)))))
+
+
+def pancharatnam_loop_qga(qg_z: float) -> float:
+    """Fase de Pancharatnam del mismo cono, como lazo discreto de CONE_LOOP_POINTS estados.
+
+    Calculo independiente del anterior; converge a la fase exacta con error O(1/N^2).
+    Un lazo de pocos puntos NO es un cono: con 4 puntos la fase es la de un cuadrado.
+    """
+    z = max(-1.0, min(1.0, float(qg_z)))
+    theta = math.acos(z)
     path = [
-        (math.sin(theta) * math.cos(a), math.sin(theta) * math.sin(a), float(qg_z))
-        for a in (0.0, math.pi / 2.0, math.pi, 3.0 * math.pi / 2.0)
+        (math.sin(theta) * math.cos(a), math.sin(theta) * math.sin(a), z)
+        for a in (2.0 * math.pi * k / CONE_LOOP_POINTS for k in range(CONE_LOOP_POINTS))
     ]
-    holonomy = geometric_phase_qg(path)
-    return phase_qga_from_complex(holonomy.value)
+    return phase_qga_from_complex(geometric_phase_qg(path).value)
 
 
 def pancharatnam_qga(states: Iterable[np.ndarray]) -> float:

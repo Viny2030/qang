@@ -175,11 +175,11 @@ Commit: `docs(cap27): XY walk with RBS, affine channels and varQTE rewritten on 
 
 ## F8 — Discrete time crystal: 500 qga between periods
 
-**Hypothesis H8 (`unverified`).** The DTC shifts the readout phase by 500 qga between consecutive periods and $\epsilon<0.15$ does not destroy period doubling in the toy model; the physical DTC claim is unverified (`unverified`). Operational hypothesis validated for this verification; `unverified` as a physical claim.
+**Hypothesis H8 (rejected, `simulated`).** The DTC shifts the readout phase by 500 qga between consecutive periods and $\epsilon<0.15$ does not destroy period doubling in the toy model. With $J_0t_2=0.02$ and $\epsilon=0.1$ the alternation breaks at period 8, so the second part is false (`simulated`). The physical DTC claim is unverified (`unverified`).
 
-**Theorem T8 (`exact` in the toy model).** $\phi(n+1)=\phi(n)+500 \bmod 1000$ qga (`exact` in the toy model).
+**Theorem T8 (`exact` in the toy model).** With $\epsilon=0$ every qubit satisfies $\langle Z\rangle_n=(-1)^n$, that is $\phi(n+1)=\phi(n)+500 \bmod 1000$ qga, for any $J_0$ and any disorder: $RX(\pi)$ swaps the populations and the $ZZ$ and $RZ$ gates do not change them. With $\epsilon\neq0$ the equality no longer holds.
 
-**Circuit design.** Four qubits in $|-\rangle^4$, $RX(\pi(1-\epsilon))$, long-range $ZZ$ couplings, $RZ(D_i)$ and $X$ measurement, with a weight-2 filter (`exact`). Real API calls: `QangPhi.from_complex`, `qga.azimuth_qga`, `qecho.invert_readout`, `qang.qfalsify.decide`/`binom_upper` and `sectors.filter_distribution` (`exact`; `tools/verify_exp_f8.py`).
+**Circuit design.** Four qubits in $|0\rangle^4$, $RX(\pi(1-\epsilon))$, long-range $ZZ$ couplings $J_0/|i-j|^{1.5}$, $RZ(D_i)$ with $D_i$ uniform in $[0,\pi]$ and $Z$ measurement, averaged over 50 disorder draws (`simulated`). The state $|-\rangle^4$ does not work here: it is an eigenstate of $RX$ and cannot alternate. The weight-2 filter is checked separately. Real API calls: `QangPhi.from_complex`, `qga.azimuth_qga`, `qecho.invert_readout`, `qang.qfalsify.decide`/`binom_upper` and `sectors.filter_distribution` (`exact`; `tools/verify_exp_f8.py`).
 
 **Quantitative falsification criterion.** Set `N=65536` shots, `sigma=0.622 qga`, `delta_5sigma=3.108 qga`, `p0=2*delta/1000=0.006216`, `alpha=0.05`, `M=600` independent estimates, `e01=0.02`, `e10=0.06` and `seed=21` (`exact`). Hits are compared with the decision of `qang.qfalsify.decide` via `binom_upper`: 600/600 hits give decision `confirmada` (`simulated`), and the shifted +50 qga (550.0 qga) and even (0.0 qga) controls are `refutada` (`simulated`). `tools/verify_exp_f8.py` prints `verify_exp_f8: OK` (`simulated`).
 
@@ -214,6 +214,12 @@ Commit: `docs(cap27): XY walk with RBS, affine channels and varQTE rewritten on 
 | `control` | `550.0 refutada` | `simulated` |
 | `even` | `0.0 refutada` | `simulated` |
 | `sector_weight2` | `6/16=0.375` | `exact` |
+| `maximum error with eps=0` | `< 1e-9` | `exact` |
+| `first broken period (J0*t2=0.02, eps=0.1)` | `8` | `simulated` |
+| `subharmonic component (J0*t2=0.02)` | `0.035` | `simulated` |
+| `first broken period (J0*t2=0.5, eps=0.1)` | `none in 100` | `simulated` |
+| `subharmonic component (J0*t2=0.5)` | `0.747` | `simulated` |
+| `H8` | `rejected` | `simulated` |
 | `DTC physics` | `not verified` | `unverified` |
 | `verifier` | `verify_exp_f8: OK` | `simulated` |
 
@@ -223,7 +229,7 @@ Commit: `docs(cap27): XY walk with RBS, affine channels and varQTE rewritten on 
 
 ![Causal DAG](figuras/causal/dag_qjax27.svg)
 
-> **Chapter causal inference:** Treatment ($T$): Odd-even trotter of $H_{XY}$ with RBS of angle $Jt$, affine channel composition $(M,\mathbf c)$ and varQTE with $R_Y(\theta)$ in qga · Outcome ($Y$): $\Sigma p=1$ exact, Trotter error $0.317\to0.0073$ ($64$ steps, RBS $5.0$ qga), site read $998,735,168,366,787,947$ m-qg, $+500\to+592$ m-qg, varQTE error $9.20\cdot10^{-5}$, $qg_Z=-\tanh(\omega\tau)$, separation $71.94484$ qga, FMO $35.975$ qga and DTC $500$ qga · Main confounders: $\gamma$ from $T_1$, offset $p$, $e_{01},e_{10}$, number of steps, unmodeled drift, and FMO/DTC parameters · Collider risk: sector symmetry filter and acceptance of unverified physical hypotheses · Scope: `exact` in simulated dynamics, channels and varQTE; Hubbard/RBM, Time Arrow, APC and Physical DTC `unverified`.
+> **Chapter causal inference:** Treatment ($T$): Odd-even trotter of $H_{XY}$ with RBS of angle $Jt$, affine channel composition $(M,\mathbf c)$ and varQTE with $R_Y(\theta)$ in qga · Outcome ($Y$): $\Sigma p=1$ exact, Trotter error $0.317\to0.0073$ ($64$ steps, RBS $5.0$ qga), site read $998,735,168,366,787,947$ m-qg, $+500\to+592$ m-qg, varQTE error $9.20\cdot10^{-5}$, $qg_Z=-\tanh(\omega\tau)$, separation $71.94484$ qga, FMO $35.975$ qga and DTC $500$ qga (only with $\epsilon=0$) · Main confounders: $\gamma$ from $T_1$, offset $p$, $e_{01},e_{10}$, number of steps, unmodeled drift, and FMO/DTC parameters · Collider risk: sector symmetry filter and acceptance of unverified physical hypotheses · Scope: `exact` in simulated dynamics, channels and varQTE; Hubbard/RBM, Time Arrow, APC and Physical DTC `unverified`.
 
 - **Treatment ($T$):** change Trotter steps, channels and varQTE parameter.
 - **Outcome ($Y$):** simulation error, weights in m-qg, phase in qga and fixed point $\tanh$.

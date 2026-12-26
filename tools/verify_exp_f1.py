@@ -12,10 +12,12 @@ import math
 import sys
 from pathlib import Path
 
+import jax
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from qang.qscramble import haar_unitary, yoshida_kitaev
 from qang.geometric import state_from_bloch
 from qang.sectors import filter_distribution
 from tools.verify_exp_common import (
@@ -27,6 +29,7 @@ from tools.verify_exp_common import (
     emit,
     falsify_angular,
     geometric_cone_qga,
+    pancharatnam_loop_qga,
     noisy_phase_samples,
     pancharatnam_qga,
     signal_phase_qga,
@@ -43,22 +46,14 @@ def page_renyi2(n_qubits: int) -> list[float]:
     return out
 
 
-def pancharatnam_loop_qga(qg_z: float) -> float:
-    """Lazo conico evaluated con pancharatnam_phase en cuatro estados."""
-    theta = math.acos(max(-1.0, min(1.0, qg_z)))
-    states = [
-        state_from_bloch((math.sin(theta) * math.cos(a), math.sin(theta) * math.sin(a), qg_z))
-        for a in (0.0, math.pi / 2.0, math.pi, 3.0 * math.pi / 2.0)
-    ]
-    return pancharatnam_qga(states)
-
-
 def main() -> None:
     """Ejecuta la verificacion y imprime cada resultado con su etiqueta."""
     rng = np.random.default_rng(SEED)
     d_a, d_d = 2, 4
     full_dim = 16
-    pf = 1.0 / d_a**2
+    # Decodificador de Yoshida-Kitaev con U Haar (10 qubits): P y F se calculan, no se asignan.
+    p_epr, f_epr, f_qg = yoshida_kitaev(haar_unitary(jax.random.PRNGKey(SEED), full_dim), 3, 2)
+    pf = round(p_epr * f_epr, 12)
     otoc_haar = -1.0 / (full_dim**2 - 1)
     s2 = page_renyi2(8)
     signal = pf
@@ -78,6 +73,8 @@ def main() -> None:
         [
             ("shots", SHOTS, "exact"),
             ("5sigma_qga", round(DELTA_5SIGMA_QGA, 6), "exact"),
+            ("P_EPR", round(p_epr, 6), "simulado"),
+            ("F_EPR", round(f_epr, 6), "simulado"),
             ("P*F", pf, "exact"),
             ("OTOC_Haar", round(otoc_haar, 9), "exact"),
             ("S2_Page_k1..7", [round(v, 3) for v in s2], "exact"),
@@ -96,8 +93,9 @@ def main() -> None:
             ("firewall_interpretation", "sin evidencia", "unverified"),
         ],
     )
-    assert abs(pf - 0.25) < 1e-12
-    assert abs(cone - panch) < 1e-6
+    assert abs(p_epr * f_epr - 1.0 / d_a**2) < 1e-10
+    assert abs(f_epr - f_qg) < 1e-10
+    assert circular_distance_qga(cone, panch) < 1e-3
     assert abs(float(np.mean(samples)) - prediction) < DELTA_5SIGMA_QGA
     assert verdict == "confirmada" and control_verdict == "refutada"
     assert abs(float(filtered.sum()) - 1.0) < 1e-12

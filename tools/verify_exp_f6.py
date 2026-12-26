@@ -26,6 +26,7 @@ from tools.verify_exp_common import (
     emit,
     falsify_angular,
     geometric_cone_qga,
+    pancharatnam_loop_qga,
     noisy_phase_samples,
     pancharatnam_qga,
     signal_phase_qga,
@@ -36,18 +37,6 @@ NU_HZ = 1.11e12
 T_PS = 1.0
 DG_AT_KCAL_MOL = 0.57
 DG_GC_KCAL_MOL = -0.11
-
-
-def pancharatnam_loop_qga(qg_z: float) -> float:
-    """Lazo conico evaluado con pancharatnam_phase sobre estados de Bloch."""
-    theta = math.acos(max(-1.0, min(1.0, qg_z)))
-    states = [
-        state_from_bloch(
-            (math.sin(theta) * math.cos(a), math.sin(theta) * math.sin(a), qg_z)
-        )
-        for a in (0.0, math.pi / 2.0, math.pi, 3.0 * math.pi / 2.0)
-    ]
-    return pancharatnam_qga(states)
 
 
 def main() -> None:
@@ -116,7 +105,7 @@ def main() -> None:
     assert zero_separation > DELTA_5SIGMA_QGA
     assert verdict == "confirmada"
     assert control_verdict == "refutada" and zero_verdict == "refutada"
-    assert abs(cone - panch) < 1e-6
+    assert circular_distance_qga(cone, panch) < 1e-3
     print("verify_exp_f6: OK")
 
 

@@ -10,6 +10,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Experiment verifiers F1-F4, F6 and F7: the "cone" phase was computed on a four-point loop (a square on the sphere). The exact cone phase is 1000*p0: 625, 750 and 875 qga instead of 655.96, 795.17 and 909.67.
+- Chapter 2 (Spanish): sign of d^2C/dq^2, which is +qg_kappa.
+- F8: the described circuit started in an eigenstate of the drive and could not alternate. It is now simulated, and hypothesis H8 is rejected for J0*t2 = 0.02 (alternation breaks at period 8).
+- F1: P*F is computed from the Yoshida-Kitaev decoder (10 qubits, not 8) instead of being assigned.
+
 ### Changed
 - `qorbit`, `qocean`, `qseismo`, `qatmos`: the shot-noise and shot-budget functions now raise `ValueError` for `qg_z`
   outside [-1, 1] instead of returning zero uncertainty. `compare_with_qang` in `qseismo` can raise for a displacement

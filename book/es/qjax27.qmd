@@ -195,11 +195,11 @@ Commit: `docs(cap27): XY/caminata con RBS, canales afines y varQTE sobre Cap. 1-
 ## F8 — Cristal de tiempo discreto: 500 qga entre periodos
 *F8 — Discrete Time Crystal: 500 qga Between Periods*
 
-**Hipótesis H8 (`unverified`).** El DTC desplaza la fase leída 500 qga entre periodos consecutivos y $\epsilon<0.15$ no destruye la duplicación en el modelo de juguete; la afirmación física de DTC no está verificada (`unverified`). Hipótesis operativa validada para esta verificación; `unverified` como afirmación física.
+**Hipótesis H8 (rechazada, `simulado`).** El DTC desplaza la fase leída 500 qga entre periodos consecutivos y $\epsilon<0.15$ no destruye la duplicación en el modelo de juguete. Con $J_0t_2=0.02$ y $\epsilon=0.1$ la alternancia se rompe en el periodo 8, así que la segunda parte es falsa (`simulado`). La afirmación física de DTC no está verificada (`unverified`).
 
-**Teorema T8 (`exact` en el modelo).** $\phi(n+1)=\phi(n)+500 \bmod 1000$ qga (`exact` en el modelo).
+**Teorema T8 (`exact` en el modelo).** Con $\epsilon=0$, cada qubit cumple $\langle Z\rangle_n=(-1)^n$, es decir $\phi(n+1)=\phi(n)+500 \bmod 1000$ qga, para cualquier $J_0$ y cualquier desorden: $RX(\pi)$ invierte las poblaciones y las compuertas $ZZ$ y $RZ$ no las cambian. Con $\epsilon\neq0$ la igualdad deja de valer.
 
-**Diseño del circuito.** Cuatro qubits en $|-\rangle^4$, $RX(\pi(1-\epsilon))$, acoplos $ZZ$ de largo alcance, $RZ(D_i)$ y medición $X$, con filtro de peso 2 (`exact`). Llamadas reales de la API: `QangPhi.from_complex`, `qga.azimuth_qga`, `qecho.invert_readout`, `qang.qfalsify.decide`/`binom_upper` y `sectors.filter_distribution` (`exact`; `tools/verify_exp_f8.py`).
+**Diseño del circuito.** Cuatro qubits en $|0\rangle^4$, $RX(\pi(1-\epsilon))$, acoplos $ZZ$ de largo alcance $J_0/|i-j|^{1.5}$, $RZ(D_i)$ con $D_i$ uniforme en $[0,\pi]$ y medición $Z$, promediado sobre 50 realizaciones del desorden (`simulado`). El estado $|-\rangle^4$ no sirve aquí: es autoestado de $RX$ y no puede alternar. El filtro de peso 2 se comprueba aparte. Llamadas reales de la API: `QangPhi.from_complex`, `qga.azimuth_qga`, `qecho.invert_readout`, `qang.qfalsify.decide`/`binom_upper` y `sectors.filter_distribution` (`exact`; `tools/verify_exp_f8.py`).
 
 **Criterio cuantitativo de falsación.** Se fija `N=65536` shots, `sigma=0.622 qga`, `delta_5sigma=3.108 qga`, `p0=2*delta/1000=0.006216`, `alpha=0.05` y `M=600` estimaciones independientes, `e01=0.02`, `e10=0.06` y `seed=21` (`exact`). Los `hits` se contrastan con la decisión de `qang.qfalsify.decide` vía `binom_upper`: 600/600 aciertos dan decisión `confirmada` (`simulado`), y los controles desplazado +50 qga (550.0 qga) y par (0.0 qga) quedan `refutada` (`simulado`). `tools/verify_exp_f8.py` imprime `verify_exp_f8: OK` (`simulado`).
 
@@ -234,6 +234,12 @@ Commit: `docs(cap27): XY/caminata con RBS, canales afines y varQTE sobre Cap. 1-
 | `control` | `550.0 refutada` | `simulado` |
 | `even` | `0.0 refutada` | `simulado` |
 | `sector_weight2` | `6/16=0.375` | `exact` |
+| `error máximo con eps=0` | `< 1e-9` | `exact` |
+| `primer periodo roto (J0*t2=0.02, eps=0.1)` | `8` | `simulado` |
+| `componente subarmónica (J0*t2=0.02)` | `0.035` | `simulado` |
+| `primer periodo roto (J0*t2=0.5, eps=0.1)` | `ninguno en 100` | `simulado` |
+| `componente subarmónica (J0*t2=0.5)` | `0.747` | `simulado` |
+| `H8` | `rechazada` | `simulado` |
 | `fisica DTC` | `no verificada` | `unverified` |
 | `verificador` | `verify_exp_f8: OK` | `simulado` |
 
@@ -243,7 +249,7 @@ Commit: `docs(cap27): XY/caminata con RBS, canales afines y varQTE sobre Cap. 1-
 
 ![DAG causal](figuras/causal/dag_qjax27.svg)
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): Trotter par-impar de $H_{XY}$ con RBS de ángulo $Jt$, composición de canales afines $(M,\mathbf c)$ y varQTE con $R_Y(\theta)$ en qga · Desenlace ($Y$): $\Sigma p=1$ exacto, error Trotter $0.317\to0.0073$ ($64$ pasos, RBS $5.0$ qga), lectura por sitio $[998,735,168,366,787,947]$ m-qg, $+500\to+592$ m-qg, error varQTE $9.20\cdot10^{-5}$, $qg_Z=-\tanh(\omega\tau)$, separación $71.94484$ qga, FMO $35.975$ qga y DTC $500$ qga · Confusores principales: $\gamma$ de $T_1$, desfase $p$, $e_{01},e_{10}$, número de pasos, deriva no modelada y parámetros FMO/DTC · Riesgo de colisionador: filtro de simetría de sector y aceptación de hipótesis físicas no verificadas · Alcance: `exact` en dinámica, canales y varQTE simulados; Hubbard/RBM, flecha temporal, APC y DTC físico `unverified`.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): Trotter par-impar de $H_{XY}$ con RBS de ángulo $Jt$, composición de canales afines $(M,\mathbf c)$ y varQTE con $R_Y(\theta)$ en qga · Desenlace ($Y$): $\Sigma p=1$ exacto, error Trotter $0.317\to0.0073$ ($64$ pasos, RBS $5.0$ qga), lectura por sitio $[998,735,168,366,787,947]$ m-qg, $+500\to+592$ m-qg, error varQTE $9.20\cdot10^{-5}$, $qg_Z=-\tanh(\omega\tau)$, separación $71.94484$ qga, FMO $35.975$ qga y DTC $500$ qga (solo con $\epsilon=0$) · Confusores principales: $\gamma$ de $T_1$, desfase $p$, $e_{01},e_{10}$, número de pasos, deriva no modelada y parámetros FMO/DTC · Riesgo de colisionador: filtro de simetría de sector y aceptación de hipótesis físicas no verificadas · Alcance: `exact` en dinámica, canales y varQTE simulados; Hubbard/RBM, flecha temporal, APC y DTC físico `unverified`.
 
 - **Tratamiento ($T$):** cambiar pasos de Trotter, canales y parámetro varQTE.
 - **Desenlace ($Y$):** error de simulación, pesos en m-qg, fase en qga y punto fijo $\tanh$.

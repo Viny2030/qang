@@ -33,7 +33,9 @@ from tools.verify_exp_common import (
     SHOTS,
     emit,
     falsify_angular,
+    circular_distance_qga,
     geometric_cone_qga,
+    pancharatnam_loop_qga,
     noisy_phase_samples,
     pancharatnam_qga,
     signal_phase_qga,
@@ -43,18 +45,6 @@ from tools.verify_exp_common import (
 def calabrese_cardy_s2(l: int, n: int, c: float = 1.0, s0: float = 0.0) -> float:
     """Entropia de entrelazamiento Calabrese-Cardy (`exact`, identidad)."""
     return (c / 6.0) * math.log2((2.0 * n / math.pi) * math.sin(math.pi * l / n)) + s0
-
-
-def pancharatnam_loop_qga(qg_z: float) -> float:
-    """Lazo conico evaluado con pancharatnam_phase sobre estados de Bloch."""
-    theta = math.acos(max(-1.0, min(1.0, qg_z)))
-    states = [
-        state_from_bloch(
-            (math.sin(theta) * math.cos(a), math.sin(theta) * math.sin(a), qg_z)
-        )
-        for a in (0.0, math.pi / 2.0, math.pi, 3.0 * math.pi / 2.0)
-    ]
-    return pancharatnam_qga(states)
 
 
 def main() -> None:
@@ -115,7 +105,7 @@ def main() -> None:
     assert abs(s4 - 0.8220) < 1e-9
     errors = [abs(c - 1.0) for c in fit_c]
     assert all(later < earlier for earlier, later in zip(errors, errors[1:])) and errors[-1] < 0.01
-    assert abs(cone - panch) < 1e-6
+    assert circular_distance_qga(cone, panch) < 1e-3
     assert abs(signal - 0.24484) < 1e-12
     assert abs(prediction - 244.84) < 1e-6
     assert verdict == "confirmada" and control_verdict == "refutada"
