@@ -1,0 +1,119 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-27"
+lang: en
+---
+
+# One-hot graph colouring: per-node filter, T1 bias and shot budget {#sec-qjax120}
+
+*Capítulo 120 - Coloreado de grafos en one-hot: filtro por nodo, sesgo por T1 y presupuesto de disparos*
+
+**Exact density-matrix simulation, `qang.qcolor`.** `exact` for the identities of the noise model; `simulated` for sampling. Backend `python-numpy`, `seed=175006`. No hardware.
+
+> **Strict separation.** QAOA with an XY mixer and filtering by post-selection are known techniques. `qang` neither creates nor improves them: it implements the readout, tests the identities and computes the shot budget. There is no advantage over a classical algorithm (`no gain`): brute force colours these graphs.
+
+## The problem
+
+A graph with $n$ nodes and $c$ colours uses one qubit per (node, colour) pair, $nc$ in total. An outcome is **valid** if every node has exactly one 1: there are $c^n$ valid outcomes among $2^{nc}$. The initial state is one W state per node; each layer applies a phase on edges with equal colours and an XY mixer inside each node, which conserves the weight of each node (Hadfield *et al.*; Wang *et al.*). Without noise the state never leaves the valid set.
+
+Two cases are used: the triangle with $c=3$ (9 qubits) and the 4-node cycle with $c=2$ (8 qubits). The one-layer angles, (phase, mixer) in `qga`, were chosen on the ideal simulation with a 25 `qga` grid: $(425,75)$ and $(125,175)$. With three layers those angles are **repeated**, not optimised: on the triangle this makes the result worse ($1.160$ conflicts against $0.424$ with one layer, and $1$ at random). The three layers are there to study noise, not to optimise.
+
+## The filter under equal $T_1$
+
+Let $\gamma$ be the relaxation probability per qubit and per layer. All valid outcomes have Hamming weight $n$, so the no-jump Kraus operator is proportional to the identity on them. Any jump lowers the weight, and the circuit conserves weight, so there is no way back into the valid set. Therefore:
+
+$$P_{\mathrm{filtered}}=P_{\mathrm{ideal}},\qquad f_{\mathrm{kept}}=(1-\gamma)^{n\,L},$$
+
+with $L$ layers. The fraction **does not depend on the number of colours**. A "layer" is a noise step of the model, not the real gate depth, which grows with $c$ and with the graph degree.
+
+The witness $W=1000\,(\overline{qg_Z}-(1-2/c))$ is $0$ when there is one excitation per node and $2000\,(1-(1-\gamma)^L)/c$ m-qg under $T_1$.
+
+## Without the filter there seem to be fewer conflicts
+
+A relaxed qubit erases a colour, and a node without a colour clashes with nobody. The raw mean number of conflicts falls **below** the ideal one: the circuit looks better than it is.
+
+| Case | $L$ | $\gamma$ | kept $f$ | ideal conflicts | raw | filtered | shots for 1000 valid |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| triangle | 1 | 0.02 | 0.941192 | 0.424127 | 0.407332 | 0.424127 | 1063 |
+| triangle | 1 | 0.05 | 0.857375 | 0.424127 | 0.382775 | 0.424127 | 1167 |
+| triangle | 3 | 0.02 | 0.833748 | 1.160190 | 1.012461 | 1.160190 | 1200 |
+| triangle | 3 | 0.05 | 0.630249 | 1.160190 | 0.821530 | 1.160190 | 1587 |
+| 4-cycle | 1 | 0.02 | 0.922368 | 1.048943 | 1.007405 | 1.048943 | 1085 |
+| 4-cycle | 1 | 0.05 | 0.814506 | 1.048943 | 0.946671 | 1.048943 | 1228 |
+| 4-cycle | 3 | 0.02 | 0.784717 | 0.879293 | 0.799365 | 0.879293 | 1275 |
+| 4-cycle | 3 | 0.05 | 0.540360 | 0.879293 | 0.689103 | 0.879293 | 1851 |
+
+**The filter does not add correct colourings per shot.** An invalid outcome was never a colouring, so $\Pr_{\mathrm{raw}}(\text{proper})=f\cdot\Pr_{\mathrm{filtered}}(\text{proper})$. What it fixes is the estimate, and the price is shots.
+
+By the law $(1-\gamma)^{nL}$, with $\gamma=0.02$ and $L=3$ the kept fraction would be $0.545$ with 10 nodes and $0.048$ with 50 (extrapolation of the formula, not simulated).
+
+In a sample of $20000$ shots (triangle, $L=1$, $\gamma=0.05$, `seed=175006`) $0.8595$ are kept; raw conflicts give $0.3760$ and filtered ones $0.4148$, against $0.4241$ ideal.
+
+## Where the filter does not reach
+
+**Dephasing.** It does not change the weight: the kept fraction is $1$ and the filter does nothing. On the triangle with $L=3$, the $L_1$ distance to the ideal distribution is $0.164$ with $p=0.02$ and $0.347$ with $p=0.05$. Dephasing after the last layer is invisible to a $Z$ measurement, so it only shows with several layers.
+
+**Readout errors.** Two flipped bits in the same node (the 1 read as 0 and a 0 read as 1) give another valid colour and pass the filter. With $e_{01}=e_{10}=0.03$ (triangle, $L=1$, no other noise) $0.765$ are kept and an $L_1$ distance of $0.0102$ remains; with $0.01$, $0.914$ and $0.0011$.
+
+## API and reproducible check
+
+```bash
+python tools/verify_qcolor.py
+python -m pytest -q --tb=short tests/test_qcolor.py
+```
+
+```python
+from qang import qcolor
+
+angles = [(425.0, 75.0)]
+ideal = qcolor.run_qaoa(3, 3, qcolor.TRIANGLE, angles)
+raw = qcolor.run_qaoa(3, 3, qcolor.TRIANGLE, angles, t1=0.05)
+filtered, kept = qcolor.filter_coloring(raw, 3, 3)
+cost = qcolor.conflicts(3, 3, qcolor.TRIANGLE)
+print(kept, qcolor.kept_fraction(0.05, 3, 1))
+print(ideal @ cost, raw @ cost, filtered @ cost)
+print(qcolor.witness_mqg(raw, 3, 3), qcolor.shots_needed(1000, kept))
+```
+
+## Contrast: without qang vs. with qang
+
+| Aspect | Without qang | With qang (`qang.qcolor`) | Status |
+| :--- | :--- | :--- | :--- |
+| Per-node filter | standard post-selection | the same, tested | `exact` under equal $T_1$ |
+| Kept fraction | $(1-\gamma)^{nL}$ | the same | `exact` |
+| Register readout | Hamming weight | witness in m-qg | `exact`; same information |
+| Advantage due to qang | - | none | `no gain` |
+
+## Frontier
+
+Left out: $T_1$ differing between qubits, errors of the gates that implement the mixer (they can take states out of the sector and bring them back), crosstalk, leakage out of the qubit, large graphs (the density matrix stops at 10 qubits) and hardware. Chapter 28 treats the "exactly K" constraint on a single register; this one extends it to a product of sectors.
+
+**References.** S. Hadfield, Z. Wang, B. O'Gorman, E. G. Rieffel, D. Venturelli and R. Biswas, *Algorithms* **12**, 34 (2019), doi:10.3390/a12020034. Z. Wang, N. C. Rubin, J. M. Dominy and E. G. Rieffel, *Phys. Rev. A* **101**, 012320 (2020), arXiv:1904.09314.
+
+## Causal inference {#sec-causal-qjax120}
+
+![Causal DAG](figuras/causal/dag_qjax120.svg)
+
+> **Causal inference of the chapter:** Treatment ($T$): apply the per-node filter to the outcomes → Outcome ($Y$): estimated conflicts → Main confounders: $T_1$, dephasing, readout errors and choice of angles → Scope: `simulated`; identities `exact` in the noise model; no hardware.
+
+- **Treatment ($T$):** per-node filter against the raw mean.
+- **Outcome ($Y$):** estimated conflicts and proper colourings per shot.
+- **Confounders ($Z$):** $\gamma$, dephasing, $e_{01}$, $e_{10}$, number of layers and angles.
+- **Mediators ($M$):** fraction of kept shots.
+- **Collider / selection bias:** choosing the graph or the angles by the result.
+- **Assumptions:** equal $T_1$ on all qubits and noise independent between layers.
+- **Threats:** using the equality filtered = ideal outside that model.
+- **Scope:** `simulated`; `no gain` attributable to `qang`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: T1/dephasing/readout/angles] --> T[T: per-node filter]
+  Z --> Y[Y: estimated conflicts]
+  T --> M[M: kept shots]
+  M --> Y
+  T --> Y
+  C[C: instance picked by its result]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

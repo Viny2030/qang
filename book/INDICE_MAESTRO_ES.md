@@ -717,6 +717,8 @@ hasta que exista una corrida real (Parte X).
 118.1 Bloques 5-12 en `qang.qtransformer` (`sector_attention_qg`, `multihead_sector_attention_qg`, `positional_phase_qga`, `QTransformerEncoder`, `temporal_q_transformer`, `trainability_diagnostics`, `robust_inference_pipeline`, `preregistered_gain_protocol`) contrastados con `qang.sectors`, `qang.qga`, `qang.qmitigation_alloc`, `qang.qshots` y `qang.qfalsify`; `tools/verify_qtransformer.py`, `tests/test_qtransformer.py` (119 pruebas), `book/es/qjax118.qmd`; `backend=python-numpy`, `seed=175006`, `total_max_gap=4.441e-12`, `kept=0.920000`, `leakage=0.080000`, `qg_ZZ=0.178707`, `berry_qga(media=700.000)`, `qg(media=0.600000, desvío=0.227870, varianza=5.192485e-02)`, `gap_F4=2.220e-16`, `gap_raw=0.624743`, `alloc=4000`, `decision=sin_datos`, `measured_gain=0`; `modelado teórico exploratorio / unverified`, sin dataset ni hardware, `no gain`, cero `measured_gain`.
 ### Capítulo 119. El cuadrado mágico de Mermin-Peres en unidades `qg`: umbral de ruido y presupuesto de rondas. `book/es/qjax119.qmd`
 119.1 `qang.qmagic`: límite clásico 8/9, valor cuántico 1, umbrales de visibilidad, lectura y T1, y rondas; `tools/verify_qmagic.py`, `tests/test_qmagic.py`; simulado, sin hardware ni ventaja atribuible a qang.
+### Capítulo 120. Coloreado de grafos en one-hot: filtro por nodo, sesgo por T1 y presupuesto de disparos. `book/es/qjax120.qmd`
+120.1 `qang.qcolor`: QAOA con mezclador XY, filtro por nodo, fracción conservada `(1-γ)^(nL)`, sesgo de conflictos sin filtro, desfase y errores de lectura; `tools/verify_qcolor.py`, `tests/test_qcolor.py`; simulado, sin hardware, `no gain`.
 
 
 ---

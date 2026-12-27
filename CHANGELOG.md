@@ -13,6 +13,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Added
 - `qang.qmagic` and chapter 119 (ES/EN): Mermin-Peres magic square game, exhaustive classical bound, noise
   thresholds and round budget. Simulation only; the advantage belongs to the protocol, not to qang.
+- `qang.qcolor` and chapter 120 (ES/EN): one-hot graph colouring, per-node symmetry filter, T1 bias of the raw
+  conflict estimate and shot budget. Density-matrix simulation only; no gain over classical colouring.
 
 ## [0.25.0] - 2026-12-26
 

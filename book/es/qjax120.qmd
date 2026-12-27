@@ -1,0 +1,119 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-27"
+lang: es
+---
+
+# Coloreado de grafos en one-hot: filtro por nodo, sesgo por T1 y presupuesto de disparos {#sec-qjax120}
+
+*Chapter 120 - One-hot graph colouring: per-node filter, T1 bias and shot budget*
+
+**Simulación exacta con matriz densidad, `qang.qcolor`.** `exact` para las identidades del modelo de ruido; `simulado` para el muestreo. Backend `python-numpy`, `seed=175006`. Sin hardware.
+
+> **Separación estricta.** El QAOA con mezclador XY y el filtrado por post-selección son técnicas conocidas. `qang` no las crea ni las mejora: implementa la lectura, prueba las identidades y calcula el presupuesto de disparos. No hay ventaja sobre un algoritmo clásico (`no gain`): estos grafos se colorean por fuerza bruta.
+
+## El problema
+
+Un grafo de $n$ nodos y $c$ colores usa un qubit por par (nodo, color), $nc$ en total. Una lectura es **válida** si cada nodo tiene exactamente un 1: hay $c^n$ lecturas válidas entre $2^{nc}$. El estado inicial es un estado W por nodo; cada capa aplica una fase sobre las aristas del mismo color y un mezclador XY dentro de cada nodo, que conserva el peso de cada nodo (Hadfield *et al.*; Wang *et al.*). Sin ruido el estado nunca sale del conjunto válido.
+
+Se usan dos casos: el triángulo con $c=3$ (9 qubits) y el ciclo de 4 nodos con $c=2$ (8 qubits). Los ángulos de una capa, (fase, mezclador) en `qga`, se eligieron en la simulación ideal con una rejilla de 25 `qga`: $(425,75)$ y $(125,175)$. Con tres capas se **repiten** esos ángulos, sin optimizar: en el triángulo eso empeora el resultado ($1.160$ conflictos frente a $0.424$ con una capa, y $1$ al azar). Las tres capas sirven aquí para estudiar el ruido, no para optimizar.
+
+## El filtro bajo $T_1$ igual
+
+Sea $\gamma$ la probabilidad de relajación por qubit y por capa. Todas las lecturas válidas tienen peso de Hamming $n$, así que el operador de Kraus sin salto es proporcional a la identidad sobre ellas. Cualquier salto reduce el peso, y el circuito conserva el peso, así que no se vuelve al conjunto válido. Por lo tanto:
+
+$$P_{\mathrm{filtrado}}=P_{\mathrm{ideal}},\qquad f_{\mathrm{conservada}}=(1-\gamma)^{n\,L},$$
+
+con $L$ capas. La fracción **no depende del número de colores**. "Capa" es un paso de ruido del modelo, no la profundidad real en compuertas, que crece con $c$ y con el grado del grafo.
+
+El testigo $W=1000\,(\overline{qg_Z}-(1-2/c))$ vale $0$ si hay una excitación por nodo y $2000\,(1-(1-\gamma)^L)/c$ m-qg bajo $T_1$.
+
+## Sin filtro los conflictos parecen menos
+
+Un qubit relajado borra un color, y un nodo sin color no choca con nadie. El promedio crudo de conflictos queda **por debajo** del ideal: el circuito parece mejor de lo que es.
+
+| Caso | $L$ | $\gamma$ | $f$ conservada | conflictos ideal | crudo | filtrado | disparos para 1000 válidos |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| triángulo | 1 | 0.02 | 0.941192 | 0.424127 | 0.407332 | 0.424127 | 1063 |
+| triángulo | 1 | 0.05 | 0.857375 | 0.424127 | 0.382775 | 0.424127 | 1167 |
+| triángulo | 3 | 0.02 | 0.833748 | 1.160190 | 1.012461 | 1.160190 | 1200 |
+| triángulo | 3 | 0.05 | 0.630249 | 1.160190 | 0.821530 | 1.160190 | 1587 |
+| ciclo 4 | 1 | 0.02 | 0.922368 | 1.048943 | 1.007405 | 1.048943 | 1085 |
+| ciclo 4 | 1 | 0.05 | 0.814506 | 1.048943 | 0.946671 | 1.048943 | 1228 |
+| ciclo 4 | 3 | 0.02 | 0.784717 | 0.879293 | 0.799365 | 0.879293 | 1275 |
+| ciclo 4 | 3 | 0.05 | 0.540360 | 0.879293 | 0.689103 | 0.879293 | 1851 |
+
+**El filtro no aumenta las coloraciones correctas por disparo.** Una lectura inválida nunca era una coloración, así que $\Pr_{\mathrm{crudo}}(\text{propia})=f\cdot\Pr_{\mathrm{filtrado}}(\text{propia})$. Lo que corrige es la estimación, y el precio son disparos.
+
+Por la ley $(1-\gamma)^{nL}$, con $\gamma=0.02$ y $L=3$ la fracción conservada sería $0.545$ con 10 nodos y $0.048$ con 50 (extrapolación de la fórmula, no simulada).
+
+En un muestreo de $20000$ disparos (triángulo, $L=1$, $\gamma=0.05$, `seed=175006`) se conserva $0.8595$; los conflictos crudos dan $0.3760$ y los filtrados $0.4148$, frente a $0.4241$ ideal.
+
+## Dónde el filtro no llega
+
+**Desfase.** No cambia el peso: la fracción conservada es $1$ y el filtro no hace nada. En el triángulo con $L=3$, la distancia $L_1$ a la distribución ideal es $0.164$ con $p=0.02$ y $0.347$ con $p=0.05$. El desfase posterior a la última capa no se ve al medir en $Z$; por eso aparece recién con varias capas.
+
+**Errores de lectura.** Dos bits cambiados en el mismo nodo (el 1 se lee 0 y un 0 se lee 1) dan otro color válido y pasan el filtro. Con $e_{01}=e_{10}=0.03$ (triángulo, $L=1$, sin otro ruido) se conserva $0.765$ y queda una distancia $L_1=0.0102$; con $0.01$, $0.914$ y $0.0011$.
+
+## API y verificación reproducible
+
+```bash
+python tools/verify_qcolor.py
+python -m pytest -q --tb=short tests/test_qcolor.py
+```
+
+```python
+from qang import qcolor
+
+angles = [(425.0, 75.0)]
+ideal = qcolor.run_qaoa(3, 3, qcolor.TRIANGLE, angles)
+raw = qcolor.run_qaoa(3, 3, qcolor.TRIANGLE, angles, t1=0.05)
+filtered, kept = qcolor.filter_coloring(raw, 3, 3)
+cost = qcolor.conflicts(3, 3, qcolor.TRIANGLE)
+print(kept, qcolor.kept_fraction(0.05, 3, 1))
+print(ideal @ cost, raw @ cost, filtered @ cost)
+print(qcolor.witness_mqg(raw, 3, 3), qcolor.shots_needed(1000, kept))
+```
+
+## Contraste: sin qang vs. con qang
+
+| Aspecto | Sin qang | Con qang (`qang.qcolor`) | Estatus |
+| :--- | :--- | :--- | :--- |
+| Filtro por nodo | post-selección estándar | la misma, probada | `exact` bajo $T_1$ igual |
+| Fracción conservada | $(1-\gamma)^{nL}$ | la misma | `exact` |
+| Lectura del registro | peso de Hamming | testigo en m-qg | `exact`; misma información |
+| Ventaja debida a qang | - | ninguna | `no gain` |
+
+## Frontera
+
+Quedan fuera: $T_1$ distinto entre qubits, errores de las compuertas que implementan el mezclador (pueden sacar estados del sector y devolverlos), diafonía, fugas fuera del qubit, grafos grandes (la matriz densidad llega a 10 qubits) y hardware. El capítulo 28 trata la restricción «exactamente K» sobre un solo registro; este la extiende a un producto de sectores.
+
+**Referencias.** S. Hadfield, Z. Wang, B. O'Gorman, E. G. Rieffel, D. Venturelli y R. Biswas, *Algorithms* **12**, 34 (2019), doi:10.3390/a12020034. Z. Wang, N. C. Rubin, J. M. Dominy y E. G. Rieffel, *Phys. Rev. A* **101**, 012320 (2020), arXiv:1904.09314.
+
+## Inferencia causal {#sec-causal-qjax120}
+
+![DAG causal](figuras/causal/dag_qjax120.svg)
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): aplicar el filtro por nodo a las lecturas → Desenlace ($Y$): conflictos estimados → Confusores principales: $T_1$, desfase, errores de lectura y elección de ángulos → Alcance: `simulado`; identidades `exact` en el modelo de ruido; sin hardware.
+
+- **Tratamiento ($T$):** filtro por nodo frente a promedio crudo.
+- **Desenlace ($Y$):** conflictos estimados y coloraciones propias por disparo.
+- **Confusores ($Z$):** $\gamma$, desfase, $e_{01}$, $e_{10}$, número de capas y ángulos.
+- **Mediadores ($M$):** fracción de disparos conservados.
+- **Colisionador / sesgo de selección:** elegir el grafo o los ángulos según el resultado.
+- **Supuestos:** $T_1$ igual en todos los qubits y ruido independiente entre capas.
+- **Amenazas:** usar la igualdad filtrado = ideal fuera de ese modelo.
+- **Alcance:** `simulado`; `no gain` atribuible a `qang`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: T1/desfase/lectura/ángulos] --> T[T: filtro por nodo]
+  Z --> Y[Y: conflictos estimados]
+  T --> M[M: disparos conservados]
+  M --> Y
+  T --> Y
+  C[C: instancia elegida por el resultado]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```
