@@ -15,6 +15,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   thresholds and round budget. Simulation only; the advantage belongs to the protocol, not to qang.
 - `qang.qcolor` and chapter 120 (ES/EN): one-hot graph colouring, per-node symmetry filter, T1 bias of the raw
   conflict estimate and shot budget. Density-matrix simulation only; no gain over classical colouring.
+- `qang.qpe` and chapter 121 (ES/EN): QFT and iterative phase estimation read in qga, with every metric computed
+  without and with qang on the same data. Simulation only; no gain due to qang.
 
 ## [0.25.0] - 2026-12-26
 

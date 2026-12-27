@@ -684,6 +684,8 @@ devices until a real run exists (Part X).
 119.1 `qang.qmagic`: classical bound 8/9, quantum value 1, visibility, readout and T1 thresholds, and rounds; `tools/verify_qmagic.py`, `tests/test_qmagic.py`; simulated, no hardware and no advantage attributable to qang.
 ### Chapter 120. One-hot graph colouring: per-node filter, T1 bias and shot budget. `book/en/qjax120.qmd`
 120.1 `qang.qcolor`: QAOA with XY mixer, per-node filter, kept fraction `(1-γ)^(nL)`, conflict bias without the filter, dephasing and readout errors; `tools/verify_qcolor.py`, `tests/test_qcolor.py`; simulated, no hardware, `no gain`.
+### Chapter 121. Phase estimation in qga: the same metrics without and with qang. `book/en/qjax121.qmd`
+121.1 `qang.qpe`: inverse-QFT and iterative estimation with `azimuth_qga`, visibility and readout errors, comparison without/with qang; `tools/verify_qpe.py`, `tests/test_qpe.py`; simulated, `no gain`.
 
 
 ---

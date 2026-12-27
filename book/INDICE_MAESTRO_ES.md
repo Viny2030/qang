@@ -719,6 +719,8 @@ hasta que exista una corrida real (Parte X).
 119.1 `qang.qmagic`: límite clásico 8/9, valor cuántico 1, umbrales de visibilidad, lectura y T1, y rondas; `tools/verify_qmagic.py`, `tests/test_qmagic.py`; simulado, sin hardware ni ventaja atribuible a qang.
 ### Capítulo 120. Coloreado de grafos en one-hot: filtro por nodo, sesgo por T1 y presupuesto de disparos. `book/es/qjax120.qmd`
 120.1 `qang.qcolor`: QAOA con mezclador XY, filtro por nodo, fracción conservada `(1-γ)^(nL)`, sesgo de conflictos sin filtro, desfase y errores de lectura; `tools/verify_qcolor.py`, `tests/test_qcolor.py`; simulado, sin hardware, `no gain`.
+### Capítulo 121. Estimación de fase en qga: las mismas métricas sin qang y con qang. `book/es/qjax121.qmd`
+121.1 `qang.qpe`: QFT inversa e iterativa con `azimuth_qga`, visibilidad y errores de lectura, comparación sin/con qang; `tools/verify_qpe.py`, `tests/test_qpe.py`; simulado, `no gain`.
 
 
 ---

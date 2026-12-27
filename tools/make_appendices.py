@@ -335,6 +335,8 @@ DESC = {
         'Thermodynamic length and stability radii in qga.'),
     "qcolor": ('Coloreado one-hot con filtro por nodo bajo ruido (Capítulo 120).',
                'One-hot graph colouring with a per-node filter under noise (Chapter 120).'),
+    "qpe": ('Estimación de fase leída en qga, por QFT e iterativa (Capítulo 121).',
+            'Phase estimation read in qga, QFT and iterative (Chapter 121).'),
     "qmagic": ('Juego del cuadrado mágico de Mermin-Peres: límite clásico, umbrales de ruido y rondas (Capítulo 119).',
                'Mermin-Peres magic square game: classical bound, noise thresholds and round budget (Chapter 119).'),
     "qtransformer": ('Bloques exploratorios para un Transformer cuántico (Capítulos 117 y 118).',

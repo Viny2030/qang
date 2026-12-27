@@ -1,0 +1,106 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-27"
+lang: es
+---
+
+# Estimación de fase en qga: las mismas métricas sin qang y con qang {#sec-qjax121}
+
+*Chapter 121 - Phase estimation in qga: the same metrics without and with qang*
+
+**Simulación NumPy con semilla, `qang.qpe`.** `exact` para las distribuciones y las identidades del modelo de ruido; `simulado` para el muestreo. `seed=175006`. Sin hardware.
+
+> **Separación estricta.** La estimación de fase con transformada de Fourier y la iterativa o robusta son técnicas conocidas. `qang` pone las unidades y las funciones. Con los mismos datos, una implementación sin `qang` da **los mismos números**: `no gain`.
+
+## Dos formas de leer la fase
+
+La fase $\phi$ se expresa en `qga` (1000 `qga` = 1 vuelta) y se usan las potencias $U^{2^j}$, $j=0,\dots,t-1$, con $t=6$.
+
+**QFT inversa.** Con visibilidad $v$ en cada qubit de conteo,
+
+$$P(y)=2^{-t}\prod_{j=0}^{t-1}\Bigl[1+v\cos 2\pi 2^j\Bigl(\phi-\frac{y}{2^t}\Bigr)\Bigr].$$
+
+La estimación es la moda, sobre una rejilla de paso $1000/64=15.625$ `qga`.
+
+**Iterativa.** Un qubit por potencia, medido en $X$ e $Y$. El azimut de cada par es $2^j\phi$ módulo una vuelta (`azimuth_qga`), y se desenrolla de la potencia menor a la mayor. El azimut no cambia si $qg_X$ y $qg_Y$ se acortan por igual, así que la visibilidad no lo sesga: solo aumenta el ruido de muestreo. Un error de lectura **asimétrico** suma $e_{10}-e_{01}$ a ambas cuadraturas y sí lo sesga; invertir la matriz de lectura lo quita.
+
+## Comparación de métricas sin qang y con qang
+
+"Sin qang" es una implementación independiente en NumPy puro (`np.angle`, `np.linalg.solve`, matriz densidad). Se usan 1000 fases al azar, 200 disparos por base ($25200$ usos de $U$) y las dos reciben **los mismos datos**. El error es circular, en `qga`; "éxito" es un error menor que $7.8125$ `qga`.
+
+| Caso (iterativa) | RMS sin qang, crudo | RMS con qang, crudo | RMS sin qang, corregido | RMS con qang, corregido | Éxito (las cuatro) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| ideal | 0.3047 | 0.3047 | 0.3047 | 0.3047 | 1.000 |
+| $v=0.7$ | 0.4737 | 0.4737 | 0.4737 | 0.4737 | 1.000 |
+| lectura $e_{01}=0.01$, $e_{10}=0.08$ | 0.5289 | 0.5289 | 0.3601 | 0.3601 | 1.000 |
+| $v=0.8$ + esa lectura | 0.6534 | 0.6534 | 0.4468 | 0.4468 | 1.000 |
+
+La mayor diferencia entre las dos implementaciones es $1.1\times10^{-13}$ `qga`. **La mejora de "crudo" a "corregido" es de la corrección de lectura, no de qang.**
+
+| Caso (QFT, 400 disparos, los mismos usos de $U$) | RMS sin qang | RMS con qang | Éxito | Brecha máx. de probabilidad |
+| :--- | :--- | :--- | :--- | :--- |
+| ideal | 4.5722 | 4.5722 | 0.985 | $3.2\times10^{-14}$ |
+| $v=0.7$ | 4.5892 | 4.5892 | 0.976 | $6.7\times10^{-15}$ |
+
+La moda de la QFT está limitada por la rejilla; la iterativa da una fase continua. La comparación es contra ese estimador simple: interpolar el histograma reduciría el error de la QFT.
+
+## API y verificación reproducible
+
+```bash
+python tools/verify_qpe.py
+python -m pytest -q --tb=short tests/test_qpe.py
+```
+
+```python
+import numpy as np
+from qang import qpe
+
+rng = np.random.default_rng(175006)
+x, y = qpe.quadratures(317.0, 6, v=0.8, e01=0.01, e10=0.08)
+x, y = qpe.sample_quadratures(x, y, 200, rng)
+raw = qpe.estimate_iterative(x, y)
+fixed = qpe.estimate_iterative(qpe.correct_readout(x, 0.01, 0.08), qpe.correct_readout(y, 0.01, 0.08))
+print(qpe.circular_error_qga(raw, 317.0), qpe.circular_error_qga(fixed, 317.0))
+```
+
+## Contraste: sin qang vs. con qang
+
+| Aspecto | Sin qang | Con qang (`qang.qpe`) | Estatus |
+| :--- | :--- | :--- | :--- |
+| Error de fase | tablas de arriba | los mismos valores | `simulado` |
+| Lectura de la fase | `np.angle`, en radianes o vueltas | `azimuth_qga`, en `qga` | `exact`; misma información |
+| Corrección de lectura | `np.linalg.solve` | `qecho.invert_readout` | `exact` |
+| Ventaja debida a qang | - | ninguna | `no gain` |
+
+## Frontera
+
+La visibilidad es **igual para todas las potencias**. En hardware, $U^{32}$ es un circuito más largo que $U$ y tiene más ruido, así que este modelo es optimista para las potencias altas. Además se supone que el estado es un autoestado de $U$, que $U^{2^j}$ es exacta y que $e_{01}$, $e_{10}$ se conocen. Fuera de eso no se probó nada, ni en hardware.
+
+**Referencias.** A. Yu. Kitaev, «Quantum measurements and the Abelian stabilizer problem», arXiv:quant-ph/9511026 (1995). M. A. Nielsen e I. L. Chuang, *Quantum Computation and Quantum Information*, sección 5.2. S. Kimmel, G. H. Low y T. J. Yoder, *Phys. Rev. A* **92**, 062315 (2015).
+
+## Inferencia causal {#sec-causal-qjax121}
+
+![DAG causal](figuras/causal/dag_qjax121.svg)
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): implementar la estimación con qang en lugar de NumPy puro → Desenlace ($Y$): error de fase → Confusores principales: datos muestreados, visibilidad y errores de lectura → Alcance: `simulado`, `no gain`.
+
+- **Tratamiento ($T$):** con qang frente a sin qang.
+- **Desenlace ($Y$):** error RMS en `qga` y tasa de éxito.
+- **Confusores ($Z$):** semilla, fases, $v$, $e_{01}$, $e_{10}$ y disparos; se fijan iguales en las dos ramas.
+- **Mediadores ($M$):** azimut y corrección de lectura.
+- **Colisionador / sesgo de selección:** atribuir a qang la mejora de la corrección de lectura.
+- **Supuestos:** autoestado, potencias exactas y ruido independiente entre qubits.
+- **Amenazas:** extrapolar la visibilidad constante a potencias altas en hardware.
+- **Alcance:** `simulado`; `no gain` atribuible a `qang`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: semilla/fases/v/lectura/disparos] --> T[T: con o sin qang]
+  Z --> Y[Y: error de fase]
+  T --> M[M: azimut y corrección]
+  M --> Y
+  C[C: mejora de la corrección atribuida a qang]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```
