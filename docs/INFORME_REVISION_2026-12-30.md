@@ -69,9 +69,20 @@ Precisión menor, `cap05.qmd` §5.3: `CNOT|++⟩ = |++⟩` no crea déficit; el 
 - **Corregido, `qjax44` §44.6.1 ES/EN:** texto reescrito con las mismas cifras; el título dice que no son reproducibles.
 - **Corregido, `qjax40` ES/EN, exp. 40.2:** `1000 qg_Z(t)`.
 - Capítulos 35 a 43: sin otros errores en lo recalculado. `tools/verify_cap36.py` confirma los conteos del cap. 36 (139 módulos, 117 sin JAX, 300 pruebas).
-- **Abierto, edición inglesa:** comas decimales (`159{,}1549`, `0{,}622`) en 15 capítulos: `qjax37`–`46`, 51, 52, 53, 55 y 101; el que más, `qjax46`.
+- **Corregido, edición inglesa:** comas decimales (`159{,}1549`, `0{,}622`) en 15 capítulos: `qjax37`–`46`, 51, 52, 53, 55 y 101; el que más, `qjax46`.
 - **Abierto, a juzgar a mano:** párrafos que son casi solo listas de identificadores, como el antiguo 44.6.1: en `qjax49`, `84`, `87`, `91` y otros (heurística; `appendix_d` y `appendix_n` también salen y pueden ser listas legítimas).
 - Capítulos 45 a 56: sin errores en lo recalculado; 53 y 54 siguen siendo esquemas declarados.
+- **Abierto, menor, `qjax63`–`65`:** las tablas "Results" dan solo umbral y `pass`, sin el valor medido.
+- Capítulos 57 a 68: sin errores en lo recalculado; `verify_cap57`, `60`–`68`, `verify_v019` y `verify_v020` pasan, y los digests de los prerregistros v018 y v019 coinciden.
+- **Corregido, `qjax75` ES/EN:** dice que la desviación baja de 5,906 a 5,432 qga, "factor de varianza 1,191"; con esas cifras es 1,182. El 1,191 lo calcula `verify_cap75.py` sobre la varianza en qg_Z, no en qga.
+- Capítulos 69 a 80: sin otros errores en lo recalculado; `verify_cap69`–`78`, `verify_v023`, `v024` y `v025` pasan (79 y 80 no tienen verificador propio).
+- **Abierto, redacción (ES y EN):** líneas que repiten los mismos identificadores sin sentido ("`n`, `n`, `n`"): 20/19 en `qjax91`, 22/17 en `apendice_n`/`appendix_n`, 8 en `qjax87`, 6 en `qjax83`, 5–6 en `qjax23`. Es lo más visible para un lector.
+- **Corregido, `qjax85`:** la fila del polo da σ ≈ 0,031 m-qg con "θ→0"; en el polo σ = 0 (0,031 correspondería a θ = 0,001 rad).
+- Capítulos 81 a 92: sin otros errores en lo recalculado; `verify_cap84`, `85`, `86` y `92` pasan (el resto del tramo no tiene verificador propio).
+- **Corregido, `qjax107` y `qang/qacoustics.py`:** llaman `qg_Z` a `500(1−cos θ) = 1000·p_k` (rango 0 a 1000), contra la convención `qg_Z = 2p0−1` del libro; el docstring dice "escalada en m-qg". Es un problema de nombre, los valores son los que declara.
+- Capítulos 93 a 108: sin otros errores en lo recalculado; `verify_cap93`–`96`, `98`–`101`, `107` y `108` pasan. CI `Tests` del commit `a228b0dd`: correcto.
+- Capítulos 109 a 125: sin errores en lo recalculado; sus verificadores pasan.
+- **Alcance:** la revisión manual cubre los 125 capítulos, pero por muestreo: se recalcularon las cifras derivables a mano; del 81 al 125 se leyeron solo las primeras líneas numéricas de cada capítulo. No equivale a una lectura línea por línea.
 - Sin errores en los números recalculados de `qjax11` y `qjax13`. Las menciones "Chapter N" de la edición EN apuntan bien salvo la de arriba.
 
 ## 4. Campos que `qang` todavía no cubre
@@ -116,7 +127,7 @@ Notación: `qg = 2p − 1`, `N` disparos.
 
 ## 5. Próximos pasos sugeridos
 
-1. Revisar a mano del capítulo 57 en adelante.
+1. Decidir sobre los puntos marcados como abiertos.
 2. Revisar la numeración de capítulos en los capítulos 7 en adelante.
 3. Renombrar el criterio de los experimentos F (§2.1).
 4. Primer campo nuevo: verificación ciega o juegos de comunicación (solo conteos binarios, con línea base clara).

@@ -10,21 +10,21 @@ lang: es
 
 **Simulación numérica controlada.** La verificación usa FFT de señales sintéticas, `seed=42`, `n=1024`, backend `numpy-rng + numpy-fft`. El contraste incluye una línea base clásica tipo Wiener y una atenuación por umbral; cualquier diferencia de SNR es operativa y dependiente del synthetic set-up.
 
-## Modelo espectral y proyección `qg_Z`
+## Modelo espectral y proyección a una escala 0–1000
 
 Dado un espectro de potencia normalizado $p_k \in [0, 1]$ obtenido por FFT/STFT, el mapeo angular y la proyección escalada en `m-qg` son:
 
 $$
-\theta_k = \arccos(1 - 2p_k), \qquad q_{g,Z,k} = 500\,(1 - \cos\theta_k),
+\theta_k = \arccos(1 - 2p_k), \qquad s_k = 500\,(1 - \cos\theta_k),
 $$
 
 con reconstrucción directa $p_k = \frac{1}{2}(1 - \cos\theta_k)$. Como $\cos(\arccos(1-2p_k))=1-2p_k$, se cumple la identidad exacta
 
 $$
-q_{g,Z,k} = 1000\,p_k.
+s_k = 1000\,p_k.
 $$
 
-Por tanto, `qg_z_from_spectrum` **no añade información**: reexpresa la potencia en la escala común del libro. El filtro `symmetry_filter` es una regla clásica $p_k \ge \tau$ con $\tau=0.05$; no es un mecanismo cuántico ni una mitigación de ruido demostrada.
+Por tanto, `qg_z_from_spectrum` **no añade información**: reexpresa la potencia en la escala común del libro. Pese a su nombre, la función devuelve $s_k=1000\,p_k\in[0,1000]$, no la lectura $qg_Z=2p_0-1\in[-1,1]$ del resto del libro. El filtro `symmetry_filter` es una regla clásica $p_k \ge \tau$ con $\tau=0.05$; no es un mecanismo cuántico ni una mitigación de ruido demostrada.
 
 ## API y verificación reproducible
 

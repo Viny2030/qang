@@ -10,21 +10,21 @@ lang: en
 
 **Controlled numerical simulation.** Verification uses FFT of synthetic signals, `seed=42`, `n=1024`, backend `numpy-rng + numpy-fft`. The contrast includes a classical Wiener-like baseline and threshold attenuation; any SNR difference is operational and dependent on the synthetic set-up.
 
-## Spectral model and `qg_Z` projection
+## Spectral model and projection onto a 0–1000 scale
 
 Given a normalized power spectrum $p_k \in [0, 1]$ from FFT/STFT, the angular mapping and scaled `m-qg` projection are:
 
 $$
-\theta_k = \arccos(1 - 2p_k), \qquad q_{g,Z,k} = 500\,(1 - \cos\theta_k),
+\theta_k = \arccos(1 - 2p_k), \qquad s_k = 500\,(1 - \cos\theta_k),
 $$
 
 with exact reconstruction $p_k = \frac{1}{2}(1 - \cos\theta_k)$. Since $\cos(\arccos(1-2p_k))=1-2p_k$, the exact identity holds:
 
 $$
-q_{g,Z,k} = 1000\,p_k.
+s_k = 1000\,p_k.
 $$
 
-Therefore `qg_z_from_spectrum` **adds no information**: it re-expresses power in the book's common scale. The `symmetry_filter` is a classical rule $p_k \ge \tau$ with $\tau=0.05$; it is not a quantum mechanism nor a demonstrated noise mitigation.
+Therefore `qg_z_from_spectrum` **adds no information**: it re-expresses power in the book's common scale. Despite its name, the function returns $s_k=1000\,p_k\in[0,1000]$, not the reading $qg_Z=2p_0-1\in[-1,1]$ of the rest of the book. The `symmetry_filter` is a classical rule $p_k \ge \tau$ with $\tau=0.05$; it is not a quantum mechanism nor a demonstrated noise mitigation.
 
 ## API and reproducible verification
 

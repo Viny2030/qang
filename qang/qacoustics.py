@@ -16,7 +16,10 @@ def angles_to_spectrum(theta: np.ndarray) -> np.ndarray:
 
 
 def qg_z_from_spectrum(power_spectrum: np.ndarray) -> np.ndarray:
-    """Proyección Z angular escalada en m-qg (0..1000) por banda espectral."""
+    """Devuelve 1000*p por banda espectral (0..1000).
+
+    Pese al nombre, no es qg_Z = 2p0 - 1 (rango [-1, 1]).
+    """
     theta = spectrum_to_angles(power_spectrum)
     return 500.0 * (1.0 - np.cos(theta))
 
