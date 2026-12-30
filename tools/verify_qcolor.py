@@ -19,7 +19,62 @@ CASES = (("triangulo c=3", 3, 3, Q.TRIANGLE, (425.0, 75.0)),
          ("ciclo4 c=2", 4, 2, Q.CYCLE4, (125.0, 175.0)))
 
 
+# ---- sin qang: matrices de Kronecker, sin usar qang.qcolor -------------------
+def np_run(n, c, edges, angles, t1):
+    nq = n * c
+    idx = np.arange(2**nq)
+    bits = ((idx[:, None] >> np.arange(nq)) & 1).reshape(-1, n, c)
+    valid = (bits.sum(axis=2) == 1).all(axis=1)
+    cost = sum((bits[:, a] * bits[:, b]).sum(axis=1) for a, b in edges)
+
+    def op(m, q):
+        return np.kron(np.kron(np.eye(2 ** (nq - 1 - q)), m), np.eye(2**q))
+
+    x, y = np.array([[0, 1], [1, 0]]), np.array([[0, -1j], [1j, 0]])
+    pairs = [(k, (k + 1) % c) for k in range(c if c > 2 else 1)]
+    psi = valid / np.sqrt(valid.sum())
+    rho = np.outer(psi, psi).astype(complex)
+    for phase, mix in angles:
+        beta = 2 * np.pi * mix / 1000
+        u = np.diag(np.exp(-2j * np.pi * phase / 1000 * cost))
+        for node in range(n):
+            for a, b in pairs:
+                qa, qb = node * c + a, node * c + b
+                h = (op(x, qa) @ op(x, qb) + op(y, qa) @ op(y, qb)) / 2
+                u = (np.eye(2**nq) - 1j * np.sin(beta) * h + (np.cos(beta) - 1) * h @ h) @ u
+        rho = u @ rho @ u.conj().T
+        for q in range(nq):
+            k0 = op(np.array([[1, 0], [0, np.sqrt(1 - t1)]]), q)
+            k1 = op(np.array([[0, np.sqrt(t1)], [0, 0]]), q)
+            d0 = np.diag(k0)
+            rho = rho * np.outer(d0, d0) + k1 @ rho @ k1.T
+    probs = np.real(np.diag(rho))
+    kept = probs[valid].sum()
+    filtered = np.where(valid, probs, 0) / kept
+    proper = valid & (cost == 0)
+    weight = bits.reshape(-1, nq).mean(axis=1)
+    witness = 1000 * ((1 - 2 * probs @ weight) - (1 - 2 / c))
+    return np.array([kept, probs @ cost, filtered @ cost, probs[proper].sum(), witness])
+
+
+def compare() -> None:
+    for name, n, c, edges, angles in CASES:
+        cost = Q.conflicts(n, c, edges)
+        proper = Q.valid_mask(n, c) & (cost == 0)
+        raw = Q.run_qaoa(n, c, edges, [angles], t1=0.05)
+        filtered, kept = Q.filter_coloring(raw, n, c)
+        with_q = np.array([kept, raw @ cost, filtered @ cost, raw[proper].sum(), Q.witness_mqg(raw, n, c)])
+        without = np_run(n, c, edges, [angles], 0.05)
+        gap = np.abs(with_q - without).max()
+        assert gap < 1e-9
+        for label, m in (("sin qang", without), ("con qang", with_q)):
+            print(f"{name} t1=0.05 {label}: kept={m[0]:.6f} conf_raw={m[1]:.6f} conf_filtrado={m[2]:.6f} "
+                  f"propia_raw={m[3]:.6f} testigo={m[4]:.3f}")
+        print(f"{name} brecha max sin/con = {gap:.1e}")
+
+
 def main() -> None:
+    compare()
     for name, n, c, edges, angles in CASES:
         cost = Q.conflicts(n, c, edges)
         proper = Q.valid_mask(n, c) & (cost == 0)

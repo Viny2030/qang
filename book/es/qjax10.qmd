@@ -38,15 +38,15 @@ La fórmula de Van Oosterom–Strackee se evalúa con `atan2` para preservar el 
 
 ## Compuerta Z geométrica frente a Z virtual: hallazgo negativo de área
 
-Una fase relativa $\Omega$ entre $|0\rangle$ y $|1\rangle$ ($R_Z(\Omega)$) se obtiene (a) **virtual**: $0$ pulsos, $0$ qga de área (Cap. 2); (b) **física**: $1$ pulso, área $\Omega\cdot1000/2\pi$ qga; (c) **geométrica** por el lazo polo $\to(\theta,0)\to(\theta,\Delta\phi)\to$ polo: $3$ pulsos, área $(2\theta+d)\cdot1000/2\pi$ qga con $d=\arccos(\cos^2\theta+\sin^2\theta\cos\Delta\phi)$. Instancia ($\theta=150$ qga, $\Delta\phi=0.6$ rad): $0$ / $39.4$ / $376.8$ qga. **Estatus**: área `no gain` (×9.6 peor que la física); la robustez holonómica frente a ruido de amplitud queda `unverified` en este tratado (no se afirma).
+Una fase relativa $\Omega$ entre $|0\rangle$ y $|1\rangle$ ($R_Z(\Omega)$) se obtiene (a) **virtual**: $0$ pulsos, $0$ qga de área (Cap. 2); (b) **física**: $1$ pulso, área $\Omega\cdot1000/2\pi$ qga; (c) **geométrica** por el lazo polo $\to(\theta,0)\to(\theta,\Delta\phi)\to$ polo: $3$ pulsos, área $(2\theta+d)\cdot1000/2\pi$ qga con $d=\arccos(\cos^2\theta+\sin^2\theta\cos\Delta\phi)$. Instancia ($\theta=150$ qga, $\Delta\phi=0.6$ rad): el lazo encierra el triángulo geodésico, así que $\Omega=0.2403$ rad (no $\Delta\phi$) y las áreas son $0$ / $38.2$ / $376.8$ qga. **Estatus**: área `no gain` (×9.9 peor que la física); la robustez holonómica frente a ruido de amplitud queda `unverified` en este tratado (no se afirma).
 
 | Estrategia | Pulsos | Área (qga) | Estatus |
 | :--- | :---: | :---: | :--- |
 | Virtual (sin `qang`) | 0 | 0 | `exact` |
-| Física (baseline) | 1 | 39.4 | `exact` |
+| Física (baseline) | 1 | 38.2 | `exact` |
 | Geométrica (`qang`) | 3 | 376.8 | `no gain`; robustez `hardware unverified` |
 
-Finalmente, la literatura de computación geométrica/holonómica respalda la cautela de esta sección: la robustez es frente a errores que deforman poco la trayectoria geométrica o cambian la velocidad de recorrido, pero el ruido transverso, la descoherencia o errores que desplazan el lazo pueden destruirla. Por eso el hecho de que el lazo geométrico use $376.8$ qga frente a $39.4$ qga de la puerta física no se compensa automáticamente; el estatus `no gain` y `robustez unverified` es el correcto hasta que se simule un modelo de ruido concreto.
+Finalmente, la literatura de computación geométrica/holonómica respalda la cautela de esta sección: la robustez es frente a errores que deforman poco la trayectoria geométrica o cambian la velocidad de recorrido, pero el ruido transverso, la descoherencia o errores que desplazan el lazo pueden destruirla. Por eso el hecho de que el lazo geométrico use $376.8$ qga frente a $38.2$ qga de la puerta física no se compensa automáticamente; el estatus `no gain` y `robustez unverified` es el correcto hasta que se simule un modelo de ruido concreto.
 
 **Fuentes de la sección.** «Geometric and holonomic quantum computation», *Physics Reports* (2023), <https://www.sciencedirect.com/science/article/pii/S0370157323002065>; W. Dong, F. Zhuang, S. E. Economou y E. Barnes, «Doubly Geometric Quantum Control», *PRX Quantum* 2, 030333 (2021), <https://journals.aps.org/prxquantum/pdf/10.1103/PRXQuantum.2.030333>.
 
@@ -98,12 +98,12 @@ def shots_for_berry_latitude(qz, sigma_gamma):   # N = π²(1−qg_Z²)/σ_γ²
     Ω polígono=2.589968 = 2π(1−qg_Z)=2.590022  (qg_Z=0.5878, α=150 qga)
 [2] arg(<ψ2|ψ1><ψ3|ψ2><ψ1|ψ3>) = −Ω/2 en 5/5 triángulos, invariante de gauge a 1e-12
 [3] ∬F = 1.295010823 = −γ ✔ (monopolo de carga ½)
-[4] R_Z(Ω=0.2473 rad = 39.4 qga): virtual 0 qga | física 39.4 qga (1 pulso) | geométrica 376.8 qga (3 pulsos)
+[4] R_Z(Ω=0.2403 rad = 38.2 qga): virtual 0 qga | física 38.2 qga (1 pulso) | geométrica 376.8 qga (3 pulsos)
 [5] α= 50 qga (qg_Z=+0.951): N = 9425 ; α=150: 64597 ; α=250: 98696
 verify_cap10: OK
 ```
 
-La validación reproducible de esta revisión es `verify_cap10: OK` con error de discretización $2.70\times10^{-5}$ en $K=384$, invariante de gauge a $10^{-12}$, flujo $\iint F=1.295010823=-\gamma$, comparación de área $0/39.4/376.8$ qga y presupuestos $9425/64597/98696$ disparos; `tests/test_qgeom.py` pasa con `2 passed`.
+La validación reproducible de esta revisión es `verify_cap10: OK` con error de discretización $2.70\times10^{-5}$ en $K=384$, invariante de gauge a $10^{-12}$, flujo $\iint F=1.295010823=-\gamma$, comparación de área $0/38.2/376.8$ qga y presupuestos $9425/64597/98696$ disparos; `tests/test_qgeom.py` pasa con `3 passed`.
 
 ### `tests/test_qgeom.py`
 ```python
@@ -118,6 +118,21 @@ def test_bargmann_equals_minus_half_solid_angle():
 
 def test_latitude_equator():
     assert abs(float(berry_phase_latitude(0.0)) + np.pi) < 1e-15
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+def test_verify_cap10_geometric_gate_uses_geodesic_loop_phase():
+    """El lazo de 3 pulsos (arco geodésico d) encierra el triángulo polo-(θ,0)-(θ,Δφ), no el casquete de latitud."""
+    root = Path(__file__).resolve().parents[1]
+    rs = [bloch_from_state(state_from_qga(a, p)) for a, p in ((0.0, 0.0), (150.0, 0.0), (150.0, 0.6 * 1000 / (2 * np.pi)))]
+    om = abs(float(solid_angle_triangle(*rs)))
+    run = subprocess.run([sys.executable, str(root / "tools" / "verify_cap10.py")], capture_output=True, text=True,
+                         encoding="utf-8", env={**os.environ, "PYTHONPATH": str(root), "PYTHONIOENCODING": "utf-8"})
+    assert run.returncode == 0, run.stderr
+    assert f"R_Z(Ω={om:.4f} rad = {om * 1000 / (2 * np.pi):.1f} qga)" in run.stdout
 ```
 
 ## Apéndice H — entradas nuevas en `qang.measures`
@@ -142,7 +157,7 @@ Commit: `docs(cap10): fases geométricas y Stokes reescritos sobre Cap. 1–9 + 
 
 ![DAG causal](figuras/causal/dag_qjax10.svg)
 
-> **Inferencia causal del capítulo:** Tratamiento ($T$): elegir lazo en qga (latitud de $1000$ qga, polígono de $K$ vértices) y estrategia para $R_Z(\Omega)$ (virtual $0$ / física $39.4$ / geométrica $376.8$ qga) · Desenlace ($Y$): $\gamma=-\pi(1-qg_Z)$ [rad], $\gamma_{123}=-\Omega/2$, error $O(K^{-2})$ y presupuesto $N=\pi^2(1-qg_Z^2)/\sigma_\gamma^2$ · Confusores principales: gauge y orientación del lazo, convención de signo de $A$ frente a $F$, estados antipodales en `atan2`, conversión qga↔rad, ruido no modelado · Riesgo de colisionador: comparar áreas dentro de la familia de un parámetro y sin modelo de ruido; la robustez holonómica queda fuera de la comparación · Alcance: `exact` en identidades y cotas; `no gain` en área; `unverified` robustez en hardware.
+> **Inferencia causal del capítulo:** Tratamiento ($T$): elegir lazo en qga (latitud de $1000$ qga, polígono de $K$ vértices) y estrategia para $R_Z(\Omega)$ (virtual $0$ / física $38.2$ / geométrica $376.8$ qga) · Desenlace ($Y$): $\gamma=-\pi(1-qg_Z)$ [rad], $\gamma_{123}=-\Omega/2$, error $O(K^{-2})$ y presupuesto $N=\pi^2(1-qg_Z^2)/\sigma_\gamma^2$ · Confusores principales: gauge y orientación del lazo, convención de signo de $A$ frente a $F$, estados antipodales en `atan2`, conversión qga↔rad, ruido no modelado · Riesgo de colisionador: comparar áreas dentro de la familia de un parámetro y sin modelo de ruido; la robustez holonómica queda fuera de la comparación · Alcance: `exact` en identidades y cotas; `no gain` en área; `unverified` robustez en hardware.
 
 - **Tratamiento ($T$):** cambiar $\alpha,\varphi$ en qga y el tipo de compuerta $Z$.
 - **Desenlace ($Y$):** holonomía en radián, ángulo sólido, área en qga y disparos.

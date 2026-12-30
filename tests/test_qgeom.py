@@ -1,3 +1,7 @@
+import os
+import subprocess
+import sys
+from pathlib import Path
 import pytest; jax = pytest.importorskip("jax")
 import numpy as np, jax.numpy as jnp
 from qang.qgeom import state_from_qga, bloch_from_state, bargmann_phase, solid_angle_triangle, berry_phase_latitude
@@ -9,3 +13,13 @@ def test_bargmann_equals_minus_half_solid_angle():
 
 def test_latitude_equator():
     assert abs(float(berry_phase_latitude(0.0)) + np.pi) < 1e-15
+
+def test_verify_cap10_geometric_gate_uses_geodesic_loop_phase():
+    """El lazo de 3 pulsos (arco geodésico d) encierra el triángulo polo-(θ,0)-(θ,Δφ), no el casquete de latitud."""
+    root = Path(__file__).resolve().parents[1]
+    rs = [bloch_from_state(state_from_qga(a, p)) for a, p in ((0.0, 0.0), (150.0, 0.0), (150.0, 0.6 * 1000 / (2 * np.pi)))]
+    om = abs(float(solid_angle_triangle(*rs)))
+    run = subprocess.run([sys.executable, str(root / "tools" / "verify_cap10.py")], capture_output=True, text=True,
+                         encoding="utf-8", env={**os.environ, "PYTHONPATH": str(root), "PYTHONIOENCODING": "utf-8"})
+    assert run.returncode == 0, run.stderr
+    assert f"R_Z(Ω={om:.4f} rad = {om * 1000 / (2 * np.pi):.1f} qga)" in run.stdout

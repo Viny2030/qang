@@ -20,7 +20,7 @@ Task: labels $\mathrm{sign}(x^\top RDR^\top x)$ with hidden $R$ ($n=4$, 200/400 
 
 ## Symmetry filter under T1 relaxation: exact in margin, shot gain, `mixed` in accuracy
 
-Uniform $T_1$ relaxation $\gamma$ on the histogram: without a filter $y\to(1-\gamma)y$; with a sector filter $y$ is **exact** with acceptance rate $(1-\gamma)$. Shots to confirm the sign at $3\sigma$ (Ch. 1, $N_{\text{sign}}$): $\gamma=0.3$: without filter $63$, with filter $44$ ⇒ $\times1.43=1/(1-\gamma)$ (`exact`). With **non-uniform** $\gamma$ $(0.05,0.35,0.10,0.30)$ the filter leaves a bias: accuracy $0.967$ with and without the filter (clean $0.982$) — the gain is in budget, not accuracy (`mixed`; consistent with old Ch. 21, F5).
+Uniform $T_1$ relaxation $\gamma$ on the histogram: without a filter $y\to(1-\gamma)y$; with a sector filter $y$ is **exact** with acceptance rate $(1-\gamma)$. Shots to confirm the sign at $3\sigma$ (Ch. 1, $N_{\text{sign}}$): $\gamma=0.3$: without filter $63$, with filter $44$ ⇒ $\times1.43=1/(1-\gamma)$ (`exact`). With **non-uniform** $\gamma$ $(0.05,0.35,0.10,0.30)$ the filter leaves a bias: accuracy $0.972$ with and without the filter (clean $0.982$) — the gain is in budget, not accuracy (`mixed`; consistent with old Ch. 21, F5).
 
 ## QSP: d pulses, a degree-d polynomial in the readout
 
@@ -33,7 +33,7 @@ $U=R_Z(\phi_0)\prod_{k=1}^d W(a)R_Z(\phi_k)$, $W(a)=R_X$ with $\cos(\theta/2)=a$
 | Loading $x\in\mathbb R^4$ | general amplitude ($2^n$ amplitudes, $O(2^n)$ gates) | unary: 3 RBS, exact | (`exact`) |
 | Classifier readout | observable + tomography | $n$ probabilities of 1 histogram | (`exact`) |
 | Shots under $T_1$, $\gamma=0.3$ | 63 | 44 (sector filter) | $-30\%$ (`exact`, $1/(1-\gamma)$) |
-| Accuracy under non-uniform $T_1$ | 0.967 | 0.967 | `mixed` (no gain) |
+| Accuracy under non-uniform $T_1$ | 0.972 | 0.972 | `mixed` (no gain) |
 | Scalar classifier | classical network / repeated encoding | QSP: 1 qubit, 7 pulses, $T_d$ | (`exact` sim.) |
 
 ## JAX block (`qang/qweightqnn.py`)
@@ -64,7 +64,7 @@ def qsp_readout(phis_qga, a):           # qg_Z after R_Z(φ0) Π W(a) R_Z(φk); 
 [1] unary loader: 3 RBS, error 1e-13; network of 9 RBS: weight outside the sector = 0.0e+00
 [2] WeightQNN 4 qubits/9 RBS: loss=-0.513, test accuracy=0.982, mean |y|=0.539
 [3] γ=0.3: without filter y→0.7·y (N_3σ≈63) | with filter y exact, rate 0.7 (N_3σ≈44) → ×1.43 fewer shots
-    non-uniform γ (0.05, 0.35, 0.1, 0.3): accuracy with filter=0.967, without filter=0.967, clean=0.982 (mixed)
+    non-uniform γ (0.05, 0.35, 0.1, 0.3): accuracy with filter=0.972, without filter=0.972, clean=0.982 (mixed)
 [4] QSP φ≡0: qg_Z = T_d(2a²−1) to 1e-12 for d=1,3,7
 [4] QSP d=7 fitted to 1[|a|>0.5]: MSE=0.107, accuracy=1.000
 verify_cap23: OK

@@ -115,7 +115,7 @@ def build(lang):
              f"        href: {cfg['other_url']}",
              "  chapters:", "    - index.qmd"]
     for p, files in yml_parts:
-        lines.append(f'    - part: "{p["num"]}. {p["title"]}"')
+        lines.append(f'    - part: "{p["title"]}"')
         lines.append("      chapters:")
         lines += [f"        - {f}" for f in files]
     lines.append("  appendices:")

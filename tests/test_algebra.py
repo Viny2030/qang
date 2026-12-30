@@ -57,6 +57,12 @@ def test_transition_probability():
     assert AL.transition_probability(q1, q2) == pytest.approx(expected)
 
 
+@pytest.mark.parametrize("q1, q2", [(2.0, 1.0), (1.5, 1.5), (0.0, -1.01), (float("nan"), 0.0)])
+def test_transition_probability_rejects_bias_outside_range(q1, q2):
+    with pytest.raises(ValueError):
+        AL.transition_probability(q1, q2)
+
+
 @pytest.mark.parametrize("d", [2, 3, 4, 6])
 def test_cartan_generalization(d):
     G = AL.cartan_generators(d)

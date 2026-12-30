@@ -1,0 +1,73 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-27"
+lang: es
+---
+
+# Detección de anomalías con núcleo de fidelidad: contra líneas base clásicas {#sec-qjax125}
+
+*Chapter 125 - Anomaly detection with a fidelity kernel against classical baselines*
+
+**Simulación NumPy, `qang.qanomaly`.** `exact` para las identidades del modelo; `simulado` para el muestreo. Sin hardware.
+
+> **Separación estricta.** La técnica es conocida. `qang` la implementa y la prueba; con los mismos datos, una implementación sin `qang` da los mismos números: `no gain`.
+
+Datos **sintéticos** de 4 variables: dos grupos gaussianos como casos normales y puntos uniformes como anomalías (100 de referencia, 100 normales y 20 anomalías, 20 semillas). Puntuación: $1-\overline{k(x,\text{referencia})}$, con $k(x,y)=\prod_i\cos^2\frac{x_i-y_i}{2}$, cada factor igual a $(1+qg_Z)/2$.
+
+Este núcleo **se calcula clásicamente**, así que no puede dar ventaja cuántica. La línea base de Mahalanobis, que es clásica y más simple, lo **supera**. Frente a RBF del mismo ancho la fidelidad gana en 18 de 20 semillas por $0.0067$ de media, sin ajustar ningún ancho: no es una ventaja establecida.
+
+## Métricas sin qang y con qang
+
+AUC media sobre 20 semillas. Diferencia máxima de núcleo sin/con qang: $6.7\times10^{-16}$.
+
+| Método | AUC | Desvío |
+| :--- | :--- | :--- |
+| Núcleo de fidelidad, sin qang | 0.955400 | 0.034171 |
+| Núcleo de fidelidad, con qang | 0.955400 | 0.034171 |
+| Fidelidad estimada con 100 disparos | 0.955425 | 0.033867 |
+| Línea base RBF | 0.948700 | 0.037506 |
+| Línea base Mahalanobis | 0.964350 | 0.024945 |
+
+## API y verificación reproducible
+
+```bash
+python tools/verify_qanomaly.py
+python -m pytest -q --tb=short tests/test_qanomaly.py
+```
+
+```python
+from qang import qanomaly as an
+
+ref, test, y = an.make_data(175006)
+k = an.fidelity_kernel(test, ref)
+print(an.auc(an.scores(k), y))
+```
+
+## Frontera
+
+Datos sintéticos y pocas variables; nada dice sobre fraude u otros datos reales.
+
+**Referencias.** V. Havlíček *et al.*, *Nature* **567**, 209 (2019). H.-Y. Huang *et al.*, *Nat. Commun.* **12**, 2631 (2021).
+
+## Inferencia causal {#sec-causal-qjax125}
+
+![DAG](figuras/causal/dag_qjax125.svg)
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): calcular con qang en lugar de NumPy puro → Desenlace ($Y$): AUC → Confusores principales: datos, semilla y modelo de ruido, iguales en las dos ramas → Alcance: `simulado`, `no gain`.
+
+- **Tratamiento ($T$):** con qang frente a sin qang.
+- **Desenlace ($Y$):** AUC.
+- **Confusores ($Z$):** datos, semilla y modelo de ruido; fijos en las dos ramas.
+- **Colisionador / sesgo de selección:** atribuir a qang lo que logra la técnica.
+- **Alcance:** `simulado`; `no gain` atribuible a `qang`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: datos/semilla/ruido] --> T[T: con o sin qang]
+  Z --> Y[Y: métricas]
+  T --> Y
+  C[C: efecto de la técnica atribuido a qang]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

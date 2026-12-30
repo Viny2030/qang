@@ -1,0 +1,122 @@
+# Revisión de `qang` 0.25.0 y del libro en inglés (2026-12-30)
+
+## 1. Alcance
+
+| Qué | Cómo | Resultado |
+|---|---|---|
+| Suite de pruebas | `pytest`, 8 grupos en paralelo, sobre una copia del repo | 2212 aprobadas, 30 omitidas, 0 fallos |
+| Verificadores `tools/verify_*.py` | los 158 | 158 terminan sin error |
+| Bloques Python de `book/en` | 145 bloques en 99 capítulos | todos se ejecutan (el único error, `qjax87.qmd:97`, lo causa la captura de salida usada aquí) |
+| Teoremas (T1–T12) | recalculados a mano | sin errores matemáticos |
+| Capítulos 1–6 | lectura y recálculo de las derivaciones principales | sin errores de cálculo; errores de edición (§3) |
+| Capítulos 7 en adelante | solo ejecución automática, teoremas y búsquedas de texto | **no leídos línea por línea** |
+
+No se comparó la salida impresa de cada bloque con la que muestra el libro. No se revisó la edición española. No se usó hardware.
+
+## 2. Fallos de fondo
+
+### 2.1 Los experimentos F no pueden falsar su hipótesis física
+`tools/verify_exp_common.py` codifica el número predicho como fase de un qubit, lo muestrea y comprueba que se lee el mismo número. La hipótesis nula es "fase uniforme" (`p0 = 0,0062`), así que basta acertar mucho más que el azar para obtener `confirmada`. En F7 la predicción BCS (352 qga) también sale `confirmada` (590/600).
+
+El libro avisa que se comprueba la codificación y la lectura, no el modelo físico. Aun así, el encabezado "Quantitative falsification criterion" y la palabra `confirmada` sugieren más.
+
+Propuesta: llamarlo "prueba de codificación y lectura". Para falsar un modelo, comparar una predicción con un **dato medido independiente**, con su incertidumbre: `z = (pred − dato) / sqrt(σ_shots² + σ_dato²)`.
+
+### 2.2 `algebra.transition_probability` acepta entradas fuera de rango
+`transition_probability(2, 1)` devuelve `1.5` y `(1.5, 1.5)` devuelve `1.625`. Las funciones vecinas (`geodesic_distance`, `chebyshev_trajectory`) sí validan. Cambio propuesto en `qang/algebra.py`:
+
+```python
+    for q in (q1, q2):
+        if not -1.0 <= q <= 1.0:
+            raise ValueError("q1, q2 = qg_Z must be in [-1, 1].")
+```
+
+## 3. Errores de edición en la edición inglesa
+
+| Archivo | Dice | Debe decir |
+|---|---|---|
+| `cap02.qmd:211`, `cap05.qmd:83` | filtro de simetría, "Chapters 20–21" (son BB84 y QRNG) | Chapters 23–24 |
+| `cap04.qmd:112` | relojes y corrimiento al rojo, "Chapter 8" | Chapter 11 |
+| `cap06.qmd:431-453` | "Chapter 7" con enlace a `qjax10` | Chapter 10 |
+| `cap01.qmd:205` | "Part II uses it for the Fisher information" | Part III |
+| `cap01.qmd` (5 líneas), `cap06.qmd:453`, `appendix_g.qmd:135` | enlaces a `../es/…` | enlaces a la edición inglesa |
+| `qjax08.qmd:81` | "## Verificación —" | "## Verification —" |
+| `qjax08.qmd:44` | "## 8.6 JAX block" (sale "8.6 8.6") | quitar el "8.6" manual |
+| `appendix_h.qmd:141,144` | finanzas y espacio "not adopted… no chapter or artifact / out of scope" | actualizar: hay finanzas en `qjax89` y capítulos de órbita y enlaces espaciales |
+| PDF, índice | los números de sección ≥ x.10 se enciman con el título | ampliar `tocsubsecnumwidth` |
+| PDF, portada | fecha "2026-01-01" | fijar la fecha real en `_quarto.yml` |
+
+Precisión menor, `cap05.qmd` §5.3: `CNOT|++⟩ = |++⟩` no crea déficit; el ejemplo `|++⟩` vale para CZ e iSWAP.
+
+`docs/clasificacion_no_aplicacion_qang.md` repite lo desactualizado sobre finanzas y espacio.
+
+**Corrección a una versión previa de este informe:** los subtítulos F9–F12 y los de capítulo en el otro idioma no son un error; las dos ediciones los usan como convención.
+
+**Estado (2026-12-30):** §2.2 y §3 corregidos en ES y EN, sin commit. §2.1 sigue pendiente. PDF inglés renderizado completo (1020 páginas, con las figuras SVG sustituidas porque falta `rsvg-convert`): portada e índice correctos en las páginas revisadas. Sin probar: PDF español. El número romano repetido en los títulos de parte se quitó en ES y EN (PDF EN vuelto a renderizar, correcto). Queda un detalle: en la parte XVIII el número de página toca el título.
+
+## Revisión de capítulos 7 en adelante (en curso)
+
+- **Corregido:** `qjax38` ES/EN citaba "Cap. 9" para una lectura de Stokes (es el Cap. 6).
+- **Corregido, `qjax10` ES/EN y `tools/verify_cap10.py`:** la fase de la puerta Z geométrica usaba el casquete de latitud; ahora usa el triángulo geodésico del lazo (0.2403 rad, 38.2 qga, ×9.9). Prueba nueva en `tests/test_qgeom.py`. Queda por decidir: el tramo geodésico entre (θ,0) y (θ,Δφ) no se hace con un pulso resonante de eje ecuatorial.
+- **Menor, `qjax12`:** da 1.4·10⁻⁶/evento en φ=π, donde la fórmula del capítulo da 0 (el verificador evalúa junto a π).
+- **Corregido, `qjax23` ES/EN:** exactitud con T1 no uniforme 0.967 → 0.972, lo que da `tools/verify_cap23.py` (jax 0.12.1, numpy 2.5.5). No se investigó el origen de la cifra anterior.
+- Capítulos 14 a 18: sin errores en lo recalculado. Salidas impresas (64 bloques): comparadas por números; fuera de `qjax23`, las diferencias vistas son redondeos, ruido de máquina o texto que no es salida.
+- **Corregido, `qjax09` ES/EN:** tres remisiones a "Cap. 23" (numeración vieja) pasan a Cap. 26.
+- **Corregido, `qjax08`:** la tabla de contraste dice "momentos $qg_S$" para los momentos $qg_{Z_S}$; $qg_S$ es la entropía en el resto del libro.
+- Capítulos 7 a 9 y 19 a 24: sin otros errores en lo recalculado.
+- **Corregido, `qjax34` ES/EN:** el ejemplo de amortiguamiento da ahora el qg_Z medio sin ruido (+86 m-qg, ejecutado) y el γ de +251 y +543.
+- Capítulos 25 a 33: sin errores en lo recalculado. Remisiones "Ch. N" cruzadas contra la numeración vieja en todo el libro: no hay más casos.
+- **Corregido, `qjax44` §44.6.1 ES/EN:** texto reescrito con las mismas cifras; el título dice que no son reproducibles.
+- **Corregido, `qjax40` ES/EN, exp. 40.2:** `1000 qg_Z(t)`.
+- Capítulos 35 a 43: sin otros errores en lo recalculado. `tools/verify_cap36.py` confirma los conteos del cap. 36 (139 módulos, 117 sin JAX, 300 pruebas).
+- **Abierto, edición inglesa:** comas decimales (`159{,}1549`, `0{,}622`) en 15 capítulos: `qjax37`–`46`, 51, 52, 53, 55 y 101; el que más, `qjax46`.
+- **Abierto, a juzgar a mano:** párrafos que son casi solo listas de identificadores, como el antiguo 44.6.1: en `qjax49`, `84`, `87`, `91` y otros (heurística; `appendix_d` y `appendix_n` también salen y pueden ser listas legítimas).
+- Capítulos 45 a 56: sin errores en lo recalculado; 53 y 54 siguen siendo esquemas declarados.
+- Sin errores en los números recalculados de `qjax11` y `qjax13`. Las menciones "Chapter N" de la edición EN apuntan bien salvo la de arriba.
+
+## 4. Campos que `qang` todavía no cubre
+
+Criterio: la búsqueda del término en `book/en`, `qang/` y `examples/` no muestra un tratamiento del tema. Es una búsqueda por palabras: confirmar cada campo antes de abrir un capítulo. **Todas las métricas son propuestas, `unverified`, sin ganancia medida.**
+
+Notación: `qg = 2p − 1`, `N` disparos.
+
+### Prioridad alta (encajan con lo que ya existe, simulables con pocos qubits)
+
+| Campo | Métrica a aplicar | Línea base sin `qang` |
+|---|---|---|
+| Computación cuántica ciega / verificada | sesgo de las trampas `qg_trap = 1 − 2·p_fallo`, intervalo de Wilson, `N` para rechazar un servidor | tasa de fallo de trampas |
+| Hong-Ou-Mandel / indistinguibilidad | visibilidad `V = 1 − P_coinc/P_dist`; en SWAP test `qg_anc = \|⟨a\|b⟩\|²` | ajuste del valle HOM |
+| Complejidad de comunicación y verificación de posición | sesgo del juego `qg_win = 2·p_win − 1`; umbral clásico en m-qg; `N = (z/Δqg)²` | `p_win` con intervalo binomial |
+| Recocido cuántico / QUBO con restricciones | fracción retenida del filtro de sector; `p_gs`; `TTS = t·ln(0,01)/ln(1 − p_gs)` | post-selección y TTS estándar |
+| Computación de reservorio | rasgos `qg_Z, qg_ZZ`; NMSE; capacidad de memoria frente a `N` | ESN clásica con igual número de rasgos |
+| Born machines / QGAN | momentos `qg` k-locales, MMD, distancia de variación total | MMD sobre muestras |
+| Aprendizaje de hamiltonianos | `‖Ĵ − J‖` frente a `N`; Fisher en `qga` | máxima verosimilitud sobre conteos |
+
+### Prioridad media
+
+| Campo | Métrica a aplicar | Línea base |
+|---|---|---|
+| MBQC (hoy solo hay un circuito de estado cluster) | `qg` de cada estabilizador `K_i`; testigo de fidelidad | fidelidad por estabilizadores |
+| QSVT / block encoding | error del polinomio; `p` de post-selección leída como `qg_anc` | error y costo en consultas |
+| Valuación de opciones (Monte Carlo cuántico) | error relativo frente a consultas, reusando estimación de amplitud (cap. 3) | Monte Carlo clásico |
+| Redes tensoriales / DMRG | error de `qg_Z, qg_ZZ` frente a la dimensión de enlace | DMRG exacto |
+| Códigos bosónicos (cat, GKP) | `qg_X, qg_Z` lógicos; razón de sesgo de ruido; vida lógica | `T1`, `T2` lógicos |
+| Iluminación / radar cuántico | exponente de error, AUC | detector coherente clásico |
+| Imagen cuántica / ghost imaging | contraste en m-qg por píxel; `N` por píxel | imagen de correlación clásica |
+
+### Prioridad baja (requieren datos externos o no son de qubits)
+
+| Campo | Métrica a aplicar | Falta |
+|---|---|---|
+| Boson sampling / GBS | correlaciones por modo | `qg` es binaria; requiere umbral clic/no clic |
+| Plegado de proteínas, fármacos | energía filtrada; error frente a 1,6 mHa | hamiltonianos y referencia |
+| Ondas gravitacionales (búsqueda de plantillas) | falsa alarma, SNR, consultas | datos y línea base de filtro adaptado |
+| Análisis topológico de datos (Betti) | error de QPE, `N` | conjunto de prueba |
+| Redes eléctricas, recomendación, texto, imagen, grafos, aprendizaje federado | exactitud, margen, `N = (z/qg)²` | datasets reales y baseline clásico |
+
+## 5. Próximos pasos sugeridos
+
+1. Revisar a mano del capítulo 57 en adelante.
+2. Revisar la numeración de capítulos en los capítulos 7 en adelante.
+3. Renombrar el criterio de los experimentos F (§2.1).
+4. Primer campo nuevo: verificación ciega o juegos de comunicación (solo conteos binarios, con línea base clara).

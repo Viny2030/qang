@@ -71,6 +71,9 @@ def qg_vector(q: float, phi: float = 0.0) -> np.ndarray:
 
 def transition_probability(q1: float, q2: float, phi1: float = 0.0, phi2: float = 0.0) -> float:
     """|<psi1|psi2>|^2 = (1 + r1 . r2)/2; with phi1 = phi2 it is [1 + q1 q2 + sqrt((1-q1^2)(1-q2^2))]/2."""
+    for q in (q1, q2):
+        if not -1.0 <= q <= 1.0:
+            raise ValueError("q1, q2 = qg_Z must be in [-1, 1].")
     return float((1 + qg_vector(q1, phi1) @ qg_vector(q2, phi2)) / 2)
 
 

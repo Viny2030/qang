@@ -10,6 +10,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Fixed
+- Chapter 10 (ES/EN) and `verify_cap10.py`: the geometric Z gate phase is the solid angle of the geodesic loop (38.2 qga, not 39.4). Chapter 38: Stokes reading cites chapter 6.
+- Chapter 23 (ES/EN): accuracy under non-uniform T1 is 0.972, as `verify_cap23.py` prints (was 0.967).
+- Chapter 9 (ES/EN): three references to old chapter 23 now point to chapter 26. Chapter 8: moment symbol `qg_{Z_S}`.
+- Chapter 40 (ES/EN), experiment 40.2: the reading is written as `1000 qg_Z(t)` (m-qg).
+- Chapter 44 (ES/EN), §44.6.1: prose rewritten with the same figures; the heading now says the runs are not reproducible.
+- Chapter 34 (ES/EN): the damping example states the noiseless mean qg_Z (+86 m-qg) and the gamma of +251 and +543.
+- `qang.algebra.transition_probability` rejects `q1`, `q2` outside [-1, 1] (it returned values above 1).
+- Book (ES/EN): stale chapter numbers in chapters 1, 2, 4, 5 and 6; EN links to the ES edition; `qjax08` headings;
+  finance and space rows of appendix H; PDF date and contents widths.
+
 ### Added
 - `qang.qmagic` and chapter 119 (ES/EN): Mermin-Peres magic square game, exhaustive classical bound, noise
   thresholds and round budget. Simulation only; the advantage belongs to the protocol, not to qang.
@@ -17,6 +28,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   conflict estimate and shot budget. Density-matrix simulation only; no gain over classical colouring.
 - `qang.qpe` and chapter 121 (ES/EN): QFT and iterative phase estimation read in qga, with every metric computed
   without and with qang on the same data. Simulation only; no gain due to qang.
+- Chapters 122-125 (ES/EN) with `qang.qrac`, `qang.qfingerprint`, `qang.qsat` and `qang.qanomaly`: every metric
+  computed without and with qang; numeric comparison added to chapter 120. No gain due to qang.
 
 ## [0.25.0] - 2026-12-26
 

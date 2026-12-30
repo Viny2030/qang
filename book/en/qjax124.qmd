@@ -1,0 +1,75 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-27"
+lang: en
+---
+
+# MaxSAT with QAOA: satisfied clauses under readout error {#sec-qjax124}
+
+*Capítulo 124 - MaxSAT con QAOA: cláusulas satisfechas bajo error de lectura*
+
+**NumPy simulation, `qang.qsat`.** `exact` for the identities of the model; `simulated` for sampling. No hardware.
+
+> **Strict separation.** The technique is known. `qang` implements and tests it; on the same data an implementation without `qang` gives the same numbers: `no gain`.
+
+Random 3-SAT instance with 8 variables and 34 clauses (`seed=175006`) and one QAOA layer with an $X$ mixer; the angles $(80,60)$ `qga` come from a grid on the ideal simulation. The mean number of satisfied clauses is $31.298$, against $29.75$ at random; the optimum is $34$ and the probability of measuring it, $0.037$. **Exhaustive search over 256 assignments finds the optimum: there is no advantage.**
+
+Clauses are written as correlators $\langle Z_S\rangle$; with symmetric readout error $e$ each shrinks by $(1-2e)^{|S|}$, and dividing by that factor undoes it.
+
+## Metrics without qang and with qang
+
+"Without qang" divides each correlator with NumPy; "with qang" applies `qecho.invert_readout` $|S|$ times. Gap $0$.
+
+| $e$ | Raw | Corrected without qang | Corrected with qang |
+| :--- | :--- | :--- | :--- |
+| 0.01, exact | 31.245576 | 31.298422 | 31.298422 |
+| 0.01, 4000 shots | 31.235000 | 31.286990 | 31.286990 |
+| 0.05, exact | 31.045150 | 31.298422 | 31.298422 |
+| 0.05, 4000 shots | 31.028000 | 31.282142 | 31.282142 |
+
+## API and reproducible check
+
+```bash
+python tools/verify_qsat.py
+python -m pytest -q --tb=short tests/test_qsat.py
+```
+
+```python
+from qang import qsat
+from qang.qcolor import apply_readout
+
+f = qsat.random_formula(8, 34, 175006)
+p = qsat.run_qaoa(8, f, 80, 60)
+noisy = apply_readout(p, 0.05, 0.05)
+fixed = qsat.correct_correlators(qsat.correlators(noisy, 8, f), 0.05)
+print(p @ qsat.satisfied(8, f), qsat.expected_from_correlators(fixed, f))
+```
+
+## Frontier
+
+A single instance, symmetric and known readout error; with asymmetry the correlators mix and this division is not enough. No hardware.
+
+**References.** E. Farhi, J. Goldstone and S. Gutmann, arXiv:1411.4028 (2014).
+
+## Causal inference {#sec-causal-qjax124}
+
+![DAG](figuras/causal/dag_qjax124.svg)
+
+> **Causal inference of the chapter:** Treatment ($T$): computing with qang instead of pure NumPy → Outcome ($Y$): satisfied clauses → Main confounders: data, seed and noise model, equal in both arms → Scope: `simulated`, `no gain`.
+
+- **Treatment ($T$):** with qang against without qang.
+- **Outcome ($Y$):** satisfied clauses.
+- **Confounders ($Z$):** data, seed and noise model; fixed in both arms.
+- **Collider / selection bias:** crediting qang with what the technique does.
+- **Scope:** `simulated`; `no gain` attributable to `qang`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: data/seed/noise] --> T[T: with or without qang]
+  Z --> Y[Y: metrics]
+  T --> Y
+  C[C: technique effect credited to qang]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

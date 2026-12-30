@@ -163,11 +163,11 @@ print(np.round(neyman_allocation(thetas, 4000)).astype(int).tolist(), round(unif
 | saber si la política ya decide | muestreo hasta que se vea | $qg_Z$, $qg_{SNR}$, disparos para el signo | **chequeo** previo |
 | repartir disparos entre $K$ herramientas | uniforme | $n_i\propto\sin\theta_i$ | **hasta $K\sum\sin^2/(\sum\sin)^2$** menos varianza (1,389 en el ejemplo) |
 
-### Experimentos adicionales reproducibles en simulador
+### Experimentos adicionales en simulador (no reproducibles)
 
-**Estado y reproducibilidad.** Cifras obtenidas en corridas temporales con PennyLane `default.qubit` / `default.mixed`, sin ruido donde se indica, `n_runs=20`, `seed=44`, CRN por `seed`; `std`, `variance` con `ddof=1`; `n_invalid=0`; `NA`, no `0`, cuando el valor es indefinido; sin resultados `n_runs<2`. `mean`, `std`, `variance`, `n_runs`. El script y su salida (`qang_rl_experiments.py`, `qang_rl_experiments_output.json`) **no se incorporaron a `tools/` ni al repo**, así que las cifras de esta subsección **no son reproducibles**: se dejan como registro, `unverified`. `verify_cap44` verifica el capítulo base, no estas cifras adicionales. No se modifica `ledger`; no se afirma `measured gain`, ventaja cuántica, hardware real ni entorno real. Condiciones de hardware `unverified`.
+**Estado y reproducibilidad.** Las cifras de esta subsección salen de corridas temporales en PennyLane (`default.qubit` y `default.mixed`), sin ruido donde se indica, con `n_runs=20`, `seed=44` (números aleatorios comunes entre ramas) y `std` y `variance` calculadas con `ddof=1`; en todas, `n_invalid=0`. El script y su salida (`qang_rl_experiments.py`, `qang_rl_experiments_output.json`) **no se incorporaron a `tools/` ni al repo**, así que **no son reproducibles**: se dejan como registro, `unverified`. `verify_cap44` verifica el capítulo base, no estas cifras. No modifican el `ledger` ni afirman `measured gain`, ventaja cuántica, hardware real o entorno real.
 
-**Experimento 1 — `MiniBandit`, `Discrete(2)`, `1` cúbit, `means=(0.7,0.3)`, `steps=100`, `eta=0.05`, `p_wrong`, REINFORCE sin baseline.** Baseline `sin qang` `RY(theta)`; `con qang` `rqang`, `q=qg_Z`, `q∈[-0.9999,0.9999]`, `θ=arccos(q)`, `dθ/dq=-(1-q²)^{-1/2}`; `q=±1` `grad=NA`; `P_{0,1}=(1±q)/2`. `qang.qagent.run_bandit`, `theta0=π/2`, `p_floor=None`, `steps=100`, solo control `shots=None`. Mismo presupuesto `steps`, `n_runs`, `shots`, `n_runs`; `shots_per_policy_read=shots`, `policy_shots_per_step=1`. `qang.qagent.run_bandit` no acepta `shots`, `noise`, `backend`, `measurement_shots`; **no atribuirle `shots=100` ni `T1`.**
+**Experimento 1: bandit de dos brazos.** `MiniBandit` (`Discrete(2)`), 1 cúbit, `means=(0.7,0.3)`, `steps=100`, `eta=0.05`, REINFORCE sin línea base de recompensa; se mide `p_wrong`. La rama sin qang optimiza el ángulo `θ` de `RY(θ)`. La rama con qang optimiza `q=qg_Z`, acotado a `[-0.9999,0.9999]`, con `θ=arccos(q)` y `dθ/dq=-(1-q²)^{-1/2}`; en `q=±1` el gradiente es `NA`. La política es `P_{0,1}=(1±q)/2` y las dos ramas usan el mismo presupuesto. Como control se ejecutó `qang.qagent.run_bandit` (`theta0=π/2`, `p_floor=None`, `steps=100`). Esa función no acepta shots, ruido ni backend, así que las filas con `shots=100` y `T1` no le corresponden.
 
 | condición | sin qang `mean` / `std` / `variance` | con `qang qg_Z` `mean` / `std` / `variance` | `n_runs`, `n_invalid` |
 |---|---|---|---|
@@ -175,19 +175,23 @@ print(np.round(neyman_allocation(thetas, 4000)).astype(int).tolist(), round(unif
 | `shots=100`, sin ruido | `0.1715000` / `0.0934866` / `0.00873974` | `0.1315000` / `0.1857354` / `0.0344976` | `n_runs=20`, `n_invalid=0` |
 | `shots=100 + T1`, `AmplitudeDamping gamma=0.01` | `0.1660000` / `0.0888760` / `0.00789895` | `0.1095000` / `0.1851450` / `0.0342787` | `n_runs=20`, `n_invalid=0` |
 
-**Control `run_bandit`, `shots=None`, `n_runs=20`, `n_invalid=0`:** `mean=0.1110902`, `std=0.0502236`, `variance=0.00252241`; condiciones `shots=100`, `T1`, `shots=None`, no aplican.
+**Control con `run_bandit`** (sin shots ni ruido, `n_runs=20`, `n_invalid=0`): `mean=0.1110902`, `std=0.0502236`, `variance=0.00252241`.
 
-**Resultado mixto.** En `MiniBandit`, la **media** de `p_wrong` es menor con `qang qg_Z` que en baseline sin `qang`: `0.1419596` vs. `0.1710598` (`shots=None`); `0.1315000` vs. `0.1715000` (`shots=100`); `0.1095000` vs. `0.1660000` (`shots=100 + T1`). Pero `std`, `variance`, desviación entre corridas son **mayores** con `qang`: `0.2468447` vs. `0.0952195`; `0.1857354` vs. `0.0934866`; `0.1851450` vs. `0.0888760`. `mean`, `std`, `variance`, `n_runs=20`. Veredicto **`mixed`**; sin ventaja concluyente; no `no gain`, `against`, `exact`, `measured gain`; `unverified` fuera del simulador. `n_runs=20`, `n_invalid=0`; no convierte `nan`, `n_invalid`, `P_w=0`, `n_i=0` en `0`.
+**Resultado mixto.** La **media** de `p_wrong` es menor con `qg_Z` en las tres condiciones, pero la **dispersión** entre corridas es mayor (entre casi el doble y 2,6 veces en `std`). Veredicto `mixed`: no hay ventaja concluyente, y fuera del simulador queda `unverified`.
 
-**Experimento 2a — `n_runs=20`, `shots=100`, `weight=1`, inicial `|10>`, `SWAP`, `mse_qg_z`, `P_w`, `raw`, `filtered_qg_z`, `kept_fraction`.** `PauliX(0); SWAP(0,1); AmplitudeDamping gamma=0.05` en ambos hilos; `P_w`, `P_w=1`, `P_w=0`; reference `qg_Z=[1,-1]`. `filtered_qg_z(probs,weight=1)`, `qang.pennylane_gate`. `mse_qg_z`.
+**Experimento 2a: filtro de peso.** Dos cúbits, estado inicial `|10⟩`; se aplica `PauliX(0)`, `SWAP(0,1)` y `AmplitudeDamping(gamma=0.05)` en ambos hilos, con `shots=100` y `n_runs=20`. La referencia es `qg_Z=[1,-1]`, en el sector de peso 1. Se compara la lectura cruda con `filtered_qg_z(probs, weight=1)` de `qang.pennylane_gate`, usando el error `mse_qg_z`.
 
-**Sin qang `raw`** `mse_qg_z mean=0.00475`, `std=0.00271361`, `variance=0.00000736368`. **Con `qang` `filtered_qg_z`** `mse_qg_z mean=0.0`, `std=0.0`, `variance=0.0`. **`kept_fraction=P_w`** `mean=0.9535`, `std=0.0149649`, `variance=0.000223947`; `n_runs`, `n_invalid=0`.
+| lectura | `mean` | `std` | `variance` |
+|---|---:|---:|---:|
+| `mse_qg_z`, sin qang (`raw`) | `0.00475` | `0.00271361` | `0.00000736368` |
+| `mse_qg_z`, con qang (`filtered_qg_z`) | `0.0` | `0.0` | `0.0` |
+| `kept_fraction` (`P_w`) | `0.9535` | `0.0149649` | `0.000223947` |
 
-**Lo positivo medido:** error `mse_qg_z` baja `0.00475→0.0` en el caso verificado **cuando `P_w=1`, condicionado al sector retenido**; lo condicionado no prueba menor `mse` global. `kept_fraction=0.9535`, no `1`, por shots perdidos; `P_w=1` sin ruido exacto `P_w=1_noisefree_exact=true`; `P_w=1`, `P_w=0`.
+**Lo positivo, condicionado.** El error `mse_qg_z` baja de `0.00475` a `0.0` **dentro del sector retenido**. Ese condicionamiento no prueba un `mse` global menor: se descartan shots (`kept_fraction=0.9535`, no `1`). Sin ruido la lectura filtrada es exacta.
 
-**Lo negativo / `NA`.** `n_pw0=0`, `n_invalid_filtered=0` en las `n_runs=20`; separadamente `P_w=0`, `P_w=0 filtered_qg_z=NA`, `mse=NA`, `kept_fraction=0`; `P_w=0`, `P_w=0 filtered_qg_z=NA`, no `0`. `P_w=0`, no conteo `NA`, `no shots=NA`. Si `P_w=0`, no hay denominador `<P_w>`; si `P_w=1`, `P_w`, `mse`, `kept_fraction`; `n_invalid`. No se convierte indefinido a `0`. **Veredicto `mixed`; `unverified` en hardware; no `measured gain`.** `n_runs=20`, `n_invalid=0`.
+**Casos indefinidos.** En las 20 corridas no hubo ninguna sin shots retenidos. Si `P_w=0` no hay denominador: `filtered_qg_z` y `mse` se anotan como `NA`, nunca como `0`, y `kept_fraction=0`. Veredicto `mixed`; `unverified` en hardware; sin `measured gain`.
 
-**Experimento 2b — `n_runs=20`, `K=4`, `B=4000`, `thetas=[0.2,1.0,π/2,2.9]`, `mse_qg_z`.** Sin qang reparto uniforme `n_i=B/K=[1000,1000,1000,1000]`. Con `qang` `neyman_allocation`, `n_i∝sinθ_i`, asignación entera con resto mayor; `n_neyman_raw`, `n_neyman_integer`. `n_runs`, `n_invalid`.
+**Experimento 2b: reparto de shots.** Cuatro lecturas (`K=4`) con `thetas=[0.2, 1.0, π/2, 2.9]` y un presupuesto `B=4000`. Sin qang el reparto es uniforme (`n_i=1000`). Con qang se usa `neyman_allocation` (`n_i∝sinθ_i`) y los enteros se asignan por resto mayor, para que sumen 4000. Redondear cada valor por separado, como hace la salida del ejemplo base, da 349 en la primera lectura y suma 4001.
 
 | reparto | `mse_qg_z` `mean` | `mse_qg_z` `std` | `mse_qg_z` `variance` | `n_runs`, `n_invalid` |
 |---|---:|---:|---:|---|
@@ -201,11 +205,11 @@ n_uniform=[1000,1000,1000,1000]
 n_i=0 output=NA; n_i=0 nunca output 0; P_w=0; no_count=NA
 ```
 
-**Lo positivo medido:** `mse_qg_z mean` `0.000639308→0.000358718`; `allocation_variance` `0.00180478316→0.00129890429`; `uniform_to_neyman_ratio=1.389465859`; `allocation_variance_neyman < allocation_variance_uniform`; `n_runs=20`, `n_invalid=0`. **Lo mixto / no verificado:** es simulación independiente, no `measured gain`, no hardware; `P_w=0`; `n_i=0 output=NA`.
+**Resultado.** La media de `mse_qg_z` baja de `0.000639308` a `0.000358718`, y la suma de varianzas (`allocation_variance`) de `0.00180478316` a `0.00129890429` (`uniform_to_neyman_ratio=1.389465859`). Es una simulación independiente: no es `measured gain` ni hardware.
 
-**Polos y `n_i=0`, `NA`.** `θ=0`, `θ=π`, `q=±1`, `P_w=0`. `n_pole` check `n_i=0_mathematical`, `n_i_zero_approx_indices`, `n_i=0 output=NA`, no `0`. `n_i=0`, no conteo `mean=std=variance=NA`, `n_runs=0`, `n_invalid`. `filtered_qg_z`, `mse`, `P_w`.
+**Polos.** En `θ=0` o `θ=π` (`q=±1`) el reparto da `n_i=0`. Esa lectura no tiene shots, así que `mean`, `std` y `variance` son `NA` (`n_runs=0`), nunca `0`.
 
-**Balance.** qang no hace más inteligente al agente: le da cuentas exactas de su política (cuánto confía, cuánto tarda en aprender, dónde se atasca, cómo gastar los disparos). La política de un qubit es una moneda sesgada, y la ventaja cuántica de aprendizaje queda fuera de lo que este libro verifica. No hay `measured gain` en hardware real ni baseline real; sí hay mediciones acotadas `mixed`, `exact`, `no gain`, `against`, `unverified`, `NA`, `n_runs`, `n_invalid`, y positivos condicionales `mixed` en simulador (`44.6.1`); no se altera `ledger`.
+**Balance.** qang no hace más inteligente al agente: le da cuentas exactas de su política (cuánto confía, cuánto tarda en aprender, dónde se atasca, cómo gastar los disparos). La política de un qubit es una moneda sesgada, y la ventaja cuántica de aprendizaje queda fuera de lo que este libro verifica. No hay `measured gain` en hardware real ni baseline real. En simulador hay resultados `mixed` y positivos condicionados (`44.6.1`); no se altera el `ledger`.
 
 ## Verificación — `tools/verify_cap44.py`
 

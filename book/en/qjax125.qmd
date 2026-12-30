@@ -1,0 +1,73 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-27"
+lang: en
+---
+
+# Anomaly detection with a fidelity kernel against classical baselines {#sec-qjax125}
+
+*Capítulo 125 - Detección de anomalías con núcleo de fidelidad: contra líneas base clásicas*
+
+**NumPy simulation, `qang.qanomaly`.** `exact` for the identities of the model; `simulated` for sampling. No hardware.
+
+> **Strict separation.** The technique is known. `qang` implements and tests it; on the same data an implementation without `qang` gives the same numbers: `no gain`.
+
+**Synthetic** data with 4 variables: two Gaussian groups as normal cases and uniform points as anomalies (100 reference, 100 normal and 20 anomalies, 20 seeds). Score: $1-\overline{k(x,\text{reference})}$, with $k(x,y)=\prod_i\cos^2\frac{x_i-y_i}{2}$, each factor equal to $(1+qg_Z)/2$.
+
+This kernel **is classically computable**, so it cannot give a quantum advantage. The Mahalanobis baseline, classical and simpler, **beats** it. Against an RBF of the same width the fidelity wins in 18 of 20 seeds by $0.0067$ on average, with no width tuned: it is not an established advantage.
+
+## Metrics without qang and with qang
+
+Mean AUC over 20 seeds. Largest kernel difference without/with qang: $6.7\times10^{-16}$.
+
+| Method | AUC | Std. dev. |
+| :--- | :--- | :--- |
+| Fidelity kernel, without qang | 0.955400 | 0.034171 |
+| Fidelity kernel, with qang | 0.955400 | 0.034171 |
+| Fidelity estimated with 100 shots | 0.955425 | 0.033867 |
+| RBF baseline | 0.948700 | 0.037506 |
+| Mahalanobis baseline | 0.964350 | 0.024945 |
+
+## API and reproducible check
+
+```bash
+python tools/verify_qanomaly.py
+python -m pytest -q --tb=short tests/test_qanomaly.py
+```
+
+```python
+from qang import qanomaly as an
+
+ref, test, y = an.make_data(175006)
+k = an.fidelity_kernel(test, ref)
+print(an.auc(an.scores(k), y))
+```
+
+## Frontier
+
+Synthetic data and few variables; it says nothing about fraud or other real data.
+
+**References.** V. Havlíček *et al.*, *Nature* **567**, 209 (2019). H.-Y. Huang *et al.*, *Nat. Commun.* **12**, 2631 (2021).
+
+## Causal inference {#sec-causal-qjax125}
+
+![DAG](figuras/causal/dag_qjax125.svg)
+
+> **Causal inference of the chapter:** Treatment ($T$): computing with qang instead of pure NumPy → Outcome ($Y$): AUC → Main confounders: data, seed and noise model, equal in both arms → Scope: `simulated`, `no gain`.
+
+- **Treatment ($T$):** with qang against without qang.
+- **Outcome ($Y$):** AUC.
+- **Confounders ($Z$):** data, seed and noise model; fixed in both arms.
+- **Collider / selection bias:** crediting qang with what the technique does.
+- **Scope:** `simulated`; `no gain` attributable to `qang`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: data/seed/noise] --> T[T: with or without qang]
+  Z --> Y[Y: metrics]
+  T --> Y
+  C[C: technique effect credited to qang]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

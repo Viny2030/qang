@@ -721,6 +721,14 @@ hasta que exista una corrida real (Parte X).
 120.1 `qang.qcolor`: QAOA con mezclador XY, filtro por nodo, fracción conservada `(1-γ)^(nL)`, sesgo de conflictos sin filtro, desfase y errores de lectura; `tools/verify_qcolor.py`, `tests/test_qcolor.py`; simulado, sin hardware, `no gain`.
 ### Capítulo 121. Estimación de fase en qga: las mismas métricas sin qang y con qang. `book/es/qjax121.qmd`
 121.1 `qang.qpe`: QFT inversa e iterativa con `azimuth_qga`, visibilidad y errores de lectura, comparación sin/con qang; `tools/verify_qpe.py`, `tests/test_qpe.py`; simulado, `no gain`.
+### Capítulo 122. Código de acceso aleatorio en qg: umbral de ruido y rondas. `book/es/qjax122.qmd`
+122.1 `qang.qrac`; `tools/verify_qrac.py`, `tests/test_qrac.py`; `no gain`.
+### Capítulo 123. Huellas cuánticas: comparar dos cadenas bajo ruido. `book/es/qjax123.qmd`
+123.1 `qang.qfingerprint`; `tools/verify_qfingerprint.py`, `tests/test_qfingerprint.py`; `no gain`.
+### Capítulo 124. MaxSAT con QAOA: cláusulas satisfechas bajo error de lectura. `book/es/qjax124.qmd`
+124.1 `qang.qsat`; `tools/verify_qsat.py`, `tests/test_qsat.py`; `no gain`.
+### Capítulo 125. Detección de anomalías con núcleo de fidelidad: contra líneas base clásicas. `book/es/qjax125.qmd`
+125.1 `qang.qanomaly`; `tools/verify_qanomaly.py`, `tests/test_qanomaly.py`; `no gain`.
 
 
 ---

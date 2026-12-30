@@ -35,15 +35,15 @@ The Van Oosterom–Strackee formula is evaluated with `atan2` to preserve the qu
 
 ## Geometric Z gate versus virtual Z: a negative area finding
 
-A relative phase $\Omega$ between $|0\rangle$ and $|1\rangle$ ($R_Z(\Omega)$) is obtained (a) **virtually**: $0$ pulses, $0$ qga of area (Ch. 2); (b) **physically**: $1$ pulse, area $\Omega\cdot1000/2\pi$ qga; (c) **geometrically** by the loop pole $\to(\theta,0)\to(\theta,\Delta\phi)\to$ pole: $3$ pulses, area $(2\theta+d)\cdot1000/2\pi$ qga with $d=\arccos(\cos^2\theta+\sin^2\theta\cos\Delta\phi)$. Instance ($\theta=150$ qga, $\Delta\phi=0.6$ rad): $0$ / $39.4$ / $376.8$ qga. **Status**: area `no gain` (×9.6 worse than the physical one); holonomic robustness against amplitude noise stays `unverified` in this treatise (it is not claimed).
+A relative phase $\Omega$ between $|0\rangle$ and $|1\rangle$ ($R_Z(\Omega)$) is obtained (a) **virtually**: $0$ pulses, $0$ qga of area (Ch. 2); (b) **physically**: $1$ pulse, area $\Omega\cdot1000/2\pi$ qga; (c) **geometrically** by the loop pole $\to(\theta,0)\to(\theta,\Delta\phi)\to$ pole: $3$ pulses, area $(2\theta+d)\cdot1000/2\pi$ qga with $d=\arccos(\cos^2\theta+\sin^2\theta\cos\Delta\phi)$. Instance ($\theta=150$ qga, $\Delta\phi=0.6$ rad): the loop encloses the geodesic triangle, so $\Omega=0.2403$ rad (not $\Delta\phi$) and the areas are $0$ / $38.2$ / $376.8$ qga. **Status**: area `no gain` (×9.9 worse than the physical one); holonomic robustness against amplitude noise stays `unverified` in this treatise (it is not claimed).
 
 | Strategy | Pulses | Area (qga) | Status |
 | :--- | :---: | :---: | :--- |
 | Virtual (without `qang`) | 0 | 0 | `exact` |
-| Physical (baseline) | 1 | 39.4 | `exact` |
+| Physical (baseline) | 1 | 38.2 | `exact` |
 | Geometric (`qang`) | 3 | 376.8 | `no gain`; robustness `hardware unverified` |
 
-Finally, the geometric/holonomic-computation literature supports the caution of this section: robustness holds against errors that only slightly deform the geometric trajectory or change the traversal speed, but transverse noise, decoherence or errors that displace the loop can destroy it. Therefore the fact that the geometric loop uses $376.8$ qga versus $39.4$ qga for the physical gate is not automatically compensated; the `no gain` and `robustness unverified` status is the correct one until a concrete noise model is simulated.
+Finally, the geometric/holonomic-computation literature supports the caution of this section: robustness holds against errors that only slightly deform the geometric trajectory or change the traversal speed, but transverse noise, decoherence or errors that displace the loop can destroy it. Therefore the fact that the geometric loop uses $376.8$ qga versus $38.2$ qga for the physical gate is not automatically compensated; the `no gain` and `robustness unverified` status is the correct one until a concrete noise model is simulated.
 
 **Sources for this section.** “Geometric and holonomic quantum computation”, *Physics Reports* (2023), <https://www.sciencedirect.com/science/article/pii/S0370157323002065>; W. Dong, F. Zhuang, S. E. Economou and E. Barnes, “Doubly Geometric Quantum Control”, *PRX Quantum* 2, 030333 (2021), <https://journals.aps.org/prxquantum/pdf/10.1103/PRXQuantum.2.030333>.
 
@@ -95,12 +95,12 @@ def shots_for_berry_latitude(qz, sigma_gamma):   # N = π²(1−qg_Z²)/σ_γ²
     Ω polygon=2.589968 = 2π(1−qg_Z)=2.590022  (qg_Z=0.5878, α=150 qga)
 [2] arg(<ψ2|ψ1><ψ3|ψ2><ψ1|ψ3>) = −Ω/2 in 5/5 triangles, gauge invariant to 1e-12
 [3] ∬F = 1.295010823 = −γ ✔ (charge-½ monopole)
-[4] R_Z(Ω=0.2473 rad = 39.4 qga): virtual 0 qga | physical 39.4 qga (1 pulse) | geometric 376.8 qga (3 pulses)
+[4] R_Z(Ω=0.2403 rad = 38.2 qga): virtual 0 qga | physical 38.2 qga (1 pulse) | geometric 376.8 qga (3 pulses)
 [5] α= 50 qga (qg_Z=+0.951): N = 9425 ; α=150: 64597 ; α=250: 98696
 verify_cap10: OK
 ```
 
-The reproducible validation of this review is `verify_cap10: OK` with discretization error $2.70\times10^{-5}$ at $K=384$, gauge invariance to $10^{-12}$, flux $\iint F=1.295010823=-\gamma$, area comparison $0/39.4/376.8$ qga and shot budgets $9425/64597/98696$; `tests/test_qgeom.py` passes with `2 passed`.
+The reproducible validation of this review is `verify_cap10: OK` with discretization error $2.70\times10^{-5}$ at $K=384$, gauge invariance to $10^{-12}$, flux $\iint F=1.295010823=-\gamma$, area comparison $0/38.2/376.8$ qga and shot budgets $9425/64597/98696$; `tests/test_qgeom.py` passes with `3 passed`.
 
 ### `tests/test_qgeom.py`
 ```python
@@ -115,6 +115,21 @@ def test_bargmann_equals_minus_half_solid_angle():
 
 def test_latitude_equator():
     assert abs(float(berry_phase_latitude(0.0)) + np.pi) < 1e-15
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+def test_verify_cap10_geometric_gate_uses_geodesic_loop_phase():
+    """El lazo de 3 pulsos (arco geodésico d) encierra el triángulo polo-(θ,0)-(θ,Δφ), no el casquete de latitud."""
+    root = Path(__file__).resolve().parents[1]
+    rs = [bloch_from_state(state_from_qga(a, p)) for a, p in ((0.0, 0.0), (150.0, 0.0), (150.0, 0.6 * 1000 / (2 * np.pi)))]
+    om = abs(float(solid_angle_triangle(*rs)))
+    run = subprocess.run([sys.executable, str(root / "tools" / "verify_cap10.py")], capture_output=True, text=True,
+                         encoding="utf-8", env={**os.environ, "PYTHONPATH": str(root), "PYTHONIOENCODING": "utf-8"})
+    assert run.returncode == 0, run.stderr
+    assert f"R_Z(Ω={om:.4f} rad = {om * 1000 / (2 * np.pi):.1f} qga)" in run.stdout
 ```
 
 ## Appendix H — new entries in `qang.measures`
@@ -139,7 +154,7 @@ Commit: `docs(cap10): geometric phases and Stokes rewritten on Ch. 1–9 + qang.
 
 ![Causal DAG](figuras/causal/dag_qjax10.svg)
 
-> **Chapter causal inference:** Treatment ($T$): choose lasso in qga (latitude of $1000$ qga, polygon of $K$ vertices) and strategy for $R_Z(\Omega)$ (virtual $0$ / physics $39.4$ / geometric $376.8$ qga) · Outcome ($Y$): $\gamma=-\pi(1-qg_Z)$ rad, $\gamma_{123}=-\Omega/2$, error $O(K^{-2})$ and budget $N=\pi^2(1-qg_Z^2)/\sigma_\gamma^2$ · Main confounders: gauge and loop orientation, sign convention of $A$ vs. $F$, antipodal states in `atan2`, qga↔rad conversion, unmodeled noise · Collider risk: compare areas within the one-parameter family and without a noise model; holonomic robustness is left out of the comparison · Scope: `exact` in identities and bounds; `no gain` in area; `unverified` robustness in hardware.
+> **Chapter causal inference:** Treatment ($T$): choose lasso in qga (latitude of $1000$ qga, polygon of $K$ vertices) and strategy for $R_Z(\Omega)$ (virtual $0$ / physics $38.2$ / geometric $376.8$ qga) · Outcome ($Y$): $\gamma=-\pi(1-qg_Z)$ rad, $\gamma_{123}=-\Omega/2$, error $O(K^{-2})$ and budget $N=\pi^2(1-qg_Z^2)/\sigma_\gamma^2$ · Main confounders: gauge and loop orientation, sign convention of $A$ vs. $F$, antipodal states in `atan2`, qga↔rad conversion, unmodeled noise · Collider risk: compare areas within the one-parameter family and without a noise model; holonomic robustness is left out of the comparison · Scope: `exact` in identities and bounds; `no gain` in area; `unverified` robustness in hardware.
 
 - **Treatment ($T$):** change $\alpha,\varphi$ to qga and gate type $Z$.
 - **Outcome ($Y$):** holonomy in radian, solid angle, area in qga and shots.

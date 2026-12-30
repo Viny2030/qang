@@ -1,0 +1,76 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-27"
+lang: en
+---
+
+# Random access codes in qg: noise threshold and rounds {#sec-qjax122}
+
+*Capítulo 122 - Código de acceso aleatorio en qg: umbral de ruido y rondas*
+
+**NumPy simulation, `qang.qrac`.** `exact` for the identities of the model; `simulated` for sampling. No hardware.
+
+> **Strict separation.** The technique is known. `qang` implements and tests it; on the same data an implementation without `qang` gives the same numbers: `no gain`.
+
+Alice stores $n$ bits in **one** qubit and Bob chooses which one to read. The Bloch vector of the input is $\sum_i(-1)^{b_i}\hat e_i/\sqrt n$, on axes $X$, $Z$ (and $Y$ for $n=3$); Bob measures the axis of the bit he wants. With one classical bit the maximum is $3/4$ (exhaustive search); with the qubit, $\tfrac12+\tfrac{1}{2\sqrt n}$. The advantage is lost when visibility falls below $\sqrt n/2$: $0.707$ for $2\to1$ and $0.866$ for $3\to1$. The advantage belongs to **the quantum protocol**, which is known.
+
+## Metrics without qang and with qang
+
+Mean success probability; "without qang" uses density matrices and Kraus operators in NumPy. Largest gap $4.4\times10^{-16}$. Rounds are those needed to beat $3/4$ with power $0.9$ and $\alpha=0.05$; they are computed only if $p>0.77$, because near the bound they run into thousands.
+
+| Case | Without qang | With qang | Rounds |
+| :--- | :--- | :--- | :--- |
+| 2→1 ideal | 0.853553 | 0.853553 | 139 |
+| 2→1, $v=0.9$ | 0.818198 | 0.818198 | 334 |
+| 2→1, $v=0.6$ | 0.712132 | 0.712132 | - |
+| 2→1, $T_1$ 0.1 | 0.826804 | 0.826804 | 260 |
+| 2→1, readout 0.02/0.06 | 0.825269 | 0.825269 | 273 |
+| 3→1 ideal | 0.788675 | 0.788675 | 1063 |
+| 3→1, $v=0.9$ | 0.759808 | 0.759808 | - |
+| 3→1, $v=0.6$ | 0.673205 | 0.673205 | - |
+| 3→1, $T_1$ 0.1 | 0.769177 | 0.769177 | - |
+| 3→1, readout 0.02/0.06 | 0.765581 | 0.765581 | - |
+
+## API and reproducible check
+
+```bash
+python tools/verify_qrac.py
+python -m pytest -q --tb=short tests/test_qrac.py
+```
+
+```python
+from qang import qrac
+
+for n in (2, 3):
+    p = qrac.success(n, v=0.9)
+    print(n, p, qrac.mqg(p), qrac.classical_value(n), qrac.visibility_threshold(n))
+```
+
+## Frontier
+
+The mean is over inputs and requested bit; with asymmetric readout the worst bit is below the mean. No shared randomness, no hardware.
+
+**References.** A. Ambainis, A. Nayak, A. Ta-Shma and U. Vazirani, *J. ACM* **49**, 496 (2002). A. Ambainis, D. Leung, L. Mančinska and M. Ozols, arXiv:0810.2937.
+
+## Causal inference {#sec-causal-qjax122}
+
+![DAG](figuras/causal/dag_qjax122.svg)
+
+> **Causal inference of the chapter:** Treatment ($T$): computing with qang instead of pure NumPy → Outcome ($Y$): success probability → Main confounders: data, seed and noise model, equal in both arms → Scope: `simulated`, `no gain`.
+
+- **Treatment ($T$):** with qang against without qang.
+- **Outcome ($Y$):** success probability.
+- **Confounders ($Z$):** data, seed and noise model; fixed in both arms.
+- **Collider / selection bias:** crediting qang with what the technique does.
+- **Scope:** `simulated`; `no gain` attributable to `qang`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: data/seed/noise] --> T[T: with or without qang]
+  Z --> Y[Y: metrics]
+  T --> Y
+  C[C: technique effect credited to qang]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

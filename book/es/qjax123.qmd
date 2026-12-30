@@ -1,0 +1,73 @@
+---
+author: "Vicente H. Monteverde"
+date: "2026-12-27"
+lang: es
+---
+
+# Huellas cuánticas: comparar dos cadenas bajo ruido {#sec-qjax123}
+
+*Chapter 123 - Quantum fingerprinting: comparing two strings under noise*
+
+**Simulación NumPy, `qang.qfingerprint`.** `exact` para las identidades del modelo; `simulado` para el muestreo. Sin hardware.
+
+> **Separación estricta.** La técnica es conocida. `qang` la implementa y la prueba; con los mismos datos, una implementación sin `qang` da los mismos números: `no gain`.
+
+Alicia y Bob tienen cadenas $x,y$ de $n$ bits y un árbitro decide si son iguales. Cada uno envía $|h_x\rangle=m^{-1/2}\sum_i(-1)^{E(x)_i}|i\rangle$, con $E$ un código lineal aleatorio, y el árbitro hace un SWAP test. Con $n=10$, $m=64$ y `seed=175006`, el solapamiento máximo entre cadenas distintas es $\varepsilon=0.4375$. Sin ruido las iguales pasan siempre; con visibilidad $v<1$ esa garantía se pierde y hay que decidir por umbral.
+
+**En este tamaño no hay ventaja:** enviar $x$ entera cuesta 10 bits y el protocolo cuántico usa de 72 a 720 qubits. La separación conocida (del orden de $\log n$ qubits frente a $\sqrt n$ bits, sin aleatoriedad compartida) es asintótica y no se simula aquí.
+
+## Métricas sin qang y con qang
+
+Probabilidad de que la prueba pase; "sin qang" es el SWAP test por matriz densidad. Las diferencias son menores que $10^{-12}$. "Pruebas" distingue el peor par con potencia $0.9$ y $\alpha=0.05$.
+
+| $v$ / $e$ | iguales, sin qang | iguales, con qang | distintas, sin qang | distintas, con qang | pruebas | qubits |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1.00 / 0 | 1.000000 | 1.000000 | 0.595703 | 0.595703 | 6 | 72 |
+| 0.95 / 0 | 0.952012 | 0.952012 | 0.587134 | 0.587134 | 13 | 156 |
+| 0.90 / 0.02 | 0.890225 | 0.890225 | 0.575844 | 0.575844 | 19 | 228 |
+| 0.70 / 0.02 | 0.739025 | 0.739025 | 0.548844 | 0.548844 | 60 | 720 |
+
+## API y verificación reproducible
+
+```bash
+python tools/verify_qfingerprint.py
+python -m pytest -q --tb=short tests/test_qfingerprint.py
+```
+
+```python
+from qang import qfingerprint as fp
+
+g = fp.random_code(10, 64, 175006)
+eps = fp.max_overlap(g)
+k = fp.rounds_needed(eps, 64, v=0.95)
+print(eps, fp.accept_probability(eps, 64, v=0.95), k, fp.qubits(64, k))
+```
+
+## Frontera
+
+Código aleatorio pequeño, sin errores en el circuito del SWAP test más allá de la lectura, sin hardware.
+
+**Referencias.** H. Buhrman, R. Cleve, J. Watrous y R. de Wolf, *Phys. Rev. Lett.* **87**, 167902 (2001).
+
+## Inferencia causal {#sec-causal-qjax123}
+
+![DAG](figuras/causal/dag_qjax123.svg)
+
+> **Inferencia causal del capítulo:** Tratamiento ($T$): calcular con qang en lugar de NumPy puro → Desenlace ($Y$): probabilidad de aceptación → Confusores principales: datos, semilla y modelo de ruido, iguales en las dos ramas → Alcance: `simulado`, `no gain`.
+
+- **Tratamiento ($T$):** con qang frente a sin qang.
+- **Desenlace ($Y$):** probabilidad de aceptación.
+- **Confusores ($Z$):** datos, semilla y modelo de ruido; fijos en las dos ramas.
+- **Colisionador / sesgo de selección:** atribuir a qang lo que logra la técnica.
+- **Alcance:** `simulado`; `no gain` atribuible a `qang`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: datos/semilla/ruido] --> T[T: con o sin qang]
+  Z --> Y[Y: métricas]
+  T --> Y
+  C[C: efecto de la técnica atribuido a qang]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```

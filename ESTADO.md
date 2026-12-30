@@ -24,6 +24,11 @@
 - `tools/verify_cap36.py` OK; `pytest -q --tb=short tests/test_qarch.py tests/test_qdynamics.py tests/test_qmetro.py tests/test_qchem.py` → **13 passed**; suite completa `pytest -q --tb=short` → **1995 passed, 31 skipped** (1922.90s).
 - Render Quarto de los 12 capítulos modificados (ES/EN) → 12/12 OK; `ruff check --output-format=concise qang/qarch.py` limpio (`qang/qdynamics.py` conserva 2 avisos preexistentes).
 
+## Revisión 2026-12-30 (sin cambios de código ni de libro)
+- Sobre copia del árbol: `pytest` 2212 passed / 30 skipped; 158/158 `verify_*.py`; 145 bloques de `book/en` ejecutan (`simulación`, sin hardware).
+- Informe: `docs/INFORME_REVISION_2026-12-30.md` (bug de rango en `algebra.transition_probability`, referencias de capítulo erradas en EN, criterio de experimentos F, campos sin cubrir `unverified`).
+- Correcciones aplicadas sin commit: rango en `algebra.transition_probability` (+ prueba), numeración y enlaces del libro, apéndice H, fecha e índice del PDF. PDF EN renderizado (sin figuras SVG): portada e índice bien. Pendiente: criterio de experimentos F, revisión manual desde el cap. 25. Romanos repetidos ya corregidos.
+
 ## Pendientes
 - Confirmar render EN completo del libro y limpiar `.html` huérfanos de intentos previos.
 - Backlog 🔬 `3.1–3.4` (Householder, Grover como reflexión y fórmula de transición).

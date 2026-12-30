@@ -45,7 +45,8 @@ print(f"[3] ∬F = {F:.9f} = −γ ✔ (monopolo de carga ½)")
 
 # 4. Área de pulso para una fase Z de Ω rad: virtual / física / geométrica (lazo polo-(θ,0)-(θ,Δφ))
 dphi = 0.6
-Om = dphi * (1 - np.cos(th))
+loop = [bloch_from_state(state_from_qga(a_, p_)) for a_, p_ in ((0.0, 0.0), (150.0, 0.0), (150.0, dphi / RAD_PER_QGA))]
+Om = abs(float(solid_angle_triangle(*loop)))   # triángulo geodésico del lazo (no el casquete de latitud)
 d = np.arccos(np.cos(th) ** 2 + np.sin(th) ** 2 * np.cos(dphi))
 area_geo = (2 * th + d) / RAD_PER_QGA
 print(f"[4] R_Z(Ω={Om:.4f} rad = {Om/RAD_PER_QGA:.1f} qga): virtual 0 qga | física {Om/RAD_PER_QGA:.1f} qga (1 pulso) | "
