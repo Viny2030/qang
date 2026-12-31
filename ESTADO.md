@@ -7,7 +7,7 @@
 - Sin commit: notas de la lectura 92–108 (informe y este archivo).
 - CI de `ef1069bc` confirmado (Tests, Book y Pages).
 - 2026-12-31, `main`: `qang.qbh.radius_qg` pasa a `1 − 2·rs/r` (horizonte en −1; `qg_Z(10 rs)=0.8`, `backend=numpy/exacto`, modelado teórico exploratorio / `unverified`); corregidos `qjax92`, `93`, `105` (ES/EN); leídos completos `109`–`125` (EN) sin errores.
-- Pendiente: lectura completa de `1`–`80`.
+- Leídos `1`–`80` (EN, 2026-12-31): errores puntuales corregidos en EN/ES; artefactos, fechas y secciones ilegibles pendientes, ver `docs/INFORME_REVISION_2026-12-30.md`. Próximo paso: decidir sobre los artefactos.
 
 ## Estado Actual
 - **Dominio / Módulo (2026-12-26):** Bloques 5–12 de Transformer cuántico exploratorio en `qang.qtransformer`: `sector_attention_qg`, `multihead_sector_attention_qg`, `positional_phase_qga`, `QTransformerEncoder`, `temporal_q_transformer`, `trainability_diagnostics`, `robust_inference_pipeline`, `preregistered_gain_protocol`. Bloques 1–4 validados en cap. 117 (`72e74a77`). Sin dataset, sensores ni hardware; sectores peso $k$ clásicamente simulables. `modelado teórico exploratorio / unverified`, cero `measured_gain`.

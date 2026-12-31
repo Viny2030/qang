@@ -95,7 +95,19 @@ Precisión menor, `cap05.qmd` §5.3: `CNOT|++⟩ = |++⟩` no crea déficit; el 
   - **Corregido (2026-12-31), `qjax92`:** `N_δ` está escrito `⌈x/δ⌉²`; el código hace `⌈(x/δ)²⌉`.
   - **Corregido (2026-12-31), `qjax93` y docstring de `surface_d3_logical_z`:** `{0,3,6}` es una columna con la numeración por filas de las plaquetas, no una fila.
 - **Lectura completa de `qjax109`–`qjax125` (EN, 2026-12-31):** sin errores en las cifras recalculables a mano; las salidas de código no se volvieron a ejecutar.
-- **Falta:** la lectura completa de `qjax1`–`qjax80`, que solo se muestrearon.
+- **Lectura de `cap01`–`cap06` y `qjax07`–`qjax80` (EN, 2026-12-31), sin mermaid ni las secciones de inferencia causal; en la lectura no se ejecutó código.** Errores puntuales **corregidos (2026-12-31)**; artefactos, fechas y secciones ilegibles siguen **pendientes**:
+  - Corregido: `cap01`, «Verifiable readings» (EN y ES): da σ_m = 1000/√N como desviación del estado preparado (p0 = 0,75); es 1000·sin θ/√N, la fórmula que el mismo capítulo da antes.
+  - Corregido: `qjax08` (EN y ES): define M_k = Σ_{j≤k} C(n,j), que incluye j = 0 (11 para n = 4, k = 2); la tabla y N* usan j = 1..k (10).
+  - Corregido: `qjax36` (EN): el bloque de salida pegado dice «116 qang modules»; el texto y el verificador dan 139 (117 + 22).
+  - Corregido: `qjax38` (EN y ES): el resumen dice «six others are cited» / «los seis citados» y las reglas de lectura, siete (la lista tiene siete).
+  - Corregido: `qjax53` (EN y ES), T12: llama «factor de Lorentz» a `v=0.6c`, que es la velocidad (el factor es 1,25).
+  - Corregido: `qjax57` (EN), tabla de payloads: T24 está en «Analytic fronts» y en «Negative fronts»; T10 figura como `unverified`, que no es un valor de `direction`.
+  - Corregido: `qjax18` (EN), F1: «An 10-qubit circuit».
+  - Corregido: `qjax35`, `37`, `38` (EN y ES): quitadas las etiquetas «(ex-N)». «12/13.1» en `qjax15` no es un error: es el identificador de `tools/verify_exp12_13_1.py`.
+  - **Artefactos de desarrollo dentro del libro:** bloques «CHANGELOG and commit», mensajes de commit o «attached file» en 39 archivos `qjax` EN; `qjax07` (EN y ES) cita `qan_jax.py`, que no existe (es `qang/qan.py`).
+  - **Fecha en español en la edición inglesa** («Día de análisis y actualización») en 33 archivos `qjax` EN.
+  - **Secciones ilegibles** (listas de identificadores sin frases): `qjax23`, desde «Spectral bridge» hasta antes de «Causal inference»; final de `qjax49` («What remains for hardware», «Final unverified test»).
+- El `qang` instalado en `.venv` es una copia 0.23.0 y el repositorio es 0.25.0: `tools/verify_cap36.py` falla sin `PYTHONPATH=.` y pasa con él.
 - Sin errores en los números recalculados de `qjax11` y `qjax13`. Las menciones "Chapter N" de la edición EN apuntan bien salvo la de arriba.
 
 ## 4. Campos que `qang` todavía no cubre
@@ -140,7 +152,7 @@ Notación: `qg = 2p − 1`, `N` disparos.
 
 ## 5. Próximos pasos sugeridos
 
-1. Decidir sobre los puntos marcados como abiertos.
+1. Decidir sobre los puntos marcados como abiertos, incluidos los artefactos y las secciones ilegibles de `qjax07`–`qjax80`.
 2. Revisar la numeración de capítulos en los capítulos 7 en adelante.
 3. Renombrar el criterio de los experimentos F (§2.1).
 4. Primer campo nuevo: verificación ciega o juegos de comunicación (solo conteos binarios, con línea base clara).
