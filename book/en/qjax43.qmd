@@ -1,7 +1,5 @@
 # Quantum Robotics and Autonomous Control Read with qang: One Qubit per Joint, the Shot Budget, Real Time and Grover for Trajectory Selection {#sec-qjax43}
 
-> **Día de análisis y actualización:** 23 de noviembre de 2026
->
 > **Analysis and update date:** November 23, 2026
 
 > **Abstract.** What does qang give a robot, and what does it not? Each joint is encoded as a qubit, $R_Y(\theta)|0\rangle$, and its qg values are read. Results, all with a verifier: (i) a $Z$ reading gives the angle with variance $1/N$ for every $\theta$ but loses the sign; with two bases the sign is recovered and the variance is $(\cos^4\theta+\sin^4\theta)/N$, above the Cramér–Rao bound $1/(2N)$ except at $45^\circ$; (ii) the end-effector tolerance fixes the shots, $N=\lceil z^2\,\mathrm{tr}(JJ^{\mathsf T})/\varepsilon^2\rceil$; (iii) the control cycle fixes the available shots: a two-link arm with tolerance $0.02$ needs 7225 shots per joint, while at 100 Hz and 1 ms per shot only 10 fit; (iv) a drifting joint is tracked by a scalar Kalman filter with a closed-form steady-state variance; (v) Grover saves queries by $\sim(2/\pi)\sqrt N$ in the oracle model. **Status: `exact`** for the identities and budgets; no measured gain is claimed. Module: `qang.qrobot` (NumPy). Verification: `tools/verify_cap43.py`.
@@ -201,17 +199,6 @@ The reproducible validation of this review is `verify_cap43: OK`: finite-differe
 ## Reproducible smoke (simulated)
 
 `experiments/p2_robot_1dof_qg_smoke.py` / Colab notebook: toy 1-DOF control in qg state (declared target), deterministic baseline vs `born_policy`; noise ablation (`noise_sigma`), MAE/reward with `mean/std/variance` (`NA` if $n<2$). **Simulated; no SLAM/real robotic advantage; no hardware; no measured gain.**
-
-## CHANGELOG and commit
-
-```markdown
-### Added
-- `qang.qrobot` (Cap. 43): one qubit per robot joint — joint readings and the sign trap, variance 1/N and (cos⁴+sin⁴)/N vs CRB 1/(2N), end-effector RMS and shot budget N(ε), real-time budget and `preflight`, scalar-Kalman steady state for a drifting joint, parameter-shift in qga, Grover query counting; 8 tests in `tests/test_qrobot.py`; `tools/verify_cap43.py`.
-```
-
-```text
-feat(book): add Cap. 43 (quantum robotics with qang) with qang.qrobot
-```
 
 ## Causal inference {#sec-causal-qjax43}
 

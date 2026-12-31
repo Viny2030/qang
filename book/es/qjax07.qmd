@@ -106,7 +106,7 @@ def iqan_loss(params, target_qz, target_mi, n, pairs, lam=1.0, mu=1e-3):
 vg = jax.jit(jax.value_and_grad(iqan_loss), static_argnames=("n", "pairs"))
 # bucle: params -= lr_qga * grad, con lr_qga = lr_rad * (1000/2π)² ≈ 2.5e3 para lr_rad = 0.1
 ```
-`qan_state` (RY–RZZ–RY en qga, statevector `jnp.complex128`) e `iqan_fit` en el archivo adjunto `qan_jax.py`.
+`qan_state` (RY–RZZ–RY en qga, statevector `jnp.complex128`) e `iqan_fit` en `qang/qan.py`.
 
 ## Verificación — `tools/verify_cap07.py` (salida reproducible)
 
@@ -152,15 +152,6 @@ def test_delta_variance_positive():
 | `mi_z_shot_var` | estadística | $g^\top\Sigma g/N$, $g=\partial I/\partial p$ | `qang.qan.mi_shot_variance_qg` | `exact` (asintótico; sesgo $1/(2N\ln2)$ en $I=0$) |
 | `qan_pair_prune` | compilación | pares con $I_Z\ge\tau$, $\tau>1/(2N\ln2)$ | `qang.qan.mi_matrix_qg` | `exact` sim. / hardware `unverified` |
 | `iqan_min_area` | compilación | $\arg\min\mathcal L$ en qga, $\mu\sum(\beta/500)^2$ | `qang.qan.iqan_fit` | `exact` sim. (7/8); `unverified` hw |
-
-### `CHANGELOG.md` — `[Unreleased]`
-```
-### Added
-- `qang.qan`: QAN statevector en qga (RY–RZZ–RY), `mutual_information_qg`, `mi_shot_variance_qg`,
-  `mi_matrix_qg`, `iqan_loss`/`iqan_fit` (JAX opcional, `jax<0.9`; `jax.config.update("jax_enable_x64", True)`).
-- `tools/verify_cap07.py`, `tests/test_qan.py`; Apéndice H: `mi_z`, `mi_z_shot_var`, `qan_pair_prune`, `iqan_min_area`.
-```
-Commit: `feat(qan): QAN/MI/IQAN en qga con backend JAX + verify_cap07`.
 
 ## Inferencia causal {#sec-causal-qjax07}
 
