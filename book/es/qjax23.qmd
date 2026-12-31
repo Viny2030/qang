@@ -125,19 +125,19 @@ Commit de cierre: `docs: revisión teórica y validación cap 23`.
 
 ### Embeddings `qg`: contraste mínimo; no ventaja verificada
 
-Para escalares reales estandarizados, comparar **baseline** `θ0=π sigmoid(x)∈(0,π)` con **qg** `qg_Z=tanh(x); θ=arccos(qg_Z)=Qang(qg_Z).to_theta()`. En ambos, `RY(θ); medir Z`; `qg_Z=cosθ`, `p0=(1+qg_Z)/2`, `qg_S=H(p0)`, `m-qg=1000qg_Z`. El caso `θ=arccos x`, `x∈[-1,1]`, da `m-qg=1000x`. `m-qg`,`qga` no son `qg_S`. No hay fase ni entrelazamiento; una versión por característica requiere un qubit por dimensión.
+Para escalares reales estandarizados se comparan dos embeddings. El **baseline** usa $\theta_0=\pi\,\mathrm{sigmoid}(x)\in(0,\pi)$. La versión **qg** toma `qg_Z = tanh(x)` y `θ = arccos(qg_Z)`, que es lo que devuelve `Qang(qg_Z).to_theta()`. Ambos aplican `RY(θ)` y miden en $Z$, de modo que $qg_Z=\cos\theta$, $p_0=(1+qg_Z)/2$, $qg_S=H(p_0)$ y $m\text{-}qg=1000\,qg_Z$. Con $\theta=\arccos x$ y $x\in[-1,1]$ la lectura es $m\text{-}qg=1000x$. Ni `m-qg` ni `qga` son la misma cantidad que `qg_S`. No hay fase ni entrelazamiento, y una versión por característica necesita un qubit por dimensión.
 
-**Ventaja posible, no probada.** Acotar/saturar `qg_Z`, `θ`, `p0`, sin añadir información; controlar `mean(qg_S)`, `Var(qg_Z)`, `S=mean(|qg_Z|>.99)`, `σ_m=1000|sinθ|/√N`, gradient variance. **Híbrido:** `[x,qg_Z,qg_S]`, con ablación de capacidad igual. **No conviene:** espacios euclidianos sin necesidad de acotar; alta dimensión; correlaciones; fase `qg_X/qg_Y`; entrelazamiento; PQC; claims basados sólo en reescala.
+**Ventaja posible, no probada.** Un `qg_Z` acotado que satura (y por tanto $\theta$ y $p_0$ acotados) podría ayudar, pero no añade información. Para probarlo hay que seguir la media de `qg_S`, la varianza de `qg_Z`, la fracción saturada $S$ (proporción de muestras con $|qg_Z|>0{,}99$), el error de disparo $\sigma_m=1000|\sin\theta|/\sqrt N$ y la varianza del gradiente. Una entrada **híbrida** `[x, qg_Z, qg_S]` debe compararse por ablación con un modelo de igual capacidad. **No conviene usar** este embedding en espacios euclídeos sin cota, en alta dimensión, con características muy correlacionadas, para lecturas de fase (`qg_X`, `qg_Y`), entrelazamiento o circuitos paramétricos, ni para afirmaciones que se apoyen solo en un reescalado.
 
-**Hipótesis falsables.** `H1`: `qg` mejora accuracy/MSE frente a baseline con igual `N`,`seed`,modelo. `H2`: bajar saturación mejora score sólo si saturación causa la pérdida. `H3`: híbrido aporta valor sólo contra ablación de capacidad igual. Registrar dirección,`α`,`1−β`, potencia,`Holm`, familia; rechazar si no hay ganancia neta o si `qg_S`,`Var(qg_Z)`,saturación no predicen daño.
+**Hipótesis falsables.** H1: `qg` mejora la accuracy o el MSE frente al baseline con los mismos $N$, semilla y modelo. H2: reducir la saturación mejora el resultado solo si la saturación causa la degradación. H3: la entrada híbrida aporta solo si supera una ablación de igual capacidad. Antes de ejecutar se registran la dirección, $\alpha$, la potencia $1-\beta$ y la familia de Holm. Se rechaza la hipótesis si no hay ganancia neta, o si `qg_S`, la varianza de `qg_Z` y la saturación no predicen el daño.
 
-**Experimento.** `examples/qang_embedding_comparison.py`. `compare_embeddings_1d(X,y,shots=None,seed=176001)`. Accuracy `classical_euclid`,`baseline_angle`,`qg_tanh`,`hybrid_qg_tanh`. Correr `shots=None`, luego `shots=1000`, repeticiones, `train_test_split`, mismo `seed`, `LogisticRegression`; accuracy/MSE; diagnóstico en test. Backend `default.qubit`; hardware no asumido. Estado `unverified`.
+**Experimento.** `examples/qang_embedding_comparison.py`, función `compare_embeddings_1d(X, y, shots=None, seed=176001)`, compara la accuracy de cuatro brazos: `classical_euclid`, `baseline_angle`, `qg_tanh` y `hybrid_qg_tanh`. Se ejecuta primero con `shots=None` y después con `shots=1000`, con repeticiones, `train_test_split`, la misma semilla y `LogisticRegression`; se informan accuracy o MSE y los diagnósticos en el conjunto de prueba. El backend es `default.qubit`; no se supone hardware. Estado: `unverified`.
 
 ### Redes clásicas con puertas `qg`-inspiradas; no conviene por defecto
 
-La opción mínima no requiere qubit: `f_qg(x)=cos(π sigmoid(x))`. Es acotada `f_qg∈[-1,1]`, `f_qg(0)=0`, y **monótona decreciente**; satura en `±1`; si `qg_Z=f_qg(x)`, `p0=(1+qg_Z)/2`, `qg_S=H(p0)`, `m-qg=1000qg_Z`, pero `m-qg`,`qga`,`qg_S` no añaden información. Frente a `tanh`,`sigmoid`,`hardtanh`,`softmax`, sólo cambia la forma de activación/gating; PINNs, física informada, puentes híbridos requieren preservar restricciones, no aplicar `qg` por nombre.
+La opción mínima no usa qubit: $f_{qg}(x)=\cos(\pi\,\mathrm{sigmoid}(x))$. Está acotada en $[-1,1]$, cumple $f_{qg}(0)=0$, es **monótona decreciente** y satura en $\pm1$. Si se lee $qg_Z=f_{qg}(x)$, entonces $p_0=(1+qg_Z)/2$, $qg_S=H(p_0)$ y $m\text{-}qg=1000\,qg_Z$, pero esas unidades no añaden información. Frente a `tanh`, `sigmoid`, `hardtanh` o `softmax` solo cambia la forma de la activación o de la compuerta. Las redes informadas por física y los puentes híbridos deben seguir conservando sus restricciones; aplicar `qg` por el nombre no lo hace.
 
-**Piloto reproducible, no pre-registrado.** `examples/qg_classical_gating_comparison.py`, `compare_gates(seeds=(0,1,2),epochs=150)`; dataset sintético `make_data`; `n=3`; mismos datos/ancho/optimizador/`lr`; `train_test_split`. Media `±` desvío poblacional; **no `Holm`, no potencia, no hardware, no inferencia**. `seconds` no concluyente por ruido.
+**Piloto reproducible, no preregistrado.** `examples/qg_classical_gating_comparison.py`, `compare_gates(seeds=(0,1,2), epochs=150)`, usa datos sintéticos de `make_data` con $n=3$ y los mismos datos, ancho, optimizador, tasa de aprendizaje y partición en todos los brazos. La tabla da media ± desviación típica poblacional. **No hay corrección de Holm, análisis de potencia, hardware ni inferencia**, y los tiempos tienen demasiado ruido para compararlos.
 
 | arm | accuracy | saturation | grad_var_init | grad_norm_final | train_loss |
 |---|---:|---:|---:|---:|---:|
@@ -145,57 +145,57 @@ La opción mínima no requiere qubit: `f_qg(x)=cos(π sigmoid(x))`. Es acotada `
 | `sigmoid` | .7296 ± .0500 | .0124 ± .0011 | .895e-6 ± .399e-6 | .0198 ± .0035 | .5127 ± .0217 |
 | `cos_sigmoid_qg` | .7556 ± .0567 | .0503 ± .0118 | 3.87e-5 ± 3.40e-5 | .0300 ± .0031 | .4173 ± .0250 |
 
-**Lectura.** `tanh` obtiene mejor accuracy; `cos_sigmoid_qg` queda entre `tanh` y `sigmoid`; no confirma `H1`,`H2`,`H3`. `grad_var_init` inicial no ordena accuracy; `hardtanh` no corrido. Rechazar adopción `cos_sigmoid_qg` salvo nueva prueba con `Holm`, más seeds, baselines completas y problema real.
-**Costo.** `sigmoid+cos` añade transcendentes; saturación puede matar gradiente; al ser decreciente se comporta como una sigmoide reescalada de signo opuesto; `tanh`,`sigmoid`,`hardtanh` suelen ser baselines fuertes; `softmax` no es activación escalar comparable. **Ventaja posible.** Puerta acotada decreciente con patrón específico del problema; salida probabilística sólo si `p0` alimenta `BCE`, `qg_S`,`m-qg` sólo diagnóstico.
+**Lectura.** `tanh` obtiene la mejor accuracy y `cos_sigmoid_qg` queda entre `tanh` y `sigmoid`; H1, H2 y H3 no se confirman. La varianza inicial del gradiente no ordena los brazos por accuracy, y `hardtanh` no se ejecutó. No conviene adoptar `cos_sigmoid_qg` sin repetir la prueba con corrección de Holm, más semillas, baselines completos y una tarea real.
+**Costo.** `sigmoid` seguida de `cos` añade dos funciones trascendentes, y la saturación puede anular el gradiente. Como la función es decreciente, se comporta como una sigmoide reescalada de signo opuesto. `tanh`, `sigmoid` y `hardtanh` son baselines fuertes; `softmax` no es una activación escalar comparable. **Ventaja posible.** Una compuerta decreciente y acotada puede ajustarse a la estructura de un problema concreto. Su salida es una probabilidad solo si $p_0$ alimenta una entropía cruzada binaria; `qg_S` y `m-qg` son solo diagnósticos.
 
-**Experimento.** `examples/qg_classical_gating_comparison.py`. `compare_gates(seeds=(0,1,2),epochs=150)`. Arms `tanh`,`sigmoid`,`cos_sigmoid_qg`. Mismos datos, ancho, inicialización por `seed`, optimizador, `lr`, epochs, split. Métricas `accuracy`,`saturation`,`grad_var_init`,`grad_norm_final`,`seconds`,`train_loss`. Registrar `H1`: `cos_sigmoid_qg` mejora score sin más costo. `H2`: mejora gradient stability. `H3`: ganancia por puerta `qg`, no por capacidad. `Holm`. Rechazar si no hay ganancia neta o `tanh`/`sigmoid`/`hardtanh` dominan. Estado `unverified`.
+**Experimento.** `examples/qg_classical_gating_comparison.py`, función `compare_gates(seeds=(0,1,2), epochs=150)`, compara los brazos `tanh`, `sigmoid` y `cos_sigmoid_qg` con los mismos datos, ancho, inicialización por semilla, optimizador, tasa de aprendizaje, épocas y partición. Informa `accuracy`, `saturation`, `grad_var_init`, `grad_norm_final`, `seconds` y `train_loss`. Hipótesis a registrar: H1, `cos_sigmoid_qg` mejora el resultado sin costo extra; H2, mejora la estabilidad del gradiente; H3, la ganancia viene de la compuerta `qg` y no de la capacidad. Se corrige con Holm, y se rechaza si no hay ganancia neta o si `tanh`, `sigmoid` o `hardtanh` dominan. Estado: `unverified`.
 
 ## Puente espectral: Fourier, `qg_Z`, `qg_S`, `m-qg`, disparos y costo
 
 ### Formalismo
 
-Sea `x` dato **continuo** periódico, `f_θ(x)=qg_{Z,θ}(x)∈[-1,1]`, `p0=(1+f_θ)/2`, `p1=1-p0`. Entonces `m-qg=1000 qg_Z`, `qg_S=-p0 log₂ p0-p1 log₂ p1`, `0≤qg_S≤1`. La salida escalar `f_θ` no contiene `qg_X`, `qg_Y`, fases Bloch ni información compleja adicional. `m-qg` reescala `qg_Z`; no es `mHa`, `V_0`, `h_pqrs`, `P`, `T`, `ρ`, `B`, `$`, `qga`, `m-qg→mHa`, ni calibración.
+Sea $x$ un dato **continuo** periódico y $f_\theta(x)=qg_{Z,\theta}(x)\in[-1,1]$. Se definen $p_0=(1+f_\theta)/2$, $p_1=1-p_0$, $m\text{-}qg=1000\,qg_Z$ y $qg_S=-p_0\log_2p_0-p_1\log_2p_1\in[0,1]$. El escalar `qg_Z` no contiene información sobre `qg_X`, `qg_Y`, la fase de Bloch ni ninguna otra cantidad compleja. `m-qg` es solo $1000\,qg_Z$: no es una energía, un parámetro físico ni una calibración, y no se convierte en `mHa`.
 
-Para `ω∈Ω`, `c_θ(ω)=F[f_θ](ω)`, con normalización Parseval declarada. `c^m_θ=1000 c_θ`, pero `c^S_θ=F[qg_S(f_θ)]` es spectro separado. `qg_S(qg_Z)=qg_S(-qg_Z)`, no recupera signo; `E[qg_S(qg_Z)]≠qg_S(E[qg_Z])`. El espectro `c_θ` contiene amplitudes/fases clásicas; `qg_S` no las determina. Con `m_K=1_{|ω|≤K}` o `m_K=e^{-t|ω|²}`, `S_K=F^{-1}m_K F`,
+Para $\omega\in\Omega$ sea $c_\theta(\omega)=\mathcal F[f_\theta](\omega)$, con una normalización de Parseval declarada. En m-qg los coeficientes son $1000\,c_\theta$, mientras que el espectro de la entropía, $\mathcal F[qg_S(f_\theta)]$, es un objeto aparte. Como $qg_S(qg_Z)=qg_S(-qg_Z)$, la entropía no recupera el signo, y $\mathbb E[qg_S(qg_Z)]\ne qg_S(\mathbb E[qg_Z])$. Los coeficientes $c_\theta$ tienen amplitudes y fases clásicas. Con una máscara $m_K=1_{|\omega|\le K}$ o $m_K=e^{-t|\omega|^2}$ se define $S_K=\mathcal F^{-1}m_K\mathcal F$,
 
 $$
 f_K=S_Kf_θ,\qquad B_K=\sum_{|ω|>K}|c_θ(ω)|²,
 \qquad \|f_θ-f_K\|_2²=B_K\quad\text{(paso bajo duro)}.
 $$
 
-`B_K`, `T_K=B_K/∑_ω|c_θ|²`, `‖f_θ-f_K‖₂`, `RMSE`, `Δm-qg`, `σ_m`, `qg_S`, `range_violation` no son intercambiables. La discrepancia spectral propuesta es `κ(ω)`, `R_spec=R_data+λ_spec B_K`, no afirmación spectral bias de Belis et al. sin verificar `book.pdf`. `qang.qsp` es Chebyshev/QSP; `qang.qcft` no es QFT; no existe un módulo espectral en `qang`. El enfoque sigue QSP, `qang.qfisher`, `qang.qfalsify`, `qang.probability`, `MILLIQANG_PER_QANG`, pero no transfiere teoremas externos.
+La energía descartada $B_K$, su fracción $T_K=B_K/\sum_\omega|c_\theta|^2$, el error en norma $\lVert f_\theta-f_K\rVert_2$, el RMSE, el error en m-qg, la desviación de disparo $\sigma_m$, la entropía `qg_S`, el número de salidas de rango y los parámetros de suavizado son cantidades distintas y no se pueden intercambiar. Un riesgo regularizado propuesto es $R_\mathrm{spec}=R_\mathrm{data}+\lambda_\mathrm{spec}B_K$. No se atribuye ningún teorema de sesgo espectral a Belis et al. sin comprobar el documento fuente. `qang.qsp` implementa QSP/Chebyshev, `qang.qcft` no es la QFT y `qang` no tiene módulo espectral; `qang.qfisher`, `qang.qfalsify`, `qang.probability` y `MILLIQANG_PER_QANG` se conectan con esto solo dentro de sus límites verificados.
 
-**QFT.** `D_φ=diag(e^{iφ_ω})`; `F^{-1}D_φ F a=F^{-1}[e^{iφ_ω}(Fa)_ω]`, convolución, **no** `F^{-1}m_K F`. `QFT→máscara de fase→QFT inversa` no atenúa frecuencias. Hace falta `m_K` amplitud, FFT clásica, no unitario/postselección o medición auxiliar. El prototipo es FFT + máscara amplitud + inversa, no QFT hardware. **Born.** `A=Fa`, `P_ω=|A_ω|²=F(R)[ω]` con `R[k]=a^*⊛a[k]`; Born da potencia/autocorrelación, no `A_ω`, fase ni `c_θ` sin condiciones.
+**QFT.** Sea $D_\varphi=\mathrm{diag}(e^{i\varphi_\omega})$. Entonces $F^{-1}D_\varphi F$ es una convolución y **no** el filtro $F^{-1}m_KF$: aplicar una QFT, una máscara de fase y la QFT inversa no atenúa ninguna frecuencia. Una máscara de amplitud $m_K$ requiere una FFT clásica, un filtro no unitario, postselección o una medición auxiliar. El prototipo usa FFT, máscara de amplitud y FFT inversa, no hardware de QFT. **Regla de Born.** Si $A=Fa$, las probabilidades $P_\omega=|A_\omega|^2$ son la transformada de la autocorrelación de $a$; medirlas da potencia, no $A_\omega$, su fase ni $c_\theta$, salvo condiciones adicionales.
 
-**Disparos.** `k0∼Binomial(N,p0)`, `qg_Z_est=2k0/N-1`, `m-qg_est=1000qg_Z_est`, `Δm-qg=m-qg_est-m-qg_ideal`. `σ_qgZ=√((1-qg_Z²)/N)`, `σ_m=1000σ_qgZ`, `0≤σ_m≤1000/√N`. `ε_m`, `N`, `RMSE`, `p50`, `p95`, `n`, `n_total`, `n_control`, `n_runs`, `n_invalid`, `n_shots`, `n_i`, `n_pw0`, `n_kept`, `n`, `NA`. `Var[δc_ω]` requiere propagación; no sale de `qg_S`. Condiciones `M_s` muestras, `N`, independencia, kernels unitarios. `N∝ε_m²`, peor `N=(1000/ε_m)²`. Suavizado no recupera señal eliminada ni derrota error previo si `N` es insuficiente.
+**Disparos.** Con $k_0\sim\mathrm{Binomial}(N,p_0)$, las estimaciones son $\widehat{qg}_Z=2k_0/N-1$ y $1000\,\widehat{qg}_Z$ en m-qg, con $\sigma_{qg_Z}=\sqrt{(1-qg_Z^2)/N}$ y $0\le\sigma_m=1000\,\sigma_{qg_Z}\le1000/\sqrt N$. El error de un coeficiente de Fourier requiere propagación explícita; no se lee de `qg_S`. El costo crece con el número de muestras y con $N$, suponiendo independencia; para un error objetivo $\varepsilon_m$ en m-qg, el peor caso es $N=(1000/\varepsilon_m)^2$. El suavizado no recupera una señal eliminada ni compensa la falta de disparos. Cada corrida se informa con sus disparos, los descartados y su etiqueta de estado, usando `NA` cuando un valor no está definido.
 
-**Simplicidad por tipo.** Continuo: concentración `B_K→0`, `|ω|≤K`, smoothness. Binario `x∈{0,1}^n`: Walsh-Hadamard `\hat f(S)(-1)^{x·S}`, `S⊆[n]`, `|S|`, peso Fourier; `Ω={0,1}^n`. Permutación `x∈S_n`: armónico `\hat f(λ)`, `λ⊢n`, `ρ_λ`, `d_λ`, `Ω=\widehat{S_n}`; no QFT `n`-qubit. No colapsar Fourier/Walsh-Hadamard/`S_n`.
+**Qué significa «simple» según el tipo de dato.** En datos continuos es $B_K\to0$ con $|\omega|\le K$, es decir, suavidad. En datos binarios $x\in\{0,1\}^n$ la transformada es la de Walsh–Hadamard, con coeficientes $\hat f(S)$, $S\subseteq[n]$, y la simplicidad es poco peso de Fourier en $|S|$ grande. En permutaciones $x\in S_n$ los coeficientes $\hat f(\lambda)$ se indexan por representaciones irreducibles $\lambda\vdash n$, y no hay una QFT de $n$ qubits para ellas. Las tres transformadas no son intercambiables.
 
 ### Prototipo verificado
 
-`examples/spectral_qg.py`. `python examples/spectral_qg.py`. `n=128`, `dx`, `n_shots=16`, `K`, `k0`, `y_shot`, `y_smooth`, `metrics`, `qg_s`, `spectral_smooth`, `m-qg`. `tests/test_spectral_qg.py`. Salida del ejemplo incluido: `RMSE` `0.23345754→0.06134620`; `Δm-qg RMSE` `233.45754→61.34620`. No es perplexity ni ventaja general. `mask` no `D_φ`. `clamp` restaura rango pero reintroduce altas frecuencias. `m-qg`, `qg_Z`, `qg_S`, `qg`, `qga`, `m-qg=mHa`, `V_0`, `h_pqrs`, `E`, `E_ref`, `K`, `P`, `T`, `ρ`, `B`, `n`, `N`, `n_shots`, `n_runs`, `n_invalid`, `n_total`, `n_control`, `n_kept`, `n_i`, `n_pw0`, `n`, `NA`, `simulado`, `exact`, `unverified`, `mixed`, `no gain`, `against`, `not adopted`, `measured`, `measured_gain`, `measured gain`, `tested on hardware`, hardware.
+Se ejecuta con `python examples/spectral_qg.py`. El script usa 128 puntos de malla y 16 disparos, suaviza la estimación con una máscara paso bajo e informa las métricas; las pruebas están en `tests/test_spectral_qg.py`. En el ejemplo incluido el RMSE baja de 0,23345754 a 0,06134620, que en m-qg es de 233,45754 a 61,34620. No es un resultado de perplexity ni una ventaja general. La máscara de amplitud no es la máscara de fase $D_\varphi$, y recortar la salida restituye el rango pero reintroduce frecuencias altas.
 
 | Situación | Límite / costo |
 |---|---|
-| Carga `M` | FFT `O(M log M)`; QFT `n=log₂M` no incluye `O(1)` preparación; `O(M)` ingenuo; `O(log M)` solo con oráculo/preparación verificada |
-| Filtro QFT | `D_φ` no `m_K`; arbitrary `D_φ O(M)`; `p_success`; postselección; `renormalización`; componente `m_K=0` perdido |
-| Disparos | `N`; `M N`; `M N n_probes`; `σ_m≤1000/√N`; `N∝ε_m²`; `n_i`, `n_pw0`, `n_kept`, `NA` |
-| Lectura | `M`; `R M`; `R M N`; `O(M log M)`; `O(M²)`; full output `Ω(M)`; `qg_Z`,`m-qg`,`qg_S` no `Fisher`,`QFI`,`Holm`,`P(X≥k)`,`P(X≤k)`,`shots_for_power`,`SHA-256` |
-| Regularización | `λ`,`K`,`κ(ω)`,`m_K`,`t`,`θ`,`φ`,`θ_qga`,`φ_qga`,`θ0`,`φ0`,`samples`,`P`,`L`,`depth`,`seed`,`backend`,`version`,`provenance`,`baseline`,`ablation`,`control`,`family`,`n_runs`,`n_invalid`,`n_control`,`n_total`,`n_shots`,`n_i`,`n_pw0`,`n_kept`,`n`,`NA` |
+| Carga `M` | FFT clásica $O(M\log M)$; una QFT usa $n=\log_2M$ qubits, pero cargar cuesta $O(M)$ de forma ingenua y $O(\log M)$ solo con una preparación u oráculo verificados; la carga de datos nunca es $O(1)$ |
+| Filtro QFT | $D_\varphi$ no es $m_K$; una diagonal arbitraria cuesta $O(M)$; filtrar requiere postselección con probabilidad de éxito $p_\mathrm{success}$ y renormalización, y las componentes con $m_K=0$ se pierden |
+| Disparos | $N$ por punto, $MN$ para $M$ puntos, $MNn_\mathrm{probes}$ con varios probes; $\sigma_m\le1000/\sqrt N$, así que $N$ crece como $1/\varepsilon_m^2$ |
+| Lectura | $M$ salidas, repetidas $R$ veces con $N$ disparos dan $RMN$; el procesamiento va de $O(M\log M)$ a $O(M^2)$; leer la salida completa es $\Omega(M)$; este capítulo no informa Fisher, potencia ni significancia para ello |
+| Condiciones | Declarar los ángulos, el tamaño y la profundidad del circuito, la semilla, el backend y su versión, la procedencia de los datos, el baseline, la ablación, el control y la familia de Holm, e informar corridas y disparos, con `NA` si no está definido |
 
 ## Adaptadores Unitarios de Cayley (CUA): bloques `4×4`, `m-qg`, shot noise, simulabilidad y LoRA
 
 ### Análisis crítico
 
-1. `K` `4×4` antisimétrica; `k=(k01,k02,k03,k12,k13,k23)`; `Q=(I−K/2)(I+K/2)^{-1}`; `QᵀQ=I`, `Qᵀ=Q^{-1}`, `Q(0)=I`, `det Q=1`; no `Q=exp(K)` salvo casos. `m` bloques; `P_CUA=6m`; `m=d_slice/4`; `d_slice`, `d_in`, `d_out`, `W_V`. `I+K/2` invertible para `K` real antisimétrica; controlar estabilidad numérica `K`. Convención `x@Qᵀ` `y=Qx`.
-2. **Reutilización de signos.** Referencia `c_k`, `N`, `sqrt(c_k/N)`, `sgn(x_k)`, `x_k`, `a_k=sqrt(c_k/N) sgn(x_k)`. `c_k/N→|a_k|²`; `N=∑_k c_k`. `sgn(x_k)` aporta información clásica; Born no da signo real ni fase. Falla `sgn(x_k)!=sgn(a_k)`, `x_k=0`, `a_k=0`, `c_k=0`, `x_k` ruidoso, shot noise, `a_k` complejo, `arg(a_k)`, `a_k<0`, `x_k<0`. No restaura información perdida.
-3. **Lecturas `qang`.** Probe one-qubit `Z`; `qg_Z`, `qg_Z_est`, `m-qg=1000qg_Z`, `m-qg_est`, `m-qg_ideal`, `Δm-qg`, `σ_m`, `σ_qgZ`, `RMSE`, `ε_m`, `p50`, `p95`, `n`, `N`, `n_shots`, `n_runs`, `n_invalid`, `n_total`, `n_control`, `n_kept`, `n_i`, `n_pw0`, `n`, `NA`, `m_qg`. `σ_m=1000√((1−qg_Z²)/N)`. `m-qg=±1000`, `m-qg=0`, `qg_Z=±1`, `qg_Z=0`, `qg_S=1`, `qg_S=0`. `qg_S(qg_Z)=qg_S(−qg_Z)`; no signo. `m-qg` no `mHa`, `V_0`, `h_pqrs`, `m-qg=mHa`.
-4. **Simulabilidad clásica.** **O(1)** constante para `k→Q`; `Qx`; `QᵀQ`; `Qᵀ=Q^{-1}`; Cayley `k→Q`; aplicar `Q` a un `x` `4`-vector; reconstrucción `sqrt(c_k/N)sgn(x_k)`; `c_k→a_k`; `orthogonality_error`; un bloque `4×4` o `2`-qubit aislado `n_qubits=2`, si `Q`, `x`, `c_k`, `x_k`, `N`, `a_k`, `sgn` ya están disponibles. **No** `O(1)` para shots, `x`, `c_k`, `a_k`, `x_k`, `W_V`, attention, logits, perplexity. `m` `O(m)`; `d` `O(d)`; `d_slice O(d_slice)`; `W_V O(d_in d_out)`. Block-diagonal Q precomputado `O(m)`. Any isolated `2`-qubit unitary `4×4` classical `O(1)`; full `n`-qubit `O(2^n)`. Cayley clásica no requiere QFT ni shots; no quantum advantage.
-5. **CUA vs LoRA / costos.** `LoRA`, `r`, `A`,`B`, `ΔW=BA`, `P_LoRA=r(d_in+d_out)`, `C_LoRA=O(r d_in+r d_out)`. `P_CUA=6m` shared; `C_CUA=O(m)`; `C_CUA_shots=N·m·n_probes`; `n_probes`, `D`, `G`, `C_circuit`, `C_readout`, `C_recon`, `C_attention`, `C_logits`, `C_eval`, `C_perplexity`, `C_runtime`. `N`, `n`, `P`, `L`, `depth`, `samples`, `k`, `K`, `θ`, `φ`, `θ_qga`, `φ_qga`, `F`, `F_Q`, `F_C`, `QFI`, `CFI`, `gradient_variance`. `C_perplexity=NA`; `p50`,`p95`,`mean`,`variance`,`σ`,`Δ`,`RMSE`,`NA`. No claim `CUA` vs LoRA vs clásico vs `qang` sin baseline, ablación, misma capacidad, mismos checkpoints, `seed`, `backend`, `n_qubits`, `D`, `G`, `N`, `n_probes`, hardware, perplexity. `measured_gain`,`no_gain`,`not_adopted`,`no gain`,`against`,`mixed`,`exact`,`unverified`,`not adopted`,`measured`,`measured gain`,`tested on hardware`,`simulado`,`hardware`,`NA`.
+1. **Parametrización.** Una matriz $K$ antisimétrica $4\times4$ tiene seis parámetros `k=(k01,k02,k03,k12,k13,k23)`. Su transformada de Cayley $Q=(I-K/2)(I+K/2)^{-1}$ es ortogonal ($Q^TQ=I$, $Q^{-1}=Q^T$), tiene $\det Q=1$ y da $Q=I$ en $K=0$; $I+K/2$ es siempre invertible si $K$ es real antisimétrica. No es $\exp(K)$ salvo en casos especiales. Con $m=d_\mathrm{slice}/4$ bloques el adaptador tiene $P_\mathrm{CUA}=6m$ parámetros. En el código, el producto por filas `x@Qᵀ` es el producto por columnas $y=Qx$.
+2. **Reutilización de signos clásicos.** A partir de los conteos $c_k$, con $N=\sum_kc_k$, la reconstrucción es $a_k=\sqrt{c_k/N}\,\mathrm{sgn}(x_k)$. Los conteos solo dan $|a_k|^2$; el signo viene de la entrada clásica $x_k$, porque la regla de Born no da signo ni fase. La reconstrucción falla cuando $\mathrm{sgn}(x_k)\ne\mathrm{sgn}(a_k)$, con $x_k$ o $a_k$ nulos o ruidosos, con ruido de disparo y con amplitudes complejas. No se recupera información perdida.
+3. **Lecturas `qang`.** Un probe de un qubit en $Z$ da $qg_Z$ y $m\text{-}qg=1000\,qg_Z$, con desviación de disparo $\sigma_m=1000\sqrt{(1-qg_Z^2)/N}$, que se anula en $qg_Z=\pm1$. La entropía cumple $qg_S(qg_Z)=qg_S(-qg_Z)$, así que no da el signo. `m-qg` no es una energía ni un parámetro físico y no se convierte en `mHa`.
+4. **Simulabilidad clásica.** Para un bloque $4\times4$ aislado (dos qubits), construir $Q$ desde $k$, aplicarla a un vector de 4, comprobar la ortogonalidad y reconstruir desde conteos cuesta $O(1)$. Eso **no** vale para el muestreo, la proyección de valores $W_V$ ($O(d_\mathrm{in}d_\mathrm{out})$), la atención, los logits ni la perplexity. Con $m$ bloques, la $Q$ diagonal por bloques precalculada cuesta $O(m)$, y una unitaria general de $n$ qubits cuesta $O(2^n)$. La CUA clásica no necesita QFT ni disparos, así que no hay ventaja cuántica.
+5. **CUA frente a LoRA.** LoRA de rango $r$ añade $\Delta W=BA$, con $r(d_\mathrm{in}+d_\mathrm{out})$ parámetros y costo $O(rd_\mathrm{in}+rd_\mathrm{out})$. La CUA tiene $6m$ parámetros compartidos y costo $O(m)$; su versión muestreada necesita $N\cdot m\cdot n_\mathrm{probes}$ disparos, más los costos de circuito, lectura y reconstrucción. La perplexity no se ha medido (`NA`). No se admite ninguna afirmación que compare variantes CUA, LoRA, clásicas o `qang` sin baseline, ablación a igual capacidad, checkpoints, semilla, backend, tamaño y profundidad del circuito, presupuesto de disparos, hardware y perplexity medida.
 
 ### Prototipo verificado
 
-`examples/cayley_qang.py`. `cayley_Q`, `CayleyBlock4`, `qg_s`, `mqg_shot_deviation`, `CayleyAdapterQangAudit`. `MILLIQANG_PER_QANG`. `CayleyAdapterQangAudit(adapter,to_qg_z,n_shots)`. `to_qg_z` obligatorio; output→`qg_Z` acotado; `clamp` oculta `range_violation`; `m-qg` no aplica a output LLM arbitrario. `audit_forward` `(y,report)`; `y` no cambia; `forward`. `mqg_shot_deviation`. `report` `m_qg_ideal`,`m_qg_est`,`delta_m_qg`,`sigma_m_pred`,`qg_s_ideal`,`qg_s_est`,`n_shots`. `k`, `n_shots`, `seed`. `m-qg`, no `mHa`. `CayleyBlock4` verificado `orthogonality_error=0.0`, `Q(0)=I`, shot `δm`, `Var[δm]`, `σ_m`. No es `CayleyAdapter` LLM completo; no `W_V`, attention, perplexity, LoRA, hardware. `torch.binomial` diagnóstico no diferenciable; no `m-qg`,`Δm-qg`,`σ`,`qg_S`,`m-qg`,`Fisher`,`gradient_variance` inyectados en `loss`. `tests/test_cayley_qang.py`.
+`examples/cayley_qang.py` ofrece `cayley_Q`, `CayleyBlock4`, `qg_s`, `mqg_shot_deviation` y `CayleyAdapterQangAudit(adapter, to_qg_z, n_shots)`; las pruebas están en `tests/test_cayley_qang.py`. El probe `to_qg_z` es obligatorio y debe llevar la salida a un `qg_Z` acotado; recortar ocultaría las salidas de rango, y `m-qg` no se aplica a una salida arbitraria de un modelo de lenguaje. `audit_forward` devuelve la salida `y` sin cambios y un informe (`m_qg_ideal`, `m_qg_est`, `delta_m_qg`, `sigma_m_pred`, `qg_s_ideal`, `qg_s_est`, `n_shots`). Se comprobó que `CayleyBlock4` da `orthogonality_error=0.0` y $Q(0)=I$. No es un adaptador de Cayley completo para un modelo de lenguaje: no hay $W_V$, atención, perplexity, LoRA ni hardware. El muestreo usa `torch.binomial` como diagnóstico no diferenciable, y ninguna de sus lecturas entra en la pérdida.
 
 ```text
 audit = CayleyAdapterQangAudit(adapter, to_qg_z=explicit_bounded_probe, n_shots=1000)
@@ -205,7 +205,7 @@ loss = downstream_loss(y)  # diagnóstico `report`, no inyectado silenciosamente
 
 ### Costos por token
 
-`n_probes=1`; `n_probes_per_token`; `m`; `N`; `D`; `G`; `n_qubits`.
+La tabla supone un probe por token (`n_probes=1`); $m$ es el número de bloques, $N$ el de disparos, $D$ la profundidad y $G$ el número de compuertas.
 
 | Política | Params | Circuito/token | Shots/token | Lectura/token | Clásico/token | Medido |
 |---|---:|---:|---:|---:|---:|---|
@@ -213,28 +213,29 @@ loss = downstream_loss(y)  # diagnóstico `report`, no inyectado silenciosamente
 | LoRA `W_V` | `r(d_in+d_out)` shared | `O(rd_in+rd_out)`; `G=NA`,`D=NA` | `0` | `O(r d_out)` + `O(1)` | `O(rd_in+rd_out)` + attention/logits | perplexity `NA`; `p50/p95=NA` |
 | CUA clásica `m` | `6m` shared | `O(m)`; `G=0`; `C_build=O(m)` | `0` | `O(m)`; `O(1)` per `x_k` | `O(m)` + `O(d_slice)` + attention/logits | perplexity `NA`; `p50/p95=NA`; no `measured gain` |
 | CUA + `N` shots | `6m` shared | `O(m)` + reconstruction `O(m)`; `D`; `G`; `n_qubits=2` | `N·m·n_probes`; `N·m·n_probes·D` serial | `m·n_probes`; `Δm-qg`,`m-qg`,`qg_Z`,`qg_S`,`σ_m`,`n`,`NA` | `O(m·n_probes)` + `C_CUA` + attention/logits | `m-qg`,`Δm-qg`,`σ`, perplexity `NA`; no `mHa` |
-| `CayleyAdapterQangAudit` + `mqg_shot_deviation` | adapter + `0` | `C_Cayley + O(1)`; `D_probe`,`G_probe`,`n_qubits=2` `NA` classical `CayleyBlock4` | `n_probes_per_token·N`; `n_probes=1` | `Δm-qg`,`m-qg`,`qg_Z`,`qg_S`,`σ_m`,`n_shots`,`n_i`,`n_invalid`,`n_total`,`n_control`,`n_runs`,`n_kept`,`n_pw0`,`n`,`NA` | `O(1)` + `C_Cayley` | `m-qg` error, perplexity `NA` |
+| `CayleyAdapterQangAudit` + `mqg_shot_deviation` | adaptador, sin extra | costo de Cayley $+\,O(1)$; profundidad y compuertas del probe `NA` para el `CayleyBlock4` clásico | `n_probes`·`N`, con un probe | lectura m-qg, su error, `qg_S`, $\sigma_m$ y conteos de disparos | $O(1)$ + Cayley | error m-qg y perplexity `NA` |
 | CUA + `m-qg` per `qg_Z` component | `6m` shared | `O(m)` + `m` probes | `N·m`; `n_probes=m` | `m` `m-qg`,`Δm-qg`,`σ_m`,`qg_S`,`qg_Z`,`NA` | `O(m)` | output `m-qg`, no `mHa`; perplexity `NA` |
 
-`C_reconstruction per reference O(1)` per component if `c_k`,`x_k`,`a_k`,`sgn` supplied. `C_shot_reconstruction O(m)`. `N=n_shots`. `n_shots` `N`. `n_runs`. `NA`. `MILLIQANG_PER_QANG`. `m-qg`. `qg`. `qga`. `m-qg`, `qg_Z`, `qg_S`, `P`, `T`, `ρ`, `P/T/ρ`, `ρY_e`, `B`, `nT`, `Tesla`, `mHa`, `Ha`, `V_0`, `E`, `E_ref`, `h_pqrs`, `K`, `S`, `S_z`, `S_0`, `S_T`, `k`, `N`, `N_eff`, `kept`, `P_K`, `P_N`, `W`, `RBS`, `Fisher`, `QFI`, `CFI`, `gradient_variance`, `P(X≥k)`, `P(X≤k)`, `Holm`, `shots_for_power`, `SHA-256`.
+Reconstruir una componente cuesta $O(1)$ si se dan $c_k$, $x_k$, $a_k$ y el signo, y reconstruir desde disparos cuesta $O(m)$. Ninguna lectura m-qg de la tabla es una energía, y toda casilla no medida queda en `NA`.
 
 ## Autoencoders cuánticos de compresión para detección temprana de anomalías
 
 ### Formulación matemática
 
-**Datos clásicos NPPAD/PCTRAN seleccionados.** `X_t∈ℝ^n`, `n=8`. Referencia $X_t=[P_t,LVPZ_t,PRB_t,VOLP_t,\dot P_t,\dot LVPZ_t,\dot PRB_t,\dot VOLP_t]$; verificar `VOL`,`VOLP`, derivadas `dx/dt`, `PWR`, `LOCA`, eventos `Y_t`, timestamps, `dt`, regímenes normales. No hay dataset NPPAD/PCTRAN, `book.pdf`, resultados `LOCA`, hardware ni ventaja verificada. `n`,`n_total`,`n_control`,`n_runs`,`n_invalid`,`n_kept`,`n_shots`,`n`,`NA`,`backend`,`seed`,`P`,`L`,`samples`,`N`.
+**Datos previstos.** El diseño toma series temporales clásicas NPPAD/PCTRAN $X_t\in\mathbb R^n$ con $n=8$ y características de referencia
+$X_t=[P_t,LVPZ_t,PRB_t,VOLP_t,\dot P_t,\dot{LVPZ}_t,\dot{PRB}_t,\dot{VOLP}_t]$. Antes de usarlas hay que comprobar los nombres de las variables (`VOL`, `VOLP`), las derivadas, los regímenes `PWR` y `LOCA`, las etiquetas, las marcas de tiempo, el paso de muestreo y los regímenes normales. No se ha verificado ningún conjunto NPPAD/PCTRAN, resultado `LOCA`, ejecución en hardware ni ventaja.
 
-Normalizar `z_i=(X_i-μ_i)/s_i`, `θ_i=arctan(z_i)`. `μ`,`s`, rangos, percentiles, `s_i>0`, `n_invalid`, valores no finitos se estiman **solo con train normal**; `R_y(arctan z_i)`. No leakage; split temporal; calibración normal-only.
+**Normalización.** Cada característica se estandariza, $z_i=(X_i-\mu_i)/s_i$ con $s_i>0$, y se codifica como $\theta_i=\arctan z_i$ con $R_y(\theta_i)$. Las medias, escalas, rangos y percentiles se ajustan **solo con datos normales de entrenamiento**, con partición temporal y calibración con datos normales, para que no haya fuga desde la prueba. Las muestras no finitas o inválidas se cuentan y se informan.
 
-`n=8`, `n_latent=4`, `n_trash=4`, `n_layers=L=2`, `n_qubits=8`. `U(θ_t,θ)`, `R_y`, `IsingXX`. `P_q`,`P_c`,`n_weights`,`pairs`,`shots`,`n_shots`,`seed`,`backend`. **Pairing, inicialización, entrenamiento y patrones `IsingXX` son prototipo no verificado.** `P_q=30` para `pairs=[(i,i+1) for i in range(7)]`.
+**Circuito.** Son 8 qubits: 4 latentes y 4 de descarte (trash), con $L=2$ capas de compuertas $R_y$ e `IsingXX`. **El patrón `IsingXX`, el emparejamiento, la inicialización y el entrenamiento son decisiones de prototipo sin verificar.** Con los pares adyacentes `[(i,i+1) for i in range(7)]` hay $P_q=30$ pesos.
 
 $$
 P_{0000}(t)=P_t(0000_\tau),\qquad D_t=1-P_{0000}(t)=1-P(0000),\qquad D_t\in[0,1].
 $$
 
-`D_t` **probabilidad de descarte**. `D_t=0` trash `0000`, no `m-qg=0`, `qg_S=0`, `E=E_ref`, ni corrección física. `n_discard`,`n_trash`.
+$D_t$ es una **probabilidad de descarte**. $D_t=0$ solo significa que el registro de descarte lee `0000`; no significa $m\text{-}qg=0$, entropía nula, una energía en su valor de referencia ni una corrección física.
 
-Para evento auxiliar `qg_Z^a=P_{0000}-D=1-2D`, `m-qg^a=1000qg_Z^a`, `qg_S^a=H_2(P_{0000})`.
+Para el evento auxiliar de dos resultados (el descarte es `0000` o no) se puede escribir $qg_Z^a=P_{0000}-D=1-2D$, $m\text{-}qg^a=1000\,qg_Z^a$ y $qg_S^a=H_2(P_{0000})$:
 
 $$
 m\text{-}qg^a=1000qg_Z^a,\qquad qg_S^a=H_2(P_{0000}),\qquad
@@ -246,32 +247,30 @@ D=\frac{1-qg_Z^a}{2}=\frac{1000-m\text{-}qg^a}{2000},\qquad
 qg_S(qg_Z)=qg_S(-qg_Z).
 $$
 
-`D`, `P(0000)`, `qg_Z`, `m-qg`, `qg_S`. `m-qg`, no `mHa`,`V_0`,`h_pqrs`,`m-qg→mHa`,`m-qg=mHa`. `D_mqg_scale=1000D`, si se reporta, no `m-qg`. `qg_S` no determina `D`.
+Son cambios de variable del mismo número: `m-qg` no es una energía y no se convierte en `mHa`. Si se informa $1000D$, no debe llamarse `m-qg`. La entropía sola no permite determinar $D$.
 
-`N=n_shots`. `Var(D_hat)=D(1-D)/N`, `σ_D=√(D(1-D)/N)`, `σ_D∝N^{-1/2}`; `σ_D=0` `D=0`,`D=1`; máximo `D=1/2`.
-
-$$
-\sigma_m^a=1000\sqrt{\frac{1-(1-2D)²}{N}}=2000\sigma_D.
-$$
-
-`m-qg`, `qg_Z`, `qg_S`, `Fisher`, `QFI`, `CFI`, `gradient_variance`, `mHa`, `V_0`, `h_pqrs`, `n`, `n_shots`, `n_i`, `n_pw0`, `n_kept`, `n_invalid`, `n_total`, `n_control`, `n_runs`, `n`, `NA`.
-
-**Score + persistencia.** `D`; clásico `D_c=r_c=‖X-X_hat‖²`; `X_hat=g_φ(f_φ(X))`. `X`, `X_hat`.
+**Ruido de disparo.** Con $N$ disparos, $\mathrm{Var}(\hat D)=D(1-D)/N$, así que $\sigma_D=\sqrt{D(1-D)/N}$. Decrece como $N^{-1/2}$, se anula en $D=0$ y $D=1$ y es máximo en $D=1/2$. En la lectura auxiliar en m-qg,
 
 $$
-τ_q=Q_{95}\{D_s:\;s∈C_{normal}\},\quad τ_c=Q_{95}\{D_{c,s}:\;s∈C_{normal}\},
+\sigma_m^a=1000\sqrt{\frac{1-(1-2D)^2}{N}}=2000\sigma_D.
+$$
+
+**Puntuación y persistencia.** La puntuación cuántica es $D$. La clásica es el error de reconstrucción $D_c=r_c=\lVert X-\hat X\rVert^2$ con $\hat X=g_\varphi(f_\varphi(X))$. Los dos umbrales son el percentil 95 sobre datos normales de calibración:
+
+$$
+\tau_q=Q_{95}\{D_s:\;s\in C_{normal}\},\quad \tau_c=Q_{95}\{D_{c,s}:\;s\in C_{normal}\},
 $$
 
 $$
-A_t=1[D_t>τ_q],\qquad k=3,\qquad
+A_t=1[D_t>\tau_q],\qquad k=3,\qquad
 A_t+A_{t-1}+A_{t-2}=k\;\Rightarrow\;\widetilde A_t=1.
 $$
 
-`Q95`, `k=3`, `dt`, `n`. `Q95` no `FPR=5%`. `event_onset`, `detection_latency`, `FPR`, `FPR_event`, `recall`, `precision`, `F1`, `AUPRC`, `AUROC`, `LOCA`.
+Una alarma requiere $k=3$ superaciones consecutivas. Un umbral en el percentil 95 no garantiza un 5 % de falsos positivos. Se informan el inicio del evento, la latencia de detección, la tasa de falsos positivos por muestra y por evento, recall, precisión, F1, AUPRC y AUROC.
 
 ### Prototipo verificado
 
-`examples/qautoencoder_qang.py`. `QuantumAutoencoderAudit`, `qang_discard_diagnostic`, `persistent_alarm`, `evaluate_detector`, `run_fair_benchmark`. `tests/test_qautoencoder_qang.py`. `MILLIQANG_PER_QANG`.
+`examples/qautoencoder_qang.py` ofrece `QuantumAutoencoderAudit`, `qang_discard_diagnostic`, `persistent_alarm`, `evaluate_detector` y `run_fair_benchmark`; las pruebas están en `tests/test_qautoencoder_qang.py`.
 
 ```text
 qae = QuantumAutoencoderAudit(n_shots=1000, seed=175002)
@@ -282,30 +281,31 @@ audit = evaluate_detector(D, labels, calibration_mask, test_mask, k=3, percentil
 fair = run_fair_benchmark(D, score_classical, labels, calibration_mask, test_mask, k=3)
 ```
 
-**Tests reales ejecutados.** `5 passed`; PennyLane `default.qubit`; `n=8`,`n_latent=4`,`n_trash=4`,`n_layers=2`, `n_shots=None`; `D∈[0,1]`; `qg_Z`,`m-qg`,`qg_S`,`σ_D`,`σ_m`,`Q95`,`k=3`,`n`,`n_total`,`n_invalid`,`n_kept`,`n_runs`,`n_control`,`n_shots`,`n_i`,`n_pw0`,`n`,`NA`,`Ruff`. Simulación sintética; no NPPAD/PCTRAN, `LOCA`, hardware, entrenamiento real, benchmark clásico entrenado ni resultados inventados. `unverified`.
+**Pruebas realmente ejecutadas.** Pasaron 5 pruebas en PennyLane `default.qubit`, con 8 qubits (4 latentes, 4 de descarte), 2 capas y probabilidades exactas (`n_shots=None`); comprueban, entre otras cosas, que $D\in[0,1]$. Ruff también pasó. Los datos son sintéticos: no hay datos NPPAD/PCTRAN, `LOCA`, hardware, entrenamiento real ni baseline clásico entrenado. Estado: `unverified`.
 
-### Comparativa sin `qang` vs. con `qang`
+### Sin `qang` frente a con `qang`
 
-| Métrica | Sin `qang` | Con `qang` | Estatus |
+| Métrica | Sin `qang` | Con `qang` | Estado |
 |---|---|---|---|
-| Modelo | `X`; `X_hat=g_φ(f_φ(X))`; `P_c`; `n`,`n_latent`; baseline | `X`; `U`; `R_y`; `IsingXX`; `n=8`,`n_latent=4`,`n_trash=4`,`n_layers=2`; `P_q`; `n_shots`; `k` | `simulado`; `unverified`; no hardware |
-| Score | `r_c=‖X-X_hat‖²`; `RMSE`,`MAE`; `n`,`n_invalid`,`n_total`,`n`,`NA` | `D=1-P(0000)`; `P0000`; `m-qg`,`qg_Z`,`qg_S`; `σ_D`,`σ_m`; `n`,`n_total`,`n_invalid`,`n_kept`,`n_shots`,`n_i`,`n_pw0`,`n_runs`,`n_control`,`n`,`NA` | `exact` relation `D↔m-qg`; advantage `unverified` |
-| Discriminación | percentile95 + `k=3` + `n`,`n_runs`,`n_invalid`,`n_total`,`n_control`,`n_kept`,`n`,`NA`, `calibration`,`test`,`seed`,`backend` | `D+qg_Z`,`D+m-qg`,`D+qg_S`, `ablation`, `qang=True/False`; `n`, `n_shots`, `n_i`, `n_pw0`, `n`, `NA`, `Holm`, `SHA-256` | no claim `m-qg`,`qg_Z`,`qg_S`,`D`,`Fisher`,`gradient_variance`,`QFI`,`CFI`,`mHa`,`V_0`,`h_pqrs`,`mixed`,`no gain`,`against`,`measured_gain`,`measured`,`measured gain`,`not adopted`,`tested on hardware`,`hardware`,`exact`,`unverified`,`simulado`,`NA`,`n`,`n`,`n` |
-| Costo | `P_c`,`C_c=O(P_c)`; `n_runs`; `n`,`N`,`n`,`NA`, `memory`,`energy`,`C`, `backend`, `seed` | `P_q`,`C_q`,`N`,`C_circuit`,`C_readout`,`C_recon`,`C_eval`,`C_runtime`,`n_qubits`,`n_latent`,`n_trash`,`n_layers`,`D`,`G`,`n`,`n_shots`,`n_i`,`n_pw0`,`n_kept`,`n_total`,`n_control`,`n_runs`,`n_invalid`,`n`,`NA`, `m-qg`, `m-qg`, `m-qg` | no `C_q<C_c`; `NA`; `equal cost`, `equal shots`, `equal FPR`, `equal detection latency`, `equal capacity` |
+| Modelo | autoencoder clásico $\hat X=g_\varphi(f_\varphi(X))$ con $P_c$ parámetros | circuito de 8 qubits con $R_y$ e `IsingXX`, 4 latentes y 4 de descarte, 2 capas, $P_q$ pesos | `simulado`; `unverified`; sin hardware |
+| Puntuación | error de reconstrucción $r_c$ (RMSE, MAE) | probabilidad de descarte $D=1-P(0000)$, con `m-qg`, `qg_S` y desviación de disparo | la relación entre $D$ y `m-qg` es `exact`; la ventaja, `unverified` |
+| Discriminación | percentil 95 y persistencia $k=3$ | la misma regla sobre $D$, con ablaciones que añaden `qg_Z`, `m-qg` o `qg_S` | no se afirma ganancia |
+| Costo | $O(P_c)$, tiempo, memoria | circuito, disparos, lectura y reconstrucción | no se afirma que el modelo cuántico sea más barato |
+
+Las comparaciones deben hacerse a igual costo, disparos, tasa de falsos positivos, latencia de detección y capacidad.
 
 ### Criterios de falsación
 
-1. **Leakage.** Rechazar `LOCA` en train; `Q95` con anómalos; `μ`,`s`,`τ`,`θ`,`weights`,`k`,`dt`,`n`, `n_runs`, `n_invalid`, `n_total`, `n_control`, `n_kept`, `n_shots`, `n_i`, `n_pw0`, `n`, `NA`, `backend`, `seed`, `version`, `provenance`, `SHA-256`, `m-qg`, `mHa`, `V_0`, `h_pqrs`.
-2. **Falsas alarmas normales.** `FPR`, `FPR_event`, `FPR_hour`, `FPR_day`, `n`, `n_runs`, `n_invalid`, `n_total`, `n_control`, `n_kept`, `n`, `NA`, `k=3`, `Q95`, `normal`, `startup`, `shutdown`, `load`, `transients`, `drift`, `sensor`. Rechazar si no se reduce `FPR_event`; percentile95 no implica `FPR`.
-3. **Alarmas perdidas.** `TP`,`FP`,`FN`,`TN`,`recall`,`event_recall`,`F1`,`event_onset`,`detection_latency`,`k=3`,`dt`,`n`,`n_invalid`,`n`, `NA`. Rechazar si `k=3` retrasa `LOCA`, `D` no anticipa, no mejora `recall` a `FPR` igualado.
-4. **Benchmark justo.** `classical_dense`, `quantum_discard`, `D`, `r_c`, `P_c`, `P_q`, `n`, `n_qubits`, `n_latent`, `n_trash`, `n_layers`, `n_runs`, `n_invalid`, `n_total`, `n_control`, `n_kept`, `n_shots`, `n_i`, `n_pw0`, `n`, `NA`, `k`, `Q95`, `τ`, `α`, `δ`, `ε`, `dt`, `event`, `backend`, `seed`, `hardware`, `version`, `provenance`, `SHA-256`, `Holm`, `P(X≥k)`, `P(X≤k)`, `shots_for_power`.
-   Igualar `N`,`n`,`P`,`L`,`n_layers`,`n_runs`,`seed`,`calibration`,`test`,`k`,`dt`,`event`,`baseline`,`ablation`,`P_c`,`P_q`,`n_shots`,`n_i`,`n_pw0`,`n_kept`,`n_total`,`n_control`,`n_invalid`,`n`,`NA`. **Match** `equal FPR`, `equal FPR event`, `equal detection latency`, `equal cost`, `equal shots`, `equal wall-time`, `equal hardware`, `equal capacity`, `same n`, `same n_latent`, `same n_trash`, `same n_layers`, `same n_shots`, `same backend`, `same seed`, `same version`. `ablation`: `D`, `D+qg_Z`, `D+m-qg`, `D+qg_S`, `m-qg`, `m-qg`, `m-qg`.
-5. **Shot noise.** `σ_D`, `σ_m`, `σ_m^a`, `D_mqg_scale`, `σ_D_mqg_scale`, `N`, `n_shots`, `n`, `n_i`, `n_pw0`, `n_kept`, `n_total`, `n_control`, `n_runs`, `n_invalid`, `n`, `NA`. `σ_D` `σ_m`, no inferir `σ_qgS`.
-6. **Falsificación final.** `F1 classical ≥ F1 quantum at equal FPR + latency + cost`; `F2 D/qg_Z/m-qg/qg_S no add value`; `F3 LOCA recall no improvement`; `F4 normal FPR increases`; `F5 k=3 delays detection`; `F6 shot noise hides score`; `F7 NPPAD/PCTRAN distribution shift`; `F8 classical reconstruction baseline stronger`.
-7. **Estado.** `measured_gain`, `no_gain`, `not_adopted`, `measured`, `measured gain`, `no gain`, `against`, `mixed`, `not adopted`, `tested on hardware`, `hardware`, `exact`, `unverified`, `simulado`, `NA`. `measured gain`, `measured_gain`, `measured`, `measured gain` solo con resultados reales pre-registrados.
-8. **Seguridad.** No reclamar reactor safety, `SIL`, regulación, `PWR`, `PCTRAN`, `NPPAD`, `LOCA`, hardware, quantum advantage. Defense in depth; `protection systems`; human operators; independent verification; plant-specific `V&V`; margins; failure modes; incident response. No reemplazar protección clásica por QNN.
+1. **Fuga.** Se rechaza la corrida si entran muestras `LOCA` en el entrenamiento, si los umbrales usan anomalías, o si la normalización, los pesos o los umbrales se ajustan fuera del conjunto normal de entrenamiento. Se registran semilla, backend, versiones, procedencia de los datos y SHA-256.
+2. **Falsas alarmas en operación normal.** Se miden por muestra, por evento, por hora y por día, en arranque, parada, cambios de carga, transitorios y deriva de sensores. Se rechaza si la tasa por evento no mejora.
+3. **Alarmas perdidas.** Se rechaza si la regla $k=3$ retrasa la detección de `LOCA`, si $D$ no anticipa el evento o si no hay ganancia de recall a igual tasa de falsos positivos.
+4. **Comparación justa.** Se compara `classical_dense` con `quantum_discard` con la misma partición, tamaño latente, número de corridas, semillas, conjuntos de calibración y prueba, $k$, eventos y hardware, a igual tasa de falsos positivos, latencia, costo, disparos, tiempo y capacidad. Se hace ablación de $D$ frente a $D$ más `qg_Z`, `m-qg` o `qg_S`. Se corrige con Holm, se calculan las colas binomiales y se dimensionan los disparos por potencia.
+5. **Ruido de disparo.** Se informan $\sigma_D$, $\sigma_m$ y los conteos de disparos, incluidas las corridas descartadas e inválidas. La desviación de `qg_S` no se obtiene de $\sigma_m$.
+6. **Falsación final.** F1: el F1 clásico es al menos el cuántico a igual tasa de falsos positivos, latencia y costo. F2: $D$, `qg_Z`, `m-qg` o `qg_S` no aportan. F3: el recall de `LOCA` no mejora. F4: aumentan los falsos positivos normales. F5: $k=3$ retrasa la detección. F6: el ruido de disparo oculta la puntuación. F7: cambia la distribución NPPAD/PCTRAN. F8: el baseline clásico de reconstrucción es más fuerte.
+7. **Estado.** Solo se puede afirmar una ganancia medida con resultados reales y preregistrados.
+8. **Seguridad.** Nada de esto afirma seguridad de reactores, niveles de integridad, cumplimiento regulatorio ni ventaja cuántica. Siguen siendo necesarios los sistemas de protección, los operadores humanos, la defensa en profundidad, la verificación independiente, la verificación y validación específica de la planta, los márgenes, los modos de fallo y la respuesta a incidentes; un modelo cuántico no sustituye la protección clásica.
 
-**Conclusión.** `qautoencoder_qang`, `D=1-P(0000_trash)`, `P0000`, `qg_Z`, `m-qg`, `qg_S`, `σ_D`, `σ_m`, `k=3`, `Q95`. No ventaja cuántica infundada.
+**En resumen.** `qautoencoder_qang` puntúa anomalías con $D=1-P(0000_\mathrm{trash})$, lo informa también en unidades `qang` con su desviación de disparo y da la alarma tras tres superaciones del percentil 95. No hay base para afirmar ventaja cuántica.
 
 ## Inferencia causal {#sec-causal-qjax23}
 
