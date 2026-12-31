@@ -91,7 +91,7 @@ def surface_d3_stabilizers() -> List[Dict[str, object]]:
 
 def surface_d3_logical_z() -> List[int]:
     """Operador lógico Z del código de superficie d=3: cadena de Z a lo
-    largo de una fila (qubits 0, 3, 6) o (2, 5, 8). Usamos la primera."""
+    largo de una columna (qubits 0, 3, 6) o (2, 5, 8). Usamos la primera."""
     return [0, 3, 6]
 
 

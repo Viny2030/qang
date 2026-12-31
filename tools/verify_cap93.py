@@ -44,7 +44,7 @@ def main() -> None:
                            ("111", 1), ("110", 1), ("101", 1), ("011", 1)):
         assert Q.bit_flip_decode(bits) == expected, bits
 
-    # Surface code d=3: cuatro plaquetas Z de 4 qubits y Z lógico en una fila
+    # Surface code d=3: cuatro plaquetas Z de 4 qubits y Z lógico en una columna
     stabs = Q.surface_d3_stabilizers()
     assert len(stabs) == 4
     plates = [sorted(int(q) for q in s["qubits"]) for s in stabs]

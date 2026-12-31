@@ -93,18 +93,21 @@ def tidal_acceleration_ms2(r_km: float, mass_sol: float, delta_r_m: float = 1.0)
 
 
 def horizon_qg_z() -> float:
-    """Lectura qg_Z en el horizonte (r = rs -> qg_Z = -1 por la convención de este módulo)."""
+    """Lectura qg_Z en el horizonte (límite r -> rs de radius_qg: qg_Z = -1)."""
     return -1.0
 
 
 def radius_qg(r_km: float, mass_sol: float) -> float:
-    """Lectura adimensional qg_Z = (r - rs) / (r + rs) en [-1, 1] para r > rs."""
+    """Lectura adimensional qg_Z = 1 - 2 rs/r en (-1, 1) para r > rs.
+
+    Equivale a p0 = 1 - rs/r; el límite r -> rs da horizon_qg_z() = -1.
+    """
     r_km = _check_pos(r_km, "r_km")
     mass_sol = _check_pos(mass_sol, "mass_sol")
     rs = schwarzschild_radius_km(mass_sol)
     if r_km <= rs:
         raise ValueError(f"r_km={r_km} must be outside the horizon rs={rs} km.")
-    return (r_km - rs) / (r_km + rs)
+    return 1.0 - 2.0 * rs / r_km
 
 
 def _baseline(r_km: float, mass_sol: float) -> Dict[str, float]:

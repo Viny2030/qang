@@ -42,9 +42,11 @@ def test_tidal_acceleration():
 def test_radius_qg_reading():
     rs = B.schwarzschild_radius_km(1.0)
     qg = B.radius_qg(10.0 * rs, 1.0)
-    assert qg == pytest.approx((10.0 - 1.0) / (10.0 + 1.0))
+    assert qg == pytest.approx(0.8)
     assert -1.0 < qg < 1.0
     assert B.horizon_qg_z() == -1.0
+    near = B.radius_qg(rs * (1.0 + 1.0e-9), 1.0)
+    assert near == pytest.approx(B.horizon_qg_z(), abs=1e-8)
     assert B.radius_qg(1.0e6 * rs, 1.0) == pytest.approx(1.0, abs=1e-5)
 
 
@@ -115,5 +117,5 @@ def test_smoke_deterministic():
     q = B.compare_with_qang(truth, meas, n_shots=10000)
     assert math.isnan(base["common_scale"])
     assert q["common_scale"] == 1000.0
-    assert truth["qg_z"] == pytest.approx(0.8181818181818181, rel=1e-12)
+    assert truth["qg_z"] == pytest.approx(0.8, rel=1e-12)
     assert truth["z_inf"] == pytest.approx(0.05409255338945984, rel=1e-12)

@@ -11,6 +11,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Fixed
+
+- `qang.qbh.radius_qg` is now `1 - 2*rs/r` (it was `(r-rs)/(r+rs)`, which gave 0 at the horizon, not -1). **Returned values change.** Chapter 102 and the table in chapter 105 updated.
+- Chapters 92, 93 and 105 (ES/EN): placement of the square in `N_delta`, logical Z is a column, and the key-rate formula.
 - Chapter 10 (ES/EN) and `verify_cap10.py`: the geometric Z gate phase is the solid angle of the geodesic loop (38.2 qga, not 39.4). Chapter 38: Stokes reading cites chapter 6.
 - Chapter 23 (ES/EN): accuracy under non-uniform T1 is 0.972, as `verify_cap23.py` prints (was 0.967).
 - Chapter 9 (ES/EN): three references to old chapter 23 now point to chapter 26. Chapter 8: moment symbol `qg_{Z_S}`.

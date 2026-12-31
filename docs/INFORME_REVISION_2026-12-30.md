@@ -89,6 +89,13 @@ Precisión menor, `cap05.qmd` §5.3: `CNOT|++⟩ = |++⟩` no crea déficit; el 
   - **Corregido, `qjax87` (ES/EN), tabla de Hawking análogo:** `|β|²=e^{-πω/κ}` contradice la fórmula del propio capítulo, `e^{-2πcω/κ}`: falta un factor 2.
   - **Corregido, `qjax88` (ES/EN):** `θ_m=½ arctan(sin2θ/(cos2θ−a))` da un ángulo negativo pasada la resonancia (a > cos2θ); hace falta `arctan2`.
   - **Corregido, `qjax84` (ES/EN), H84.4:** el criterio "si `qg_Z=0` no implica `n=...`" quedó sin completar.
+- **Lectura completa de `qjax92`–`qjax108` (EN), sin las listas densas. Pendiente, sin corregir:**
+  - **Corregido (2026-12-31), `qjax102` y `qang/qbh.py`:** se adopta horizonte en −1 con `qg_Z = 1 − 2·rs/r` (también `tools/verify_areas_1_9.py` y la tabla de `qjax105`). Antes: `qg_Z=(r−rs)/(r+rs)` vale 0 en el horizonte, pero el capítulo dice −1 y `horizon_qg_z()` devuelve −1 fijo (`radius_qg` cerca de rs da ≈0). Hay que decidir cuál es la convención. La tabla del capítulo no muestra valores medidos.
+  - **Corregido (2026-12-31), `qjax105`:** escribe `r=1−2h2(Q)`; `qkd.key_rate_individual` calcula `1−h2(Q)−2Q`, que es lo que da el 0.71452 publicado.
+  - **Corregido (2026-12-31), `qjax92`:** `N_δ` está escrito `⌈x/δ⌉²`; el código hace `⌈(x/δ)²⌉`.
+  - **Corregido (2026-12-31), `qjax93` y docstring de `surface_d3_logical_z`:** `{0,3,6}` es una columna con la numeración por filas de las plaquetas, no una fila.
+- **Lectura completa de `qjax109`–`qjax125` (EN, 2026-12-31):** sin errores en las cifras recalculables a mano; las salidas de código no se volvieron a ejecutar.
+- **Falta:** la lectura completa de `qjax1`–`qjax80`, que solo se muestrearon.
 - Sin errores en los números recalculados de `qjax11` y `qjax13`. Las menciones "Chapter N" de la edición EN apuntan bien salvo la de arriba.
 
 ## 4. Campos que `qang` todavía no cubre
