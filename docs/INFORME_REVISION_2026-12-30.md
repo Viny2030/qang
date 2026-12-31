@@ -95,7 +95,7 @@ Precisión menor, `cap05.qmd` §5.3: `CNOT|++⟩ = |++⟩` no crea déficit; el 
   - **Corregido (2026-12-31), `qjax92`:** `N_δ` está escrito `⌈x/δ⌉²`; el código hace `⌈(x/δ)²⌉`.
   - **Corregido (2026-12-31), `qjax93` y docstring de `surface_d3_logical_z`:** `{0,3,6}` es una columna con la numeración por filas de las plaquetas, no una fila.
 - **Lectura completa de `qjax109`–`qjax125` (EN, 2026-12-31):** sin errores en las cifras recalculables a mano; las salidas de código no se volvieron a ejecutar.
-- **Lectura de `cap01`–`cap06` y `qjax07`–`qjax80` (EN, 2026-12-31), sin mermaid ni las secciones de inferencia causal; en la lectura no se ejecutó código.** Errores puntuales **corregidos (2026-12-31)**; artefactos y fechas **quitados el mismo día**; las secciones ilegibles de `qjax23`, `49`, `84` y `87` **reescritas en EN y ES** (91 y apéndice N ya lo estaban); `qjax83` sigue sin revisar:
+- **Lectura de `cap01`–`cap06` y `qjax07`–`qjax80` (EN, 2026-12-31), sin mermaid ni las secciones de inferencia causal; en la lectura no se ejecutó código.** Errores puntuales **corregidos (2026-12-31)**; artefactos y fechas **quitados el mismo día**; las secciones ilegibles de `qjax23`, `49`, `84` y `87` **reescritas en EN y ES** (91 y apéndice N ya lo estaban); `qjax83` también reescrita:
   - Corregido: `cap01`, «Verifiable readings» (EN y ES): da σ_m = 1000/√N como desviación del estado preparado (p0 = 0,75); es 1000·sin θ/√N, la fórmula que el mismo capítulo da antes.
   - Corregido: `qjax08` (EN y ES): define M_k = Σ_{j≤k} C(n,j), que incluye j = 0 (11 para n = 4, k = 2); la tabla y N* usan j = 1..k (10).
   - Corregido: `qjax36` (EN): el bloque de salida pegado dice «116 qang modules»; el texto y el verificador dan 139 (117 + 22).
@@ -152,7 +152,7 @@ Notación: `qg = 2p − 1`, `N` disparos.
 
 ## 5. Próximos pasos sugeridos
 
-1. Decidir sobre los puntos marcados como abiertos, incluidas las listas densas de `qjax83`.
+1. Decidir sobre los puntos marcados como abiertos, incluidos los artefactos que queden.
 2. Revisar la numeración de capítulos en los capítulos 7 en adelante.
 3. Renombrar el criterio de los experimentos F (§2.1).
 4. Primer campo nuevo: verificación ciega o juegos de comunicación (solo conteos binarios, con línea base clara).

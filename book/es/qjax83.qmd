@@ -39,14 +39,14 @@ Con qang v027 propuesto: payload congelado + `qg_Z`/energía + control + ablaci�
 - **`expected_status`:** `simulation`.
 - **Evidencia:** `exact/simulado`.
 - **Multiplicidad:** Holm; no confundir `T01` con todos los subtemas termodinámicos.
-Hipótesis: `|⟨exp(-βW)⟩ - exp(-βΔF)| ≤ ε`, con `β`, `E0`, `E1`, `H(λ0)`, `H(λ1)`, `ρ_th(β,λ0)`, protocolo `λ_t`, `W=E_f-E_i`, `ΔF=-(1/β) ln(Z1/Z0)`, medidas inicial/final, `P(W)`, repeticiones, `seed`, exclusiones.
+Hipótesis: $|\langle e^{-\beta W}\rangle-e^{-\beta\Delta F}|\le\varepsilon$. Para probarla hay que fijar $\beta$, las energías $E_0$ y $E_1$, $H(\lambda_0)$ y $H(\lambda_1)$, el estado térmico $\rho_\mathrm{th}(\beta,\lambda_0)$, el protocolo $\lambda_t$, el trabajo $W=E_f-E_i$, $\Delta F=-(1/\beta)\ln(Z_1/Z_0)$, las medidas inicial y final, $P(W)$, las repeticiones, la semilla y las exclusiones.
 
 ## Verificador propuesto
 `qang.qthermo`, `qang.qthermo_geom`, `qang.qbattery`, `qang.qmetro`, `qang.qfalsify`.
 `qang.qfalsify.register(payload)` + SHA-256.
 `tests/test_qthermo.py`, `tests/test_qbattery.py`, `tests/test_battery_ergotropy_qg.py`.
 Propuesta original: `docs/propuestas/cap83_termodinamica_cuantica_v027.md`.
-Requisitos propuestos: `set(FRONT_FUNCS)==set(topics())`, `decision=="confirmada"`, `value`, `standard_error`, `control_value`, `delta`, `ablation`, `evidence=="exact/simulado"`, `coordinate_qg`, `cost_filter`, `model`, no `measured` sin hardware.
+Requisitos propuestos: que `set(FRONT_FUNCS)==set(topics())`, que `decision` sea `\"confirmada\"`, que se informen `value`, `standard_error`, `control_value`, `delta`, `ablation`, `coordinate_qg`, `cost_filter` y `model`, que `evidence` sea `\"exact/simulado\"` y que nada figure como `measured` sin hardware.
 No se reclama qang.qv027_fronts, qang.qprereg_v027, tools.verify_v027, examples.data.v027.prereg, examples.data.v027.manifest, tests.test_qprereg_v027, tests.test_qv027_fronts, tests.test_verify_v027.
 
 ## Experimento simulable mínimo
@@ -62,23 +62,23 @@ Salida resumen: `mean`, `std`, `variance`, `qg`, `backend`, `seed`.
 Sin import qang.qv027_fronts ni qang.qprereg_v027.
 
 ## Extensiones no desarrolladas
-`Crooks`, `Szilard`, `Landauer`, `Maxwell`, `refrigeradores`, `baterías`, `no-Markoviano`, `strong coupling`, `measurement-induced work`, `quantum Stirling`, `squeezing`, `coherence`, `correlations`, `hardware`, `cyclicity`, `charging power`, `capacity`, `self-discharge`, `dissipated work`, `correlated batteries`.
+No se desarrollan: la razón de Crooks, los motores de Szilard, el principio de Landauer y el demonio de Maxwell, los refrigeradores, las baterías (potencia de carga, capacidad, autodescarga, trabajo disipado y baterías correlacionadas), los efectos no markovianos, el acoplamiento fuerte, el trabajo inducido por la medida, el ciclo de Stirling cuántico, el squeezing, la coherencia, las correlaciones, la ciclicidad y el hardware.
 Estas no quedan `confirmadas` por el mero payload `T01`.
 Sin hardware; **simulación física estándar** vs **modelado teórico exploratorio**.
 
 ## Ciclos Otto y Carnot cuánticos y ergotropía
-Módulo `qang.qthermo`; verificador `tools/verify_qthermo.py`; funciones `quantum_otto`, `quantum_carnot`, `ergotropy_qubit`. Medidas `qang.measures`: `quantum_otto`, `quantum_carnot`, `ergotropy_qubit`, estado `exacta`. Sin `measured gain`, `measured_gain`, `mixed`, `no gain`, `against`, `unverified`, `not adopted`, hardware ni ventaja cuántica. `no gain` sólo si no hay ventaja; `against` sólo si es peor; `mixed` sólo con regímenes mixtos; `unverified` sin corrida; `not adopted` rechazada.
+El módulo es `qang.qthermo` y su verificador `tools/verify_qthermo.py`. Ofrece `quantum_otto`, `quantum_carnot` y `ergotropy_qubit`, que figuran con los mismos nombres en `qang.measures` con estado `exacta`. No se afirma ninguna ganancia medida, resultado en hardware ni ventaja cuántica. Las etiquetas de estado significan: `no gain`, verificado que no hay ventaja; `against`, verificado que es peor; `mixed`, depende del régimen; `unverified`, sin corrida; `not adopted`, rechazada.
 
 ### Convención
-`W_on=E_f-E_i`, `Q=Q_in`, `ΔE=Q+W_on`, `W_out=-W_on`, `Q_h`, `Q_c=-Q_c_out`, `Q_c_out`, `W_out=Q_h-Q_c_out`, `Q_h+Q_c+W_on=0`, `Q_h-Q_c_out-W_out=0`, `η=W_out/Q_h`, `ΔE_cycle=0`. `W_comp_on`, `W_exp_on`, `Q_in`, `Q_out`, `Q_h_in`, `Q_c_rejected`. `mixed`, `no gain`, `against`, `unverified`, `not adopted`, `measured`, `measured_gain`, `measured gain`, `exact`, `hardware`.
+Convención de signos: el trabajo hecho sobre el sistema es $W_\mathrm{on}=E_f-E_i$ y el calor absorbido $Q=Q_\mathrm{in}$, así que $\Delta E=Q+W_\mathrm{on}$ y $W_\mathrm{out}=-W_\mathrm{on}$. En un ciclo, $Q_h$ es el calor tomado del foco caliente y $Q_c=-Q_{c,\mathrm{out}}$, por lo que $W_\mathrm{out}=Q_h-Q_{c,\mathrm{out}}$, $Q_h+Q_c+W_\mathrm{on}=0$, la eficiencia es $\eta=W_\mathrm{out}/Q_h$ y $\Delta E_\mathrm{ciclo}=0$. El código usa además los nombres `W_comp_on`, `W_exp_on`, `Q_in`, `Q_out`, `Q_h_in` y `Q_c_rejected`.
 
 ### `qg`, `qga`, `m-qg`
-`m-qg=m=m_qg=1000qg_Z`; `m_z=m`; `m_x=1000qg_X`; `m_y=1000qg_Y`; `m_r=1000r`. `m_c`, `m_h`, `m_c-m_h`, `m_c^th`, `m_h^th`, `m_th`. `p0=(1+qg_Z)/2=(1000+m-qg)/2000`; `p1=(1-qg_Z)/2=(1000-m-qg)/2000`. `p0=P(0)`, `p1=P(1)`, `qg_Z=p0-p1`. `m-qg=+1000` `qg_Z=+1`; `m-qg=-1000` `qg_Z=-1`; `m-qg=0` `qg_Z=0`.
-`qg_S=H(p0)=H((1+qg_Z)/2)=H((1000+m-qg)/2000)`, `S=k_B ln2 qg_S`, `Σ`. `E=ω p1=ω(1-qg_Z)/2=ω(1000-m-qg)/2000`; `H=ω|1><1|`, `E(|0>)=0`, `E(|1>)=ω`, `E0=E_ground=0`. `m-qg`, `m`, `m_qg`, `m_z`, `m_x`, `m_y`, `m_r`, `qg`, `qga`.
-`θ=acos(qg_Z)`, `θ_qga=1000θ/(2π)=qga_from_milliqang(m-qg)`, `θ=2πθ_qga/1000`, `m-qg=milliqang_from_qga(θ_qga)=1000cosθ`, `1 turn=1000qga`. `θ_qga`; `φ`; `φ_qga`. `k_B`, `T`, `β`, `ω`. `m-qg` no es `qga`, no es `qg`, no es `qg_S`, no es energía.
+La lectura es $m\text{-}qg=1000\,qg_Z$ (también escrita `m`, `m_qg` o `m_z`), con `m_x` $=1000\,qg_X$, `m_y` $=1000\,qg_Y$ y `m_r` $=1000\,r$. Las lecturas del ciclo son `m_c`, `m_h`, su diferencia y los valores térmicos `m_c^th`, `m_h^th` y `m_th`. Las poblaciones son $p_0=P(0)=(1+qg_Z)/2=(1000+m\text{-}qg)/2000$ y $p_1=P(1)=(1-qg_Z)/2=(1000-m\text{-}qg)/2000$, con $qg_Z=p_0-p_1$. Así, $m\text{-}qg=+1000$ significa $qg_Z=+1$, $-1000$ significa $qg_Z=-1$ y $0$ significa $qg_Z=0$.
+La entropía es $qg_S=H(p_0)=H((1+qg_Z)/2)=H((1000+m\text{-}qg)/2000)$, en bits, y $S=k_B\ln2\,qg_S$; `Σ` denota la producción de entropía, que es otra cantidad. Con $H=\omega|1\rangle\langle1|$, de modo que $E(|0\rangle)=0$ es la energía fundamental y $E(|1\rangle)=\omega$, la energía es $E=\omega p_1=\omega(1-qg_Z)/2=\omega(1000-m\text{-}qg)/2000$.
+El ángulo es $\theta=\arccos qg_Z$. En `qga`, $\theta_{qga}=1000\,\theta/(2\pi)$, que se obtiene con `qga_from_milliqang(m-qg)`, así que $\theta=2\pi\theta_{qga}/1000$ y $m\text{-}qg=1000\cos\theta$, lo que devuelve `milliqang_from_qga`; una vuelta son 1000 qga. El azimut es `φ`, o `φ_qga`, y los parámetros térmicos son $k_B$, $T$, $\beta$ y $\omega$. Nótese que `m-qg` no es `qga`, ni `qg`, ni `qg_S`, ni una energía.
 
 ### Otto cuántico reversible
-`H_c=ω_c|1><1|`, `H_h=ω_h|1><1|`, `ω_c→ω_h→ω_c`, `ω_c<ω_h`, `T_c<T_h`, `k_B`, `T_c`, `T_h`, `β_c`, `β_h`, `ω_c`, `ω_h`. Reversible adiabático + `T_c`/`T_h`, sin transiciones, sin fricción, sin coherencia, sin correlaciones, sin niveles degenerados, sin cruces, sin pérdidas; `qg_Z`, `m-qg`, `p0`, `p1`, `qg_S`, `S`, `r`, `m_r`, `m_z`, `m_x`, `m_y` constantes en adiabático bajo supuestos.
+El ciclo usa $H_c=\omega_c|1\rangle\langle1|$ y $H_h=\omega_h|1\rangle\langle1|$, y va $\omega_c\to\omega_h\to\omega_c$ con $\omega_c<\omega_h$, entre focos a $T_c<T_h$ (temperaturas inversas $\beta_c$ y $\beta_h$). Las etapas adiabáticas se suponen reversibles, sin transiciones, fricción, coherencia, correlaciones, niveles degenerados, cruces ni pérdidas. Bajo esos supuestos, `qg_Z`, `m-qg`, $p_0$, $p_1$, `qg_S`, $S$, $r$, `m_r`, `m_z`, `m_x` y `m_y` se mantienen constantes a lo largo de ellas.
 $$
 m_c=1000\tanh\!\left(\frac{\omega_c}{2k_B T_c}\right),\qquad
 m_h=1000\tanh\!\left(\frac{\omega_h}{2k_B T_h}\right)
@@ -154,7 +154,7 @@ $$
 \eta_{\mathrm{erg}}^{(E)}=\frac{W_{\mathrm{erg}}}{E-E_0}
 =\frac{r-qg_Z}{1-qg_Z}\quad(E-E_0>0).
 $$
-`ergotropy_fraction_qga(qg_Z,r,omega)` returns `η_erg^{(r)}`, not `W/(E-E0)`. `passive_fraction=(1-r)/(1-qg_Z)`, `stored_fraction=1-passive_fraction=η_erg^{(E)}`. `W_erg`, `E`, `E_pass`, `E_passive`, `E0`, `E_ground`, `E_stored`, `m-qg`, `m_r`, `m`, `m_qg`, `m_z`, `m_x`, `m_y`, `qg_S`, `S`, `Σ`, `Q`, `η`, `mixed`, `no gain`, `against`, `unverified`, `not adopted`, `measured_gain`, `measured gain`.
+`ergotropy_fraction_qga(qg_Z,r,omega)` devuelve $\eta_\mathrm{erg}^{(r)}$, que no es $W_\mathrm{erg}/(E-E_0)$. La fracción pasiva es $(1-r)/(1-qg_Z)$ y la fracción almacenada, uno menos la pasiva, es $\eta_\mathrm{erg}^{(E)}$. Aquí $E_0$ es la energía fundamental y $E_\mathrm{pass}$ la del estado pasivo.
 Diagonal `r=|qg_Z|`, `m_r=|m-qg|`: `W_erg=ω max(0,-qg_Z)=ω max(0,-m-qg/1000)`.
 Pure `r=1`, `m_r=1000`: `W_erg=ω(1-qg_Z)/2=ω(1000-m-qg)/2000=ω sin²(θ/2)=ω sin²(πθ_qga/1000)`.
 Si `qg_Z=+1`, `m-qg=+1000`, `qg_S=0`, `m_r=1000`, `W_erg=0`, suelo `|0>`.
@@ -162,19 +162,19 @@ Si `qg_Z=-1`, `m-qg=-1000`, `qg_S=0`, `m_r=1000`, `W_erg=ω`, excitado `|1>`.
 Si `qg_Z=0`, `m-qg=0`, `qg_S=1`, `r=0`, `m_r=0`, maximally mixed `I/2`, `W_erg=0`.
 Si `qg_Z=0`, `m-qg=0`, `qg_S=1`, `r=1`, `m_r=1000`, pure equator, `W_erg=ω/2`.
 Si `qg_Z=0.6`, `m-qg=600`, `r=1`, `m_r=1000`, `W_erg=0.2ω`; si `r=0.6`, `m_r=600`, `W_erg=0`.
-No se infiere `W_erg` sólo de `qg_Z`, `m-qg`, `m`, `m_qg`, `m_z`, `qg_S`, `qga`, `θ_qga`, `m_c`, `m_h`, `m_th`, `m_c^th`, `m_h^th`, `S`, `Σ`, `Q`, `W`, `E`, `η`, `σ`, `F`, `k_B`, `T`, `β`, `ω`, `mixed`, `no gain`, `against`, `unverified`, `not adopted`, `measured_gain`, `measured gain`; hacen falta `r`, `m_r`, `qg_X`, `qg_Y`, `m_x`, `m_y`, `m_z`, `E_pass`.
+$W_\mathrm{erg}$ no se puede inferir de `qg_Z` ni de ninguna lectura solo a lo largo de $z$ (`m-qg`, `m_c`, `m_h`), ni de la entropía, el ángulo o los calores. Hace falta el radio de Bloch $r$ (o `m_r`), es decir, las tres componentes `m_x`, `m_y` y `m_z`, que fijan la energía pasiva $E_\mathrm{pass}$.
 
 ### Tabla `Sin qang` vs. `Con qang`, en `m-qg`
-| Tema | Sin `qang` | Con `qang` `qg`, `qga`, `m-qg`, `qg_S`, `m`, `m_qg`, `m_r`, `m_z`, `m_x`, `m_y`, `m_c`, `m_h`, `m_th`, `m_c^th`, `m_h^th`, `θ`, `θ_qga`, `φ`, `φ_qga` | Relación / límite |
+| Tema | Sin `qang` | Con `qang` | Relación / límite |
 |---|---|---|---|
-| Población `p0`, `p1`, `p_0`, `p_1`, `P(0)`, `P(1)` | `p0`, `p1`, `P(0)`, `P(1)`, `m`, `m_qg`, `m-qg`, `m_z`, `m_x`, `m_y`, `m_r`, `m_c`, `m_h`, `m_th`, `m_c^th`, `m_h^th`. | `qg_Z`, `m-qg`, `m`, `m_qg`, `m_z`, `m_x`, `m_y`, `m_r`, `m_c`, `m_h`, `m_th`, `m_c^th`, `m_h^th`, `qg_S`, `qga`, `θ`, `θ_qga`, `φ`, `φ_qga`, `p0`, `p1`, `p_0`, `p_1`. | `m-qg=1000qg_Z`; `p0=(1000+m-qg)/2000`; `p1=(1000-m-qg)/2000`. |
-| Entropía | `S`, `S_bits`, `S_diag`, `S_rho`, `S_thermal`, `qg_S`, `Σ`, `D`, `relative_entropy`, `mean_heat`, `var_heat`. | `qg_S`, `S`, `S_bits`, `S_diag`, `S_rho`, `S_thermal`, `Σ`, `D`, `relative_entropy`, `mean_heat`, `var_heat`, `m`, `m_qg`, `m-qg`, `m_r`, `m_z`, `m_x`, `m_y`, `m_c`, `m_h`, `m_th`, `m_c^th`, `m_h^th`. | `qg_S=H((1+qg_Z)/2)=H((1000+m-qg)/2000)`; `S=k_B ln2 qg_S`; `Σ≠qg_S`. |
-| Energía | `E`, `ΔE`, `E0`, `E_ground`, `E_pass`, `E_total`, `W`, `Q`, `ΔF`, `F`. | `E=ω(1-qg_Z)/2`, `ΔE`, `E0`, `E_ground`, `E_pass`, `W`, `Q`, `m-qg`. | `E=ω(1000-m-qg)/2000`. |
-| Otto | `Q_h`, `Q_c`, `Q_c_out`, `W`, `W_on`, `W_out`, `η`, `η_O`, `η_C`, `Σ`, `S`, `F`. | `Q_h`, `Q_c`, `Q_c_out`, `W`, `W_on`, `W_out`, `m_c`, `m_h`, `m-qg`, `m`, `m_qg`, `m_c-m_h`. | `Q_h`, `Q_c_out`, `W_out`, `m_c`, `m_h`, `m_c-m_h`. |
-| Carnot | `Q_h`, `Q_c`, `Q_c_out`, `W`, `W_on`, `W_out`, `ΔS`, `Σ`, `η`, `η_C`, `S`. | `Q_h`, `Q_c`, `Q_c_out`, `W`, `W_on`, `W_out`, `m-qg`, `m`, `m_qg`, `m_r`. | `Q_c_out=Q_h T_c/T_h`; `W_out=Q_h(1 - T_c/T_h)`. |
-| Ergotropía | `W_erg`, `E`, `E_pass`, `E_passive`, `E0`, `E_ground`, `E_stored`, `η`, `σ`. | `W_erg`, `E`, `E_pass`, `m-qg`, `m`, `m_qg`, `m_r`, `m_z`, `m_x`, `m_y`, `qg_Z`, `qg_X`, `qg_Y`. | `W_erg=ω(m_r-m-qg)/2000`. |
+| Población $p_0$, $p_1$ | $p_0=P(0)$, $p_1=P(1)$ | `qg_Z`, `m-qg`, `qg_S` y el ángulo `θ` o `θ_qga` | $m\text{-}qg=1000\,qg_Z$; $p_0=(1000+m\text{-}qg)/2000$; $p_1=(1000-m\text{-}qg)/2000$ |
+| Entropía | $S$ (diagonal, de $\rho$ o térmica), entropía relativa $D$, producción de entropía $\Sigma$, media y varianza del calor | `qg_S`, calculada a partir de `qg_Z` o `m-qg` | $qg_S=H((1+qg_Z)/2)=H((1000+m\text{-}qg)/2000)$; $S=k_B\ln2\,qg_S$; $\Sigma\ne qg_S$ |
+| Energía | $E$, $\Delta E$, $E_0$, $E_\mathrm{pass}$, $E_\mathrm{total}$, $W$, $Q$, $\Delta F$ | $E=\omega(1-qg_Z)/2$ y `m-qg` | $E=\omega(1000-m\text{-}qg)/2000$ |
+| Otto | $Q_h$, $Q_{c,\mathrm{out}}$, $W_\mathrm{out}$, $\eta$, $\eta_C$, $\Sigma$ | los mismos calores y trabajo, con las lecturas `m_c` y `m_h` | $Q_h$, $Q_{c,\mathrm{out}}$ y $W_\mathrm{out}$ salen de `m_c`, `m_h` y `m_c-m_h` |
+| Carnot | $Q_h$, $Q_{c,\mathrm{out}}$, $W_\mathrm{out}$, $\Delta S$, $\Sigma$, $\eta_C$ | los mismos calores y trabajo, con `m-qg` y `m_r` | $Q_{c,\mathrm{out}}=Q_hT_c/T_h$; $W_\mathrm{out}=Q_h(1-T_c/T_h)$ |
+| Ergotropía | $W_\mathrm{erg}$, $E$, $E_\mathrm{pass}$, $\eta$ | `m_r` y `m-qg`, a partir de las tres componentes de Bloch | $W_\mathrm{erg}=\omega(m_r-m\text{-}qg)/2000$ |
 
-**Caso negativo / límite estructural:** `no gain`, no `measured gain`, no `mixed`, no `against`, no `unverified`, no `not adopted`. No se crea ventaja nueva por renombrar `qg`, `m-qg`, `m`, `m_qg`, `m_r`, `m_z`, `m_x`, `m_y`, `m_c`, `m_h`, `m_th`, `m_c^th`, `m_h^th`, `qg_Z`, `qg_X`, `qg_Y`, `qg_S`, `qga`, `θ`, `θ_qga`, `φ`, `φ_qga`, `S`, `Σ`, `Q`, `W`, `E`, `η`, `σ`, `F`, `k_B`, `T`, `β`, `ω`, `E0`, `E_ground`, `E_pass`, `E_total`, `λ`, `L`, `Fisher`, Hessiano. `thermometry_artanh_loses`, `fit_kT_artanh`, `fit_kT_mle`, `thermometry`, `artanh`, `Cap.37`, `against`.
+**Caso negativo, límite estructural: el veredicto es `no gain`.** Renombrar cantidades como `qg`, `m-qg`, `qga` o `qg_S` no crea ninguna ventaja nueva en energías, calores, trabajo, eficiencia o entropía, ni en la información de Fisher, el hessiano o la pérdida. En termometría, el estimador `artanh` (`fit_kT_artanh`) pierde frente a la máxima verosimilitud (`fit_kT_mle`), como registra `thermometry_artanh_loses` (capítulo 37).
 **Simulación física estándar** vs **modelado teórico exploratorio**; no hardware.
 
 ## Inferencia causal {#sec-causal-qjax83}
