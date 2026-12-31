@@ -58,7 +58,7 @@ Precisión menor, `cap05.qmd` §5.3: `CNOT|++⟩ = |++⟩` no crea déficit; el 
 
 - **Corregido:** `qjax38` ES/EN citaba "Cap. 9" para una lectura de Stokes (es el Cap. 6).
 - **Corregido, `qjax10` ES/EN y `tools/verify_cap10.py`:** la fase de la puerta Z geométrica usaba el casquete de latitud; ahora usa el triángulo geodésico del lazo (0.2403 rad, 38.2 qga, ×9.9). Prueba nueva en `tests/test_qgeom.py`. Queda por decidir: el tramo geodésico entre (θ,0) y (θ,Δφ) no se hace con un pulso resonante de eje ecuatorial.
-- **Menor, `qjax12`:** da 1.4·10⁻⁶/evento en φ=π, donde la fórmula del capítulo da 0 (el verificador evalúa junto a π).
+- **Corregido, `qjax12` ES/EN:** da 1.4·10⁻⁶/evento en φ=π, donde la fórmula del capítulo da 0 (el verificador evalúa junto a π).
 - **Corregido, `qjax23` ES/EN:** exactitud con T1 no uniforme 0.967 → 0.972, lo que da `tools/verify_cap23.py` (jax 0.12.1, numpy 2.5.5). No se investigó el origen de la cifra anterior.
 - Capítulos 14 a 18: sin errores en lo recalculado. Salidas impresas (64 bloques): comparadas por números; fuera de `qjax23`, las diferencias vistas son redondeos, ruido de máquina o texto que no es salida.
 - **Corregido, `qjax09` ES/EN:** tres remisiones a "Cap. 23" (numeración vieja) pasan a Cap. 26.
@@ -72,7 +72,7 @@ Precisión menor, `cap05.qmd` §5.3: `CNOT|++⟩ = |++⟩` no crea déficit; el 
 - **Corregido, edición inglesa:** comas decimales (`159{,}1549`, `0{,}622`) en 15 capítulos: `qjax37`–`46`, 51, 52, 53, 55 y 101; el que más, `qjax46`.
 - **Abierto, a juzgar a mano:** párrafos que son casi solo listas de identificadores, como el antiguo 44.6.1: en `qjax49`, `84`, `87`, `91` y otros (heurística; `appendix_d` y `appendix_n` también salen y pueden ser listas legítimas).
 - Capítulos 45 a 56: sin errores en lo recalculado; 53 y 54 siguen siendo esquemas declarados.
-- **Abierto, menor, `qjax63`–`65`:** las tablas "Results" dan solo umbral y `pass`, sin el valor medido.
+- **Corregido, `qjax63`–`65` ES/EN:** las tablas "Results" tienen columna de valor. **Abierto:** `qang.qv021_fronts.t04_drag_free_point_error` multiplica por 1000 un error que ya está en m-qg (da 20000; son 20). El estado no cambia; corregir el código exige un prerregistro nuevo.
 - Capítulos 57 a 68: sin errores en lo recalculado; `verify_cap57`, `60`–`68`, `verify_v019` y `verify_v020` pasan, y los digests de los prerregistros v018 y v019 coinciden.
 - **Corregido, `qjax75` ES/EN:** dice que la desviación baja de 5,906 a 5,432 qga, "factor de varianza 1,191"; con esas cifras es 1,182. El 1,191 lo calcula `verify_cap75.py` sobre la varianza en qg_Z, no en qga.
 - Capítulos 69 a 80: sin otros errores en lo recalculado; `verify_cap69`–`78`, `verify_v023`, `v024` y `v025` pasan (79 y 80 no tienen verificador propio).
