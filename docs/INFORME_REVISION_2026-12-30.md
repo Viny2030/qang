@@ -84,6 +84,11 @@ Precisión menor, `cap05.qmd` §5.3: `CNOT|++⟩ = |++⟩` no crea déficit; el 
 - Capítulos 109 a 125: sin errores en lo recalculado; sus verificadores pasan.
 - **Alcance:** la revisión manual cubre los 125 capítulos, pero por muestreo: se recalcularon las cifras derivables a mano; del 81 al 125 se leyeron solo las primeras líneas numéricas de cada capítulo. No equivale a una lectura línea por línea.
 - **Corregido en parte, redacción repetida:** reescritos los párrafos densos de `qjax91` y la prosa del apéndice N (ES/EN) y quitados identificadores duplicados en `qjax83` y `qjax87`. Quedan las tablas de catálogo y algunas listas del apéndice N.
+- **Lectura completa de `qjax81`–`qjax90` (EN), sin las listas densas ni el código de 83 y 87:**
+  - **Corregido, `qjax85` (ES/EN):** la tabla dice `var≤2` para `Δqg_Z` de peso 1. En el estado del modelo z0 = −z1 y la varianza por disparo llega a 4 (4·p(1−p)·4; comprobado con 200 000 muestras). `≤2` solo valdría midiendo los dos qubits por separado.
+  - **Corregido, `qjax87` (ES/EN), tabla de Hawking análogo:** `|β|²=e^{-πω/κ}` contradice la fórmula del propio capítulo, `e^{-2πcω/κ}`: falta un factor 2.
+  - **Corregido, `qjax88` (ES/EN):** `θ_m=½ arctan(sin2θ/(cos2θ−a))` da un ángulo negativo pasada la resonancia (a > cos2θ); hace falta `arctan2`.
+  - **Corregido, `qjax84` (ES/EN), H84.4:** el criterio "si `qg_Z=0` no implica `n=...`" quedó sin completar.
 - Sin errores en los números recalculados de `qjax11` y `qjax13`. Las menciones "Chapter N" de la edición EN apuntan bien salvo la de arriba.
 
 ## 4. Campos que `qang` todavía no cubre
