@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Chapter 10 (ES/EN) and `verify_cap10.py`: the geometric Z gate phase is the solid angle of the geodesic loop (38.2 qga, not 39.4). Chapter 38: Stokes reading cites chapter 6.
 - Chapter 23 (ES/EN): accuracy under non-uniform T1 is 0.972, as `verify_cap23.py` prints (was 0.967).
 - Chapter 9 (ES/EN): three references to old chapter 23 now point to chapter 26. Chapter 8: moment symbol `qg_{Z_S}`.
+- Chapter 91 and appendix N (ES/EN): identifier dumps rewritten as prose; duplicated identifiers removed in chapters 83 and 87.
 - Chapters 75, 85 and 107 (ES/EN): variance-factor basis, noiseless pole sigma, and the name `qg_z_from_spectrum` (returns 1000*p).
 - English edition: 89 decimal commas written as decimal points.
 - Chapter 40 (ES/EN), experiment 40.2: the reading is written as `1000 qg_Z(t)` (m-qg).

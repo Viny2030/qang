@@ -83,6 +83,7 @@ Precisión menor, `cap05.qmd` §5.3: `CNOT|++⟩ = |++⟩` no crea déficit; el 
 - Capítulos 93 a 108: sin otros errores en lo recalculado; `verify_cap93`–`96`, `98`–`101`, `107` y `108` pasan. CI `Tests` del commit `a228b0dd`: correcto.
 - Capítulos 109 a 125: sin errores en lo recalculado; sus verificadores pasan.
 - **Alcance:** la revisión manual cubre los 125 capítulos, pero por muestreo: se recalcularon las cifras derivables a mano; del 81 al 125 se leyeron solo las primeras líneas numéricas de cada capítulo. No equivale a una lectura línea por línea.
+- **Corregido en parte, redacción repetida:** reescritos los párrafos densos de `qjax91` y la prosa del apéndice N (ES/EN) y quitados identificadores duplicados en `qjax83` y `qjax87`. Quedan las tablas de catálogo y algunas listas del apéndice N.
 - Sin errores en los números recalculados de `qjax11` y `qjax13`. Las menciones "Chapter N" de la edición EN apuntan bien salvo la de arriba.
 
 ## 4. Campos que `qang` todavía no cubre
