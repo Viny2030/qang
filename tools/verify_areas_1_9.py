@@ -61,7 +61,10 @@ def _check(out: dict) -> None:
     assert close(out["seismo"]["peak_displacement_qg"], (1e-6 - 1) / (1e-6 + 1), rel_tol=1e-12)
 
     rs = 2 * 1.32712440018e20 / 299792458.0**2 / 1000.0  # km, una masa solar
-    reading = lambda r: 1 - 2 * rs / r
+
+    def reading(r: float) -> float:
+        return 1 - 2 * rs / r
+
     bh = out["black_hole"]
     assert close(bh["rs_error_mqg"], 1000 * (reading(29540.0) - reading(29533.9)), rel_tol=1e-3)
     assert close(bh["shot_sigma_mqg"], 10 * math.sqrt(1 - reading(29533.9) ** 2), rel_tol=1e-3)
