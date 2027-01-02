@@ -58,15 +58,15 @@ no concluyente  otherwise
 
 - `no concluyente` is not support; `confirmada` does not validate domain truth.
 - `holm(pvalues,alpha=0.05)`: Holm–Bonferroni; complete pre-registered family; no cherry-pick.
-- `shots_for_power`: check with `power`; does not apply to `mHa`, `V_0`, `B`, `Tesla`, `nT`, `ρ`, `P`, `T`, `ρY_e`, `h_pqrs`, `P/T/ρ`, `W`, `P_K`, `P_N`, `RBS`, `gradient_variance`, `m-qg`, `qg`, `qga`, `$`.
+- `shots_for_power`: check the result with `power`. It only sizes binomial counts: it does not apply to physical or domain quantities (`mHa`, `V_0`, `B`, `ρ`, `P`, `T`, `h_pqrs`) or to readings and operators (`qg`, `m-qg`, `qga`, `W`, `P_K`, `P_N`, `RBS`, `gradient_variance`).
 - `SHA-256`: `register`, `verify_registration`, `file_sha256`, `file_sha256_text`, `register_with_code`, `verify_registration_with_code`; canonical JSON; provenance; no temporal proof without remote commit.
 - `qang.qfalsify` does not explicitly validate `k`, `n`, `p0`, `alpha`, `p-value`, `p1`, `target`, `n_max`; external wrappers must reject malformed input.
 
 ## N.5 Dimensional / scale confusions
 
-- `m-qg` ≠ `mHa`, `Ha`, `1.6 mHa`, `Tesla`, `nT`, `μT`, `B`, `B_r`, `M`, `ρ`, `ρ(r)`, `ρY_e`, `P`, `T`, `P/T/ρ`, `h_pqrs`, `S`, `S_z`, `V_0`, `$`, `qga`, `qg`.
+- `m-qg` is not `qg` or `qga`, nor any physical or domain unit: not energy (`mHa`, `Ha`, `1.6 mHa`), field or magnetisation (`Tesla`, `nT`, `μT`, `B`, `B_r`, `M`), density, pressure or temperature (`ρ`, `ρY_e`, `P`, `T`), `h_pqrs` integrals, spin (`S`, `S_z`), `V_0` or money (`$`).
 - `m-qg→mHa` only with local slope `dE/dqg`; chemical `1.6 mHa` separate. `h_pq`, `h_pqrs`, molecule, spin, ordering, symmetries, Jordan–Wigner, `[H,N]`, `[H,S_z]`, `[H,S]`, `[RBS,w]`, `RBS†RBS=I` must match source convention.
-- **Geophysics:** `P`, `T`, `ρ`, `P/T/ρ`, `ε`, `M_S`, `E_0`, `a`, `c`, `B`, `V`, `P_c`, `T_c`, `PREM`, `R_*`; check `Pa`/`GPa`, `K`, `kg/m³`, `g/cm³`, `m`, `km`, `nT`, `μT`, `Tesla`, `M`. Do not invent `PREM`, `ρ`, `P`, `T`, `B`, `M`.
+- **Geophysics:** before using a quantity (`P`, `T`, `ρ`, `ε`, `M_S`, `E_0`, `B`, `PREM`, etc.), check its unit (`Pa`/`GPa`, `K`, `kg/m³` or `g/cm³`, `m` or `km`, `nT`, `μT`, `Tesla`). Do not invent values of `PREM`, `ρ`, `P`, `T`, `B` or `M`.
 - **NV / paleomagnetism:** `B_x`, `B_y`, `B_z`, `B_bias`, `B_noise`, `B_r`, `M_r`, `M_s`, `B~50 μT`, `B_NV`, `e01`, `e10`, `N_cal`; `m-qg` not `B`, `B_r`, `M`. Paleomagnetism does not prove age or paleointensity.
 - **Neutrinos:** `ρ[g/cm³]`, `Y_e`, `ρY_e`, `E[GeV]`, `L`, `A[eV²]`, `a`, `θ_m`, `Δ`, `P_{αβ}`, `order`, `antineutrino`, `params`; `A=1.52e-4 Y_e ρ E`; `a=A/Δm²`; `a=cos2θ`; `qg_Z=1-2P(ν_μ)`. `ρY_e` not `m-qg`. `m-qg=1000qg_Z` not physical. Check `NUFIT_NO`.
 - **PyTorch:** `milliqang == 1000 readout`; no `mHa`, no `Tesla`, no `nT`, no `$`; no QAE, Nash, meta-learning, hardware, CUDA; no leakage; baselines.
@@ -76,17 +76,17 @@ no concluyente  otherwise
 - Extend `qang` through adapters, wrappers, external pipelines; do not inflate `qang` with domain solvers/models.
 - Verified PyTorch: `WeightQNNTorch`, `QangFewShotTorch`, `QangPrototypeTorch`; `n_features`, `layers`, `output_dim`, `qang`, `t1`, `forward`, `readout`, `milliqang`, `prototypes`, `support_x`, `support_y`. No invented `QangDomainTorch`.
 - Geophysical/chemical inverters, QAE, NV, paleomagnetism, dense matter, three-flavour MSW, hardware: **no verified `qang` API**; use verified components only inside declared limits.
-- Simulators/hardware: `canonical_counts`, `qg_z_profile`, `filtered_qg_z_profile`, `sampler_qg`, `qang.adapters`, `qang.integrations`; bit order, SDK, `n_qubits`, `shots`, `seed`, calibration, readout, noise, `kept`, `N_eff`, `P_K`, `P_N`, `W`, `RBS`, `gradient_variance`, `P(X...)`, `Holm`, `shots_for_power`, `SHA-256`. No `measured gain`.
+- Simulators and hardware: read with `canonical_counts`, `qg_z_profile`, `filtered_qg_z_profile`, `sampler_qg`, `qang.adapters` and `qang.integrations`. Record bit order, SDK, `n_qubits`, `shots`, `seed`, calibration, readout error, noise and kept fraction (`kept`, `N_eff`). No `measured gain` is reported.
 
 ## N.7 Validation `unverified → validated`
 
 1. Freeze `Measure12`; `claim`, `metric`, `threshold`, `direction`, `alpha`, `seed`, `date`, `script`, `SHA-256`, unit, scale, backend, version, provenance.
-2. Register before measuring; `register`, `verify_registration`, `register_with_code`, `verify_registration_with_code`, `file_sha256`, `file_sha256_text`. Do not move `threshold`, `p0`, `p1`, `k`, `n`, `N`, `N_eff`, `kept`, `α`, `K`, `m-qg`, `mHa`, `B`, `V_0`, `h_pqrs`, `ρY_e`, `P/T/ρ`, `claim`, `metric`, `seed`, `script`.
-3. Numeric contract: finite; shape; unit; range; `p0`, `p1`, `k`, `n`, `N`, `N_eff`, `kept`, `P_K`, `P_N`, `W`, `RBS`, `gradient_variance`, `P(X≥k)`, `P(X≤k)`, `Holm`, `shots_for_power`, `m-qg`, `qg`, `qga`, `mHa`, `B`, `nT`, `Tesla`, `V_0`, `ρ`, `P`, `T`, `ρY_e`, `h_pqrs`, `P/T/ρ`, `S`, `S_z`, `K`, `E`, `E_ref`.
+2. Register before measuring (`register`, `verify_registration`; with the code, `register_with_code`, `verify_registration_with_code`, `file_sha256`, `file_sha256_text`). After registration nothing in the contract moves: `claim`, `metric`, `threshold`, `α`, parameters and sizes (`p0`, `p1`, `k`, `n`, `N`, `N_eff`, `kept`, `K`), domain quantities, `seed` or `script`.
+3. Numeric contract: every input is finite and declares shape, unit and range. This covers counts and probabilities (`p0`, `p1`, `k`, `n`, `N`, `N_eff`, `kept`), readings (`qg`, `m-qg`, `qga`), operators and diagnostics (`P_K`, `P_N`, `W`, `RBS`, `gradient_variance`) and domain quantities (`mHa`, `B`, `V_0`, `ρ`, `P`, `T`, `h_pqrs`, `E`, `E_ref`).
 4. Smoke `n=1,2,4`; `θ=0,π/2,π`; `qg_Z=±1,0`; `K`,`N`; `m-qg`; `qga`; `kept=0`; `P_K`, `P_N`, `W`, `RBS`, `gradient_variance`.
 5. Core tests `tests/test_qfalsify.py`, `tests/test_qlimits.py`, `tests/test_qfisher.py`, `tests/test_interop.py`, `tests/test_qga.py`, `tests/test_qchem.py`, `tests/test_torch_hybrid.py`, `tests/test_qprereg_v018.py`, `tests/test_qprereg_v019.py`, `tests/test_measures.py`.
 6. Ideal / noisy simulation / hardware separated; `Aer`, `statevector`, `default.qubit`, `default.mixed`, `T1`, `T2`, readout, `SPAM`, drift, shots; `IQM`, `IonQ`, NV, external sensors.
-7. Baseline + ablation + scaling + reproducibility; classical, no-`qang`, random, `qang=True/False`, raw/filtered, `t1`, `N`, `n`, `L`, `P`, `samples`, `K`, `p0`, `p1`, `Δ`, `α`. `no gain`, `mixed`, `against`, `not adopted`, `exact`, `simulado`, `unverified`.
+7. Baseline, ablation, scaling and reproducibility: compare with a classical method, without `qang` and at random; `qang=True/False`, raw and filtered, with and without `t1`; sweep `N`, `n`, `L`, `P`, `samples`, `K`. Classify each result as `no gain`, `mixed`, `against`, `not adopted`, `exact`, `simulado` or `unverified`.
 8. Mark field validated only if independent reference, unit, invariant, falsifiable claim, `P(X≥k)`, `P(X≤k)`, `Holm`, `shots_for_power`, `SHA-256`, baseline, ablation, provenance, seed/backend/shots, conditions. `unverified` if anything is missing.
 
 ## N.8 `stability_radius_qga`: disciplined verification
@@ -107,7 +107,7 @@ Verified API. Output dict: `radius_qga`, `lambda_max`, `epsilon`, `length_bound`
 - `δθ_* = radius_qga = sqrt(ε / λ_max(G_qga))`, `λ_max=λ_max(G_qga)`. `λ_max=0` `radius_qga=inf`; `ε=0` `radius_qga=0`. Condition `||δ||₂ ≤ sqrt(ε/λ_max)`. Critical direction eigenvector of `λ_max`; with `||δ||₂=radius_qga`, `δ^T G_qga δ=ε`.
 - `r2` only validated `0≤r2≤1+1e-12`; it does not rescale `G_qga`, does not enter formula; `G_qga` already contains current point; `r=sqrt(r2)`; verify pole convention and metric. `qang` contributes `qga` geometry; **does not verify domain stability**.
 - `qga/rad`: `θ_rad=(2π/1000)θ_qga`; `φ_rad=(2π/1000)φ_qga`. With `A=1000/(2π)`, `G_rad=A² G_qga`, `δ_rad=(1/A)δ_qga`, `δ_qga=A δ_rad`. `G→cG`, `c>0`, `radius→1/sqrt(c)`. `ε→cε`, `radius→sqrt(c)`. Noise/shots not added automatically; noisy `G+ΔG` valid only if symmetric PSD; numerical `G+νν^T`, `λ_max` nondecreasing, `radius` not increasing. Physical noise calibration external.
-- `qg`, `qga`, `m-qg`, `qg_Z`, `qg_S`, `P_K`, `P_N`, `W`, `RBS`, `gradient_variance`, `N`, `N_eff`, `kept`, `P(X≥k)`, `P(X≤k)`, `Holm`, `shots_for_power`, `SHA-256`, `mHa`, `B`, `V_0`, `P`, `T`, `ρ`, `P/T/ρ`, `h_pqrs`, `ρY_e`, `S`, `S_z`, `K`, `E`, `E_ref`. Not substitutes. No `m-qg=mHa`; no `m-qg=Tesla`; no `m-qg=nT`; no `W=0` correct output.
+- `qang` readings and tools (`qg`, `qga`, `m-qg`, `W`, projectors, `RBS`, `Holm`, `SHA-256`) do not replace a domain quantity: `m-qg` is not `mHa`, `Tesla` or `nT`, and `W=0` does not mean a correct output.
 
 ### Pure one-qubit metric: poles, equator, scaling
 
@@ -163,7 +163,7 @@ $$
 - **`κ_qg` vs `qg_κ`.** `qg_κ=1/[ln2(1-qg_Z²)]=I_F/ln2`, Fisher about `qg_Z`, in bits; **not** `κ_qg`.
 - **`gradient_variance`.** `gradient_variance(loss_fn,P,key,samples=200)`, `Var[∂L/∂θ_0]`, `θ` qga; `n`, `P`, `L`, `depth`, `profundidad`, `pulso`, `ruido`, `samples`, `key`, `seed`.
 - Scaling `m→a m`, `a>0`, `κ_qg→a κ_qg`. `qga→rad` factor `2π/1000`. `m-qg→qg_Z` `m/1000`. `gradient_variance` `Var_qga=(2π/1000)²Var_rad`.
-- `qg`, `qga`, `m-qg`, `RBS`, `P_K`, `P_N`, `W`, `V_0`, `mHa`, `B`, `h_pqrs`, `ρ`, `P`, `T`, `P/T/ρ`, `ρY_e`, `S`, `S_z`, `K`, `E`, `E_ref`, `$`. **Rescaling does not mitigate plateaus.**
+- Rescaling does not mitigate plateaus: changing the unit of a reading or quantity (`qg`, `qga`, `m-qg`, `mHa`, `$`, etc.) does not change the problem.
 
 ### `kappa_compile` hypothesis
 
@@ -205,13 +205,13 @@ RBS / XY / P_K / P_N / W
 - Baselines: exact classical, no-`qang`, `minimal_area_circuit`, `min_area`, `RBS`, `XY`, `P_K`, `P_N`, `W`, `RBS+XY` vs `XY`, `gradient_variance`; `qang=True/False`.
 - `minimal_area_circuit`, `minimal_area_angle`, `area`, `PERIOD`, `pulse_area`; `min_area`. **`min_area` is not `kappa_compile`.** `minimal_area_circuit` minimizes `area`, not `κ_qg`.
 - `RBS` preserves Hamming weight; no energy/`κ_qg`/plateaus. `XY` preserves `K`. `P_K`, `P_N`, `W`. No in-sector correction.
-- `n`, `L`, `depth`, `profundidad`, `pulso`, `pulse`, `ruido`, `noise`, `σ`, `σ_m`, `e01`, `e10`, `SPAM`, `T1`, `T2`, `readout`, `crosstalk`, `leakage`, `drift`, `in-sector`, `calibration`.
+- Circuit variables to record: qubits (`n`), depth (`L`), pulse, noise (`σ_m`, `T1`, `T2`, readout `e01`/`e10`, `SPAM`, crosstalk, leakage, drift), in-sector fraction and calibration.
 - `gradient_variance`, `n`, `L`, `depth`, `P`, `samples`, `shots`, `N`, `N_eff`, `kept`, `seed`, `backend`, `shots_for_power`, `Holm`, `P(X≥k)`, `P(X≤k)`.
-- `m-qg`, `qg`, `qga`, `P_K`, `P_N`, `W`, `RBS`, `kept`, `N_eff`, `V_0`, `mHa`, `B`, `h_pqrs`, `ρ`, `P`, `T`, `P/T/ρ`, `ρY_e`, `S`, `S_z`, `K`, `E`, `E_ref`.
+- No `qang` metric (`qg`, `m-qg`, `qga`, `W`, `kept`, `N_eff`) is equivalent to a domain quantity (`mHa`, `V_0`, `B`, `ρ`, `P`, `T`, `h_pqrs`, `E`, `E_ref`).
 
 ### Falsification `unverified`
 
-1. Define `L`, `λ`, `J`, objective, `minimum arrival curvature`, `κ_qg(θ_final)`, `∫κ_qg`, `area`, `depth`, `pulse`, `n`, `L`, `noise`, `poles`, `baseline`, `RBS`, `XY`, `P_K`, `P_N`, `W`.
+1. Define `L`, `λ`, the objective `J` (`minimum arrival curvature`: `κ_qg(θ_final)`, `∫κ_qg` or `area`), the circuit (`depth`, `pulse`, `n`, `RBS`, `XY`, `P_K`, `P_N`, `W`), the noise, the treatment of the poles and the baseline.
 2. Verify `κ_qg=1000|cosθ|`, `m`, `m'`, `m''`, poles/equator, `θ`, `θ_qga`, `m-qg`, `qg`, `qga`, `σ_m`, `ε_m`.
 3. Compare `κ_qg`, `qg_κ`, `min_area`, `RBS`, `XY`, `P_K`, `P_N`, `W`, `V_0`, `mHa`, `B`.
 4. `gradient_variance` `n`,`L`,`depth`,`P`,`samples`,`seed`,`key`,`noise`; `σ_m`, `shots`, `shots_for_power`, `Holm`, `P(X≥k)`, `P(X≤k)`.
@@ -300,10 +300,10 @@ Actual smoke output (no extrapolation):
 `tools/verify_regularized_energy_original.py`; `tests/test_verify_regularized_energy_original.py`.
 1. Verified synthetic contract + `SHA-256`; output `examples/regularized_energy_results.json`; `sin_verificar`; no `h_pqrs`, no `m-qg→mHa`, no `m-qg` energy.
 2. `registration_template`, `registration_digest`, `QF`, `QF.register`, `QF.verify_registration`, `QF.register_with_code`, `QF.verify_registration_with_code`, `QF.file_sha256`, `QF.file_sha256_text`, `QF.holm`, `QF.decide`, `QF.binom_upper`, `QF.binom_lower`, `QF.power`, `QF.shots_for_power`, `.prereg`, `.json`, `.results`, `.manifest`, `.docs`, `[POR DEFINIR EN PRE-REGISTRO]`. No digest on incomplete payload; no `measured_gain`, `no_gain`, `not_adopted`.
-3. Noiseless + `λ=0`, `λ_θ`, `λ_φ`, `λ`, `λ_θ=λ_φ`, ablations, `θ`, `φ`, `θ_qga`, `φ_qga`, `θ0`, `φ0`, `θ_target`, `φ_target`, `E_total`, `<H>`, `E_total_Ha`, `E_total_mHa`, `E_H`, `E_total-E_ref`, `<H>-E_ref`, `Δ`, `δ`, `F`, `F_Q`, `F_C`, `CFI_Z`, `QFI`, `gradient_variance`, `n`, `n_total`, `n_control`, `n_runs`, `n_invalid`, `n_shots`, `n_i`, `n_pw0`, `n_kept`, `NA`, `P_keep`, `mixed`, `no gain`, `against`, `unverified`, `not adopted`, `measured`, `measured_gain`, `measured gain`, `exact`, `tested on hardware`. **Real shots/noise are not inferred.**
-4. `hardware_ready`, hardware + calibration + readout + `SPAM`, `leakage`, `crosstalk`, `in-sector`, `drift`, `T1`, `T2`, `n`, `n_total`, `n_control`, `n_runs`, `n_invalid`, `n_shots`, `n_i`, `n_pw0`, `n_kept`, `NA`, `P_keep`, `P_loss`, `P_out`, `P_other`, `replication`, `baseline`. No hardware.
+3. Noiseless cases and ablations (`λ=0`, `λ_θ`, `λ_φ`, `λ_θ=λ_φ`): record initial and target parameters, `E_total` and `<H>` in `Ha` and `mHa` with their difference from `E_ref`, Fisher (`QFI`, `CFI_Z`), `gradient_variance`, the sizes of each run (`n_total`, `n_control`, `n_runs`, `n_invalid`, `n_shots`, `n_kept`, `P_keep`) and the verdict. **Real shots/noise are not inferred.**
+4. `hardware_ready` requires calibration, readout and `SPAM`, `leakage`, `crosstalk`, `in-sector`, `drift`, `T1`, `T2`, the sizes of step 3, the losses (`P_loss`, `P_out`, `P_other`), replication and a baseline. There is no hardware today.
 5. `classify_regularized_energy` applies the preregistered `metric`, `direction`, `null_value`, `threshold` and `α` (Holm) and returns one of `measured gain`, `no gain`, `against`, `mixed`, `exact`, `unverified`, `not adopted` or `tested on hardware`.
-Original `h_pq`, `h_pqrs`, `nuclear`, `E_ref`, `E_ref_Ha`, `E_ref_mHa`, `mHa`, `Ha`, `V_0`, `n`, `n_qubits`, `P`, `L`, `n_total`, `n_control`, `n_runs`, `n_invalid`, `n_shots`, `n_i`, `n_pw0`, `n_kept`, `NA`, `[POR DEFINIR EN PRE-REGISTRO]`.
+The original data (`h_pq`, `h_pqrs`, nuclear term, `E_ref`, `V_0`) and the sizes (`n_qubits`, `P`, `L`, `n_total`, `n_control`, `n_runs`, `n_shots`) remain `[POR DEFINIR EN PRE-REGISTRO]`.
 
 **Falsification `unverified`.** Before validating, freeze `claim`, `metric`, `threshold`, `direction`, `alpha`, `seed`, `date`, `script` and `SHA-256`, together with the weights `λ_θ,λ_φ`, the targets, the starting points, `E_ref`, circuit size, shots, backend, noise and versions. `E_total=0` does not mean a correct output, and neither does `W=0` or `m-qg=0`. Preregister baseline, ablation, control and family. Move to hardware only after noise, readout, calibration, crosstalk, leakage, `SPAM`, drift, `T1`, `T2`, shot budget, replication and baseline are specified.
 

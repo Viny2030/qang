@@ -12,8 +12,8 @@
 ## Pendientes del libro (archivados 2026-12-31)
 - `qang.qv021_fronts.t04_drag_free_point_error`: ×1000 sobre un error ya en m-qg (20000 en vez de 20); corregido el 2027-01-02 en `qang.qv028_fronts` con prerregistro v028, no a ciegas (v021 sin cambios).
 - `qjax10`: el tramo geodésico (θ,0)→(θ,Δφ) no sale de un pulso resonante de eje ecuatorial; falta decidir.
-- Experimentos F: rótulo renombrado a «Prueba de codificación y lectura» (ES/EN, 2027-01-02, rama `docs/exp-f-encoding-test`); falsar un modelo físico sigue pidiendo un dato medido independiente.
-- Menores: tablas de catálogo y algunas listas del apéndice N (`ruff` E731 y `qang` de `.venv` resueltos el 2027-01-02).
+- Experimentos F: rótulo renombrado a «Prueba de codificación y lectura» (ES/EN, 2027-01-02, PR #12); falsar un modelo físico sigue pidiendo un dato medido independiente.
+- Menores: apéndice N: 15 listas reescritas por idioma (2027-01-02); quedan los párrafos densos de §N.8–§N.11 y las tablas de catálogo (`ruff` E731 y `qang` de `.venv` resueltos el 2027-01-02).
 - Ideas sin empezar: campos nuevos (informe §4).
 - `qiskit-machine-learning` #1076: corregido en `main` (#1114, 2026-12-31), sin release posterior a 0.9.1; mantener el workaround de `qang_sampler_qnn` y al salir el release probarlo y decidir si se quita.
 
