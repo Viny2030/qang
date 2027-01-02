@@ -49,7 +49,7 @@ def test_appendix_h_lists_every_catalog_measure():
     for lang, name in (("es", "apendice_h"), ("en", "appendix_h")):
         with open(os.path.join(os.path.dirname(__file__), "..", "book", lang, name + ".qmd"), encoding="utf-8") as fh:
             text = fh.read()
-        missing = [m.key for m in M.CATALOG if "| " + m.text("symbol", lang).replace("|", r"\vert{}") + " |" not in text]
+        missing = [m.key for m in M.CATALOG if "| " + m.text("symbol", lang).replace(r"\|", r"\Vert{}").replace("|", r"\vert{}") + " |" not in text]
         assert missing == [], (lang, missing)
 
 
@@ -59,3 +59,12 @@ def test_english_ledger_rows_are_in_english():
     m = _load(os.path.join(os.path.dirname(__file__), ".."))
     spanish = re.compile(r"\b(sin|con|por|para|cota|sesgo|modelo|testigo|referenciado|citado|notas)\b|[áéíóúñ]")
     assert [r for r in m.MANUAL["en"]["ledger_rows"] if spanish.search(r)] == []
+
+
+def test_no_broken_pipe_escape_in_appendices():
+    import glob
+
+    book = os.path.join(os.path.dirname(__file__), "..", "book")
+    for path in glob.glob(os.path.join(book, "e[sn]", "ap*.qmd")):
+        with open(path, encoding="utf-8") as fh:
+            assert r"\\vert" not in fh.read(), path

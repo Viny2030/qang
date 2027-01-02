@@ -133,9 +133,9 @@ Ejemplos verificados:
 
 Impreso ES/EN, ambos coinciden:
 
-- 64 submedidas.
+- 65 submedidas.
 - `exacta` / `exact`: 25.
-- `ganancia medida` / `measured gain`: 13.
+- `ganancia medida` / `measured gain`: 14.
 - `probada en hardware` / `tested on hardware`: 3.
 - `mixta` / `mixed`: 10.
 - `sin ganancia` / `no gain`: 4.

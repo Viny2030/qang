@@ -109,7 +109,8 @@ measures.resolve(m)                      # qang.pulse_area.minimal_area_circuit
 
 
 def cell(s):
-    return s.replace("|", r"\vert{}")
+    # "\|" (norma doble) va primero: si no, queda "\\vert{}" y LaTeX no compila
+    return s.replace(r"\|", r"\Vert{}").replace("|", r"\vert{}")
 
 
 def where_en(s):
