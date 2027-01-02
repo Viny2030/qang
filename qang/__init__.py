@@ -138,7 +138,7 @@ from .sectors import (
     stabilizer_shot_budget,
     unmix_sector,
 )
-from . import qfalsify, qledger, qprereg_v018, qprereg_v019, qprereg_v023, qprereg_v024, qprereg_v027
+from . import qfalsify, qledger, qprereg_v018, qprereg_v019, qprereg_v023, qprereg_v024, qprereg_v027, qprereg_v028
 from . import formulation, qanomaly, qcolor, qfingerprint, qmagic, qml, qpe, qrac, qsat, qsp, qtransformer
 try:  # qdist/qfisher need jax (optional extra)
     from . import qdist, qfisher
@@ -176,6 +176,7 @@ from . import (
     qv019_fronts,
     qv023_fronts,
     qv027_fronts,
+    qv028_fronts,
 )
 
 __all__ = [
@@ -279,6 +280,8 @@ __all__ = [
     "qsensors",
     "qprereg_v027",
     "qv027_fronts",
+    "qprereg_v028",
+    "qv028_fronts",
 ]
 __version__ = "0.25.0"
 from . import qmonitor  # noqa: F401  (re-export: qang.qmonitor)

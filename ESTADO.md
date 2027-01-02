@@ -10,7 +10,7 @@
 - Leídos `1`–`80` (EN, 2026-12-31): errores puntuales corregidos en EN/ES; artefactos de desarrollo y fechas en español quitados; secciones ilegibles de `23`, `49`, `84` y `87` reescritas, igual que las listas densas de `83`, ver `docs/INFORME_REVISION_2026-12-30.md`.
 
 ## Pendientes del libro (archivados 2026-12-31)
-- `qang.qv021_fronts.t04_drag_free_point_error`: ×1000 sobre un error ya en m-qg (20000 en vez de 20); corregir exige prerregistro nuevo.
+- `qang.qv021_fronts.t04_drag_free_point_error`: ×1000 sobre un error ya en m-qg (20000 en vez de 20); corregido el 2027-01-02 en `qang.qv028_fronts` con prerregistro v028, no a ciegas (v021 sin cambios).
 - `qjax10`: el tramo geodésico (θ,0)→(θ,Δφ) no sale de un pulso resonante de eje ecuatorial; falta decidir.
 - Experimentos F: rótulo renombrado a «Prueba de codificación y lectura» (ES/EN, 2027-01-02, rama `docs/exp-f-encoding-test`); falsar un modelo físico sigue pidiendo un dato medido independiente.
 - Menores: tablas de catálogo y algunas listas del apéndice N (`ruff` E731 y `qang` de `.venv` resueltos el 2027-01-02).

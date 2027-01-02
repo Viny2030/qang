@@ -10,6 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+- `qang.qv028_fronts.t01_drag_free_point_error`: drag-free bias gain in m-qg (20), correcting the units of v021/T04 (`qv021_fronts` unchanged). New preregistration `examples/data/v028.prereg`, not blind.
+
 ### Fixed
 
 - `qang.qbh.radius_qg` is now `1 - 2*rs/r` (it was `(r-rs)/(r+rs)`, which gave 0 at the horizon, not -1). **Returned values change.** Chapter 102 and the table in chapter 105 updated.
