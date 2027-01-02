@@ -12,9 +12,10 @@
 ## Pendientes del libro (archivados 2026-12-31)
 - `qang.qv021_fronts.t04_drag_free_point_error`: ×1000 sobre un error ya en m-qg (20000 en vez de 20); corregir exige prerregistro nuevo.
 - `qjax10`: el tramo geodésico (θ,0)→(θ,Δφ) no sale de un pulso resonante de eje ecuatorial; falta decidir.
-- Experimentos F: renombrar el criterio a prueba de codificación y lectura (informe §2.1).
-- Menores: tablas de catálogo y algunas listas del apéndice N; `ruff` E731 en `tools/verify_areas_1_9.py:64`; `.venv` con `qang` 0.23.0 (usar `PYTHONPATH=.`).
+- Experimentos F: rótulo renombrado a «Prueba de codificación y lectura» (ES/EN, 2027-01-02, rama `docs/exp-f-encoding-test`); falsar un modelo físico sigue pidiendo un dato medido independiente.
+- Menores: tablas de catálogo y algunas listas del apéndice N (`ruff` E731 y `qang` de `.venv` resueltos el 2027-01-02).
 - Ideas sin empezar: campos nuevos (informe §4).
+- `qiskit-machine-learning` #1076: corregido en `main` (#1114, 2026-12-31), sin release posterior a 0.9.1; mantener el workaround de `qang_sampler_qnn` y al salir el release probarlo y decidir si se quita.
 
 ## Estado Actual
 - **Dominio / Módulo (2026-12-26):** Bloques 5–12 de Transformer cuántico exploratorio en `qang.qtransformer`: `sector_attention_qg`, `multihead_sector_attention_qg`, `positional_phase_qga`, `QTransformerEncoder`, `temporal_q_transformer`, `trainability_diagnostics`, `robust_inference_pipeline`, `preregistered_gain_protocol`. Bloques 1–4 validados en cap. 117 (`72e74a77`). Sin dataset, sensores ni hardware; sectores peso $k$ clásicamente simulables. `modelado teórico exploratorio / unverified`, cero `measured_gain`.
