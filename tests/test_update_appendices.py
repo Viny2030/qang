@@ -51,3 +51,11 @@ def test_appendix_h_lists_every_catalog_measure():
             text = fh.read()
         missing = [m.key for m in M.CATALOG if "| " + m.text("symbol", lang).replace("|", r"\vert{}") + " |" not in text]
         assert missing == [], (lang, missing)
+
+
+def test_english_ledger_rows_are_in_english():
+    import re
+
+    m = _load(os.path.join(os.path.dirname(__file__), ".."))
+    spanish = re.compile(r"\b(sin|con|por|para|cota|sesgo|modelo|testigo|referenciado|citado|notas)\b|[áéíóúñ]")
+    assert [r for r in m.MANUAL["en"]["ledger_rows"] if spanish.search(r)] == []
