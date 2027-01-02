@@ -50,3 +50,10 @@ def test_compare_is_reproducible_and_matches_binomial_std():
     assert r == hom.compare(0.9, shots=13000, trials=2000, seed=7)
     assert r["direct"]["std"] == pytest.approx(np.sqrt((1 - 0.81) / 13000), rel=0.1)
     assert r["direct"]["std"] < r["fit"]["std"]
+
+
+def test_three_chosen_delays_beat_the_uniform_scan_and_stay_unbiased():
+    kw = dict(shots=13000, trials=2000, tau0=0.5, seed=7)
+    uniform = hom.compare(0.9, **kw)["fit"]
+    three = hom.compare(0.9, delays=hom.THREE_DELAYS, weights=hom.THREE_WEIGHTS, **kw)["fit"]
+    assert three["std"] < 0.7 * uniform["std"] and abs(three["bias"]) < 0.01
