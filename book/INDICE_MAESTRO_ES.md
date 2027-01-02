@@ -729,6 +729,8 @@ hasta que exista una corrida real (Parte X).
 124.1 `qang.qsat`; `tools/verify_qsat.py`, `tests/test_qsat.py`; `no gain`.
 ### Capítulo 125. Detección de anomalías con núcleo de fidelidad: contra líneas base clásicas. `book/es/qjax125.qmd`
 125.1 `qang.qanomaly`; `tools/verify_qanomaly.py`, `tests/test_qanomaly.py`; `no gain`.
+### Capítulo 126. Indistinguibilidad por SWAP test y Hong-Ou-Mandel. `book/es/qjax126.qmd`
+126.1–126.4 `experiments/p3_hom_swap_qg_sweep.py`, `tests/test_p3_hom_swap.py`; `seed=176001`; simulado, `no gain`.
 
 
 ---

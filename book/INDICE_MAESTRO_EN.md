@@ -694,6 +694,8 @@ devices until a real run exists (Part X).
 124.1 `qang.qsat`; `tools/verify_qsat.py`, `tests/test_qsat.py`; `no gain`.
 ### Chapter 125. Anomaly detection with a fidelity kernel against classical baselines. `book/en/qjax125.qmd`
 125.1 `qang.qanomaly`; `tools/verify_qanomaly.py`, `tests/test_qanomaly.py`; `no gain`.
+### Chapter 126. Indistinguishability from the SWAP test and Hong-Ou-Mandel interference. `book/en/qjax126.qmd`
+126.1–126.4 `experiments/p3_hom_swap_qg_sweep.py`, `tests/test_p3_hom_swap.py`; `seed=176001`; simulated, `no gain`.
 
 
 ---

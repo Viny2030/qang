@@ -1,0 +1,93 @@
+---
+author: "Vicente H. Monteverde"
+date: "2027-01-02"
+lang: en
+---
+
+# Indistinguishability from the SWAP test and Hong-Ou-Mandel interference {#sec-qjax126}
+
+*Capítulo 126 - Indistinguibilidad por SWAP test y Hong-Ou-Mandel*
+
+**NumPy simulation.** `exact` for the model identities; `simulated` for the sampling. No real photons or hardware.
+
+> **Strict separation.** The equivalence of the SWAP test and the Hong-Ou-Mandel effect is known, and reading the dip at zero delay is common practice. `qang` contributes the `qg` notation and the readout-error inversion: `no gain`.
+
+## 126.1 Model
+
+Two photons with indistinguishability $M=|\langle a|b\rangle|^2$ and Gaussian envelopes of width $s$ reach a 50:50 beam splitter with delay $\tau$. The declared coincidence probability is
+$$P_c(\tau)=\tfrac12\left(1-M\,e^{-(\tau/s)^2}\right).$$
+
+At $\tau=0$, $P_c$ is the probability of reading 1 on the ancilla of a SWAP test, so that
+$$qg=1-2P_c(0)=M,$$
+which equals the visibility $V=1-P_c(0)/P_c(\infty)$. For $M=0.9$ this is $900$ m-qg.
+
+## 126.2 Two estimators and a baseline
+
+With $N=13000$ shots in total and readout errors $e_{01}=0.03$, $e_{10}=0.02$, corrected in all three cases:
+
+- **Direct reading:** all shots at $\tau=0$. It assumes the dip position is calibrated.
+- **Uniform fit:** least squares for $(V,\tau_0)$ over 13 delays between $-3s$ and $3s$.
+- **Three-delay fit:** $\{-0.7s,0,0.7s\}$ with 25/50/25 % of the shots.
+
+The calibration error $\tau_0$ is the true offset of the dip from where it is believed to be.
+
+## 126.3 Results
+
+$M=0.9$, 2000 replicas, `seed=176001`, width $s$ known. Each cell: bias / standard deviation.
+
+| $\tau_0/s$ | Direct reading | Uniform fit | Three-delay fit |
+| :--- | :--- | :--- | :--- |
+| 0 | $-0.0001$ / $0.0050$ | $-0.0005$ / $0.0148$ | $0.0002$ / $0.0073$ |
+| 0.1 | $-0.0090$ / $0.0051$ | $0.0004$ / $0.0149$ | $0.0002$ / $0.0074$ |
+| 0.5 | $-0.1992$ / $0.0070$ | $-0.0006$ / $0.0148$ | $0.0001$ / $0.0089$ |
+
+With a calibrated dip the direct reading spreads about 1.5 times less than the three-delay fit, and about 3 times less than the uniform one. Comparing against the uniform scan overstates the advantage. At an error of $0.1s$ the direct bias ($-0.009$) already exceeds its standard deviation; at $0.5s$ it is $-0.199$. Neither fit shows appreciable bias.
+
+The three-delay design was picked by hand among a few options; it has not been shown to be optimal.
+
+## 126.4 API and reproducible check
+
+```bash
+python experiments/p3_hom_swap_qg_sweep.py
+python -m pytest -q --tb=short tests/test_p3_hom_swap.py
+```
+
+```python
+from qang.ibm import swap_test_circuit
+from qang.qecho import invert_readout
+from qiskit.quantum_info import Statevector
+
+qc = swap_test_circuit([0.6, 0.8], [1.0, 0.0], measure=False)
+p0, p1 = Statevector(qc).probabilities([0])
+print(p0 - p1)  # |<x|y>|^2 = 0.36
+print(invert_readout(1000 * (p0 - p1), 0.0, 0.0))  # in m-qg
+```
+
+## Boundary
+
+The model leaves out an unbalanced beam splitter, losses, accidental counts, multiple pairs and an error in the width $s$. It says nothing about a real setup.
+
+**References.** C. K. Hong, Z. Y. Ou and L. Mandel, *Phys. Rev. Lett.* **59**, 2044 (1987). J. C. Garcia-Escartin and P. Chamorro-Posada, *Phys. Rev. A* **87**, 052330 (2013).
+
+## Causal inference {#sec-causal-qjax126}
+
+![DAG](figuras/causal/dag_qjax126.svg)
+
+> **Chapter causal inference:** Treatment ($T$): Read every shot at zero delay instead of fitting the dip → Outcome ($Y$): bias and standard deviation of $M$ → Confounders main: $M$, shots, readout error and dip position $\tau_0$ → Scope: `simulated`, `no gain`.
+
+- **Treatment ($T$):** Read every shot at zero delay instead of fitting the dip.
+- **Outcome ($Y$):** bias and standard deviation of $M$.
+- **Confounders ($Z$):** $M$, shots, readout error and dip position $\tau_0$; fixed across the three branches.
+- **Collider / selection bias:** crediting qang with what the technique achieves.
+- **Scope:** `simulated`; `no gain`.
+
+```{mermaid}
+flowchart LR
+  Z[Z: M/shots/readout/tau0] --> T[T: direct or fit]
+  Z --> Y[Y: bias and spread]
+  T --> Y
+  C[C: technique effect credited to qang]:::col
+  Y --> C
+  T --> C
+  classDef col fill:#fff3cd,stroke:#b58900,stroke-width:1px;
+```
