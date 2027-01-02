@@ -41,3 +41,13 @@ def test_hand_written_text_is_kept(tmp_path):
     assert text.index("Fuentes de la sección") < text.index(m.BEGIN)
     assert m.put_manual(str(p), "es", "d") is False
     assert len(m.MANUAL["es"]["ledger_rows"]) == len(m.MANUAL["en"]["ledger_rows"]) == 263
+
+
+def test_appendix_h_lists_every_catalog_measure():
+    from qang import measures as M
+
+    for lang, name in (("es", "apendice_h"), ("en", "appendix_h")):
+        with open(os.path.join(os.path.dirname(__file__), "..", "book", lang, name + ".qmd"), encoding="utf-8") as fh:
+            text = fh.read()
+        missing = [m.key for m in M.CATALOG if "| " + m.text("symbol", lang).replace("|", r"\vert{}") + " |" not in text]
+        assert missing == [], (lang, missing)

@@ -37,10 +37,10 @@ def put_manual(path: str, lang: str, key: str) -> bool:
     with open(path, encoding="utf-8", newline="") as fh:
         s = fh.read().replace("\r\n", "\n")
     s0 = s
-    # filas del catálogo que el apéndice omite o agrega respecto de qang.measures
+    # filas que el apéndice agrega a las de qang.measures
     first = lambda line: line.split(" | ")[0]  # noqa: E731
     head, mark, tail = s.partition(BEGIN)
-    lines = [ln for ln in head.split("\n") if not (ln.startswith("| ") and first(ln) in extra.get("drop_rows", []))]
+    lines = head.split("\n")
     for row in extra.get("add_rows", []):
         if row["line"] not in lines:
             at = max(i for i, ln in enumerate(lines) if first(ln) == row["after"])
