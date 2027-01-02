@@ -23,3 +23,13 @@ def test_verify_cap10_geometric_gate_uses_geodesic_loop_phase():
                          encoding="utf-8", env={**os.environ, "PYTHONPATH": str(root), "PYTHONIOENCODING": "utf-8"})
     assert run.returncode == 0, run.stderr
     assert f"R_Z(Ω={om:.4f} rad = {om * 1000 / (2 * np.pi):.1f} qga)" in run.stdout
+
+def test_cap10_middle_leg_needs_a_detuned_pulse():
+    """El eje del arco (θ,0)→(θ,Δφ) sale del ecuador: cifras del cap. 10."""
+    theta, dphi = 150 * 2 * np.pi / 1000, 0.6
+    a, b = (np.array(bloch_from_state(state_from_qga(150.0, p * 1000 / (2 * np.pi)))) for p in (0.0, dphi))
+    axis = np.cross(a, b) / np.linalg.norm(np.cross(a, b))
+    rabi = float(np.hypot(axis[0], axis[1]))
+    assert abs(abs(axis[2]) / rabi - 1.31) < 0.01
+    d = float(np.arccos(a @ b))
+    assert abs((2 * theta + d * rabi) * 1000 / (2 * np.pi) - 346.5) < 0.05

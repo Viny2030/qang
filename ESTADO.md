@@ -11,7 +11,7 @@
 
 ## Pendientes del libro (archivados 2026-12-31)
 - `qang.qv021_fronts.t04_drag_free_point_error`: ×1000 sobre un error ya en m-qg (20000 en vez de 20); corregido el 2027-01-02 en `qang.qv028_fronts` con prerregistro v028, no a ciegas (v021 sin cambios).
-- `qjax10`: el tramo geodésico (θ,0)→(θ,Δφ) no sale de un pulso resonante de eje ecuatorial; falta decidir.
+- `qjax10`: el tramo geodésico (θ,0)→(θ,Δφ) no sale de un pulso resonante de eje ecuatorial; resuelto el 2027-01-02 declarando en el cap. 10 que ese tramo requiere un pulso desintonizado (|Δ|/Ω_R=1.31; cifras sin cambios; simulación, sin hardware).
 - Experimentos F: rótulo renombrado a «Prueba de codificación y lectura» (ES/EN, 2027-01-02, PR #12); falsar un modelo físico sigue pidiendo un dato medido independiente.
 - Menores: apéndice N: 15 listas reescritas por idioma (2027-01-02); y los párrafos más densos de §N.8–§N.11 reescritos; la columna de integración de la tabla N.3 también quedó limpia (`ruff` E731 y `qang` de `.venv` resueltos el 2027-01-02).
 - Ideas sin empezar: campos nuevos (informe §4).
