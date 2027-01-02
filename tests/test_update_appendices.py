@@ -28,3 +28,16 @@ def test_facts_hold():
     m = _load(os.path.join(os.path.dirname(__file__), ".."))
     f = m.facts()
     assert f["multi_keep"] == ["CZ", "Fredkin", "SWAP", "iSWAP"] and f["z_mono"] and not f["qgs_mono"]
+
+
+def test_hand_written_text_is_kept(tmp_path):
+    """put_manual repone en un apéndice recién generado el texto guardado en appendix_manual.json."""
+    m = _load(os.path.join(os.path.dirname(__file__), ".."))
+    p = tmp_path / "d.qmd"
+    p.write_text("# Título\n\ncuerpo\n\n" + m.BEGIN + "\nx\n" + m.END + "\n", encoding="utf-8")
+    assert m.put_manual(str(p), "es", "d") is True
+    text = p.read_text(encoding="utf-8")
+    assert m.MANUAL["es"]["d"]["date"] in text and "Fuentes de la sección" in text
+    assert text.index("Fuentes de la sección") < text.index(m.BEGIN)
+    assert m.put_manual(str(p), "es", "d") is False
+    assert len(m.MANUAL["es"]["ledger_rows"]) == len(m.MANUAL["en"]["ledger_rows"]) == 263

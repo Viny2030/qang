@@ -526,7 +526,7 @@ TXT_D = {
         intro="""Esta es la lista de todos los módulos del paquete `qang` en la versión %s, con sus nombres públicos: los de
 `__all__` o, si el módulo no lo define, las funciones y clases públicas que declara. La genera `tools/make_appendices.py`
 importando cada módulo, así que la lista es la del código y no una copia. La firma y la documentación de cada nombre están en
-`help(qang.<módulo>.<nombre>)`.
+`help(qang.<módulo>.<nombre>)`. Los módulos `qmagic`, `qcolor`, `qpe`, `qrac`, `qfingerprint`, `qsat` y `qanomaly` (Capítulos 119 a 125), además de `qprereg_v028` y `qv028_fronts`, están en el repositorio y todavía no en el paquete 0.25.0 publicado en PyPI.
 
 - `import qang` sólo necesita NumPy. Los módulos de SDK (`qiskit_gate`, `cirq_gate`, `pennylane_gate`, `ibm`, `qiskit_ml`,
   `qec`, `circuits`, `algorithms`) y los de `qang.integrations` importan su librería cuando se los usa.
@@ -545,7 +545,7 @@ importando cada módulo, así que la lista es la del código y no una copia. La 
         intro="""This is the list of every module of the `qang` package at version %s, with its public names: those in `__all__`
 or, if the module does not define it, the public functions and classes it declares. `tools/make_appendices.py` generates it by
 importing each module, so the list is the code's own and not a copy. The signature and documentation of each name are in
-`help(qang.<module>.<name>)`.
+`help(qang.<module>.<name>)`. The `qmagic`, `qcolor`, `qpe`, `qrac`, `qfingerprint`, `qsat` and `qanomaly` modules (Chapters 119 to 125), together with `qprereg_v028` and `qv028_fronts`, are in the repository and not yet in the 0.25.0 package published on PyPI.
 
 - `import qang` needs only NumPy. The SDK modules (`qiskit_gate`, `cirq_gate`, `pennylane_gate`, `ibm`, `qiskit_ml`, `qec`,
   `circuits`, `algorithms`) and those of `qang.integrations` import their library when used.
@@ -1189,7 +1189,7 @@ script at the commit that added the `.prereg` and that commit is earlier than th
               t("| pre-registro | § | coincide hoy | coincide en su commit | antes de los resultados | anterioridad |",
                 "| pre-registration | § | matches today | matches at its commit | before the results | 'before' |"),
               "|---|---|---|---|---|---|"]
-        for r in sha:
+        for r in sorted(sha, key=lambda r: section_of(r["name"]) == "—"):  # sin § al final
             sec = section_of(r["name"])
             good = r["match_at_prereg"] and r["before_results"]
             L.append("| `%s` | %s | %s | %s | %s | %s |" % (r["name"], "§" + sec if sec != "—" else sec, yn(r["match_now"]),

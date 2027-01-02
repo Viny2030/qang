@@ -8,6 +8,8 @@ Sólo NumPy y biblioteca estándar (qang.qlimits, qgarnet, qchar, qtransv, qfals
 """
 from __future__ import annotations
 
+import collections
+import json
 import os
 import re
 import sys
@@ -22,7 +24,50 @@ from qang import qchar, qfalsify, qgarnet, qledger, qlimits, qtransv  # noqa: E4
 from qang.measures import STATUSES  # noqa: E402
 
 BEGIN, END = "<!-- qang-update-39 -->", "<!-- /qang-update-39 -->"
-FILES = {k: (os.path.join("book", "es", "apendice_%s.qmd" % k), os.path.join("book", "en", "appendix_%s.qmd" % k)) for k in "abcdefgh"}
+FILES = {k: (os.path.join("book", "es", "apendice_%s.qmd" % k), os.path.join("book", "en", "appendix_%s.qmd" % k)) for k in "defgh"}  # A–C no llevan bloque de actualización
+with open(os.path.join(ROOT, "tools", "appendix_manual.json"), encoding="utf-8") as _fh:
+    MANUAL = json.load(_fh)
+
+
+def put_manual(path: str, lang: str, key: str) -> bool:
+    """Repone la fecha bajo el título y el párrafo de cierre escrito a mano (antes del bloque marcado)."""
+    extra = MANUAL[lang].get(key)
+    if not extra:
+        return False
+    with open(path, encoding="utf-8", newline="") as fh:
+        s = fh.read().replace("\r\n", "\n")
+    s0 = s
+    # filas del catálogo que el apéndice omite o agrega respecto de qang.measures
+    first = lambda line: line.split(" | ")[0]  # noqa: E731
+    head, mark, tail = s.partition(BEGIN)
+    lines = [ln for ln in head.split("\n") if not (ln.startswith("| ") and first(ln) in extra.get("drop_rows", []))]
+    for row in extra.get("add_rows", []):
+        if row["line"] not in lines:
+            at = max(i for i, ln in enumerate(lines) if first(ln) == row["after"])
+            lines.insert(at + 1, row["line"])
+    s = "\n".join(lines) + mark + tail
+    block = "\n".join(extra.get("block", []))
+    if block and block not in s:  # va antes de la primera tabla por familia
+        at = s.rindex("\n## ", 0, s.index("{#sec-h-base}")) + 1
+        s = s[:at] + block + "\n\n" + s[at:]
+    if extra["date"] and extra["date"] not in s:
+        title, rest = s.split("\n", 1)
+        s = title + "\n\n" + extra["date"] + "\n\n" + rest.lstrip("\n")
+    closing = "\n".join(extra["closing"])
+    if closing not in s:
+        head, mark, tail = s.partition(BEGIN)
+        s = head.rstrip("\n") + "\n\n" + closing + "\n\n" + mark + tail
+    for old, new in extra.get("replace", []):
+        if new not in s or old not in new:
+            s = s.replace(old, new, 1)
+    if extra.get("tail"):  # texto que quedó después del bloque marcado
+        tail = "\n".join(extra["tail"])
+        s = re.sub("\n*" + re.escape(tail), "", s).rstrip("\n") + "\n" + tail + "\n"
+    if s == s0:
+        return False
+    with open(path, "w", encoding="utf-8", newline="") as fh:
+        fh.write(s)
+    return True
 
 
 def put_section(path: str, body: str) -> bool:
@@ -160,7 +205,7 @@ def section(key: str, lang: str, f: dict) -> str:
                  "`verify_registration` detects any later change (with $n=101$ instead of $100$ the check gives `False`). `decide` and "
                  "`holm` fix the decision rule at level $\\alpha=0.05$ with a multiple-comparison correction."), "",
                 ("**Libro de cuentas de las submedidas (Cap. 32, ex-29; `qang.qledger`).** Sobre las %d filas del Apéndice H de los Cap. "
-                 "7–41: %s. Ninguna es `ganancia medida`; la falsación del programa entero sigue como se declaró arriba." % (len(f["rows"]), cnt)) if es else
+                 "7–44: %s. Ninguna es `ganancia medida`; la falsación del programa entero sigue como se declaró arriba." % (len(f["rows"]), cnt)) if es else
                 ("**Sub-measure ledger (Ch. 32, formerly 29; `qang.qledger`).** Over the %d Appendix H rows of Ch. 7–44: %s. None is "
                  "`measured gain`; the falsification of the whole programme stands as declared above." % (len(f["rows"]), cnt)), "",
                 ("**Hardware (Cap. 35, `qang.qgarnet`).** Los pre-registros de IQM Garnet se comprueban contra el hash del *blob* en el "
@@ -188,24 +233,22 @@ def section(key: str, lang: str, f: dict) -> str:
                  "$\\cos^2(\\mathrm{gd}\\,r)=\\mathrm{sech}^2 r=%s$. It is a reading identity, not a verification of relativistic "
                  "energy." % (fmt(f["gd"], 6), fmt(f["vac"], 6)))]
     elif key == "h":
-        rows = f["rows"]
-        s = f["summary"]
-        names = {k: k for k in STATUSES}
+        # Las filas son las guardadas en appendix_manual.json (263), no las que hoy leen los capítulos.
+        table = MANUAL[lang]["ledger_rows"]
+        count = collections.Counter(qledger.primary_status(re.split(r"(?<!\\)\|", r)[-2].strip()) for r in table)
         out += [("Submedidas de las tablas «Apéndice H» de los capítulos reescritos (`qang.qledger.load_ledger`, %d filas). Los "
-                 "números de capítulo son los nuevos. El catálogo de arriba (`qang.measures`) no se modificó." % len(rows)) if es else
+                 "números de capítulo son los nuevos. El catálogo de arriba (`qang.measures`) no se modificó." % len(table)) if es else
                 ("Sub-measures from the “Appendix H” tables of the rewritten chapters (`qang.qledger.load_ledger`, %d rows). Chapter "
-                 "numbers are the new ones. The catalogue above (`qang.measures`) was not modified." % len(rows)), "",
+                 "numbers are the new ones. The catalogue above (`qang.measures`) was not modified." % len(table)), "",
                 "| " + ("estatus principal | filas" if es else "main status | rows") + " |", "|---|---|"]
         trans = {"exact": STATUSES["exacta"], "measured gain": STATUSES["ganancia"], "tested on hardware": STATUSES["hardware"],
                  "mixed": STATUSES["mixta"], "no gain": STATUSES["sin_ganancia"], "against": STATUSES["en_contra"],
                  "unverified": STATUSES["sin_verificar"], "not adopted": STATUSES["no_adoptada"]}
         for k in qledger.STATUSES:
-            out.append("| %s | %d |" % (trans[k][0 if es else 1], s.get(k, 0)))
-        out += ["", ": " + ("Estatus de las submedidas de los Cap. 7–44." if es else "Status of the sub-measures of Ch. 7–44."), "",
+            out.append("| %s | %d |" % (trans[k][0 if es else 1], count.get(k, 0)))
+        out += ["", ": " + ("Estatus de las submedidas de los Cap. 7–45 y 51–62." if es else "Status of the sub-measures of Ch. 7–45 and 51–62."), "",
                 "| cap. | id | " + ("función" if es else "function") + " | " + ("estatus" if es else "status") + " |", "|---|---|---|---|"]
-        for r in rows:
-            cell = lambda t: t.replace("|", "\\|")  # noqa: E731
-            out.append("| %d | `%s` | %s | %s |" % (r["cap"], r["id"], cell(r["functions"]), cell(r["status"])))
+        out += table
         out += ["", ": " + ("Submedidas de la reescritura, por capítulo." if es else "Rewrite sub-measures, by chapter.")]
     return "\n".join(out)
 
@@ -220,6 +263,7 @@ def main() -> None:
                 print("  (falta %s)" % rel)
                 continue
             changed += put_section(path, section(key, lang, f))
+            changed += put_manual(path, lang, key)
     print("update_appendices: %d archivos cambiados; %d filas del libro de cuentas; resumen %s" % (changed, len(f["rows"]), dict(f["summary"])))
 
 
